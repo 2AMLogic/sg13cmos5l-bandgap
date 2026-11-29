@@ -209,10 +209,18 @@ def check_deck_path_agreement(checks, bench, meta):
     The runner substitutes the first and `klt sim` is pointed at the second, so a
     bench repointed on one key alone could commit records citing a testbench that is
     not the file whose bytes its `template_sha256` hashes (issue #119). Normalised
-    repo-relative paths are compared, never raw strings.
+    repo-relative paths are compared, never raw strings. A key that is not a string
+    (issue #202) fails once by name and the comparison is skipped: os.path.join raises
+    on it, and there is no path to compare. An absent key reads "" as before.
     """
-    tpl_rel = os.path.normpath(os.path.join("sim", bench, meta.get("deck_template", "")))
-    tb_rel = os.path.normpath(meta.get("testbench", ""))
+    paths = {k: meta.get(k, "") for k in ("deck_template", "testbench")}
+    bad = sorted(k for k, v in paths.items() if not isinstance(v, str))
+    for k in bad:
+        checks.check("%s declares %s as a string" % (bench, k), False, repr(paths[k]))
+    if bad:
+        return
+    tpl_rel = os.path.normpath(os.path.join("sim", bench, paths["deck_template"]))
+    tb_rel = os.path.normpath(paths["testbench"])
     checks.check("%s deck_template and testbench resolve to the same file" % bench,
                  tpl_rel == tb_rel, "deck_template->%s vs testbench->%s" % (tpl_rel, tb_rel))
 
