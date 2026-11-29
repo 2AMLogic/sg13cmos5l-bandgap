@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Offline negative controls for a malformed committed `klt sim` request, MC bench.json or
-# yield-limits file (issues #194, #197, #202). Needs only bash and python3: no PDK, no ngspice,
-# no klt, no network.
+# Offline negative controls for a malformed committed `klt sim` request, bench.json or
+# yield-limits file (issues #194, #197, #202, #205). Needs only bash and python3: no PDK, no
+# ngspice, no klt, no network.
 # Run: bash sim/tests/test-malformed-request.sh
 #
 # What it guards, and why it can break silently:
@@ -27,9 +27,15 @@
 # `name` (a dict key and a subscript), `yield`'s campaign roles (a dict-key lookup an unhashable
 # value raises on), the yield limits file's `measurements` (`.get` on a non-dict), and a
 # measurement's `spec_row` (added to a set). Each is type-checked where it is first read.
+# Issue #205 is the same shape on the grid bench.json keys #202 does not name, and in the
+# reporting primitive itself: `deck_substitutions` and `spec_rows` (set() on a non-iterable) and
+# `expected_failure` (`.get` on a non-mapping) are read through the same require_* guards, and
+# a check whose detail is a raw non-string value (a bench.json's `bench`) is reported as its repr
+# by CheckRunner.check instead of raising on the concatenation inside the FAIL path.
 #
 # Method: copy sim/, manifests/ and spec/ to a temp tree (each suite locates its root from
-# its own path), inject ONE malformed value -- into a request, or into the MC bench.json --
+# its own path), inject ONE malformed value -- into a request, a bench.json or the yield-limits
+# file --
 # run the suite there, and assert four things
 # -- exit 1, a FAIL line naming the malformed thing, the suite's own closing "%d failure(s)"
 # line (printed only after its last assertion ran), and no "Traceback" anywhere in the
@@ -71,6 +77,7 @@ DEL = object()
 MC_BENCH = "sim/closed-loop-vref-mc/bench.json"
 MC_LIMITS = "sim/closed-loop-vref-mc/yield-limits.json"
 GRID_BENCH = "sim/closed-loop-vref-pvt/bench.json"
+PSRR_BENCH = "sim/closed-loop-psrr/bench.json"
 PSRR_REQ = "sim/closed-loop-psrr/request-grid.json"
 CASES = [
     (GRID, GRID_REQ, "netlist_source is a list", ("netlist_source",), ["netlist"],
@@ -183,6 +190,33 @@ CASES = [
      [1, "a"], "corners.temperature_c equals"),
     (MC, MC_REQ % "line", "corners.temperature_c holds a string", ("corners", "temperature_c"),
      [1, "a"], "runs the same axes as the line campaign"),
+    # issue #205: the remaining first consumers of a grid bench.json's keys, and the reporting
+    # primitive itself. `expected_failure` is read only for a bench with a cited envelope, so
+    # that probe sits on closed-loop-psrr, the one bench that declares one. `bench` is passed
+    # raw as a check's detail, which CheckRunner.check used to concatenate as a string, so
+    # the probe is the same in both suites: a non-string detail must be reported, not raised on.
+    (GRID, GRID_BENCH, "deck_substitutions is a number", ("deck_substitutions",), 5,
+     "deck_substitutions as a mapping"),
+    (GRID, GRID_BENCH, "spec_rows is a number", ("spec_rows",), 5, "spec_rows as a list"),
+    (GRID, PSRR_BENCH, "expected_failure is a number", ("expected_failure",), 5,
+     "expected_failure as a mapping"),
+    (GRID, PSRR_BENCH, "expected_failure is a string", ("expected_failure",), "ab",
+     "expected_failure as a mapping"),
+    (GRID, GRID_BENCH, "bench is a number", ("bench",), 5,
+     "bench.json 'bench' matches its directory"),
+    (MC, MC_BENCH, "bench is a number", ("bench",), 5,
+     "bench.json 'bench' matches its directory"),
+    # The same two containers as null: a present key holding null is not the absent key the
+    # `.get` default covers, and set(None) raised the same TypeError.
+    (GRID, GRID_BENCH, "deck_substitutions is null", ("deck_substitutions",), None,
+     "deck_substitutions as a mapping"),
+    (GRID, GRID_BENCH, "spec_rows is null", ("spec_rows",), None, "spec_rows as a list"),
+    # More inputs issue #205 records as already tolerated, FAIL by name with no traceback, pinned
+    # like #202's. (`kind`, `criteria`, `osdi` and the MC `stat_scale_params` are not pinned: no
+    # suite reads their value, so a wrong-typed one passes silently rather than failing.)
+    (GRID, GRID_BENCH, "request is a number", ("request",), 5, "request readable"),
+    (GRID, GRID_BENCH, "testbench is a number", ("testbench",), 5, "testbench as a string"),
+    (MC, MC_BENCH, "yield.limits is a number", ("yield", "limits"), 5, "yield names a limits file"),
 ]
 
 

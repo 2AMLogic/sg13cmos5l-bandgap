@@ -22,9 +22,18 @@ class CheckRunner:
         self.fails = []
 
     def check(self, name, ok, detail=""):
+        """Print one PASS/FAIL line, and remember a failing `name` for finish().
+
+        A truthy `detail` that is not a string -- a raw value a caller hands over as the
+        detail, such as a bench.json's `bench` -- is reported as its repr rather than raising
+        on the concatenation (issue #205), so the FAIL line still names the check and the
+        checks after it still run. A falsy detail prints none, as before.
+        """
         if ok:
             print("PASS " + name)
         else:
+            if detail and not isinstance(detail, str):
+                detail = repr(detail)
             print("FAIL %s%s" % (name, (": " + detail) if detail else ""))
             self.fails.append(name)
 
