@@ -154,6 +154,14 @@ CASES = [
      "deck_template as a string"),
     (GRID, GRID_BENCH, "deck_template is absent", ("deck_template",), DEL,
      "deck_template as a string"),
+    # issue #207: the `testbench` half of the same shared guard. check_deck_path_agreement's
+    # `bad` loop type-checks both keys (#206), but the rows above pin only `deck_template`, so a
+    # later edit narrowing that loop back to `deck_template` alone would leave os.path.normpath
+    # raising on this key with no row to catch it. Neither suite reads `testbench` before the
+    # shared check (their key-present tests are membership tests), so no first-consumer row is
+    # needed beside these.
+    (GRID, GRID_BENCH, "testbench is a number", ("testbench",), 5, "testbench as a string"),
+    (MC, MC_BENCH, "testbench is a number", ("testbench",), 5, "testbench as a string"),
     # The inputs issue #202 records as already tolerated, FAIL by name with no traceback: pinned
     # so the guards above cannot turn one into a traceback or a pass. `campaigns: []` is
     # require_objects' empty-collection branch, which the fix now routes the list through; a
