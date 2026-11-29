@@ -3,6 +3,23 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage agent. Newest first.
 
+## Entries
+
+### 2026-11-29
+
+- **PR #188**: chore: resync installed Loom surfaces
+
+### 2026-11-28
+
+- **PR #198**: fix(sim/tests): name a malformed bench request as FAIL, not a traceback
+- **PR #193**: test: share bench-validation checks between the grid and MC suites
+- **PR #196**: fix(sim): sort the MC placeholder loop and correct the grid header's control count
+- **PR #191**: docs: point install-once Loom surfaces at 2AMLogic/loom
+- **Issue #194** (closed): sim/tests: a malformed committed request still tracebacks instead of printing FAIL at two remaining sites
+- **Issue #192** (closed): Deduplicate shared bench-validation logic in test-grid-benches.sh and test-mc-bench.sh
+- **Issue #195** (closed): sim/tests: MC suite's placeholder PASS lines emit in set-iteration order, and the grid header's CM5_DUT_PINS control count is stale
+- **Issue #189** (closed): Install-once Loom surfaces still point at rjwalters/loom after the org move to 2AMLogic
+
 ### 2026-11-24
 
 - **PR #185**: ci: pin klayout alongside klt in the signoff job
