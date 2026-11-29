@@ -153,6 +153,16 @@
 # row-set checks of 2/4 report it, rather than raising on the set add. A falsy `spec_row` is
 # skipped as before. Before issue #202 each of the truthy ones ended in a traceback.
 #
+# Malformed-bench controls for the shape issue #205 found, same harness: a bench.json whose
+# `deck_substitutions` is not a mapping or whose `spec_rows` is not a list ("<bench> declares
+# deck_substitutions as a mapping: 5", "<bench> declares spec_rows as a list: 5"), null included,
+# fails once by name and reads empty, so check 6 reports the placeholders unsupplied and 2/4 the
+# rows untagged rather than raising on set(); a truthy `expected_failure` that is not a mapping
+# ("closed-loop-psrr declares expected_failure as a mapping: 5") reads empty, and its three
+# comparisons in check 7 fail on it rather than raising on `.get`. A `bench` that is not a string
+# ("<bench> bench.json 'bench' matches its directory: 5") is reported by CheckRunner.check as its
+# repr. Before issue #205 each of these ended in a traceback.
+#
 # Checks 3, 5 and 6, the per-bench deck_template/testbench path agreement and the cited
 # envelopes' point coverage are shared with sim/tests/test-mc-bench.sh through
 # sim/tests/bench_checks.py (issue #192), which also owns this suite's `check`/`load`
@@ -168,7 +178,7 @@ sys.path.insert(0, libdir)
 from bench_checks import (CheckRunner, check_deck_path_agreement, check_deck_template,
                           check_envelope_coverage, check_manifest_spec_rows,
                           check_request_portability, read_runner_dut_contract,
-                          require_mapping, require_objects)
+                          require_list, require_mapping, require_objects)
 
 checks = CheckRunner(root)
 check, load = checks.check, checks.load
@@ -261,7 +271,10 @@ for b in BENCHES:
                                  step.get("measurements", [])):
             check("%s step measurement %r carries no spec_row" % (b, m.get("name")),
                   "spec_row" not in m)
-    declared = set(meta.get(b, {}).get("spec_rows", []))
+    # bench.json's spec_rows is a list of row ids that goes into the two sets compared below, so
+    # a wrong-typed one fails once by name and reads empty rather than raising on set() (issue
+    # #205); the row-set checks then report the bench's rows as untagged. An empty list is valid.
+    declared = set(require_list(checks, b, "spec_rows", meta.get(b, {}).get("spec_rows", [])))
     check("%s request tags exactly bench.json's spec_rows" % b, tagged == declared,
           "tagged %s vs bench.json %s" % (sorted(tagged), sorted(declared)))
     check("%s every tagged row has a limits-bearing measurement" % b,
@@ -348,7 +361,11 @@ for b in FIXTURE_BENCHES:
     tpl_rel = tpl_of[b]
     check_deck_path_agreement(checks, b, m)
     placeholders = set(re.findall(r"@@([A-Z_]+)@@", tmpl_text.get(tpl_rel, "")))
-    supplied = set(m["deck_substitutions"]) | {"WORK"}
+    # deck_substitutions is a mapping of placeholder -> card and only its keys are supplied, so
+    # a wrong-typed or absent one fails once by name and reads empty rather than raising on
+    # set() or on a KeyError (issue #205); the placeholder check then reports what is unsupplied.
+    subs = require_mapping(checks, b, "deck_substitutions", m.get("deck_substitutions"))
+    supplied = set(subs) | {"WORK"}
     check("%s every deck placeholder is supplied" % b, placeholders <= supplied,
           "unsupplied: %s" % sorted(placeholders - supplied))
 
@@ -391,6 +408,10 @@ for b, entry in cited.items():
     failed = env.get("failed") or 0
     check_envelope_coverage(checks, "%s cited envelope covers every expanded point" % b, env)
     if exp:
+        # The block's truthiness above is the declaration; its contents are a mapping, and a
+        # truthy one that is not fails once by name and reads empty rather than raising on .get
+        # (issue #205). The three comparisons below then fail on it instead.
+        exp = require_mapping(checks, b, "expected_failure", exp)
         check("%s declared failing rows equal bench.json's spec_rows" % b,
               exp.get("rows") == meta[b]["spec_rows"],
               "%s vs %s" % (exp.get("rows"), meta[b]["spec_rows"]))

@@ -76,6 +76,11 @@
 # as a mapping: 'ab'"). Each fails once by name and reads empty. Before issue #202 each ended
 # in a traceback.
 #
+# The same for the reporting primitive (issue #205): a bench.json `bench` that is a non-string
+# value ("bench.json 'bench' matches its directory: 5") is reported by CheckRunner.check as its
+# repr rather than raising on the concatenation inside the FAIL path. This suite's own reads of
+# `deck_substitutions` were already guarded (issue #197).
+#
 # Check 5, the deck-template half of check 6, check 7's point coverage, check 9 and the
 # deck_template/testbench path agreement are shared with sim/tests/test-grid-benches.sh
 # through sim/tests/bench_checks.py (issue #192), which also owns this suite's
