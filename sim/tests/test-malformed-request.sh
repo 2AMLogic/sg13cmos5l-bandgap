@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Offline negative controls for a malformed committed `klt sim` request or MC bench.json
-# (issues #194, #197). Needs only bash and python3: no PDK, no ngspice, no klt, no network.
+# Offline negative controls for a malformed committed `klt sim` request, MC bench.json or
+# yield-limits file (issues #194, #197, #202). Needs only bash and python3: no PDK, no ngspice,
+# no klt, no network.
 # Run: bash sim/tests/test-malformed-request.sh
 #
 # What it guards, and why it can break silently:
@@ -20,7 +21,12 @@
 # `n`, `options`, `models`, `corners`, `sections`, step measurements) and in the MC
 # bench.json metadata (`yield` and its keys, a campaign's `stat_scale`, `deck_template`,
 # `deck_substitutions`). Those sites now read through bench_checks' require_list /
-# require_mapping / require_objects, which fail once by name and read empty.
+# require_mapping / require_objects, which fail once by name and read empty. Issue #202 is the
+# same shape on wrong-typed values #197 does not name, each at its first consumer: a bench.json's
+# `deck_template` (os.path.join raises on a non-string), its `campaigns` list and each entry's
+# `name` (a dict key and a subscript), `yield`'s campaign roles (a dict-key lookup an unhashable
+# value raises on), the yield limits file's `measurements` (`.get` on a non-dict), and a
+# measurement's `spec_row` (added to a set). Each is type-checked where it is first read.
 #
 # Method: copy sim/, manifests/ and spec/ to a temp tree (each suite locates its root from
 # its own path), inject ONE malformed value -- into a request, or into the MC bench.json --
@@ -56,11 +62,15 @@ DEL = object()
 # Then issue #197: a wrong-typed container (`.get` on a non-dict), a non-object entry, and
 # a leaf compared with the wrong type -- both suites for each shared field, both grid
 # measurement sites, and the six MC bench.json keys whose absence ended in a KeyError.
-# `campaigns[2]` is the `inflated` campaign. The last group exercises the shapes that reach
-# different branches of the shared guards: null (malformed, fails by name), an empty list
+# `campaigns[2]` is the `inflated` campaign. Issue #197's last group exercises the shapes that
+# reach different branches of the shared guards: null (malformed, fails by name), an empty list
 # (a valid empty collection: the guard is silent and the consumers report it), and a
-# non-object entry in a list the suite only iterates.
+# non-object entry in a list the suite only iterates. Issue #202 adds the wrong-typed values on
+# keys #197 does not name, each at its first consumer, and then pins the inputs that issue
+# records as already tolerated so they stay FAIL-by-name.
 MC_BENCH = "sim/closed-loop-vref-mc/bench.json"
+MC_LIMITS = "sim/closed-loop-vref-mc/yield-limits.json"
+GRID_BENCH = "sim/closed-loop-vref-pvt/bench.json"
 PSRR_REQ = "sim/closed-loop-psrr/request-grid.json"
 CASES = [
     (GRID, GRID_REQ, "netlist_source is a list", ("netlist_source",), ["netlist"],
@@ -123,6 +133,48 @@ CASES = [
      "monte_carlo as a mapping"),
     (GRID, PSRR_REQ, "analysis_steps has a non-object entry", ("analysis_steps",), [1],
      "analysis_steps entry is an object"),
+    # issue #202: wrong-typed values on keys #197 does not name. Index 6 of the grid request's
+    # measurements is its one tagged measurement (vref_settle_v).
+    (MC, MC_BENCH, "deck_template is a number", ("deck_template",), 5,
+     "deck_template as a string"),
+    (MC, MC_BENCH, "campaigns has a non-object entry", ("campaigns",), [1],
+     "campaigns entry is an object"),
+    (MC, MC_BENCH, "a campaign entry has no name", ("campaigns", 0, "name"), DEL,
+     "campaign entry names a campaign"),
+    (MC, MC_BENCH, "yield.nominal_campaign is a list", ("yield", "nominal_campaign"), [],
+     "yield nominal_campaign names a declared campaign"),
+    (MC, MC_LIMITS, "measurements is a string", ("measurements",), "ab",
+     "measurements as a mapping"),
+    (GRID, GRID_REQ, "the tagged measurement's spec_row is a list", ("measurements", 6, "spec_row"),
+     [1], "spec_row as a string"),
+    # The grid suite's own first read of a bench.json's deck_template: it groups the fixtures by
+    # it before the shared path check sees it, so the shared check alone leaves it raising. The
+    # same shape in the sibling suite, and the deletion the same guard covers.
+    (GRID, GRID_BENCH, "deck_template is a number", ("deck_template",), 5,
+     "deck_template as a string"),
+    (GRID, GRID_BENCH, "deck_template is absent", ("deck_template",), DEL,
+     "deck_template as a string"),
+    # The inputs issue #202 records as already tolerated, FAIL by name with no traceback: pinned
+    # so the guards above cannot turn one into a traceback or a pass. `campaigns: []` is
+    # require_objects' empty-collection branch, which the fix now routes the list through; a
+    # falsy spec_row is skipped, and the row-set mismatch reports it.
+    (MC, MC_BENCH, "deck_substitutions is empty", ("deck_substitutions",), [],
+     "deck_substitutions as a mapping"),
+    (MC, MC_BENCH, "yield is empty", ("yield",), [], "yield as a mapping"),
+    (MC, MC_BENCH, "campaigns is empty", ("campaigns",), [],
+     "yield nominal_campaign names a declared campaign"),
+    (GRID, GRID_REQ, "the tagged measurement's spec_row is empty", ("measurements", 6, "spec_row"),
+     [], "request tags exactly bench.json's spec_rows"),
+    (GRID, GRID_REQ, "the tagged measurement's spec_row is a number", ("measurements", 6, "spec_row"),
+     5, "request tags exactly bench.json's spec_rows"),
+    (GRID, GRID_REQ, "corners.supply_v is a list", ("corners", "supply_v"), [1],
+     "declares a non-empty corners.supply_v"),
+    (MC, MC_REQ % "line", "corners.supply_v is a list", ("corners", "supply_v"), [1],
+     "declares a corners.supply_v mapping"),
+    (GRID, GRID_REQ, "corners.temperature_c holds a string", ("corners", "temperature_c"),
+     [1, "a"], "corners.temperature_c equals"),
+    (MC, MC_REQ % "line", "corners.temperature_c holds a string", ("corners", "temperature_c"),
+     [1, "a"], "runs the same axes as the line campaign"),
 ]
 
 

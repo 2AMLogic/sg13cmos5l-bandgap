@@ -67,6 +67,15 @@
 # deck_template that is not a readable file skips the template's own checks (section 1 has
 # already failed it) and the suite runs on. Before issue #197 each ended in a traceback.
 #
+# The same for the shape issue #202 found: a bench.json whose `campaigns` is not a list, holds
+# a non-object entry ("bench.json campaigns entry is an object: 1") or an entry with no string
+# name ("bench.json campaign entry names a campaign: {...}"), whose `yield` role is not a
+# string ("yield nominal_campaign names a declared campaign: []"), whose `deck_template` or
+# `testbench` is not a string (inside the shared path check, which is then skipped), or a
+# yield-limits.json whose `measurements` is not a mapping ("yield limits declares measurements
+# as a mapping: 'ab'"). Each fails once by name and reads empty. Before issue #202 each ended
+# in a traceback.
+#
 # Check 5, the deck-template half of check 6, check 7's point coverage, check 9 and the
 # deck_template/testbench path agreement are shared with sim/tests/test-grid-benches.sh
 # through sim/tests/bench_checks.py (issue #192), which also owns this suite's
@@ -115,7 +124,16 @@ tmpl_rel = "%s/%s" % (BD, meta.get("deck_template", ""))
 check("deck template exists (%s)" % meta.get("deck_template"), exists(tmpl_rel))
 check_deck_path_agreement(checks, BENCH, meta)
 
-campaigns = {c["name"]: c for c in meta.get("campaigns", [])}
+# Each campaign entry is an object that names itself: the name is the key every consumer looks
+# a campaign up by, mc-run.sh's included (it compares c["name"] to its argument), so the list
+# is read through require_objects and an entry with no string name fails once by name and is
+# dropped rather than raising on the subscript (issue #202). An empty list reads empty.
+campaigns = {}
+for c in require_objects(checks, "bench.json", "campaigns", meta.get("campaigns")):
+    if not isinstance(c.get("name"), str):
+        check("bench.json campaign entry names a campaign", False, json.dumps(c)[:200])
+        continue
+    campaigns[c["name"]] = c
 requests = {}
 for name, c in campaigns.items():
     rel = "%s/%s" % (BD, c["request"])
@@ -142,8 +160,11 @@ if not isinstance(limits_name, str):
 limits_rel = "%s/%s" % (BD, limits_name)
 check("yield limits file exists (%s)" % limits_name, exists(limits_rel))
 for role in ("nominal_campaign", "negative_control_campaign"):
-    check("yield %s names a declared campaign" % role, ycfg.get(role) in campaigns,
-          repr(ycfg.get(role)))
+    # The role is a campaign name, so it is looked up only when it is a string: an unhashable
+    # value would raise on the dict lookup (issue #202) instead of failing by name here.
+    named = ycfg.get(role)
+    check("yield %s names a declared campaign" % role,
+          isinstance(named, str) and named in campaigns, repr(named))
 MEAS = ycfg.get("measurement")
 if not isinstance(MEAS, str):
     check("bench.json yield names the measurement it grades", False, repr(MEAS))
@@ -162,8 +183,11 @@ for name, req in requests.items():
 # to a measurement rather than chosen -- and this check is what keeps it traceable.
 # The load is guarded by the existence check above: a limits file that is not there has
 # already failed by name, and an empty window then fails the comparisons below (issue #197).
+# Its `measurements` is read through require_mapping the same way (issue #202), so a limits
+# file whose measurements is not a mapping is named rather than raising on `.get`.
 limits = load(limits_rel) if exists(limits_rel) else {}
-window = (limits.get("measurements") or {}).get(MEAS) or {}
+window = require_mapping(checks, "yield limits", "measurements",
+                         limits.get("measurements")).get(MEAS) or {}
 manifest = load("manifests/sg13cmos5l-bandgap.json")
 item5 = {e["file"]: e for e in manifest["evidence"]["5"]}
 src = [f for f, e in item5.items() if "vref_nominal" in e.get("rows", [])]

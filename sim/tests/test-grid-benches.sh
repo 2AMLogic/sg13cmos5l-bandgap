@@ -143,6 +143,16 @@
 # finds it because corner_pairs has already failed it by name. Before issue #197 each of
 # these ended in a traceback with no FAIL line.
 #
+# Malformed-bench controls for the shape issue #202 found, same harness: a bench.json whose
+# `deck_template` is not a string or is absent fails once by name ("closed-loop-vref-pvt
+# declares deck_template as a string: 5") and leaves both fixture loops of check 6, so the
+# suite no longer ends on os.path.join or on a KeyError; a `testbench` that is not a string
+# fails the same way inside the shared path check, which is skipped when either path cannot be
+# normalised. A tagged measurement whose `spec_row` is truthy but not a string ("<bench>
+# measurement 'vref_settle_v' declares spec_row as a string: [1]") is left untagged and the
+# row-set checks of 2/4 report it, rather than raising on the set add. A falsy `spec_row` is
+# skipped as before. Before issue #202 each of the truthy ones ended in a traceback.
+#
 # Checks 3, 5 and 6, the per-bench deck_template/testbench path agreement and the cited
 # envelopes' point coverage are shared with sim/tests/test-mc-bench.sh through
 # sim/tests/bench_checks.py (issue #192), which also owns this suite's `check`/`load`
@@ -232,8 +242,15 @@ for b in BENCHES:
     # wrong-typed list or a non-object entry fails once by name and is dropped, so the
     # checks after it still run instead of raising on `.get`.
     for m in require_objects(checks, b, "measurements", req.get("measurements")):
+        # A spec_row is a row id and goes into the two sets below, so a truthy value that is
+        # not a string fails once by name and is not tagged, rather than raising on the add
+        # (issue #202). A falsy one is skipped as before; the row-set checks below report the
+        # measurement either leaves untagged.
         row = m.get("spec_row")
-        if row:
+        if row and not isinstance(row, str):
+            check("%s measurement %r declares spec_row as a string" % (b, m.get("name")),
+                  False, repr(row))
+        elif row:
             tagged.add(row)
             if m.get("limits"):
                 graded_tagged.add(row)
@@ -278,12 +295,30 @@ dut_subckt, dut_pins, want_xdut = read_runner_dut_contract(checks)
 # per bench would re-read the same bytes and guard copies that no longer exist. The
 # placeholder check stays per bench, further down: each bench's own deck_substitutions
 # is read against the template its bench.json names, whatever directory that template sits in.
-tmpl_benches, tmpl_text, body_by_tpl = {}, {}, {}
+# Each bench's deck_template is resolved once, before the grouping, and reused by both loops
+# below: this is the suite's first read of it, ahead of the shared path check. A deck_template
+# that is not a string fails once by name (os.path.join raises on it), and one that is not a
+# file was already failed by name in section 1 ("<bench> deck_template exists"). A bench with
+# either leaves both loops rather than ending the suite on it (issue #202).
+def named_template(bench, m):
+    """The repo-relative deck template `bench`'s deck_template names, or None when there is
+    none to group or read: the type is checked here, the file's existence in section 1."""
+    tpl = m.get("deck_template")
+    if not isinstance(tpl, str):
+        check("%s declares deck_template as a string" % bench, False, repr(tpl))
+        return None
+    tpl_rel = os.path.normpath(os.path.join("sim", bench, tpl))
+    return tpl_rel if os.path.isfile(os.path.join(root, tpl_rel)) else None
+
+
+tpl_of = {}
 for b in FIXTURE_BENCHES:
-    m = meta.get(b)
-    if not m:
+    if meta.get(b):
+        tpl_of[b] = named_template(b, meta[b])
+tmpl_benches, tmpl_text, body_by_tpl = {}, {}, {}
+for b, tpl_rel in tpl_of.items():
+    if tpl_rel is None:
         continue
-    tpl_rel = os.path.normpath(os.path.join("sim", b, m["deck_template"]))
     tmpl_benches.setdefault(tpl_rel, []).append(b)
     if tpl_rel not in tmpl_text:
         with open(os.path.join(root, tpl_rel)) as f:
@@ -308,9 +343,9 @@ check("no two named deck templates share identical card bodies", not body_dupes,
 # the placeholders its stimulus needs; a bench repointed at it supplies the same map.
 for b in FIXTURE_BENCHES:
     m = meta.get(b)
-    if not m:
+    if not m or tpl_of.get(b) is None:
         continue
-    tpl_rel = os.path.normpath(os.path.join("sim", b, m["deck_template"]))
+    tpl_rel = tpl_of[b]
     check_deck_path_agreement(checks, b, m)
     placeholders = set(re.findall(r"@@([A-Z_]+)@@", tmpl_text.get(tpl_rel, "")))
     supplied = set(m["deck_substitutions"]) | {"WORK"}
