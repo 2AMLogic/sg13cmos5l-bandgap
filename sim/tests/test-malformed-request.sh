@@ -71,6 +71,7 @@ DEL = object()
 MC_BENCH = "sim/closed-loop-vref-mc/bench.json"
 MC_LIMITS = "sim/closed-loop-vref-mc/yield-limits.json"
 GRID_BENCH = "sim/closed-loop-vref-pvt/bench.json"
+PSRR_BENCH = "sim/closed-loop-psrr/bench.json"
 PSRR_REQ = "sim/closed-loop-psrr/request-grid.json"
 CASES = [
     (GRID, GRID_REQ, "netlist_source is a list", ("netlist_source",), ["netlist"],
@@ -175,6 +176,22 @@ CASES = [
      [1, "a"], "corners.temperature_c equals"),
     (MC, MC_REQ % "line", "corners.temperature_c holds a string", ("corners", "temperature_c"),
      [1, "a"], "runs the same axes as the line campaign"),
+    # issue #205: the remaining first consumers of a grid bench.json's keys, and the reporting
+    # primitive itself. `expected_failure` is read only for a bench with a cited envelope, so
+    # that probe sits on closed-loop-psrr, the one bench that declares one. `bench` is passed
+    # raw as a check's detail, which CheckRunner.check used to concatenate as a string, so
+    # the probe is the same in both suites: a non-string detail must be reported, not raised on.
+    (GRID, GRID_BENCH, "deck_substitutions is a number", ("deck_substitutions",), 5,
+     "deck_substitutions as a mapping"),
+    (GRID, GRID_BENCH, "spec_rows is a number", ("spec_rows",), 5, "spec_rows as a list"),
+    (GRID, PSRR_BENCH, "expected_failure is a number", ("expected_failure",), 5,
+     "expected_failure as a mapping"),
+    (GRID, PSRR_BENCH, "expected_failure is a string", ("expected_failure",), "ab",
+     "expected_failure as a mapping"),
+    (GRID, GRID_BENCH, "bench is a number", ("bench",), 5,
+     "bench.json 'bench' matches its directory"),
+    (MC, MC_BENCH, "bench is a number", ("bench",), 5,
+     "bench.json 'bench' matches its directory"),
 ]
 
 
