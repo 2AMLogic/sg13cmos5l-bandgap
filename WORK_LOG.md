@@ -7,6 +7,8 @@ triage agent. Newest first.
 
 ### 2026-11-29
 
+- **PR #201**: fix(sim/tests): report a wrong-typed request value as FAIL, not a traceback
+- **Issue #197** (closed): sim/tests: a wrong-typed container or leaf in a bench request still tracebacks (.get on non-dict, type coercion)
 - **PR #188**: chore: resync installed Loom surfaces
 
 ### 2026-11-28
