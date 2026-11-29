@@ -91,14 +91,11 @@ WORK="${SIM_DIR}/build/${BENCH}"
 rm -rf "${WORK}"; mkdir -p "${WORK}"
 mkdir -p "${BENCH_DIR}/records" "${BENCH_DIR}/envelopes" "${BENCH_DIR}/extracted"
 cm5_record_path "${TAG}" "${REPO_DIR}" "${BENCH_DIR}/records"
-REC="${BENCH_DIR}/records/${STAMP}-${SHA}.json"
 ENVELOPE_NAME="${STAMP}-${SHA}.json"
 NETLIST_NAME="${STAMP}-${SHA}.spice"
 ENVELOPE="${BENCH_DIR}/envelopes/${ENVELOPE_NAME}"
 NETLIST="${BENCH_DIR}/extracted/${NETLIST_NAME}"
-for p in "${REC}" "${ENVELOPE}" "${NETLIST}"; do
-  [[ ! -e "${p}" ]] || { echo "${TAG}: ${p} exists; these artifacts are append-only." >&2; exit 4; }
-done
+cm5_assert_append_only "${TAG}" "${ENVELOPE}" "${NETLIST}"
 
 PEX_ARGS=(
   pex "${REPO_DIR}/${LAYOUT}"
