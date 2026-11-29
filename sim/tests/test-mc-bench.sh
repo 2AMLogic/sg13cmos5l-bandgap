@@ -56,6 +56,17 @@
 # line. Before issue #194 the same input raised out of sections()/axes() or
 # check_request_portability, printed no FAIL line, and skipped every check after it.
 #
+# The same for the shape issue #197 found (same harness): a request whose `measurements` is
+# a string or holds a non-object entry ("line request measurements entry is an object: 1"),
+# whose `monte_carlo` is a list or null, whose `monte_carlo.n` is a string ("line campaign
+# draws N >= 300 per point: '300'"), whose `options` or `models` is not a mapping, or whose
+# `options.osdi_preload` is not a list or holds a non-string; and a bench.json whose
+# `yield`, `yield.limits`, `yield.measurement`, a campaign's `stat_scale`, `deck_template`
+# or `deck_substitutions` is missing or wrong-typed. Each fails once by name through
+# bench_checks' require_list / require_mapping / require_objects and reads empty; a
+# deck_template that is not a readable file skips the template's own checks (section 1 has
+# already failed it) and the suite runs on. Before issue #197 each ended in a traceback.
+#
 # Check 5, the deck-template half of check 6, check 7's point coverage, check 9 and the
 # deck_template/testbench path agreement are shared with sim/tests/test-grid-benches.sh
 # through sim/tests/bench_checks.py (issue #192), which also owns this suite's
@@ -69,12 +80,28 @@ root, libdir = sys.argv[1], sys.argv[2]
 sys.path.insert(0, libdir)
 from bench_checks import (CheckRunner, check_deck_path_agreement, check_deck_template,
                           check_envelope_coverage, check_manifest_spec_rows,
-                          check_request_portability, read_runner_dut_contract)
+                          check_request_portability, read_runner_dut_contract,
+                          require_mapping, require_objects)
 
 BENCH = "closed-loop-vref-mc"
 BD = "sim/%s" % BENCH
 checks = CheckRunner(root)
 check, load, exists = checks.check, checks.load, checks.exists
+
+
+def measurement_names(name, req):
+    """A request's measurement names, in order. A missing or wrong-typed `measurements` or
+    entry fails by name and reads empty, so a malformed request is reported and the checks
+    after it still run instead of a traceback (issue #194). The walk is bench_checks'
+    require_objects, shared with the grid suite (issue #197)."""
+    names = []
+    for m in require_objects(checks, "%s request" % name, "measurements",
+                             req.get("measurements")):
+        if not isinstance(m.get("name"), str):
+            check("%s request measurement entry names a measurement" % name, False, repr(m))
+        else:
+            names.append(m["name"])
+    return names
 
 
 # ---- 1. the bench directory is well formed ----------------------------------------------
@@ -84,8 +111,8 @@ missing = [k for k in ("bench", "kind", "testbench", "spec_rows", "criteria", "o
                        "stat_scale_params", "yield") if k not in meta]
 check("bench.json has every key mc-run.sh and mc-yield.sh read", not missing, str(missing))
 check("bench.json 'bench' matches its directory", meta.get("bench") == BENCH, meta.get("bench"))
-check("deck template exists (%s)" % meta.get("deck_template"),
-      exists("%s/%s" % (BD, meta.get("deck_template", ""))))
+tmpl_rel = "%s/%s" % (BD, meta.get("deck_template", ""))
+check("deck template exists (%s)" % meta.get("deck_template"), exists(tmpl_rel))
 check_deck_path_agreement(checks, BENCH, meta)
 
 campaigns = {c["name"]: c for c in meta.get("campaigns", [])}
@@ -103,22 +130,39 @@ for name, c in campaigns.items():
     check("%s campaign declares an expectation mc-run.sh can grade" % name,
           c.get("expect") in ("spread", "zero_spread"), repr(c.get("expect")))
 
-ycfg = meta["yield"]
-limits_rel = "%s/%s" % (BD, ycfg["limits"])
-check("yield limits file exists (%s)" % ycfg["limits"], exists(limits_rel))
+# bench.json's own metadata is read the way a request's is (issue #197): each key the yield
+# block names is type-checked before its first consumer and reads empty after one FAIL naming
+# it, so a bench.json with a key missing or wrong-typed is reported and the suite runs to its
+# end rather than ending on a KeyError.
+ycfg = require_mapping(checks, "bench.json", "yield", meta.get("yield"))
+limits_name = ycfg.get("limits")
+if not isinstance(limits_name, str):
+    check("bench.json yield names a limits file", False, repr(limits_name))
+    limits_name = ""
+limits_rel = "%s/%s" % (BD, limits_name)
+check("yield limits file exists (%s)" % limits_name, exists(limits_rel))
 for role in ("nominal_campaign", "negative_control_campaign"):
     check("yield %s names a declared campaign" % role, ycfg.get(role) in campaigns,
           repr(ycfg.get(role)))
-MEAS = ycfg["measurement"]
+MEAS = ycfg.get("measurement")
+if not isinstance(MEAS, str):
+    check("bench.json yield names the measurement it grades", False, repr(MEAS))
+    MEAS = None
+# Each request's measurements are walked once, here, and the names reused by the
+# line-vs-inflated comparison in 3/4: a malformed entry then fails once, not once per
+# consumer that rereads it.
+names = {}
 for name, req in requests.items():
-    check("%s request declares the graded measurement %r" % (name, MEAS),
-          any(m.get("name") == MEAS for m in req.get("measurements", [])))
+    names[name] = measurement_names(name, req)
+    check("%s request declares the graded measurement %r" % (name, MEAS), MEAS in names[name])
 
 # ---- 2. the evidence-reporting window is quoted from committed item-5 evidence ----------
 # The window is the one number in this bench a reader could mistake for a ratified bound.
 # spec/target-spec.md ratifies NO number for this row, so the window has to be traceable
 # to a measurement rather than chosen -- and this check is what keeps it traceable.
-limits = load(limits_rel)
+# The load is guarded by the existence check above: a limits file that is not there has
+# already failed by name, and an empty window then fails the comparisons below (issue #197).
+limits = load(limits_rel) if exists(limits_rel) else {}
 window = (limits.get("measurements") or {}).get(MEAS) or {}
 manifest = load("manifests/sg13cmos5l-bandgap.json")
 item5 = {e["file"]: e for e in manifest["evidence"]["5"]}
@@ -193,24 +237,6 @@ def sections_and_axes(name, req):
     return secs, tuple(axes)
 
 
-def measurement_names(name, req):
-    """A request's measurement names, in order. A missing or wrong-typed `measurements` or
-    entry fails by name and reads empty (issue #194)."""
-    ms = req.get("measurements")
-    if not isinstance(ms, list):
-        check("%s request declares measurements as a list" % name, False, repr(ms))
-        return []
-    names = []
-    for m in ms:
-        if not isinstance(m, dict):
-            check("%s measurement entry is an object" % name, False, repr(m))
-        elif not isinstance(m.get("name"), str):
-            check("%s measurement entry names a measurement" % name, False, repr(m))
-        else:
-            names.append(m["name"])
-    return names
-
-
 secs, ax = {}, {}
 for name, req in requests.items():
     secs[name], ax[name] = sections_and_axes(name, req)
@@ -224,21 +250,32 @@ for name in ("line", "inflated", "families"):
 if "line" in requests and "zero" in requests:
     check("zero control runs the same axes as the line campaign", ax["zero"] == ax["line"])
 if "line" in requests and "inflated" in requests:
-    ln, inf = requests["line"], requests["inflated"]
     check("negative control runs the same axes as the line campaign", ax["inflated"] == ax["line"])
     check("negative control declares the same measurements as the line campaign",
-          measurement_names("inflated", inf) == measurement_names("line", ln))
+          names["inflated"] == names["line"])
+    # stat_scale is compared only when both campaigns declare a number: section 1 has
+    # already failed a missing or wrong-typed one by name (issue #197).
+    scales = [campaigns[n].get("stat_scale") for n in ("inflated", "line")]
     check("negative control is the inflated campaign and line is not",
-          campaigns["inflated"]["stat_scale"] > campaigns["line"]["stat_scale"] == 1)
+          all(isinstance(s, (int, float)) for s in scales) and scales[0] > scales[1] == 1)
+# `monte_carlo` is read for the line campaign's sample size and again for every request's
+# n/seed/vary, so it is validated once per request here and the block reused: a missing or
+# wrong-typed one fails by name and reads empty (issue #197) instead of raising on `.get`.
+mc_blocks = {}
+for name, req in requests.items():
+    mc_blocks[name] = require_mapping(checks, "%s request" % name, "monte_carlo",
+                                      req.get("monte_carlo"))
 if "line" in requests:
-    mc = requests["line"].get("monte_carlo") or {}
-    check("line campaign draws N >= 300 per point", mc.get("n", 0) >= 300, str(mc.get("n")))
+    mc = mc_blocks["line"]
+    n = mc.get("n")
+    check("line campaign draws N >= 300 per point", isinstance(n, (int, float)) and n >= 300,
+          repr(n))
     check("line campaign declares an integer seed", isinstance(mc.get("seed"), int),
           repr(mc.get("seed")))
     check("line campaign declares k_sigma 3 (the row is a 3 sigma claim)",
           mc.get("k_sigma") == 3, repr(mc.get("k_sigma")))
-for name, req in requests.items():
-    mc = req.get("monte_carlo") or {}
+for name in requests:
+    mc = mc_blocks[name]
     check("%s request declares monte_carlo n/seed/vary" % name,
           all(k in mc for k in ("n", "seed", "vary")), str(sorted(mc)))
 
@@ -254,18 +291,24 @@ for name, req in requests.items():
 # checked by the helper the grid benches share (sim/tests/bench_checks.py), so a drift
 # between the staging header and an `Xdut` card fails offline here instead of as an
 # "unknown subckt" at load time on the fleet, one submitted campaign later.
+# A deck_template that is not a readable file has already failed by name in section 1
+# ("deck template exists"); the template's own checks then have nothing to read and are
+# skipped rather than run on an empty string, and the suite goes on (issue #197).
 _, _, want_xdut = read_runner_dut_contract(checks)
-with open(os.path.join(root, BD, meta["deck_template"])) as f:
-    tmpl = f.read()
-check_deck_template(checks, None, tmpl, want_xdut)
-placeholders = set(re.findall(r"@@([A-Z_]+)@@", tmpl))
-supplied = set(meta["deck_substitutions"]) | {"WORK", "STAT_SCALE_BLOCK"}
-check("every deck placeholder is supplied", placeholders <= supplied,
-      "unsupplied: %s" % sorted(placeholders - supplied))
-for token in sorted(placeholders):
-    check("placeholder %s appears exactly once (a comment holding it would expand into "
-          "live cards)" % token, tmpl.count("@@%s@@" % token) == 1,
-          str(tmpl.count("@@%s@@" % token)))
+if exists(tmpl_rel):
+    with open(os.path.join(root, tmpl_rel)) as f:
+        tmpl = f.read()
+    check_deck_template(checks, None, tmpl, want_xdut)
+    placeholders = set(re.findall(r"@@([A-Z_]+)@@", tmpl))
+    subs = require_mapping(checks, "bench.json", "deck_substitutions",
+                           meta.get("deck_substitutions"))
+    supplied = set(subs) | {"WORK", "STAT_SCALE_BLOCK"}
+    check("every deck placeholder is supplied", placeholders <= supplied,
+          "unsupplied: %s" % sorted(placeholders - supplied))
+    for token in sorted(placeholders):
+        check("placeholder %s appears exactly once (a comment holding it would expand into "
+              "live cards)" % token, tmpl.count("@@%s@@" % token) == 1,
+              str(tmpl.count("@@%s@@" % token)))
 
 # ---- 7. committed envelopes, their records, and the controls' own evidence ---------------
 env_dir = os.path.join(root, BD, "envelopes")

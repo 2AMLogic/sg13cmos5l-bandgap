@@ -52,13 +52,57 @@ def _list(v):
     return v if isinstance(v, list) else []
 
 
+def require_list(checks, label, key, v):
+    """`v` when it is a list, else [] after one FAIL naming `key`.
+
+    The reporting counterpart of _list: a wrong-typed container still reads empty, so
+    the checks after it run instead of raising, but it is reported rather than skipped,
+    and a reader sees which key was malformed (issue #197). An empty list is a valid
+    empty collection and passes.
+    """
+    if isinstance(v, list):
+        return v
+    checks.check("%s declares %s as a list" % (label, key), False, repr(v))
+    return []
+
+
+def require_mapping(checks, label, key, v):
+    """`v` when it is a mapping, else {} after one FAIL naming `key`: require_list's
+    counterpart for a mapping. An empty mapping is a valid empty collection and passes.
+    """
+    if isinstance(v, dict):
+        return v
+    checks.check("%s declares %s as a mapping" % (label, key), False, repr(v))
+    return {}
+
+
+def require_objects(checks, label, key, v):
+    """The object entries of list `v`; anything else is dropped after one FAIL naming `key`.
+
+    A wrong-typed `v` ("declares <key> as a list") and a non-object entry ("<key> entry
+    is an object") each fail once where they sit, and the checks after them still run
+    instead of raising on `.get` (issues #194, #197).
+    """
+    entries = []
+    for entry in require_list(checks, label, key, v):
+        if isinstance(entry, dict):
+            entries.append(entry)
+        else:
+            checks.check("%s %s entry is an object" % (label, key), False, repr(entry))
+    return entries
+
+
 def check_request_portability(checks, label, req):
     """No host-local path in a committed request, and it stages its model inputs.
 
     `klt sim` refuses a request naming a path that only exists on the submitting
     host when run on `batch` (`models_lib_host_path`), and the point of the request
     shape is that one request serves a local probe and the fleet grid. A malformed
-    request fails these checks instead of raising.
+    request fails these checks instead of raising (issue #197): `models` and `options`
+    are read through require_mapping and `options.osdi_preload` through require_list,
+    so a wrong-typed block fails once by name and reads empty rather than raising on
+    `.get` or on a non-iterable, and a non-string preload entry fails the resolvable
+    check instead of raising on `.startswith`.
     """
     blob = json.dumps({k: v for k, v in req.items() if k != "_comment"})
     for bad in ("/home/", "/Users/", os.path.expanduser("~")):
@@ -71,12 +115,16 @@ def check_request_portability(checks, label, req):
             lib = sec.get("lib", "") if isinstance(sec, dict) else ""
             checks.check("%s corner lib %r is PDK-relative" % (label, lib),
                          bool(lib) and not lib.startswith("/") and not lib.startswith("$"))
-    checks.check("%s request declares models.pdk" % label, "pdk" in req.get("models", {}))
+    rl = "%s request" % label
+    models = require_mapping(checks, rl, "models", req.get("models"))
+    checks.check("%s request declares models.pdk" % label, "pdk" in models)
+    options = require_mapping(checks, rl, "options", req.get("options"))
     checks.check("%s request stages its model inputs" % label,
-                 req.get("options", {}).get("stage_model_inputs") is True)
-    for entry in req.get("options", {}).get("osdi_preload", []):
+                 options.get("stage_model_inputs") is True)
+    for entry in require_list(checks, rl, "options.osdi_preload",
+                              options.get("osdi_preload", [])):
         checks.check("%s osdi_preload %r is runner-resolvable" % (label, entry),
-                     entry.startswith("$PDK_ROOT/"))
+                     isinstance(entry, str) and entry.startswith("$PDK_ROOT/"))
     checks.check("%s request declares netlist_source schematic" % label,
                  req.get("netlist_source") == "schematic", str(req.get("netlist_source")))
 

@@ -126,7 +126,22 @@
 # absence, so this control does not flip green-to-red. Edge case, same method: deleting the
 # reference's whole `corners` mapping fails without a traceback -- the three guard FAILs
 # ("...: null" for each axis) plus the stale-declaration and REQUIRED-selection failures
-# downstream. All exit 1.
+# downstream; since issue #197 the mapping FAIL ("closed-loop-vref-pvt declares corners as a
+# mapping: None") and corner_pairs' own "closed-loop-vref-pvt declares corners.process as a
+# list: None" are printed too. All exit 1.
+#
+# Malformed-request controls for the shape issue #197 found, run by
+# sim/tests/test-malformed-request.sh: a request whose `corners` is a list, whose
+# `corners.process[0].sections` is a number ("closed-loop-vref-pvt corner 'typ' declares
+# sections as a list: 27"), whose top-level or step `measurements` holds a non-object entry
+# ("closed-loop-psrr analysis_steps.measurements entry is an object: 1"), whose `options` or
+# `models` is not a mapping, or whose `options.osdi_preload` is not a list or holds a
+# non-string is reported as FAIL lines naming the bench and the key, and the suite runs to
+# its closing "N failure(s)" line. `corners` is validated once per bench and the mapping
+# reused by every comparison in check 8, so a wrong-typed one fails once and nothing after
+# it raises on `.get`; corner_summary, the difference reporter, reads a malformed entry as it
+# finds it because corner_pairs has already failed it by name. Before issue #197 each of
+# these ended in a traceback with no FAIL line.
 #
 # Checks 3, 5 and 6, the per-bench deck_template/testbench path agreement and the cited
 # envelopes' point coverage are shared with sim/tests/test-mc-bench.sh through
@@ -142,7 +157,8 @@ root, libdir = sys.argv[1], sys.argv[2]
 sys.path.insert(0, libdir)
 from bench_checks import (CheckRunner, check_deck_path_agreement, check_deck_template,
                           check_envelope_coverage, check_manifest_spec_rows,
-                          check_request_portability, read_runner_dut_contract)
+                          check_request_portability, read_runner_dut_contract,
+                          require_mapping, require_objects)
 
 checks = CheckRunner(root)
 check, load = checks.check, checks.load
@@ -212,15 +228,20 @@ for b in BENCHES:
     if req is None:
         continue
     tagged, graded_tagged = set(), set()
-    for m in req.get("measurements", []):
+    # Measurements are read through bench_checks' require_objects (issue #197): a
+    # wrong-typed list or a non-object entry fails once by name and is dropped, so the
+    # checks after it still run instead of raising on `.get`.
+    for m in require_objects(checks, b, "measurements", req.get("measurements")):
         row = m.get("spec_row")
         if row:
             tagged.add(row)
             if m.get("limits"):
                 graded_tagged.add(row)
-    # step measurements may not carry spec_row at all; only top-level rows are claimed
-    for step in req.get("analysis_steps", []):
-        for m in step.get("measurements", []):
+    # step measurements may not carry spec_row at all; only top-level rows are claimed.
+    # A request with no analysis_steps is the common case and reads empty silently.
+    for step in require_objects(checks, b, "analysis_steps", req.get("analysis_steps", [])):
+        for m in require_objects(checks, b, "analysis_steps.measurements",
+                                 step.get("measurements", [])):
             check("%s step measurement %r carries no spec_row" % (b, m.get("name")),
                   "spec_row" not in m)
     declared = set(meta.get(b, {}).get("spec_rows", []))
@@ -372,37 +393,50 @@ for b, entry in cited.items():
 # lib PDK-relative (checked in 5 above) while REQUIRED names the file only.
 STAT_EXEMPT = ("cornerPNP.lib", "stat")   # mismatch section; no PVT grid corner selects it
 
+# Every comparison in this section rereads `corners` -- the reference's axes, each bench's,
+# the declared omissions and corner_pairs -- so it is validated once per bench here and the
+# mappings reused: a wrong-typed one fails once by name and reads empty (issue #197), and no
+# comparison after it raises on `.get`. An absent one reads empty the same way; the axis
+# guards below then report each of its axes as null, as before.
+corners_of = {}
+for b, req in requests.items():
+    corners_of[b] = require_mapping(checks, b, "corners", req.get("corners"))
 
-def corner_pairs(bench, req):
+
+def corner_pairs(bench, corners):
     """{(basename(lib), section)} a request selects. Malformed entries fail, never raise."""
     pairs = set()
-    for proc in (req.get("corners") or {}).get("process") or []:
-        if not isinstance(proc, dict):
-            check("%s corners.process entry is an object" % bench, False, repr(proc))
-            continue
-        for sec in proc.get("sections") or []:
-            if not isinstance(sec, dict):
-                check("%s corner %r sections entry is an object" % (bench, proc.get("name")),
-                      False, repr(sec))
-                continue
+    for proc in require_objects(checks, bench, "corners.process", corners.get("process")):
+        corner = "%s corner %r" % (bench, proc.get("name"))
+        for sec in require_objects(checks, corner, "sections", proc.get("sections")):
             lib, section = sec.get("lib"), sec.get("section")
             if not isinstance(lib, str) or not isinstance(section, str):
-                check("%s corner %r section entry names a lib and a section"
-                      % (bench, proc.get("name")), False, json.dumps(sec))
+                check("%s section entry names a lib and a section" % corner, False, json.dumps(sec))
                 continue
             pairs.add((os.path.basename(lib), section))
     return pairs
 
 
 def corner_summary(proc):
-    """Compact [(name, [(lib basename, section), ...]), ...], for difference reporting."""
+    """Compact [(name, [(lib basename, section), ...]), ...], for difference reporting.
+
+    A reporter, not a checker: it reads a malformed entry as it finds it and never raises
+    (issue #197), because corner_pairs has already failed that entry by name and this
+    runs once per comparison that rereads the lists.
+    """
     out = []
     for c in proc if isinstance(proc, list) else []:
         if not isinstance(c, dict):
             out.append((None, repr(c)))
             continue
-        out.append((c.get("name"), [(os.path.basename(s.get("lib", "")), s.get("section"))
-                                    for s in c.get("sections") or [] if isinstance(s, dict)]))
+        secs = []
+        entries = c.get("sections")
+        for s in entries if isinstance(entries, list) else []:
+            if isinstance(s, dict):
+                lib = s.get("lib", "")
+                secs.append((os.path.basename(lib) if isinstance(lib, str) else lib,
+                             s.get("section")))
+        out.append((c.get("name"), secs))
     return out
 
 
@@ -418,7 +452,7 @@ def first_difference(got, ref_):
 
 
 ref = BENCHES[0]
-ref_corners = (requests.get(ref) or {}).get("corners") or {}
+ref_corners = corners_of.get(ref, {})
 # Every cross-bench corners comparison below iterates the *reference's* keys, so an
 # axis the reference omits is in neither loop and is compared nowhere -- the other
 # benches' values for it read as additions, which decision record 0011 §4 accepts by
@@ -454,7 +488,7 @@ def axis_difference(axis, got, ref_axis):
 for b in BENCHES[1:]:
     if b not in requests or ref not in requests:
         continue
-    corners = requests[b].get("corners") or {}
+    corners = corners_of[b]
     ref_keys = set(ref_corners)
     for axis in sorted(ref_keys & set(corners)):
         check("%s corners.%s equals %s's" % (b, axis, ref),
@@ -464,7 +498,7 @@ for b in BENCHES[1:]:
         check("%s omits corners.%s only if it declares the axis in-analysis" % (b, axis),
               (b, axis) in DECLARED_AXIS_OMISSIONS, "undeclared omission")
 for bench, axis in sorted(DECLARED_AXIS_OMISSIONS):
-    bench_corners = (requests.get(bench) or {}).get("corners") or {}
+    bench_corners = corners_of.get(bench, {})
     check("%s declares corners.%s in-analysis and so omits it" % (bench, axis),
           axis in ref_corners and axis not in bench_corners,
           "stale declaration: %s" % ("corners.%s present" % axis if axis in bench_corners
@@ -490,7 +524,7 @@ if required is not None:
     for b in BENCHES:
         if b not in requests:
             continue
-        got = corner_pairs(b, requests[b])
+        got = corner_pairs(b, corners_of[b])
         check("%s selects exactly REQUIRED minus %s:%s" % ((b,) + STAT_EXEMPT), got == want,
               "missing %s; unexpected %s" % (sorted(want - got), sorted(got - want)))
 

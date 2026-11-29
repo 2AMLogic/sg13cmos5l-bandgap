@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Offline negative controls for a malformed committed `klt sim` request (issue #194). Needs
-# only bash and python3: no PDK, no ngspice, no klt, no network.
+# Offline negative controls for a malformed committed `klt sim` request or MC bench.json
+# (issues #194, #197). Needs only bash and python3: no PDK, no ngspice, no klt, no network.
 # Run: bash sim/tests/test-malformed-request.sh
 #
 # What it guards, and why it can break silently:
@@ -14,10 +14,17 @@
 # sim/tests/bench_checks.py; issue #194 is the two sites that still raised on a malformed
 # request: check_request_portability handing a non-string `netlist_source` to
 # CheckRunner.check, which concatenates it, and the MC suite's sections()/axes()
-# bare-indexing `corners` before any guarded check was reached.
+# bare-indexing `corners` before any guarded check was reached. Issue #197 is the shape
+# that remained after it: `.get()` on a wrong-typed container or a non-object entry, and a
+# leaf compared with the wrong type, in a request (`measurements`, `monte_carlo` and its
+# `n`, `options`, `models`, `corners`, `sections`, step measurements) and in the MC
+# bench.json metadata (`yield` and its keys, a campaign's `stat_scale`, `deck_template`,
+# `deck_substitutions`). Those sites now read through bench_checks' require_list /
+# require_mapping / require_objects, which fail once by name and read empty.
 #
 # Method: copy sim/, manifests/ and spec/ to a temp tree (each suite locates its root from
-# its own path), inject ONE malformed request, run the suite there, and assert four things
+# its own path), inject ONE malformed value -- into a request, or into the MC bench.json --
+# run the suite there, and assert four things
 # -- exit 1, a FAIL line naming the malformed thing, the suite's own closing "%d failure(s)"
 # line (printed only after its last assertion ran), and no "Traceback" anywhere in the
 # output. The unmodified copy runs first as the control: a copy that failed for an unrelated
@@ -46,6 +53,15 @@ DEL = object()
 #  a word the FAIL line must carry). One entry per site issue #194 names: the non-string
 # `netlist_source` in both suites, each of the five keys the MC suite's sections()/axes()
 # read, missing and wrong-typed, and the two bare indexes the survey found below them.
+# Then issue #197: a wrong-typed container (`.get` on a non-dict), a non-object entry, and
+# a leaf compared with the wrong type -- both suites for each shared field, both grid
+# measurement sites, and the six MC bench.json keys whose absence ended in a KeyError.
+# `campaigns[2]` is the `inflated` campaign. The last group exercises the shapes that reach
+# different branches of the shared guards: null (malformed, fails by name), an empty list
+# (a valid empty collection: the guard is silent and the consumers report it), and a
+# non-object entry in a list the suite only iterates.
+MC_BENCH = "sim/closed-loop-vref-mc/bench.json"
+PSRR_REQ = "sim/closed-loop-psrr/request-grid.json"
 CASES = [
     (GRID, GRID_REQ, "netlist_source is a list", ("netlist_source",), ["netlist"],
      "netlist_source"),
@@ -64,6 +80,49 @@ CASES = [
      "temperature_c"),
     (MC, MC_REQ % "inflated", "measurements is absent", ("measurements",), DEL, "measurements"),
     (MC, MC_REQ % "line", "monte_carlo is absent", ("monte_carlo",), DEL, "N >= 300"),
+    # issue #197: the request shapes both suites and bench_checks.py consume.
+    (MC, MC_REQ % "line", "measurements is a string", ("measurements",), "abc",
+     "measurements as a list"),
+    (MC, MC_REQ % "line", "measurements has a non-object entry", ("measurements",), [1],
+     "measurements entry is an object"),
+    (MC, MC_REQ % "line", "monte_carlo is a list", ("monte_carlo",), [1],
+     "monte_carlo as a mapping"),
+    (MC, MC_REQ % "line", "monte_carlo.n is a string", ("monte_carlo", "n"), "300", "N >= 300"),
+    (MC, MC_REQ % "line", "options is a list", ("options",), [], "options as a mapping"),
+    (MC, MC_REQ % "line", "models is a number", ("models",), 5, "models as a mapping"),
+    (GRID, GRID_REQ, "options is a list", ("options",), [], "options as a mapping"),
+    (GRID, GRID_REQ, "models is a number", ("models",), 5, "models as a mapping"),
+    (GRID, GRID_REQ, "corners is a list", ("corners",), [1], "corners as a mapping"),
+    (GRID, GRID_REQ, "corners.process[0].sections is a number",
+     ("corners", "process", 0, "sections"), 27, "sections as a list"),
+    (GRID, GRID_REQ, "measurements has a non-object entry", ("measurements",), [1],
+     "measurements entry is an object"),
+    (GRID, PSRR_REQ, "analysis_steps[0].measurements has a non-object entry",
+     ("analysis_steps", 0, "measurements"), [1], "analysis_steps.measurements entry is an object"),
+    # issue #197: the MC bench.json keys whose absence ended in a KeyError.
+    (MC, MC_BENCH, "yield is absent", ("yield",), DEL, "yield as a mapping"),
+    (MC, MC_BENCH, "yield.limits is absent", ("yield", "limits"), DEL,
+     "yield names a limits file"),
+    (MC, MC_BENCH, "yield.measurement is absent", ("yield", "measurement"), DEL,
+     "yield names the measurement"),
+    (MC, MC_BENCH, "the inflated campaign's stat_scale is absent",
+     ("campaigns", 2, "stat_scale"), DEL, "stat_scale"),
+    (MC, MC_BENCH, "deck_template is absent", ("deck_template",), DEL, "deck_template"),
+    (MC, MC_BENCH, "deck_substitutions is absent", ("deck_substitutions",), DEL,
+     "deck_substitutions as a mapping"),
+    # The same shape beside a table row, in the helper the row sits in.
+    (MC, MC_REQ % "line", "options.osdi_preload is a number", ("options", "osdi_preload"), 5,
+     "osdi_preload as a list"),
+    (GRID, GRID_REQ, "options.osdi_preload has a non-string entry",
+     ("options", "osdi_preload"), [5], "osdi_preload"),
+    # null, empty and non-object-entry shapes.
+    (MC, MC_REQ % "line", "measurements is null", ("measurements",), None,
+     "measurements as a list"),
+    (MC, MC_REQ % "line", "measurements is empty", ("measurements",), [], "measurements"),
+    (MC, MC_REQ % "line", "monte_carlo is null", ("monte_carlo",), None,
+     "monte_carlo as a mapping"),
+    (GRID, PSRR_REQ, "analysis_steps has a non-object entry", ("analysis_steps",), [1],
+     "analysis_steps entry is an object"),
 ]
 
 
@@ -97,9 +156,9 @@ try:
               code == 0 and "FAIL " not in out and "Traceback" not in out,
               "exit %d, last line %r" % (code, last))
 
-    # ---- 2. one malformed request per probe ---------------------------------------------------
+    # ---- 2. one malformed value per probe -----------------------------------------------------
     # Each probe restores the file's original bytes afterwards: the tree is shared, so a
-    # mutation left behind would crash every later MC probe on someone else's bad input.
+    # mutation left behind would crash every later probe on someone else's bad input.
     for suite, req_rel, what, path, value, needle in CASES:
         with open(os.path.join(root, req_rel)) as f:
             original = f.read()
