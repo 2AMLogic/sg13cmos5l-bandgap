@@ -7,6 +7,10 @@ triage agent. Newest first.
 
 ### 2026-11-29
 
+- **PR #208**: refactor(sim): share deck, osdi and append-only runner plumbing
+- **PR #206**: fix(sim/tests): report a wrong-typed bench.json value as FAIL by name
+- **Issue #203** (closed): Deduplicate shared runner plumbing across sim/grid-run.sh, sim/mc-run.sh, and sim/pex-run.sh into sim/runner-lib.sh and cm5_record.py
+- **Issue #202** (closed): sim/tests: a wrong-typed bench.json, yield-limits or spec_row value still tracebacks (.get on non-dict, unhashable)
 - **PR #201**: fix(sim/tests): report a wrong-typed request value as FAIL, not a traceback
 - **Issue #197** (closed): sim/tests: a wrong-typed container or leaf in a bench request still tracebacks (.get on non-dict, type coercion)
 - **PR #188**: chore: resync installed Loom surfaces
