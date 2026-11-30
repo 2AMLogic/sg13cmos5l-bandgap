@@ -162,6 +162,10 @@
 # comparisons in check 7 fail on it rather than raising on `.get`. A `bench` that is not a string
 # ("<bench> bench.json 'bench' matches its directory: 5") is reported by CheckRunner.check as its
 # repr. Before issue #205 each of these ended in a traceback.
+# Issue #214 is the ABSENT `spec_rows` those value injections cannot reach: check 2/4 already
+# read it as empty, and check 7's cited-envelope comparison now reads it through the same
+# accessor ("<bench> declared failing rows equal bench.json's spec_rows") instead of raising on
+# the subscript, which before #214 cut the suite off after check 7's coverage assertion.
 #
 # Checks 3, 5 and 6, the per-bench deck_template/testbench path agreement and the cited
 # envelopes' point coverage are shared with sim/tests/test-mc-bench.sh through
@@ -412,9 +416,13 @@ for b, entry in cited.items():
         # truthy one that is not fails once by name and reads empty rather than raising on .get
         # (issue #205). The three comparisons below then fail on it instead.
         exp = require_mapping(checks, b, "expected_failure", exp)
+        # bench.json's spec_rows is read through the accessor check 2/4 uses (issue #214): an
+        # absent key reads empty and fails this comparison by name rather than raising on the
+        # subscript. The raw list, not check 2/4's set: this compares the order too.
+        spec_rows = meta.get(b, {}).get("spec_rows", [])
         check("%s declared failing rows equal bench.json's spec_rows" % b,
-              exp.get("rows") == meta[b]["spec_rows"],
-              "%s vs %s" % (exp.get("rows"), meta[b]["spec_rows"]))
+              exp.get("rows") == spec_rows,
+              "%s vs %s" % (exp.get("rows"), spec_rows))
         check("%s failing point count equals the declared %s" % (b, exp.get("failing_points")),
               failed == exp.get("failing_points"),
               "%s failing, declared %s" % (failed, exp.get("failing_points")))
