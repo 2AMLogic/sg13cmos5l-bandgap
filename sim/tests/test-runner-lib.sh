@@ -204,4 +204,25 @@ import json, sys
 print(json.dumps(json.load(open(sys.argv[1]))["models_staged"], sort_keys=True))' "${tmp}/grid/out/${shape}-record.json" 2>&1)" \
     '{"count": 0, "files": [], "hashes_match": null, "runner_reported_count": null}'
 done
+
+mkdir -p "${tmp}/yield/sim/closed-loop-vref-mc/envelopes" "${tmp}/yield/sim/closed-loop-vref-mc/yield"
+cp "${root}/sim/mc-yield.sh" "${root}/sim/runner-lib.sh" "${tmp}/yield/sim/"
+printf '{"yield": {"limits": "yield-limits.json", "measurement": "vref_v"}}\n' > "${tmp}/yield/sim/closed-loop-vref-mc/bench.json"
+: > "${tmp}/yield/sim/closed-loop-vref-mc/yield-limits.json"
+: > "${tmp}/yield/sim/closed-loop-vref-mc/envelopes/a.json"
+: > "${tmp}/yield/sim/closed-loop-vref-mc/envelopes/b.json"
+mc_yield() { (cd "${tmp}/yield" && PATH="${tmp}/bin:${PATH}" CM5_KLT_YIELD=klt bash sim/mc-yield.sh "$@" 2>&1); }
+yield_dir="${tmp}/yield/sim/closed-loop-vref-mc/yield"
+check "mc-yield.sh sources runner-lib.sh and its append-only guards are cm5_assert_append_only calls, none inline" \
+  "$(grep -c '\[\[ ! -e ' "${root}/sim/mc-yield.sh"):$(grep -c 'cm5_assert_append_only "[^"]*TAG}' "${root}/sim/mc-yield.sh"):$(grep -c 'source "[^"]*runner-lib\.sh"' "${root}/sim/mc-yield.sh")" \
+  "0:2:1"
+: > "${yield_dir}/a.samples.json"
+out="$(mc_yield sim/closed-loop-vref-mc/envelopes/a.json sim/closed-loop-vref-mc/envelopes/b.json)"; rc=$?
+check "mc-yield.sh: an existing sample set is refused (exit 4, same message)" "${rc}:${out##*$'\n'}" \
+  "4:mc-yield.sh: ${yield_dir}/a.samples.json exists; artifacts are append-only."
+rm -f "${yield_dir}"/*
+: > "${yield_dir}/a.yield-record.json"
+out="$(mc_yield sim/closed-loop-vref-mc/envelopes/a.json sim/closed-loop-vref-mc/envelopes/b.json)"; rc=$?
+check "mc-yield.sh: an existing yield record is refused (exit 4, same message)" "${rc}:${out##*$'\n'}" \
+  "4:mc-yield.sh: ${yield_dir}/a.yield-record.json exists; artifacts are append-only."
 exit "${fails}"
