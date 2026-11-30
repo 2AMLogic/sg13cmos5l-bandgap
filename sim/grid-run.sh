@@ -160,8 +160,8 @@ elif summary["envelope_status"] != "pass":
 # schema_version 1 is the common grid-record shape decision record 0008 deferred to the
 # first #30 bench and 0011 defines. A record with no schema_version is one of the two
 # legacy single-corner shapes (sim/smoke, closed-loop-vref-pvt/run.sh).
-staged = (envelope or {}).get("environment", {}).get("staged_model_inputs") or []
-remote = (envelope or {}).get("environment", {}).get("remote") or {}
+staged = ((envelope or {}).get("environment") or {}).get("staged_model_inputs") or []
+remote = ((envelope or {}).get("environment") or {}).get("remote") or {}
 runner_inputs = remote.get("runner_model_inputs")
 record = {
     "schema_version": 1,
