@@ -97,6 +97,12 @@
 # `netlist`, `analysis` and `batch`, and yield-limits.json's `_comment`, `confidence` and
 # `target_ci_halfwidth`, which are klt yield's.
 #
+# The same for a file that is not JSON (issue #220): a bench.json that is truncated or empty is
+# read behind the grid suite's guard at section 1's first read, so it fails once by name
+# ("bench.json readable: Expecting value: line 1 column 11 (char 10)") and the whole bench.json
+# reads empty; every check after it then fails on its own key rather than the suite ending on
+# json.load's traceback ahead of the first of them.
+#
 # The same for the document itself (issue #215): a bench.json whose top level is not an object
 # is read through require_mapping at its first read, so it fails once by name ("bench.json
 # declares its top level as a mapping: []") and reads empty, and every check after reports its
@@ -141,10 +147,19 @@ def measurement_names(name, req):
 
 
 # ---- 1. the bench directory is well formed ----------------------------------------------
-# The document's top level is a mapping or the whole bench.json reads empty (issue #215): one
+# Read behind the grid suite's guard (issue #220): a bench.json that is truncated or empty raises
+# out of `load` itself, before there is a top level or a key to check. It fails once by name and
+# the whole bench.json reads empty, so every check below fails on its own key instead of the
+# suite ending on json.load's traceback ahead of the first of them.
+try:
+    meta = load("%s/bench.json" % BD)
+except Exception as exc:                                        # noqa: BLE001
+    check("bench.json readable", False, str(exc))
+    meta = {}
+# Then the document's top level is a mapping or the whole bench.json reads empty (issue #215): one
 # FAIL names it, and the checks below fail on their own keys instead of the suite raising on the
 # `.get` after the key-presence `in`, which a list or a string passes and null raises on.
-meta = require_mapping(checks, "bench.json", "its top level", load("%s/bench.json" % BD))
+meta = require_mapping(checks, "bench.json", "its top level", meta)
 missing = [k for k in ("bench", "kind", "testbench", "spec_rows", "criteria", "osdi",
                        "deck_substitutions", "deck_template", "campaigns",
                        "stat_scale_params", "yield") if k not in meta]

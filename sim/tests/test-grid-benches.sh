@@ -180,6 +180,15 @@
 # closed-loop-psrr-op key but its three fixture keys (`bench`, `request`, `spec_rows`, `kind`,
 # `criteria` and `osdi` included), that bench not being in BENCHES.
 #
+# Malformed-bench control for a file that is not JSON (issue #220), same harness: a bench.json
+# that is truncated or empty raises out of `load` itself, ahead of every shape guard, so there
+# was no FAIL line at all -- not even the key-presence one -- and the suite ended on json.load's
+# traceback. The five graded benches were already read behind section 1's try/except; the
+# fixture loop's read of a bench section 1 left out of `meta` (the fixture-only
+# closed-loop-psrr-op) was not. It is guarded the same way ("<bench> bench.json readable: ..."),
+# failing once by name and skipping the bench, which is how the fixture groups and the per-bench
+# placeholder check below already treat an absent one.
+#
 # Malformed-bench control for the document itself (issue #215), same harness: a bench.json whose
 # top level is not an object fails once by name ("<bench> bench.json is an object: []") and the
 # bench is skipped as an unreadable one is, so the benches after it and every later section still
@@ -266,7 +275,14 @@ FIXTURE_BENCHES = BENCHES + ["closed-loop-psrr-op"]
 for b in FIXTURE_BENCHES:
     if b in BENCHES:
         continue
-    m = load("sim/%s/bench.json" % b)                           # noqa: BLE001
+    # Guarded like section 1's read (issue #220): a file that is not JSON raises out of `load`
+    # itself, ahead of any key to check; it fails once by name and the bench stays out of `meta`,
+    # which is how the fixture groups and the placeholder check below treat an absent bench.
+    try:
+        m = load("sim/%s/bench.json" % b)
+    except Exception as exc:                                    # noqa: BLE001
+        check("%s bench.json readable" % b, False, str(exc))
+        continue
     if not isinstance(m, dict):
         check("%s bench.json is an object" % b, False, repr(m))
         continue
