@@ -291,10 +291,10 @@ CASES = [
      "declared failing rows equal bench.json's spec_rows"),
     # issue #220: a bench.json that is not JSON, at the two first reads that had no readability
     # guard -- the grid suite's fixture loop and the MC suite's section 1. A truncated file and an
-    # empty one raise the same JSONDecodeError, so each shape is a row. The last row is a graded
-    # bench through the grid suite's fixture loop, which on this tree re-reads one that section 1
-    # left out of `meta` (issue #215 takes that re-read away): section 1 names it, and the re-read
-    # must not raise.
+    # empty one raise the same JSONDecodeError, so each shape is a row. The last row is a control:
+    # a graded bench.json is read only in section 1, whose guard, older than #220, fails it once
+    # by name, and the fixture loop no longer re-reads one (issue #215), so nothing raises and the
+    # row passes with or without #220's guards.
     (GRID, PSRR_OP_BENCH, "bench.json is not JSON", RAW, '{"bench": ',
      "closed-loop-psrr-op bench.json readable"),
     (MC, MC_BENCH, "bench.json is not JSON", RAW, '{"bench": ', "bench.json readable"),
