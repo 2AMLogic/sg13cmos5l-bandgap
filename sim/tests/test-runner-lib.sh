@@ -205,6 +205,63 @@ print(json.dumps(json.load(open(sys.argv[1]))["models_staged"], sort_keys=True))
     '{"count": 0, "files": [], "hashes_match": null, "runner_reported_count": null}'
 done
 
+mkdir -p "${tmp}/pex/out"
+: > "${tmp}/pex/input"; printf 'stub klt stderr\n' > "${tmp}/pex/klt.err"
+printf '%s\n' '{"difference": {"status": "match", "kind": "model_set", "schematic_only": {}, "extracted_only": {}}, "schematic": {"device_cards": 1, "device_units": 1}, "extracted": {"device_cards": 1, "device_units": 1}}' > "${tmp}/pex/inventory.json"
+builder_start="$(awk '/<<.PY.$/ {s=NR} /from cm5_record import sha256, write_record/ {print s; exit}' "${root}/sim/pex-run.sh")"
+builder="$(awk -v s="${builder_start}" 'NR>s && /^PY$/ {exit} NR>s' "${root}/sim/pex-run.sh")"
+check "pex-run.sh record builder is located in the runner by its cm5_record import" \
+  "${builder_start:+found}:${builder:+body}" "found:body"
+pex_builder() {
+  python3 -I - "${tmp}/pex/env.json" "${tmp}/pex/out/$1-envelope.json" "${tmp}/pex/out/$1-record.json" \
+    "$1-envelope.json" "${root}/sim/pex-bandgap-top/pex.json" "${tmp}/pex/inventory.json" 0 "$2" \
+    "${tmp}/pex/input" layout/x.gds "${tmp}/pex/input" design/x.spice x.spice rev sha stamp \
+    "${root}/sim/pdk.json" repo commit 0.8.0 pex-bandgap-top "${tmp}/pex/klt.err" "${root}/sim/tools" \
+    <<< "${builder}" 2> "${tmp}/pex/stderr"
+}
+pex_tool() { python3 -I -c '
+import json, sys
+print(json.dumps(json.load(open(sys.argv[1]))["tool"], sort_keys=True))' "${tmp}/pex/out/$1-record.json" 2>&1; }
+for shape in deck-null deck-absent deck-empty provenance-null provenance-absent provenance-empty populated; do
+  case "${shape}" in
+    deck-null) printf '{"status": "not_checked", "provenance": {"klt_version": "0.8.0", "deck": null}}\n' > "${tmp}/pex/env.json" ;;
+    deck-absent) printf '{"status": "not_checked", "provenance": {"klt_version": "0.8.0"}}\n' > "${tmp}/pex/env.json" ;;
+    deck-empty) printf '{"status": "not_checked", "provenance": {"klt_version": "0.8.0", "deck": {}}}\n' > "${tmp}/pex/env.json" ;;
+    provenance-null) printf '{"status": "not_checked", "provenance": null}\n' > "${tmp}/pex/env.json" ;;
+    provenance-absent) printf '{"status": "not_checked"}\n' > "${tmp}/pex/env.json" ;;
+    provenance-empty) printf '{"status": "not_checked", "provenance": {}}\n' > "${tmp}/pex/env.json" ;;
+    populated) printf '{"status": "not_checked", "provenance": {"klt_version": "0.8.0", "deck": {"content_hash": "sha256:abc"}}}\n' > "${tmp}/pex/env.json" ;;
+  esac
+  case "${shape}" in
+    deck-*) want_tool='{"deck": "sg13cmos5l", "deck_content_hash": null, "klt_pin": "0.8.0", "klt_version": "0.8.0"}' ;;
+    provenance-*) want_tool='{"deck": "sg13cmos5l", "deck_content_hash": null, "klt_pin": "0.8.0", "klt_version": null}' ;;
+    populated) want_tool='{"deck": "sg13cmos5l", "deck_content_hash": "sha256:abc", "klt_pin": "0.8.0", "klt_version": "0.8.0"}' ;;
+  esac
+  out="$(pex_builder "${shape}" 4)"; rc=$?
+  check "pex-run.sh record builder: the ${shape} envelope writes record and envelope, nothing on stderr (exit 0)" \
+    "${rc}:${out}:$(cat "${tmp}/pex/stderr")" "0:pex-bandgap-top: wrote ${tmp}/pex/out/${shape}-record.json
+pex-bandgap-top: wrote ${tmp}/pex/out/${shape}-envelope.json
+  device inventory: match; schematic 1 cards/1 units vs extracted 1/1
+  extraction ran and the device inventory matches (layout-derived, extract-only):"
+  check "  ... and records tool as" "$(pex_tool "${shape}")" "${want_tool}"
+done
+
+printf 'not json\n' > "${tmp}/pex/env.json"
+out="$(pex_builder unparseable 4)"; rc=$?
+check "pex-run.sh record builder: an unparseable envelope writes the record, no envelope (exit 5)" \
+  "${rc}:${out}:$(cat "${tmp}/pex/stderr"):$([[ -e "${tmp}/pex/out/unparseable-envelope.json" ]] && echo yes || echo no)" \
+  "5:pex-bandgap-top: wrote ${tmp}/pex/out/unparseable-record.json
+  device inventory: match; schematic 1 cards/1 units vs extracted 1/1:pex-bandgap-top: NOT GRADEABLE: klt pex wrote no parseable JSON envelope:no"
+check "  ... and records tool as" "$(pex_tool unparseable)" \
+  '{"deck": "sg13cmos5l", "deck_content_hash": null, "klt_pin": "0.8.0", "klt_version": null}'
+
+printf '{"status": "not_checked", "provenance": {"klt_version": "0.8.0", "deck": null}}\n' > "${tmp}/pex/env.json"
+out="$(pex_builder klt-failed 1)"; rc=$?
+check "pex-run.sh record builder: a failed klt pex whose envelope carries deck: null writes record AND envelope (exit 5, not an orphaned envelope)" \
+  "${rc}:${out}:$(cat "${tmp}/pex/stderr")" "5:pex-bandgap-top: wrote ${tmp}/pex/out/klt-failed-record.json
+pex-bandgap-top: wrote ${tmp}/pex/out/klt-failed-envelope.json
+  device inventory: match; schematic 1 cards/1 units vs extracted 1/1:pex-bandgap-top: NOT GRADEABLE: klt pex exited 1 (expected 4 for --extract-only): stub klt stderr"
+
 mkdir -p "${tmp}/yield/sim/closed-loop-vref-mc/envelopes" "${tmp}/yield/sim/closed-loop-vref-mc/yield"
 cp "${root}/sim/mc-yield.sh" "${root}/sim/runner-lib.sh" "${tmp}/yield/sim/"
 printf '{"yield": {"limits": "yield-limits.json", "measurement": "vref_v"}}\n' > "${tmp}/yield/sim/closed-loop-vref-mc/bench.json"
