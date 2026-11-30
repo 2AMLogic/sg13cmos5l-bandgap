@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Offline negative controls for a malformed committed `klt sim` request, bench.json or
-# yield-limits file (issues #194, #197, #202, #205, #211, #220). Needs only bash and python3: no
-# PDK, no ngspice, no klt, no network.
+# yield-limits file (issues #194, #197, #202, #205, #211, #214, #220). Needs only bash and python3:
+# no PDK, no ngspice, no klt, no network.
 # Run: bash sim/tests/test-malformed-request.sh
 #
 # What it guards, and why it can break silently:
@@ -37,6 +37,11 @@
 # nowhere, so a wrong-typed one passed silently (exit 0, no FAIL line) -- the one shape this
 # harness could not pin, a row asserting a FAIL. Each is now type-checked where a suite first
 # reads the file, failure-only, so a passing run's output is unchanged.
+# Issue #214 is the shape #205's value-injection survey could not reach, an ABSENT key: the grid
+# suite's cited-envelope block re-subscripted a bench.json's `spec_rows` after check 2/4 had read
+# it through `.get(..., [])`, so deleting it ended in a KeyError on the one bench that declares an
+# `expected_failure`. It now reads empty through the same accessor and fails by name.
+#
 # Issue #220 is a file that is not JSON at all -- truncated mid-key, or empty -- at the two first
 # reads that had no readability guard: the grid suite's fixture loop (closed-loop-psrr-op is the
 # one bench.json it reads) and the MC suite's section 1. json.load raised before any shape guard
@@ -265,6 +270,12 @@ CASES = [
      5, "stat_scale_params as a mapping"),
     (MC, MC_BENCH, "a stat_scale_params entry's file is a number",
      ("stat_scale_params", "num_sigmas", "file"), 5, "stat_scale_params as a mapping"),
+    # issue #214: an ABSENT grid bench.json `spec_rows`, on the one bench whose cited envelope
+    # reaches the comparison that re-subscripted it (closed-loop-psrr, which declares an
+    # `expected_failure`). It reads empty and fails by name, beside the required-keys and
+    # row-set FAILs that already name the key.
+    (GRID, PSRR_BENCH, "spec_rows is absent", ("spec_rows",), DEL,
+     "declared failing rows equal bench.json's spec_rows"),
     # issue #220: a bench.json that is not JSON, at the two first reads that had no readability
     # guard -- the grid suite's fixture loop and the MC suite's section 1. A truncated file and an
     # empty one raise the same JSONDecodeError, so each shape is a row. The last row is a graded
