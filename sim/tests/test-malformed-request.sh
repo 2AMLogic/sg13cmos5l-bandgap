@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Offline negative controls for a malformed committed `klt sim` request, bench.json or
-# yield-limits file (issues #194, #197, #202, #205, #211). Needs only bash and python3: no PDK, no
-# ngspice, no klt, no network.
+# yield-limits file (issues #194, #197, #202, #205, #211, #214). Needs only bash and python3: no PDK,
+# no ngspice, no klt, no network.
 # Run: bash sim/tests/test-malformed-request.sh
 #
 # What it guards, and why it can break silently:
@@ -37,6 +37,10 @@
 # nowhere, so a wrong-typed one passed silently (exit 0, no FAIL line) -- the one shape this
 # harness could not pin, a row asserting a FAIL. Each is now type-checked where a suite first
 # reads the file, failure-only, so a passing run's output is unchanged.
+# Issue #214 is the shape #205's value-injection survey could not reach, an ABSENT key: the grid
+# suite's cited-envelope block re-subscripted a bench.json's `spec_rows` after check 2/4 had read
+# it through `.get(..., [])`, so deleting it ended in a KeyError on the one bench that declares an
+# `expected_failure`. It now reads empty through the same accessor and fails by name.
 #
 # Method: copy sim/, manifests/ and spec/ to a temp tree (each suite locates its root from
 # its own path), inject ONE malformed value -- into a request, a bench.json or the yield-limits
@@ -252,6 +256,12 @@ CASES = [
      5, "stat_scale_params as a mapping"),
     (MC, MC_BENCH, "a stat_scale_params entry's file is a number",
      ("stat_scale_params", "num_sigmas", "file"), 5, "stat_scale_params as a mapping"),
+    # issue #214: an ABSENT grid bench.json `spec_rows`, on the one bench whose cited envelope
+    # reaches the comparison that re-subscripted it (closed-loop-psrr, which declares an
+    # `expected_failure`). It reads empty and fails by name, beside the required-keys and
+    # row-set FAILs that already name the key.
+    (GRID, PSRR_BENCH, "spec_rows is absent", ("spec_rows",), DEL,
+     "declared failing rows equal bench.json's spec_rows"),
 ]
 
 
