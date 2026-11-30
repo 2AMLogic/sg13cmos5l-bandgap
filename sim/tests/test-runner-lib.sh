@@ -175,4 +175,54 @@ PY
 check "staged_models_match: order-insensitive True, drifted hash False, unbound None/None" "${py}" "True
 False
 None None"
+
+mkdir -p "${tmp}/grid/out"
+stub klt "klt-stub"
+: > "${tmp}/grid/input"; : > "${tmp}/grid/klt.err"
+printf '{"kind": "k", "testbench": "t", "spec_rows": [], "criteria": "c", "osdi": []}\n' > "${tmp}/grid/bench.json"
+builder_start="$(awk '/<<.PY.$/ {s=NR} /from cm5_record import grid_summary/ {print s; exit}' "${root}/sim/grid-run.sh")"
+builder="$(awk -v s="${builder_start}" 'NR>s && /^PY$/ {exit} NR>s' "${root}/sim/grid-run.sh")"
+check "grid-run.sh record builder is located in the runner by its cm5_record import" \
+  "${builder_start:+found}:${builder:+body}" "found:body"
+for shape in null absent empty; do
+  case "${shape}" in
+    null) printf '{"status": "pass", "corner_count": 1, "passed": 1, "environment": null}\n' > "${tmp}/grid/env.json" ;;
+    absent) printf '{"status": "pass", "corner_count": 1, "passed": 1}\n' > "${tmp}/grid/env.json" ;;
+    empty) printf '{"status": "pass", "corner_count": 1, "passed": 1, "environment": {}}\n' > "${tmp}/grid/env.json" ;;
+  esac
+  out="$(PATH="${tmp}/bin:${PATH}" python3 -I - "${tmp}/grid/env.json" "${tmp}/grid/out/${shape}-envelope.json" \
+    "${tmp}/grid/out/${shape}-record.json" "${shape}-envelope.json" "${tmp}/grid/bench.json" \
+    "${tmp}/grid/input" "${tmp}/grid/input" "${tmp}/grid/input" "${tmp}/grid/input" design/x.spice \
+    ngspice-46 rev sha stamp "${root}/sim/pdk.json" repo commit 0 batch "${tmp}/grid/klt.err" \
+    closed-loop-x "${root}/sim/tools" d s <<< "${builder}" 2>&1)"; rc=$?
+  check "grid-run.sh record builder: an envelope whose environment is ${shape} writes the record (exit 0)" \
+    "${rc}:${out}" "0:closed-loop-x: wrote ${tmp}/grid/out/${shape}-record.json
+closed-loop-x: wrote ${tmp}/grid/out/${shape}-envelope.json
+  1/1 points passed (simulated, batch backend)"
+  check "  ... and leaves models_staged unbound" "$(python3 -I -c '
+import json, sys
+print(json.dumps(json.load(open(sys.argv[1]))["models_staged"], sort_keys=True))' "${tmp}/grid/out/${shape}-record.json" 2>&1)" \
+    '{"count": 0, "files": [], "hashes_match": null, "runner_reported_count": null}'
+done
+
+mkdir -p "${tmp}/yield/sim/closed-loop-vref-mc/envelopes" "${tmp}/yield/sim/closed-loop-vref-mc/yield"
+cp "${root}/sim/mc-yield.sh" "${root}/sim/runner-lib.sh" "${tmp}/yield/sim/"
+printf '{"yield": {"limits": "yield-limits.json", "measurement": "vref_v"}}\n' > "${tmp}/yield/sim/closed-loop-vref-mc/bench.json"
+: > "${tmp}/yield/sim/closed-loop-vref-mc/yield-limits.json"
+: > "${tmp}/yield/sim/closed-loop-vref-mc/envelopes/a.json"
+: > "${tmp}/yield/sim/closed-loop-vref-mc/envelopes/b.json"
+mc_yield() { (cd "${tmp}/yield" && PATH="${tmp}/bin:${PATH}" CM5_KLT_YIELD=klt bash sim/mc-yield.sh "$@" 2>&1); }
+yield_dir="${tmp}/yield/sim/closed-loop-vref-mc/yield"
+check "mc-yield.sh sources runner-lib.sh and its append-only guards are cm5_assert_append_only calls, none inline" \
+  "$(grep -c '\[\[ ! -e ' "${root}/sim/mc-yield.sh"):$(grep -c 'cm5_assert_append_only "[^"]*TAG}' "${root}/sim/mc-yield.sh"):$(grep -c 'source "[^"]*runner-lib\.sh"' "${root}/sim/mc-yield.sh")" \
+  "0:2:1"
+: > "${yield_dir}/a.samples.json"
+out="$(mc_yield sim/closed-loop-vref-mc/envelopes/a.json sim/closed-loop-vref-mc/envelopes/b.json)"; rc=$?
+check "mc-yield.sh: an existing sample set is refused (exit 4, same message)" "${rc}:${out##*$'\n'}" \
+  "4:mc-yield.sh: ${yield_dir}/a.samples.json exists; artifacts are append-only."
+rm -f "${yield_dir}"/*
+: > "${yield_dir}/a.yield-record.json"
+out="$(mc_yield sim/closed-loop-vref-mc/envelopes/a.json sim/closed-loop-vref-mc/envelopes/b.json)"; rc=$?
+check "mc-yield.sh: an existing yield record is refused (exit 4, same message)" "${rc}:${out##*$'\n'}" \
+  "4:mc-yield.sh: ${yield_dir}/a.yield-record.json exists; artifacts are append-only."
 exit "${fails}"

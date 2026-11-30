@@ -138,6 +138,26 @@ def check_request_portability(checks, label, req):
                  req.get("netlist_source") == "schematic", str(req.get("netlist_source")))
 
 
+def check_runner_read_keys(checks, label, meta):
+    """Fail by name on a wrong-typed `kind`, `criteria` or `osdi` in a bench.json (issue #211).
+
+    These are the bench.json keys a runner reads but no offline check consumes: grid-run.sh
+    and mc-run.sh emit `kind` and `criteria` verbatim into the record and hand `osdi` to
+    cm5_bench_osdi_gate, which rejects a non-list (exit 2) but raises on a non-string entry.
+    So "criteria: 5" passed every offline suite and first failed one submitted run later.
+    Each is type-checked where a suite first reads the file, and only a wrong-typed one prints:
+    a well-typed value earns no PASS line, so a passing run's output is byte for byte what it
+    was. An empty `osdi` is valid. Returns nothing, since no suite reads these values back.
+    """
+    for key in ("kind", "criteria"):
+        v = meta.get(key)
+        if not isinstance(v, str):
+            checks.check("%s declares %s as a string" % (label, key), False, repr(v))
+    osdi = meta.get("osdi")
+    if not (isinstance(osdi, list) and all(isinstance(o, str) for o in osdi)):
+        checks.check("%s declares osdi as a list of strings" % label, False, repr(osdi))
+
+
 def read_runner_dut_contract(checks):
     """Read the staged DUT's cell name and pin order from sim/runner-lib.sh.
 

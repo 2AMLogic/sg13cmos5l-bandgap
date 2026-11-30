@@ -167,6 +167,19 @@
 # accessor ("<bench> declared failing rows equal bench.json's spec_rows") instead of raising on
 # the subscript, which before #214 cut the suite off after check 7's coverage assertion.
 #
+# Runner-read keys, and the ones deliberately not validated (issue #211). `kind`, `criteria` and
+# `osdi` are the three bench.json keys check 1 asserts PRESENT but whose value nothing here
+# consumed, so "criteria: 5" passed silently and first failed in grid-run.sh, one submitted run
+# later. Each is now type-checked where section 1 first reads the file, failure-only
+# (bench_checks' check_runner_read_keys, shared with the MC suite): a well-typed value prints
+# nothing, so a passing run's output is unchanged, and a wrong-typed one fails once by name
+# ("<bench> declares criteria as a string: 5"). Deliberately NOT validated offline, a type test
+# here only duplicating klt's own request validation or the bench being fixture-only: a
+# bench.json's `_comment`; every request's `_comment`, `engine`, `netlist`, `analysis` and
+# `batch`, which no suite consumes and `klt sim` or the runner reads; and every
+# closed-loop-psrr-op key but its three fixture keys (`bench`, `request`, `spec_rows`, `kind`,
+# `criteria` and `osdi` included), that bench not being in BENCHES.
+#
 # Checks 3, 5 and 6, the per-bench deck_template/testbench path agreement and the cited
 # envelopes' point coverage are shared with sim/tests/test-mc-bench.sh through
 # sim/tests/bench_checks.py (issue #192), which also owns this suite's `check`/`load`
@@ -181,8 +194,9 @@ root, libdir = sys.argv[1], sys.argv[2]
 sys.path.insert(0, libdir)
 from bench_checks import (CheckRunner, check_deck_path_agreement, check_deck_template,
                           check_envelope_coverage, check_manifest_spec_rows,
-                          check_request_portability, read_runner_dut_contract,
-                          require_list, require_mapping, require_objects)
+                          check_request_portability, check_runner_read_keys,
+                          read_runner_dut_contract, require_list, require_mapping,
+                          require_objects)
 
 checks = CheckRunner(root)
 check, load = checks.check, checks.load
@@ -209,6 +223,10 @@ for b in BENCHES:
     missing = [k for k in ("bench", "kind", "testbench", "spec_rows", "criteria", "osdi",
                            "deck_substitutions", "deck_template", "request") if k not in m]
     check("%s bench.json has every key grid-run.sh reads" % b, not missing, str(missing))
+    # Present is not well-typed: kind, criteria and osdi are read by grid-run.sh and by nothing
+    # here, so a wrong-typed one is failed by name at this first read and prints nothing when
+    # well-typed (issue #211).
+    check_runner_read_keys(checks, b, m)
     check("%s bench.json 'bench' matches its directory" % b, m.get("bench") == b, m.get("bench"))
     for key in ("deck_template", "request"):
         rel = "sim/%s/%s" % (b, m.get(key, ""))

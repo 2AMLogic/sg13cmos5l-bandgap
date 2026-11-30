@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Offline negative controls for a malformed committed `klt sim` request, bench.json or
-# yield-limits file (issues #194, #197, #202, #205, #214). Needs only bash and python3: no PDK,
+# yield-limits file (issues #194, #197, #202, #205, #211, #214). Needs only bash and python3: no PDK,
 # no ngspice, no klt, no network.
 # Run: bash sim/tests/test-malformed-request.sh
 #
@@ -32,6 +32,11 @@
 # `expected_failure` (`.get` on a non-mapping) are read through the same require_* guards, and
 # a check whose detail is a raw non-string value (a bench.json's `bench`) is reported as its repr
 # by CheckRunner.check instead of raising on the concatenation inside the FAIL path.
+# Issue #211 is the bench.json keys a runner reads and both suites only asserted PRESENT:
+# `kind`, `criteria` and `osdi`, and the MC `stat_scale_params`. Their value was consumed
+# nowhere, so a wrong-typed one passed silently (exit 0, no FAIL line) -- the one shape this
+# harness could not pin, a row asserting a FAIL. Each is now type-checked where a suite first
+# reads the file, failure-only, so a passing run's output is unchanged.
 # Issue #214 is the shape #205's value-injection survey could not reach, an ABSENT key: the grid
 # suite's cited-envelope block re-subscripted a bench.json's `spec_rows` after check 2/4 had read
 # it through `.get(..., [])`, so deleting it ended in a KeyError on the one bench that declares an
@@ -216,11 +221,41 @@ CASES = [
      "deck_substitutions as a mapping"),
     (GRID, GRID_BENCH, "spec_rows is null", ("spec_rows",), None, "spec_rows as a list"),
     # More inputs issue #205 records as already tolerated, FAIL by name with no traceback, pinned
-    # like #202's. (`kind`, `criteria`, `osdi` and the MC `stat_scale_params` are not pinned: no
-    # suite reads their value, so a wrong-typed one passes silently rather than failing.)
+    # like #202's.
     (GRID, GRID_BENCH, "request is a number", ("request",), 5, "request readable"),
     (GRID, GRID_BENCH, "testbench is a number", ("testbench",), 5, "testbench as a string"),
     (MC, MC_BENCH, "yield.limits is a number", ("yield", "limits"), 5, "yield names a limits file"),
+    # issue #211: the runner-read keys both suites asserted present and never read. `5` and `[]`
+    # are wrong for a string, `5` and "ab" for a list, a non-string entry for a list of strings;
+    # an empty `osdi` is valid and so is not a row. stat_scale_params is one shape -- a mapping
+    # whose non-`_` entries are mappings with a string `file` -- so each wrong shape fails the one
+    # line; its committed `_comment` string entry is skipped by the check, as mc-run.sh skips it.
+    (GRID, GRID_BENCH, "kind is a number", ("kind",), 5, "kind as a string"),
+    (GRID, GRID_BENCH, "kind is a list", ("kind",), [], "kind as a string"),
+    (GRID, GRID_BENCH, "criteria is a number", ("criteria",), 5, "criteria as a string"),
+    (GRID, GRID_BENCH, "criteria is a list", ("criteria",), [], "criteria as a string"),
+    (GRID, GRID_BENCH, "osdi is a number", ("osdi",), 5, "osdi as a list of strings"),
+    (GRID, GRID_BENCH, "osdi is a string", ("osdi",), "ab", "osdi as a list of strings"),
+    (GRID, GRID_BENCH, "osdi holds a non-string", ("osdi",), ["psp103", 5],
+     "osdi as a list of strings"),
+    (MC, MC_BENCH, "kind is a number", ("kind",), 5, "kind as a string"),
+    (MC, MC_BENCH, "kind is a list", ("kind",), [], "kind as a string"),
+    (MC, MC_BENCH, "criteria is a number", ("criteria",), 5, "criteria as a string"),
+    (MC, MC_BENCH, "criteria is a list", ("criteria",), [], "criteria as a string"),
+    (MC, MC_BENCH, "osdi is a number", ("osdi",), 5, "osdi as a list of strings"),
+    (MC, MC_BENCH, "osdi is a string", ("osdi",), "ab", "osdi as a list of strings"),
+    (MC, MC_BENCH, "osdi holds a non-string", ("osdi",), ["psp103", 5],
+     "osdi as a list of strings"),
+    (MC, MC_BENCH, "stat_scale_params is a number", ("stat_scale_params",), 5,
+     "stat_scale_params as a mapping"),
+    (MC, MC_BENCH, "stat_scale_params is a list", ("stat_scale_params",), [],
+     "stat_scale_params as a mapping"),
+    (MC, MC_BENCH, "stat_scale_params is a string", ("stat_scale_params",), "ab",
+     "stat_scale_params as a mapping"),
+    (MC, MC_BENCH, "a stat_scale_params entry is a number", ("stat_scale_params", "num_sigmas"),
+     5, "stat_scale_params as a mapping"),
+    (MC, MC_BENCH, "a stat_scale_params entry's file is a number",
+     ("stat_scale_params", "num_sigmas", "file"), 5, "stat_scale_params as a mapping"),
     # issue #214: an ABSENT grid bench.json `spec_rows`, on the one bench whose cited envelope
     # reaches the comparison that re-subscripted it (closed-loop-psrr, which declares an
     # `expected_failure`). It reads empty and fails by name, beside the required-keys and
