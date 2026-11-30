@@ -52,6 +52,8 @@ REPO_DIR="$(cd "${SIM_DIR}/.." && pwd)"
 BENCH="closed-loop-vref-mc"
 BENCH_DIR="${SIM_DIR}/${BENCH}"
 TAG="mc-yield.sh"
+# shellcheck source=runner-lib.sh
+source "${SIM_DIR}/runner-lib.sh"
 
 if [[ $# -ne 2 || "$1" == -* ]]; then
   echo "usage: sim/mc-yield.sh <nominal-envelope> <negative-control-envelope>" >&2
@@ -85,9 +87,7 @@ mkdir -p "${OUT_DIR}"
 SAMPLES="${OUT_DIR}/${BASE}.samples.json"
 REPORT="${OUT_DIR}/${BASE}.yield.json"
 TEXT="${OUT_DIR}/${BASE}.yield.txt"
-for p in "${SAMPLES}" "${REPORT}" "${TEXT}"; do
-  [[ ! -e "${p}" ]] || { echo "${TAG}: ${p} exists; artifacts are append-only." >&2; exit 4; }
-done
+cm5_assert_append_only "${TAG}" "${SAMPLES}" "${REPORT}" "${TEXT}"
 
 cd "${REPO_DIR}"
 echo "${TAG}: ${KLT_YIELD} --version" >&2
@@ -123,7 +123,7 @@ ${KLT_YIELD} yield "${SAMPLES#"${REPO_DIR}/"}" --limits "${LIMITS_REL}" \
 rm -f "${OUT_DIR}/.yield.err"
 
 RECORD="${OUT_DIR}/${BASE}.yield-record.json"
-[[ ! -e "${RECORD}" ]] || { echo "${TAG}: ${RECORD} exists; artifacts are append-only." >&2; exit 4; }
+cm5_assert_append_only "${TAG}" "${RECORD}"
 python3 -I - "${REPORT}" "${MEASUREMENT}" "${YIELD_RC}" "${YIELD_VERSION}" \
     "${NOMINAL_REL}" "${CONTROL_REL}" "${LIMITS_REL}" "${RECORD}" \
     "${SAMPLES#"${REPO_DIR}/"}" "${REPO_DIR}" "${SIM_DIR}/tools" <<'PY'
