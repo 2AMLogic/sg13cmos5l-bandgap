@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Offline negative controls for a malformed committed `klt sim` request, bench.json or
-# yield-limits file (issues #194, #197, #202, #205). Needs only bash and python3: no PDK, no
-# ngspice, no klt, no network.
+# yield-limits file (issues #194, #197, #202, #205, #214). Needs only bash and python3: no PDK,
+# no ngspice, no klt, no network.
 # Run: bash sim/tests/test-malformed-request.sh
 #
 # What it guards, and why it can break silently:
@@ -32,6 +32,10 @@
 # `expected_failure` (`.get` on a non-mapping) are read through the same require_* guards, and
 # a check whose detail is a raw non-string value (a bench.json's `bench`) is reported as its repr
 # by CheckRunner.check instead of raising on the concatenation inside the FAIL path.
+# Issue #214 is the shape #205's value-injection survey could not reach, an ABSENT key: the grid
+# suite's cited-envelope block re-subscripted a bench.json's `spec_rows` after check 2/4 had read
+# it through `.get(..., [])`, so deleting it ended in a KeyError on the one bench that declares an
+# `expected_failure`. It now reads empty through the same accessor and fails by name.
 #
 # Method: copy sim/, manifests/ and spec/ to a temp tree (each suite locates its root from
 # its own path), inject ONE malformed value -- into a request, a bench.json or the yield-limits
@@ -217,6 +221,12 @@ CASES = [
     (GRID, GRID_BENCH, "request is a number", ("request",), 5, "request readable"),
     (GRID, GRID_BENCH, "testbench is a number", ("testbench",), 5, "testbench as a string"),
     (MC, MC_BENCH, "yield.limits is a number", ("yield", "limits"), 5, "yield names a limits file"),
+    # issue #214: an ABSENT grid bench.json `spec_rows`, on the one bench whose cited envelope
+    # reaches the comparison that re-subscripted it (closed-loop-psrr, which declares an
+    # `expected_failure`). It reads empty and fails by name, beside the required-keys and
+    # row-set FAILs that already name the key.
+    (GRID, PSRR_BENCH, "spec_rows is absent", ("spec_rows",), DEL,
+     "declared failing rows equal bench.json's spec_rows"),
 ]
 
 
