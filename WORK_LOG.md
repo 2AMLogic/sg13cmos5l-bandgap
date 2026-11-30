@@ -5,8 +5,19 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-11-30
+
+- **PR #217**: fix(sim/tests): fail by name on a wrong-typed kind, criteria, osdi or stat_scale_params
+- **PR #216**: fix(sim): null-tolerant environment reads, shared append-only guard
+- **Issue #211** (closed): sim/tests: a wrong-typed kind, criteria, osdi or stat_scale_params passes the bench suites silently (their value is never read)
+- **Issue #210** (closed): sim/mc-yield.sh keeps two inline append-only loops, and grid-run.sh reads `environment` without the `or {}` guard mc-run.sh uses
+
 ### 2026-11-29
 
+- **PR #212**: fix(sim/tests): fail by name on a wrong-typed grid bench.json value
+- **PR #209**: test(sim/tests): pin a non-string bench.json testbench as FAIL-by-name
+- **Issue #207** (closed): sim/tests: pin a wrong-typed `testbench` as a CASES row (fixed by #206, unpinned)
+- **Issue #205** (closed): sim/tests: a wrong-typed grid bench.json value still tracebacks (bench, deck_substitutions, spec_rows, expected_failure)
 - **PR #208**: refactor(sim): share deck, osdi and append-only runner plumbing
 - **PR #206**: fix(sim/tests): report a wrong-typed bench.json value as FAIL by name
 - **Issue #203** (closed): Deduplicate shared runner plumbing across sim/grid-run.sh, sim/mc-run.sh, and sim/pex-run.sh into sim/runner-lib.sh and cm5_record.py
