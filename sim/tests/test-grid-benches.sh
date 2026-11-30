@@ -176,6 +176,15 @@
 # closed-loop-psrr-op key but its three fixture keys (`bench`, `request`, `spec_rows`, `kind`,
 # `criteria` and `osdi` included), that bench not being in BENCHES.
 #
+# Malformed-bench control for a file that is not JSON (issue #220), same harness: a bench.json
+# that is truncated or empty raises out of `load` itself, ahead of every shape guard, so there
+# was no FAIL line at all -- not even the key-presence one -- and the suite ended on json.load's
+# traceback. The five graded benches were already read behind section 1's try/except; the
+# fixture loop's read of a bench section 1 left out of `meta` (the fixture-only
+# closed-loop-psrr-op) was not. It is guarded the same way ("<bench> bench.json readable: ..."),
+# failing once by name and skipping the bench, which is how the fixture groups and the per-bench
+# placeholder check below already treat an absent one.
+#
 # Checks 3, 5 and 6, the per-bench deck_template/testbench path agreement and the cited
 # envelopes' point coverage are shared with sim/tests/test-mc-bench.sh through
 # sim/tests/bench_checks.py (issue #192), which also owns this suite's `check`/`load`
@@ -243,7 +252,14 @@ FIXTURE_BENCHES = BENCHES + ["closed-loop-psrr-op"]
 for b in FIXTURE_BENCHES:
     if b in meta:
         continue
-    m = load("sim/%s/bench.json" % b)                           # noqa: BLE001
+    # Guarded like section 1's read (issue #220): a file that is not JSON raises out of `load`
+    # itself, ahead of any key to check; it fails once by name and the bench stays out of `meta`,
+    # which is how the fixture groups and the placeholder check below treat an absent bench.
+    try:
+        m = load("sim/%s/bench.json" % b)
+    except Exception as exc:                                    # noqa: BLE001
+        check("%s bench.json readable" % b, False, str(exc))
+        continue
     missing = [k for k in ("testbench", "deck_substitutions", "deck_template") if k not in m]
     check("%s bench.json has the keys the fixture checks read" % b, not missing, str(missing))
     for key in ("deck_template",):

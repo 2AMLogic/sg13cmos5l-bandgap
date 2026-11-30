@@ -97,6 +97,12 @@
 # `netlist`, `analysis` and `batch`, and yield-limits.json's `_comment`, `confidence` and
 # `target_ci_halfwidth`, which are klt yield's.
 #
+# The same for a file that is not JSON (issue #220): a bench.json that is truncated or empty is
+# read behind the grid suite's guard at section 1's first read, so it fails once by name
+# ("bench.json readable: Expecting value: line 1 column 11 (char 10)") and the whole bench.json
+# reads empty; every check after it then fails on its own key rather than the suite ending on
+# json.load's traceback ahead of the first of them.
+#
 # Check 5, the deck-template half of check 6, check 7's point coverage, check 9 and the
 # deck_template/testbench path agreement are shared with sim/tests/test-grid-benches.sh
 # through sim/tests/bench_checks.py (issue #192), which also owns this suite's
@@ -135,7 +141,15 @@ def measurement_names(name, req):
 
 
 # ---- 1. the bench directory is well formed ----------------------------------------------
-meta = load("%s/bench.json" % BD)
+# Read behind the grid suite's guard (issue #220): a bench.json that is truncated or empty raises
+# out of `load` itself, before there is a top level or a key to check. It fails once by name and
+# the whole bench.json reads empty, so every check below fails on its own key instead of the
+# suite ending on json.load's traceback ahead of the first of them.
+try:
+    meta = load("%s/bench.json" % BD)
+except Exception as exc:                                        # noqa: BLE001
+    check("bench.json readable", False, str(exc))
+    meta = {}
 missing = [k for k in ("bench", "kind", "testbench", "spec_rows", "criteria", "osdi",
                        "deck_substitutions", "deck_template", "campaigns",
                        "stat_scale_params", "yield") if k not in meta]

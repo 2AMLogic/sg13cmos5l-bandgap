@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Offline negative controls for a malformed committed `klt sim` request, bench.json or
-# yield-limits file (issues #194, #197, #202, #205, #211). Needs only bash and python3: no PDK, no
-# ngspice, no klt, no network.
+# yield-limits file (issues #194, #197, #202, #205, #211, #220). Needs only bash and python3: no
+# PDK, no ngspice, no klt, no network.
 # Run: bash sim/tests/test-malformed-request.sh
 #
 # What it guards, and why it can break silently:
@@ -37,6 +37,15 @@
 # nowhere, so a wrong-typed one passed silently (exit 0, no FAIL line) -- the one shape this
 # harness could not pin, a row asserting a FAIL. Each is now type-checked where a suite first
 # reads the file, failure-only, so a passing run's output is unchanged.
+# Issue #220 is a file that is not JSON at all -- truncated mid-key, or empty -- at the two first
+# reads that had no readability guard: the grid suite's fixture loop (closed-loop-psrr-op is the
+# one bench.json it reads) and the MC suite's section 1. json.load raised before any shape guard
+# could run, so there was no FAIL line at all, not even the key-presence one, and the suite ended
+# on a JSONDecodeError. Each read is now wrapped the way the grid suite's section 1 already was:
+# fail once by name ("<bench> bench.json readable: ...") and skip the bench (grid) or read the
+# whole file empty (MC), so the checks after it fail on their own keys. Such a file cannot be
+# made by mutating a parsed document, so a row whose `path` is RAW writes `value` verbatim as the
+# file's whole content.
 #
 # Method: copy sim/, manifests/ and spec/ to a temp tree (each suite locates its root from
 # its own path), inject ONE malformed value -- into a request, a bench.json or the yield-limits
@@ -65,11 +74,14 @@ SUITES = {GRID: "grid-bench", MC: "mc-bench"}
 GRID_REQ = "sim/closed-loop-vref-pvt/request-45pt.json"
 MC_REQ = "sim/closed-loop-vref-mc/request-mc-%s.json"
 DEL = object()
+# RAW in a row's `path` slot (issue #220): `value` is the file's whole content, written verbatim.
+RAW = object()
 
-# (suite, request, what the probe breaks, where in the request, replacement (DEL = remove),
-#  a word the FAIL line must carry). One entry per site issue #194 names: the non-string
-# `netlist_source` in both suites, each of the five keys the MC suite's sections()/axes()
-# read, missing and wrong-typed, and the two bare indexes the survey found below them.
+# (suite, request, what the probe breaks, where in the request, replacement (DEL = remove; with
+#  RAW as the path, the file's whole content), a word the FAIL line must carry). One entry per
+#  site issue #194 names: the non-string `netlist_source` in both suites, each of the five keys
+# the MC suite's sections()/axes() read, missing and wrong-typed, and the two bare indexes the
+# survey found below them.
 # Then issue #197: a wrong-typed container (`.get` on a non-dict), a non-object entry, and
 # a leaf compared with the wrong type -- both suites for each shared field, both grid
 # measurement sites, and the six MC bench.json keys whose absence ended in a KeyError.
@@ -83,6 +95,7 @@ MC_BENCH = "sim/closed-loop-vref-mc/bench.json"
 MC_LIMITS = "sim/closed-loop-vref-mc/yield-limits.json"
 GRID_BENCH = "sim/closed-loop-vref-pvt/bench.json"
 PSRR_BENCH = "sim/closed-loop-psrr/bench.json"
+PSRR_OP_BENCH = "sim/closed-loop-psrr-op/bench.json"
 PSRR_REQ = "sim/closed-loop-psrr/request-grid.json"
 CASES = [
     (GRID, GRID_REQ, "netlist_source is a list", ("netlist_source",), ["netlist"],
@@ -252,6 +265,19 @@ CASES = [
      5, "stat_scale_params as a mapping"),
     (MC, MC_BENCH, "a stat_scale_params entry's file is a number",
      ("stat_scale_params", "num_sigmas", "file"), 5, "stat_scale_params as a mapping"),
+    # issue #220: a bench.json that is not JSON, at the two first reads that had no readability
+    # guard -- the grid suite's fixture loop and the MC suite's section 1. A truncated file and an
+    # empty one raise the same JSONDecodeError, so each shape is a row. The last row is a graded
+    # bench through the grid suite's fixture loop, which on this tree re-reads one that section 1
+    # left out of `meta` (issue #215 takes that re-read away): section 1 names it, and the re-read
+    # must not raise.
+    (GRID, PSRR_OP_BENCH, "bench.json is not JSON", RAW, '{"bench": ',
+     "closed-loop-psrr-op bench.json readable"),
+    (MC, MC_BENCH, "bench.json is not JSON", RAW, '{"bench": ', "bench.json readable"),
+    (GRID, PSRR_OP_BENCH, "bench.json is empty", RAW, "", "closed-loop-psrr-op bench.json readable"),
+    (MC, MC_BENCH, "bench.json is empty", RAW, "", "bench.json readable"),
+    (GRID, GRID_BENCH, "bench.json is not JSON", RAW, '{"bench": ',
+     "closed-loop-vref-pvt bench.json readable"),
 ]
 
 
@@ -291,11 +317,15 @@ try:
     for suite, req_rel, what, path, value, needle in CASES:
         with open(os.path.join(root, req_rel)) as f:
             original = f.read()
-        req = json.loads(original)
-        mutate(req, path, value)
+        if path is RAW:
+            content = value
+        else:
+            req = json.loads(original)
+            mutate(req, path, value)
+            content = json.dumps(req, indent=2)
         target = os.path.join(tree, req_rel)
         with open(target, "w") as f:
-            json.dump(req, f, indent=2)
+            f.write(content)
         try:
             code, out, last = run(tree, suite)
         finally:
