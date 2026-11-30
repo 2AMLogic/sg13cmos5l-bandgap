@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Offline negative controls for a malformed committed `klt sim` request, bench.json or
-# yield-limits file (issues #194, #197, #202, #205, #211, #214, #220). Needs only bash and python3:
+# yield-limits file (issues #194, #197, #202, #205, #211, #214, #215, #220). Needs only bash and python3:
 # no PDK, no ngspice, no klt, no network.
 # Run: bash sim/tests/test-malformed-request.sh
 #
@@ -41,6 +41,11 @@
 # suite's cited-envelope block re-subscripted a bench.json's `spec_rows` after check 2/4 had read
 # it through `.get(..., [])`, so deleting it ended in a KeyError on the one bench that declares an
 # `expected_failure`. It now reads empty through the same accessor and fails by name.
+# Issue #215 is the document itself rather than a key in it: a bench.json whose top level is not
+# an object. A list passed the key-presence check's `in` and the very next `.get` raised; null or
+# a number raised on the `in` itself, before any FAIL line. Each suite now guards its first read
+# of the top level: the grid suite fails once by name and skips the bench like an unreadable one,
+# the MC suite reads it empty through require_mapping so every check after reports its own key.
 #
 # Issue #220 is a file that is not JSON at all -- truncated mid-key, or empty -- at the two first
 # reads that had no readability guard: the grid suite's fixture loop (closed-loop-psrr-op is the
@@ -54,7 +59,7 @@
 #
 # Method: copy sim/, manifests/ and spec/ to a temp tree (each suite locates its root from
 # its own path), inject ONE malformed value -- into a request, a bench.json or the yield-limits
-# file --
+# file, or in place of a bench.json's whole content --
 # run the suite there, and assert four things
 # -- exit 1, a FAIL line naming the malformed thing, the suite's own closing "%d failure(s)"
 # line (printed only after its last assertion ran), and no "Traceback" anywhere in the
@@ -270,6 +275,14 @@ CASES = [
      5, "stat_scale_params as a mapping"),
     (MC, MC_BENCH, "a stat_scale_params entry's file is a number",
      ("stat_scale_params", "num_sigmas", "file"), 5, "stat_scale_params as a mapping"),
+    # issue #215: the document itself, not a key in it. An empty `path` replaces the whole file
+    # content: a top level that is not an object used to pass the key-presence check's `in` (a
+    # list) and raise on the very next `.get`, or raise on the `in` (null, a number), before any
+    # FAIL line. The grid suite skips the bench; the MC suite reads it empty, and every check
+    # after it fails on its own key.
+    (GRID, GRID_BENCH, "bench.json is a list, not an object", (), [], "bench.json is an object"),
+    (MC, MC_BENCH, "bench.json is a list, not an object", (), [],
+     "bench.json declares its top level as a mapping"),
     # issue #214: an ABSENT grid bench.json `spec_rows`, on the one bench whose cited envelope
     # reaches the comparison that re-subscripted it (closed-loop-psrr, which declares an
     # `expected_failure`). It reads empty and fails by name, beside the required-keys and
@@ -300,6 +313,10 @@ def run(tree, suite):
 
 
 def mutate(req, path, value):
+    """`req` with the node at `path` replaced by `value`, or removed when it is DEL. An empty
+    `path` is the whole document (issue #215): the file's content, not a key in it."""
+    if not path:
+        return None if value is DEL else value
     node = req
     for key in path[:-1]:
         node = node[key]
@@ -307,6 +324,7 @@ def mutate(req, path, value):
         del node[path[-1]]
     else:
         node[path[-1]] = value
+    return req
 
 
 tree = tempfile.mkdtemp(prefix="malformed-request-")
@@ -331,9 +349,7 @@ try:
         if path is RAW:
             content = value
         else:
-            req = json.loads(original)
-            mutate(req, path, value)
-            content = json.dumps(req, indent=2)
+            content = json.dumps(mutate(json.loads(original), path, value), indent=2)
         target = os.path.join(tree, req_rel)
         with open(target, "w") as f:
             f.write(content)

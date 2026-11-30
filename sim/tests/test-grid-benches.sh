@@ -189,6 +189,14 @@
 # failing once by name and skipping the bench, which is how the fixture groups and the per-bench
 # placeholder check below already treat an absent one.
 #
+# Malformed-bench control for the document itself (issue #215), same harness: a bench.json whose
+# top level is not an object fails once by name ("<bench> bench.json is an object: []") and the
+# bench is skipped as an unreadable one is, so the benches after it and every later section still
+# run. Before issue #215 a list passed the key-presence check's `in` and the very next `.get`
+# ended the suite on a traceback after that one generic FAIL line; null or a number ended it on
+# the `in` itself, with no FAIL line at all; and the fixture-only closed-loop-psrr-op raised the
+# same way in the fixture loop, which now leaves every graded bench to section 1.
+#
 # Checks 3, 5 and 6, the per-bench deck_template/testbench path agreement and the cited
 # envelopes' point coverage are shared with sim/tests/test-mc-bench.sh through
 # sim/tests/bench_checks.py (issue #192), which also owns this suite's `check`/`load`
@@ -228,6 +236,14 @@ for b in BENCHES:
     except Exception as exc:                                    # noqa: BLE001
         check("%s bench.json readable" % b, False, str(exc))
         continue
+    # The top level is an object or the bench is skipped (issue #215), as an unreadable one is:
+    # every read of it below is a `.get` or a subscript, and a list or a string passes the
+    # key-presence check's `in` (null and a number raise on the `in` itself), so the suite used to
+    # end on the next line with one generic FAIL at most. Nothing is put in `meta`, so the
+    # sections below see the bench as absent.
+    if not isinstance(m, dict):
+        check("%s bench.json is an object" % b, False, repr(m))
+        continue
     meta[b] = m
     missing = [k for k in ("bench", "kind", "testbench", "spec_rows", "criteria", "osdi",
                            "deck_substitutions", "deck_template", "request") if k not in m]
@@ -251,10 +267,13 @@ for b in BENCHES:
 # iterates the cited manifests and check 8 the five grids' corners mapping -- none of which
 # may grow. Its deck fixture and its placeholder supply, though, follow decision record
 # 0017 like any bench on an already-attested stimulus, so its bench.json joins the
-# per-distinct-template fixture groups and the per-bench placeholder check only.
+# per-distinct-template fixture groups and the per-bench placeholder check only. A graded
+# bench is not re-read here whatever became of it in section 1: a bench.json that is unreadable
+# or not an object has been failed by name there (issue #215), and this loop's own bare `load`
+# used to raise on it a second time. The sixth bench's own top level gets the same guard.
 FIXTURE_BENCHES = BENCHES + ["closed-loop-psrr-op"]
 for b in FIXTURE_BENCHES:
-    if b in meta:
+    if b in BENCHES:
         continue
     # Guarded like section 1's read (issue #220): a file that is not JSON raises out of `load`
     # itself, ahead of any key to check; it fails once by name and the bench stays out of `meta`,
@@ -263,6 +282,9 @@ for b in FIXTURE_BENCHES:
         m = load("sim/%s/bench.json" % b)
     except Exception as exc:                                    # noqa: BLE001
         check("%s bench.json readable" % b, False, str(exc))
+        continue
+    if not isinstance(m, dict):
+        check("%s bench.json is an object" % b, False, repr(m))
         continue
     missing = [k for k in ("testbench", "deck_substitutions", "deck_template") if k not in m]
     check("%s bench.json has the keys the fixture checks read" % b, not missing, str(missing))
