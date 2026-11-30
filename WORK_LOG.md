@@ -7,6 +7,16 @@ triage agent. Newest first.
 
 ### 2026-11-30
 
+- **PR #226**: test(sim/tests): reword the fifth #220 CASES row's stale comment
+- **Issue #225** (closed): sim/tests: the fifth #220 CASES row's comment describes a fixture-loop re-read that #215 already removed
+- **PR #224**: fix(sim/tests): report a non-JSON bench.json as FAIL, not a traceback
+- **Issue #220** (closed): sim/tests: an unreadable (non-JSON) bench.json still ends test-grid-benches.sh (fixture-only closed-loop-psrr-op) and test-mc-bench.sh on a traceback at their bare load
+- **PR #221**: fix(sim/tests): fail by name on a bench.json whose top level is not an object
+- **Issue #215** (closed): sim/tests: a bench.json that is not a JSON object ends both bench suites on a traceback (.get on the top level, before any shape guard)
+- **PR #223**: fix(sim): read the pex envelope's provenance null-tolerantly
+- **Issue #219** (closed): sim/pex-run.sh reads provenance.deck with the .get("deck", {}) form PR #216 removed, and deck=null is committed in 28 of 31 envelopes
+- **PR #218**: fix(sim/tests): fail by name on an absent grid bench.json spec_rows
+- **Issue #214** (closed): sim/tests: an absent grid bench.json spec_rows still ends test-grid-benches.sh on a traceback (cited-envelope block re-subscripts it)
 - **PR #217**: fix(sim/tests): fail by name on a wrong-typed kind, criteria, osdi or stat_scale_params
 - **PR #216**: fix(sim): null-tolerant environment reads, shared append-only guard
 - **Issue #211** (closed): sim/tests: a wrong-typed kind, criteria, osdi or stat_scale_params passes the bench suites silently (their value is never read)
