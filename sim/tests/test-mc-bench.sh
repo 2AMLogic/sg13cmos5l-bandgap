@@ -81,6 +81,22 @@
 # repr rather than raising on the concatenation inside the FAIL path. This suite's own reads of
 # `deck_substitutions` were already guarded (issue #197).
 #
+# Runner-read keys, and the ones deliberately not validated (issue #211). `kind`, `criteria` and
+# `osdi` are asserted PRESENT by section 1 but their value was consumed nowhere, so "criteria: 5"
+# passed silently and first failed in mc-run.sh, one submitted run later; they are now
+# type-checked where section 1 first reads the file, failure-only (bench_checks'
+# check_runner_read_keys, shared with the grid suite). `stat_scale_params` is `.items()`-ed by
+# mc-run.sh only for a campaign whose stat_scale is not 1, `_`-prefixed entries skipped, so a
+# wrong-typed one surfaced on an inflated-control campaign and on no other; it is type-checked
+# the same way here, as a mapping whose entries are mappings with a string `file`. A well-typed
+# value prints nothing, so a passing run's output is unchanged; a wrong-typed one fails once by
+# name ("bench.json declares stat_scale_params as a mapping whose entries are mappings with a
+# string file: 'ab'"). Deliberately NOT validated offline, a type test here only duplicating
+# klt's own request validation: this bench.json's `_comment` and `spec_rows` (an empty list on
+# purpose, per its own `_comment`; nothing here reads it), every request's `_comment`, `engine`,
+# `netlist`, `analysis` and `batch`, and yield-limits.json's `_comment`, `confidence` and
+# `target_ci_halfwidth`, which are klt yield's.
+#
 # Check 5, the deck-template half of check 6, check 7's point coverage, check 9 and the
 # deck_template/testbench path agreement are shared with sim/tests/test-grid-benches.sh
 # through sim/tests/bench_checks.py (issue #192), which also owns this suite's
@@ -94,8 +110,8 @@ root, libdir = sys.argv[1], sys.argv[2]
 sys.path.insert(0, libdir)
 from bench_checks import (CheckRunner, check_deck_path_agreement, check_deck_template,
                           check_envelope_coverage, check_manifest_spec_rows,
-                          check_request_portability, read_runner_dut_contract,
-                          require_mapping, require_objects)
+                          check_request_portability, check_runner_read_keys,
+                          read_runner_dut_contract, require_mapping, require_objects)
 
 BENCH = "closed-loop-vref-mc"
 BD = "sim/%s" % BENCH
@@ -124,6 +140,17 @@ missing = [k for k in ("bench", "kind", "testbench", "spec_rows", "criteria", "o
                        "deck_substitutions", "deck_template", "campaigns",
                        "stat_scale_params", "yield") if k not in meta]
 check("bench.json has every key mc-run.sh and mc-yield.sh read", not missing, str(missing))
+# Present is not well-typed: kind, criteria and osdi are read by mc-run.sh and by nothing here,
+# so a wrong-typed one is failed by name at this first read and prints nothing when well-typed
+# (issue #211).
+check_runner_read_keys(checks, "bench.json", meta)
+# stat_scale_params is read by mc-run.sh for an inflated campaign only, `_`-prefixed entries
+# skipped, so it is checked as that one shape here and the same failure-only way (issue #211).
+ssp = meta.get("stat_scale_params")
+if not (isinstance(ssp, dict) and all(isinstance(w, dict) and isinstance(w.get("file"), str)
+                                       for k, w in ssp.items() if not k.startswith("_"))):
+    check("bench.json declares stat_scale_params as a mapping whose entries are mappings with "
+          "a string file", False, repr(ssp))
 check("bench.json 'bench' matches its directory", meta.get("bench") == BENCH, meta.get("bench"))
 tmpl_rel = "%s/%s" % (BD, meta.get("deck_template", ""))
 check("deck template exists (%s)" % meta.get("deck_template"), exists(tmpl_rel))
