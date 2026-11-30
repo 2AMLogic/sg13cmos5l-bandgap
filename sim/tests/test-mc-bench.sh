@@ -97,6 +97,12 @@
 # `netlist`, `analysis` and `batch`, and yield-limits.json's `_comment`, `confidence` and
 # `target_ci_halfwidth`, which are klt yield's.
 #
+# The same for the document itself (issue #215): a bench.json whose top level is not an object
+# is read through require_mapping at its first read, so it fails once by name ("bench.json
+# declares its top level as a mapping: []") and reads empty, and every check after reports its
+# own key rather than raising on the `.get` that follows the key-presence check's `in` -- which
+# a list passes, and null or a number raised on before any FAIL line.
+#
 # Check 5, the deck-template half of check 6, check 7's point coverage, check 9 and the
 # deck_template/testbench path agreement are shared with sim/tests/test-grid-benches.sh
 # through sim/tests/bench_checks.py (issue #192), which also owns this suite's
@@ -135,7 +141,10 @@ def measurement_names(name, req):
 
 
 # ---- 1. the bench directory is well formed ----------------------------------------------
-meta = load("%s/bench.json" % BD)
+# The document's top level is a mapping or the whole bench.json reads empty (issue #215): one
+# FAIL names it, and the checks below fail on their own keys instead of the suite raising on the
+# `.get` after the key-presence `in`, which a list or a string passes and null raises on.
+meta = require_mapping(checks, "bench.json", "its top level", load("%s/bench.json" % BD))
 missing = [k for k in ("bench", "kind", "testbench", "spec_rows", "criteria", "osdi",
                        "deck_substitutions", "deck_template", "campaigns",
                        "stat_scale_params", "yield") if k not in meta]

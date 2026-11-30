@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Offline negative controls for a malformed committed `klt sim` request, bench.json or
-# yield-limits file (issues #194, #197, #202, #205, #211). Needs only bash and python3: no PDK, no
-# ngspice, no klt, no network.
+# yield-limits file (issues #194, #197, #202, #205, #211, #215). Needs only bash and python3: no
+# PDK, no ngspice, no klt, no network.
 # Run: bash sim/tests/test-malformed-request.sh
 #
 # What it guards, and why it can break silently:
@@ -37,10 +37,15 @@
 # nowhere, so a wrong-typed one passed silently (exit 0, no FAIL line) -- the one shape this
 # harness could not pin, a row asserting a FAIL. Each is now type-checked where a suite first
 # reads the file, failure-only, so a passing run's output is unchanged.
+# Issue #215 is the document itself rather than a key in it: a bench.json whose top level is not
+# an object. A list passed the key-presence check's `in` and the very next `.get` raised; null or
+# a number raised on the `in` itself, before any FAIL line. Each suite now guards its first read
+# of the top level: the grid suite fails once by name and skips the bench like an unreadable one,
+# the MC suite reads it empty through require_mapping so every check after reports its own key.
 #
 # Method: copy sim/, manifests/ and spec/ to a temp tree (each suite locates its root from
 # its own path), inject ONE malformed value -- into a request, a bench.json or the yield-limits
-# file --
+# file, or in place of a bench.json's whole content --
 # run the suite there, and assert four things
 # -- exit 1, a FAIL line naming the malformed thing, the suite's own closing "%d failure(s)"
 # line (printed only after its last assertion ran), and no "Traceback" anywhere in the
@@ -252,6 +257,14 @@ CASES = [
      5, "stat_scale_params as a mapping"),
     (MC, MC_BENCH, "a stat_scale_params entry's file is a number",
      ("stat_scale_params", "num_sigmas", "file"), 5, "stat_scale_params as a mapping"),
+    # issue #215: the document itself, not a key in it. An empty `path` replaces the whole file
+    # content: a top level that is not an object used to pass the key-presence check's `in` (a
+    # list) and raise on the very next `.get`, or raise on the `in` (null, a number), before any
+    # FAIL line. The grid suite skips the bench; the MC suite reads it empty, and every check
+    # after it fails on its own key.
+    (GRID, GRID_BENCH, "bench.json is a list, not an object", (), [], "bench.json is an object"),
+    (MC, MC_BENCH, "bench.json is a list, not an object", (), [],
+     "bench.json declares its top level as a mapping"),
 ]
 
 
@@ -263,6 +276,10 @@ def run(tree, suite):
 
 
 def mutate(req, path, value):
+    """`req` with the node at `path` replaced by `value`, or removed when it is DEL. An empty
+    `path` is the whole document (issue #215): the file's content, not a key in it."""
+    if not path:
+        return None if value is DEL else value
     node = req
     for key in path[:-1]:
         node = node[key]
@@ -270,6 +287,7 @@ def mutate(req, path, value):
         del node[path[-1]]
     else:
         node[path[-1]] = value
+    return req
 
 
 tree = tempfile.mkdtemp(prefix="malformed-request-")
@@ -291,8 +309,7 @@ try:
     for suite, req_rel, what, path, value, needle in CASES:
         with open(os.path.join(root, req_rel)) as f:
             original = f.read()
-        req = json.loads(original)
-        mutate(req, path, value)
+        req = mutate(json.loads(original), path, value)
         target = os.path.join(tree, req_rel)
         with open(target, "w") as f:
             json.dump(req, f, indent=2)
