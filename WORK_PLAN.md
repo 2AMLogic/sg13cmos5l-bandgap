@@ -4,7 +4,7 @@ Roadmap generated from GitHub label state by the Guide triage agent. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-11-29T22:53:00Z (snapshot; compare against live labels)_
+_Generated: 2026-12-01T03:07:44Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -29,7 +29,7 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#202**: sim/tests: a wrong-typed bench.json, yield-limits or spec_row value still tracebacks (.get on non-dict, unhashable)
+_None._
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -67,11 +67,10 @@ Issues carrying `loom:curated`.
 - **#108**: spec: decision record 0011 §5 reports the declared row set as nine; the manifest declares eleven, and the same paragraph implies seven *(curated)*
 - **#114**: docs: the closed-loop PSRR worst case is now printed two ways — 55.248 dB in the bench README, 55.249 dB in seven other documents *(curated)* *(held)*
 - **#168**: psrr_dc design iteration: bench a candidate amplifier change against the measured mechanism (record 0015) on the 45-point grid, without touching the committed design *(curated)* *(held)*
-- **#202**: sim/tests: a wrong-typed bench.json, yield-limits or spec_row value still tracebacks (.get on non-dict, unhashable) *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-- **#203**: Deduplicate shared runner plumbing across sim/grid-run.sh, sim/mc-run.sh, and sim/pex-run.sh into sim/runner-lib.sh and cm5_record.py *(hermit)*
+_None._
 
 ## Epics
 
@@ -84,12 +83,12 @@ _None._
 | Operator merge-risk holds | 2 |
 | Very important | 1 |
 | Important | 2 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 0 |
 | Held, no other bucket | 5 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 2 |
-| Curated | 7 |
-| Architect / Hermit proposals | 1 |
+| Curated | 6 |
+| Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
