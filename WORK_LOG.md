@@ -5,6 +5,11 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-02
+
+- **PR #240**: refactor(sim/tests): consolidate bench.json, placeholder, record and corners checks into bench_checks
+- **Issue #238** (closed): Deduplicate post-#192 bench-check blocks across test-grid-benches.sh and test-mc-bench.sh
+
 ### 2026-11-30
 
 - **PR #226**: test(sim/tests): reword the fifth #220 CASES row's stale comment

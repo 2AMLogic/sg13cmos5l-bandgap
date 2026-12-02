@@ -4,7 +4,7 @@ Roadmap generated from GitHub label state by the Guide triage agent. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-02T19:06:25Z (snapshot; compare against live labels)_
+_Generated: 2026-12-02T22:38:49Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -12,7 +12,6 @@ Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human 
 - **#95**: feat(design): attest T1 item 1 on a normalized netlist-freshness gate *(held)*
 - **#161**: docs: add decision record 0019 — the declared spec_rows.5 set is eleven, not nine *(held: champion merge-risk hold: ratification on merge)*
 - **#233**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
-- **#237**: chore(loom): resync installed Loom to v0.20.69 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -44,7 +43,7 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-- **#238**: Deduplicate post-#192 bench-check blocks across test-grid-benches.sh and test-mc-bench.sh
+_None._
 
 ## PRs Awaiting Review
 
@@ -59,7 +58,6 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 - **#95**: feat(design): attest T1 item 1 on a normalized netlist-freshness gate — closes #26 *(held)*
 - **#161**: docs: add decision record 0019 — the declared spec_rows.5 set is eleven, not nine — closes #108 *(held: champion merge-risk hold: ratification on merge)*
 - **#233**: chore(loom): resync installed Loom to v0.20.70 *(held: champion merge-risk hold)*
-- **#237**: chore(loom): resync installed Loom to v0.20.69 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -71,7 +69,6 @@ Issues carrying `loom:curated`.
 - **#108**: spec: decision record 0011 §5 reports the declared row set as nine; the manifest declares eleven, and the same paragraph implies seven *(curated)*
 - **#114**: docs: the closed-loop PSRR worst case is now printed two ways — 55.248 dB in the bench README, 55.249 dB in seven other documents *(curated)* *(held)*
 - **#168**: psrr_dc design iteration: bench a candidate amplifier change against the measured mechanism (record 0015) on the 45-point grid, without touching the committed design *(curated)* *(held)*
-- **#238**: Deduplicate post-#192 bench-check blocks across test-grid-benches.sh and test-mc-bench.sh *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -85,15 +82,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 4 |
+| Operator merge-risk holds | 3 |
 | Very important | 1 |
 | Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 1 |
+| In Progress (`loom:building`) | 0 |
 | Held, no other bucket | 5 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 4 |
-| Curated | 7 |
+| Approved PRs awaiting merge | 3 |
+| Curated | 6 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
