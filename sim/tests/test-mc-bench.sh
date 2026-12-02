@@ -52,7 +52,7 @@
 # `sections` is an object or a string, whose `supply_v` has no `Vvdd`, whose `temperature_c`
 # is not a list, whose `measurements` or `monte_carlo` is absent, or whose `netlist_source`
 # is not a string is reported as FAIL lines naming the campaign and the key ("zero request
-# declares a corners mapping: None"), and the suite still runs to its closing "N failure(s)"
+# declares corners as a mapping: None"), and the suite still runs to its closing "N failure(s)"
 # line. Before issue #194 the same input raised out of sections()/axes() or
 # check_request_portability, printed no FAIL line, and skipped every check after it.
 #
@@ -112,7 +112,12 @@
 # Check 5, the deck-template half of check 6, check 7's point coverage, check 9 and the
 # deck_template/testbench path agreement are shared with sim/tests/test-grid-benches.sh
 # through sim/tests/bench_checks.py (issue #192), which also owns this suite's
-# `check`/`load`/`exists` helpers.
+# `check`/`load`/`exists` helpers. Since issue #238 the first read of bench.json (section 1),
+# the placeholder check of 6, check 7's paired-record assertions and the corners walk of 3/4
+# are the module's too (load_bench_json, check_deck_placeholders, check_paired_record,
+# iter_process_sections, with require_mapping / require_list for the axes), under the same
+# names; the corners FAIL lines take the guards' wording ("zero request declares corners as
+# a mapping: None", "line request declares corners.supply_v as a mapping: [1]").
 set -u
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 python3 -I - "${root}" "${root}/sim/tests" <<'PY'
@@ -120,10 +125,12 @@ import json, os, re, sys
 
 root, libdir = sys.argv[1], sys.argv[2]
 sys.path.insert(0, libdir)
-from bench_checks import (CheckRunner, check_deck_path_agreement, check_deck_template,
+from bench_checks import (BASE_BENCH_KEYS, CheckRunner, check_deck_path_agreement,
+                          check_deck_placeholders, check_deck_template,
                           check_envelope_coverage, check_manifest_spec_rows,
-                          check_request_portability, check_runner_read_keys,
-                          read_runner_dut_contract, require_mapping, require_objects)
+                          check_paired_record, check_request_portability,
+                          iter_process_sections, load_bench_json, read_runner_dut_contract,
+                          require_list, require_mapping, require_objects)
 
 BENCH = "closed-loop-vref-mc"
 BD = "sim/%s" % BENCH
@@ -147,27 +154,13 @@ def measurement_names(name, req):
 
 
 # ---- 1. the bench directory is well formed ----------------------------------------------
-# Read behind the grid suite's guard (issue #220): a bench.json that is truncated or empty raises
-# out of `load` itself, before there is a top level or a key to check. It fails once by name and
-# the whole bench.json reads empty, so every check below fails on its own key instead of the
-# suite ending on json.load's traceback ahead of the first of them.
-try:
-    meta = load("%s/bench.json" % BD)
-except Exception as exc:                                        # noqa: BLE001
-    check("bench.json readable", False, str(exc))
-    meta = {}
-# Then the document's top level is a mapping or the whole bench.json reads empty (issue #215): one
-# FAIL names it, and the checks below fail on their own keys instead of the suite raising on the
-# `.get` after the key-presence `in`, which a list or a string passes and null raises on.
-meta = require_mapping(checks, "bench.json", "its top level", meta)
-missing = [k for k in ("bench", "kind", "testbench", "spec_rows", "criteria", "osdi",
-                       "deck_substitutions", "deck_template", "campaigns",
-                       "stat_scale_params", "yield") if k not in meta]
-check("bench.json has every key mc-run.sh and mc-yield.sh read", not missing, str(missing))
-# Present is not well-typed: kind, criteria and osdi are read by mc-run.sh and by nothing here,
-# so a wrong-typed one is failed by name at this first read and prints nothing when well-typed
-# (issue #211).
-check_runner_read_keys(checks, "bench.json", meta)
+# bench_checks' load_bench_json (issue #238), the grid suite's own first read: a bench.json
+# that is truncated or empty fails once by name and the whole file reads empty (issue #220),
+# and a top level that is not a mapping reads empty the same way (issue #215), so every check
+# below fails on its own key rather than the suite ending on a traceback or on one FAIL. The
+# existence check stays here, in this suite's own wording, because section 6 reuses the path.
+meta = load_bench_json(checks, BENCH, BASE_BENCH_KEYS + ("campaigns", "stat_scale_params", "yield"),
+                       "bench.json has every key mc-run.sh and mc-yield.sh read", exists_keys=())
 # stat_scale_params is read by mc-run.sh for an inflated campaign only, `_`-prefixed entries
 # skipped, so it is checked as that one shape here and the same failure-only way (issue #211).
 ssp = meta.get("stat_scale_params")
@@ -175,7 +168,6 @@ if not (isinstance(ssp, dict) and all(isinstance(w, dict) and isinstance(w.get("
                                        for k, w in ssp.items() if not k.startswith("_"))):
     check("bench.json declares stat_scale_params as a mapping whose entries are mappings with "
           "a string file", False, repr(ssp))
-check("bench.json 'bench' matches its directory", meta.get("bench") == BENCH, meta.get("bench"))
 tmpl_rel = "%s/%s" % (BD, meta.get("deck_template", ""))
 check("deck template exists (%s)" % meta.get("deck_template"), exists(tmpl_rel))
 check_deck_path_agreement(checks, BENCH, meta)
@@ -276,44 +268,23 @@ def sections_and_axes(name, req):
     """(section names, (Vvdd, temperature_c)) a campaign's request declares, each axis
     sorted. A missing or wrong-typed `corners`, `process`, `sections`, `supply_v` or
     `temperature_c` fails by name and reads empty, so a malformed request is reported and
-    the checks after it still run instead of a traceback (issue #194)."""
-    c = req.get("corners")
-    if not isinstance(c, dict):
-        check("%s request declares a corners mapping" % name, False, repr(c))
-        c = {}
-    procs = c.get("process")
-    if not isinstance(procs, list):
-        check("%s request declares corners.process as a list" % name, False, repr(procs))
-        procs = []
+    the checks after it still run instead of a traceback (issue #194). The corners walk is
+    bench_checks' iter_process_sections, the one the grid suite's corner_pairs uses, and the
+    axes read through require_mapping and require_list (issue #238); only a section entry
+    that is an object without a string `section` is this function's own check."""
+    label = "%s request" % name
+    corners = require_mapping(checks, label, "corners", req.get("corners"))
     secs = []
-    for p in procs:
-        if not isinstance(p, dict):
-            check("%s corners.process entry is an object" % name, False, repr(p))
-            continue
-        entries = p.get("sections")
-        if not isinstance(entries, list):
-            check("%s corner %r sections is a list" % (name, p.get("name")), False, repr(entries))
-            continue
-        for s in entries:
-            if not isinstance(s, dict):
-                check("%s corner %r sections entry is an object" % (name, p.get("name")),
-                      False, repr(s))
-            elif not isinstance(s.get("section"), str):
-                check("%s corner %r sections entry names a section" % (name, p.get("name")),
-                      False, repr(s))
+    for corner, sections in iter_process_sections(checks, label, name, corners):
+        for s in sections:
+            if not isinstance(s.get("section"), str):
+                check("%s sections entry names a section" % corner, False, repr(s))
             else:
                 secs.append(s["section"])
-    supply = c.get("supply_v")
-    if not isinstance(supply, dict):
-        check("%s request declares a corners.supply_v mapping" % name, False, repr(supply))
-        supply = {}
-    axes = []
-    for key, v in (("supply_v.Vvdd", supply.get("Vvdd")),
-                   ("temperature_c", c.get("temperature_c"))):
-        if not isinstance(v, list):
-            check("%s request declares corners.%s as a list" % (name, key), False, repr(v))
-            v = []
-        axes.append(sorted(v, key=repr))
+    supply = require_mapping(checks, label, "corners.supply_v", corners.get("supply_v"))
+    axes = [sorted(require_list(checks, label, "corners.%s" % key, v), key=repr)
+            for key, v in (("supply_v.Vvdd", supply.get("Vvdd")),
+                           ("temperature_c", corners.get("temperature_c")))]
     return secs, tuple(axes)
 
 
@@ -379,12 +350,10 @@ if exists(tmpl_rel):
     with open(os.path.join(root, tmpl_rel)) as f:
         tmpl = f.read()
     check_deck_template(checks, None, tmpl, want_xdut)
-    placeholders = set(re.findall(r"@@([A-Z_]+)@@", tmpl))
-    subs = require_mapping(checks, "bench.json", "deck_substitutions",
-                           meta.get("deck_substitutions"))
-    supplied = set(subs) | {"WORK", "STAT_SCALE_BLOCK"}
-    check("every deck placeholder is supplied", placeholders <= supplied,
-          "unsupplied: %s" % sorted(placeholders - supplied))
+    # bench_checks' check_deck_placeholders (issue #238): deck_substitutions is read through
+    # require_mapping, and @@STAT_SCALE_BLOCK@@ is the MC runner's own, beside @@WORK@@.
+    placeholders = check_deck_placeholders(checks, "bench.json", tmpl, meta,
+                                           extra=("STAT_SCALE_BLOCK",), prefix=False)
     for token in sorted(placeholders):
         check("placeholder %s appears exactly once (a comment holding it would expand into "
               "live cards)" % token, tmpl.count("@@%s@@" % token) == 1,
@@ -404,12 +373,10 @@ for name in envelopes:
     check("%s has a record of the same name" % name, True)
     rec = load(rec_rel)
     seen_campaigns.add(rec.get("campaign"))
-    check("%s record carries schema_version 1" % name, rec.get("schema_version") == 1)
-    check("%s record names its own envelope" % name, rec.get("envelope") == rel,
-          str(rec.get("envelope")))
-    check("%s record binds the staged models by hash" % name,
-          (rec.get("models_staged") or {}).get("hashes_match") is True,
-          json.dumps((rec.get("models_staged") or {}).get("hashes_match")))
+    # schema_version, envelope, staged-model hash and status are bench_checks'
+    # check_paired_record (issue #238); the fleet jobs, seed and N and the expectation are
+    # this suite's own record checks.
+    check_paired_record(checks, name, rel, rec)
     # The fleet job ids are the out-of-band handle for re-reading a run against the
     # fleet's own logs, and a split campaign runs as several jobs, so "at least one id,
     # and an id for every job" is the check -- not "the job id", which only a one-job
@@ -424,7 +391,6 @@ for name in envelopes:
     check("%s record reports its declared expectation as met" % name,
           (rec.get("expectation") or {}).get("met") is True,
           json.dumps(rec.get("expectation")))
-    check("%s record status is ok" % name, rec.get("status") == "ok", str(rec.get("status")))
     env = load(rel)
     check_envelope_coverage(checks, "%s covers every expanded unit with a verdict" % name, env)
     if rec.get("campaign") == "zero":
