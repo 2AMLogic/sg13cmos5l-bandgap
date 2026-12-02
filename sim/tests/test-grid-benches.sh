@@ -201,19 +201,23 @@
 # envelopes' point coverage are shared with sim/tests/test-mc-bench.sh through
 # sim/tests/bench_checks.py (issue #192), which also owns this suite's `check`/`load`
 # helpers. The assertion names the negative controls above quote are emitted there
-# unchanged.
+# unchanged. Since issue #238 the first read of a bench.json (section 1), the per-bench
+# placeholder check of 6, the paired-record assertions of 7 and the corners.process walk
+# of 8 are the module's too (load_bench_json, check_deck_placeholders, check_paired_record,
+# iter_process_sections), under the same names.
 set -u
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 python3 -I - "${root}" "${root}/sim/tests" <<'PY'
-import glob, importlib.util, json, os, re, sys
+import glob, importlib.util, json, os, sys
 
 root, libdir = sys.argv[1], sys.argv[2]
 sys.path.insert(0, libdir)
-from bench_checks import (CheckRunner, check_deck_path_agreement, check_deck_template,
+from bench_checks import (BASE_BENCH_KEYS, CheckRunner, check_deck_path_agreement,
+                          check_deck_placeholders, check_deck_template,
                           check_envelope_coverage, check_manifest_spec_rows,
-                          check_request_portability, check_runner_read_keys,
-                          read_runner_dut_contract, require_list, require_mapping,
-                          require_objects)
+                          check_paired_record, check_request_portability,
+                          iter_process_sections, load_bench_json, read_runner_dut_contract,
+                          require_list, require_mapping, require_objects)
 
 checks = CheckRunner(root)
 check, load = checks.check, checks.load
@@ -229,34 +233,17 @@ BENCHES = [
 manifest = load("manifests/sg13cmos5l-bandgap.json")
 
 # ---- 1. bench directories are well formed -----------------------------------------------
+# Both reads below are bench_checks' load_bench_json (issue #238): unreadable JSON and a top
+# level that is not an object fail once by name and the bench is skipped (issues #215, #220),
+# and kind, criteria and osdi are type-checked at that first read, failure-only (issue #211).
+# The request is this suite's own second read.
 meta, requests = {}, {}
 for b in BENCHES:
-    try:
-        m = load("sim/%s/bench.json" % b)
-    except Exception as exc:                                    # noqa: BLE001
-        check("%s bench.json readable" % b, False, str(exc))
-        continue
-    # The top level is an object or the bench is skipped (issue #215), as an unreadable one is:
-    # every read of it below is a `.get` or a subscript, and a list or a string passes the
-    # key-presence check's `in` (null and a number raise on the `in` itself), so the suite used to
-    # end on the next line with one generic FAIL at most. Nothing is put in `meta`, so the
-    # sections below see the bench as absent.
-    if not isinstance(m, dict):
-        check("%s bench.json is an object" % b, False, repr(m))
+    m = load_bench_json(checks, b, BASE_BENCH_KEYS + ("request",),
+                        "bench.json has every key grid-run.sh reads", prefix=b)
+    if m is None:
         continue
     meta[b] = m
-    missing = [k for k in ("bench", "kind", "testbench", "spec_rows", "criteria", "osdi",
-                           "deck_substitutions", "deck_template", "request") if k not in m]
-    check("%s bench.json has every key grid-run.sh reads" % b, not missing, str(missing))
-    # Present is not well-typed: kind, criteria and osdi are read by grid-run.sh and by nothing
-    # here, so a wrong-typed one is failed by name at this first read and prints nothing when
-    # well-typed (issue #211).
-    check_runner_read_keys(checks, b, m)
-    check("%s bench.json 'bench' matches its directory" % b, m.get("bench") == b, m.get("bench"))
-    for key in ("deck_template", "request"):
-        rel = "sim/%s/%s" % (b, m.get(key, ""))
-        check("%s %s exists (%s)" % (b, key, m.get(key)),
-              os.path.isfile(os.path.join(root, rel)))
     try:
         requests[b] = load("sim/%s/%s" % (b, m["request"]))
     except Exception as exc:                                    # noqa: BLE001
@@ -265,34 +252,18 @@ for b in BENCHES:
 # The sixth bench (issue #93, decision record 0015-psrr-dc-attribution) is ungraded and is
 # deliberately not in BENCHES: item 5 cites exactly the five grids (asserted above), check 7
 # iterates the cited manifests and check 8 the five grids' corners mapping -- none of which
-# may grow. Its deck fixture and its placeholder supply, though, follow decision record
-# 0017 like any bench on an already-attested stimulus, so its bench.json joins the
-# per-distinct-template fixture groups and the per-bench placeholder check only. A graded
-# bench is not re-read here whatever became of it in section 1: a bench.json that is unreadable
-# or not an object has been failed by name there (issue #215), and this loop's own bare `load`
-# used to raise on it a second time. The sixth bench's own top level gets the same guard.
+# may grow. Its deck fixture and its placeholder supply, though, follow decision record 0017
+# like any bench on an already-attested stimulus, so its bench.json joins the
+# per-distinct-template fixture groups and the per-bench placeholder check only. It is read
+# through the same helper, for just the three keys those checks read; a graded bench is not
+# re-read here whatever became of it in section 1.
 FIXTURE_BENCHES = BENCHES + ["closed-loop-psrr-op"]
-for b in FIXTURE_BENCHES:
-    if b in BENCHES:
-        continue
-    # Guarded like section 1's read (issue #220): a file that is not JSON raises out of `load`
-    # itself, ahead of any key to check; it fails once by name and the bench stays out of `meta`,
-    # which is how the fixture groups and the placeholder check below treat an absent bench.
-    try:
-        m = load("sim/%s/bench.json" % b)
-    except Exception as exc:                                    # noqa: BLE001
-        check("%s bench.json readable" % b, False, str(exc))
-        continue
-    if not isinstance(m, dict):
-        check("%s bench.json is an object" % b, False, repr(m))
-        continue
-    missing = [k for k in ("testbench", "deck_substitutions", "deck_template") if k not in m]
-    check("%s bench.json has the keys the fixture checks read" % b, not missing, str(missing))
-    for key in ("deck_template",):
-        rel = "sim/%s/%s" % (b, m.get(key, ""))
-        check("%s %s exists (%s)" % (b, key, m.get(key)),
-              os.path.isfile(os.path.join(root, rel)))
-    meta[b] = m
+m = load_bench_json(checks, "closed-loop-psrr-op",
+                    ("testbench", "deck_substitutions", "deck_template"),
+                    "bench.json has the keys the fixture checks read", prefix="closed-loop-psrr-op",
+                    runner_read_keys=False, match_directory=False, exists_keys=("deck_template",))
+if m is not None:
+    meta["closed-loop-psrr-op"] = m
 
 # ---- 2/4. spec_row tags vs bench.json vs the manifest -----------------------------------
 cited = {}
@@ -414,20 +385,15 @@ check("no two named deck templates share identical card bodies", not body_dupes,
 # Per bench: every @@PLACEHOLDER@@ the template this bench names uses must be one its own
 # deck_substitutions (plus the runner's @@WORK@@) supplies. A shared fixture carries exactly
 # the placeholders its stimulus needs; a bench repointed at it supplies the same map.
+# bench_checks' check_deck_placeholders reads deck_substitutions through require_mapping
+# (issue #205): a wrong-typed or absent one fails once by name and reads empty, and the check
+# reports what is unsupplied.
 for b in FIXTURE_BENCHES:
     m = meta.get(b)
     if not m or tpl_of.get(b) is None:
         continue
-    tpl_rel = tpl_of[b]
     check_deck_path_agreement(checks, b, m)
-    placeholders = set(re.findall(r"@@([A-Z_]+)@@", tmpl_text.get(tpl_rel, "")))
-    # deck_substitutions is a mapping of placeholder -> card and only its keys are supplied, so
-    # a wrong-typed or absent one fails once by name and reads empty rather than raising on
-    # set() or on a KeyError (issue #205); the placeholder check then reports what is unsupplied.
-    subs = require_mapping(checks, b, "deck_substitutions", m.get("deck_substitutions"))
-    supplied = set(subs) | {"WORK"}
-    check("%s every deck placeholder is supplied" % b, placeholders <= supplied,
-          "unsupplied: %s" % sorted(placeholders - supplied))
+    check_deck_placeholders(checks, b, tmpl_text[tpl_of[b]], m)
 
 # The wrapper's pin ORDER is only correct relative to the extracted netlist: `klt pex` reuses
 # the bench's positional Xdut line on both legs and fires pin_order_mismatch when the two
@@ -491,15 +457,8 @@ for b, entry in cited.items():
         check("%s cited envelope has a record of the same name" % b, False, rec_rel)
         continue
     rec = load(rec_rel)
-    check("%s record carries schema_version 1" % b, rec.get("schema_version") == 1,
-          str(rec.get("schema_version")))
-    check("%s record names its own envelope" % b, rec.get("envelope") == rel, str(rec.get("envelope")))
     want_rec = "failed" if (meta.get(b) or {}).get("expected_failure") else "ok"
-    check("%s record status is %s as declared" % (b, want_rec),
-          rec.get("status") == want_rec, str(rec.get("status")))
-    check("%s record binds the staged models by hash" % b,
-          (rec.get("models_staged") or {}).get("hashes_match") is True,
-          json.dumps((rec.get("models_staged") or {}).get("hashes_match")))
+    check_paired_record(checks, b, rel, rec, want_rec, " as declared")
     check("%s record spec_rows equal bench.json's" % b,
           rec.get("spec_rows") == meta.get(b, {}).get("spec_rows"))
 
@@ -524,11 +483,12 @@ for b, req in requests.items():
 
 
 def corner_pairs(bench, corners):
-    """{(basename(lib), section)} a request selects. Malformed entries fail, never raise."""
+    """{(basename(lib), section)} a request selects. Malformed entries fail, never raise:
+    the two lists are read through bench_checks' iter_process_sections, the walk the MC
+    suite's sections_and_axes shares (issue #238)."""
     pairs = set()
-    for proc in require_objects(checks, bench, "corners.process", corners.get("process")):
-        corner = "%s corner %r" % (bench, proc.get("name"))
-        for sec in require_objects(checks, corner, "sections", proc.get("sections")):
+    for corner, sections in iter_process_sections(checks, bench, bench, corners):
+        for sec in sections:
             lib, section = sec.get("lib"), sec.get("section")
             if not isinstance(lib, str) or not isinstance(section, str):
                 check("%s section entry names a lib and a section" % corner, False, json.dumps(sec))

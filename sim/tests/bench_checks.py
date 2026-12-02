@@ -101,6 +101,25 @@ def require_objects(checks, label, key, v):
     return entries
 
 
+def iter_process_sections(checks, req_label, corner_prefix, corners):
+    """Yield ("<corner_prefix> corner <name>", [section object, ...]) over a request's
+    `corners.process`, both lists read through require_objects.
+
+    Both suites walk a request's process corners to their sections -- the grid suite to
+    compare the (lib, section) pairs against the checker's REQUIRED, the MC suite to name
+    the statistical sections -- and after issue #197 moved the grid walk onto the guards
+    the MC one stayed a hand-written isinstance ladder (issue #238). A wrong-typed list
+    fails once where it sits ("<req_label> declares corners.process as a list", "<corner>
+    declares sections as a list") and a non-object entry once ("<req_label> corners.process
+    entry is an object", "<corner> sections entry is an object"), and the walk reads empty
+    rather than raising. `req_label` names the request; `corner_prefix` is what each
+    corner's own assertions are prefixed with.
+    """
+    for proc in require_objects(checks, req_label, "corners.process", corners.get("process")):
+        corner = "%s corner %r" % (corner_prefix, proc.get("name"))
+        yield corner, require_objects(checks, corner, "sections", proc.get("sections"))
+
+
 def check_request_portability(checks, label, req):
     """No host-local path in a committed request, and it stages its model inputs.
 
@@ -156,6 +175,63 @@ def check_runner_read_keys(checks, label, meta):
     osdi = meta.get("osdi")
     if not (isinstance(osdi, list) and all(isinstance(o, str) for o in osdi)):
         checks.check("%s declares osdi as a list of strings" % label, False, repr(osdi))
+
+
+BASE_BENCH_KEYS = ("bench", "kind", "testbench", "spec_rows", "criteria", "osdi",
+                   "deck_substitutions", "deck_template")
+
+
+def load_bench_json(checks, bench, keys, keys_check, prefix=None, runner_read_keys=True,
+                    match_directory=True, exists_keys=("deck_template", "request")):
+    """Read sim/<bench>/bench.json behind the two shape guards and make the checks every
+    first read of a bench.json makes; return the mapping, or None for a bench to skip.
+
+    The suites' three first reads were three copies of this and drifted (issues #215, #220,
+    #238): one was guarded against a file that is not JSON and the others were not, and
+    `keys` -- BASE_BENCH_KEYS plus what a suite's runners read -- was retyped in each. A
+    truncated or empty file raises out of `load` ahead of any key to check ("bench.json
+    readable: ..."), and a top level that is not an object passes the key-presence `in`
+    while its first `.get` raises, null raising on the `in` itself ("bench.json is an
+    object: ...").
+
+    `prefix` is the bench name a multi-bench suite prepends to every assertion; such a
+    suite gets None back on either state and skips the bench, as its later sections treat
+    an absent one. A suite that checks a single bench passes no prefix, as it passes no
+    path to check_deck_template: its assertions name only the file, and the same two states
+    read {} instead, the second through require_mapping, so every check after reports its
+    own key rather than the suite ending on one FAIL. Then every key in `keys` is checked
+    present (`keys_check`, prefixed the same way); the keys a runner reads but no offline
+    check consumes are type-checked here, failure-only (check_runner_read_keys), unless
+    `runner_read_keys` is False for a fixture-only bench; with `match_directory`, `bench`
+    equals the directory the file sits in; and each key in `exists_keys` names a file
+    under sim/<bench>/ ("<prefix> <key> exists (<value>)").
+    """
+    def n(words):
+        return "%s %s" % (prefix, words) if prefix else words
+
+    try:
+        m = checks.load("sim/%s/bench.json" % bench)
+    except Exception as exc:                                      # noqa: BLE001
+        checks.check(n("bench.json readable"), False, str(exc))
+        if prefix:
+            return None
+        m = {}
+    if prefix and not isinstance(m, dict):
+        checks.check("%s bench.json is an object" % prefix, False, repr(m))
+        return None
+    if not prefix:
+        m = require_mapping(checks, "bench.json", "its top level", m)
+    missing = [k for k in keys if k not in m]
+    checks.check(n(keys_check), not missing, str(missing))
+    if runner_read_keys:
+        check_runner_read_keys(checks, prefix or "bench.json", m)
+    if match_directory:
+        checks.check(n("bench.json 'bench' matches its directory"), m.get("bench") == bench,
+                     m.get("bench"))
+    for key in exists_keys:
+        rel = "sim/%s/%s" % (bench, m.get(key, ""))
+        checks.check(n("%s exists (%s)" % (key, m.get(key))), checks.exists(rel))
+    return m
 
 
 def read_runner_dut_contract(checks):
@@ -254,6 +330,28 @@ def check_deck_path_agreement(checks, bench, meta):
                  tpl_rel == tb_rel, "deck_template->%s vs testbench->%s" % (tpl_rel, tb_rel))
 
 
+def check_deck_placeholders(checks, label, tmpl_text, meta, extra=(), prefix=True):
+    """Every @@PLACEHOLDER@@ a template uses is one its bench.json supplies; return the set.
+
+    The runner substitutes `deck_substitutions` key for placeholder and supplies @@WORK@@
+    itself; `extra` names the further placeholders a suite's runner supplies on its own
+    (the MC deck's @@STAT_SCALE_BLOCK@@). Only the keys are supplied, so a wrong-typed or
+    absent `deck_substitutions` fails once by name through require_mapping and reads empty
+    rather than raising on set() or on a KeyError (issue #205); the check then reports what
+    is unsupplied. With `prefix`, the grid suite's per-bench form, the assertion is "<label>
+    every deck placeholder is supplied"; a suite with one bench passes prefix=False, and its
+    assertion names only the check, `label` naming just the require_mapping FAIL. The set is
+    returned for a caller that checks each placeholder's occurrence count.
+    """
+    placeholders = set(re.findall(r"@@([A-Z_]+)@@", tmpl_text))
+    subs = require_mapping(checks, label, "deck_substitutions", meta.get("deck_substitutions"))
+    supplied = set(subs) | {"WORK"} | set(extra)
+    checks.check(("%s every deck placeholder is supplied" % label) if prefix
+                 else "every deck placeholder is supplied", placeholders <= supplied,
+                 "unsupplied: %s" % sorted(placeholders - supplied))
+    return placeholders
+
+
 def _spec_row_ids(spec_text):
     """Every `code` token in the Row id column of spec/target-spec.md's tables."""
     spec_ids = set()
@@ -311,3 +409,25 @@ def check_envelope_coverage(checks, label, env):
                  "%s pass + %s fail of %s (errored %s, inconclusive %s)"
                  % (passed, failed, env.get("corner_count"), env.get("errored"),
                     env.get("inconclusive")))
+
+
+def check_paired_record(checks, label, env_rel, rec, want_status="ok", status_note=""):
+    """The four assertions both suites make on the record paired with a committed envelope.
+
+    A record is append-only evidence beside its envelope (sim/<bench>/records/<name>): it
+    carries `schema_version` 1, names the envelope it is paired with, binds the staged
+    models by hash, and reports the status the bench.json declares -- `ok`, or `failed`
+    for a grid bench that declares an `expected_failure` and so cites a failing envelope on
+    purpose, which the grid suite says through `status_note` (" as declared"). Both suites
+    inlined the four beside check_envelope_coverage (issue #238). The checks a suite adds
+    of its own, the MC suite's fleet jobs, seed and N and expectation, stay in that suite.
+    """
+    staged = rec.get("models_staged") or {}
+    checks.check("%s record carries schema_version 1" % label, rec.get("schema_version") == 1,
+                 str(rec.get("schema_version")))
+    checks.check("%s record names its own envelope" % label, rec.get("envelope") == env_rel,
+                 str(rec.get("envelope")))
+    checks.check("%s record binds the staged models by hash" % label,
+                 staged.get("hashes_match") is True, json.dumps(staged.get("hashes_match")))
+    checks.check("%s record status is %s%s" % (label, want_status, status_note),
+                 rec.get("status") == want_status, str(rec.get("status")))

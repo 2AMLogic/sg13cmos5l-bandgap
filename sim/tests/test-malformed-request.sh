@@ -57,6 +57,14 @@
 # made by mutating a parsed document, so a row whose `path` is RAW writes `value` verbatim as the
 # file's whole content.
 #
+# Issue #238 adds no shape: the MC suite's corners walk now runs through bench_checks'
+# require_mapping / require_list / iter_process_sections like the grid suite's, so its FAIL
+# lines carry their wording ("zero request declares corners as a mapping: None", "line request
+# declares corners.supply_v as a mapping: [1]"), and the needle of the corners.supply_v row
+# below says so. It also drops one probe row issue #205 had added that was a byte-for-byte
+# copy of #207's `testbench is a number` row for the grid bench, which ran the same suite
+# on the same input twice.
+#
 # Method: copy sim/, manifests/ and spec/ to a temp tree (each suite locates its root from
 # its own path), inject ONE malformed value -- into a request, a bench.json or the yield-limits
 # file, or in place of a bench.json's whole content --
@@ -67,7 +75,7 @@
 # reason would satisfy "exit 1 with a FAIL line" while proving nothing, so both suites must
 # pass on the copy before any probe counts. Nothing here is committed to the bench trees:
 # every mutation is written to the temp copy and discarded with it.
-# set -u
+set -u
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 python3 -I - "${root}" "${root}/sim/tests" <<'PY'
 import json, os, shutil, subprocess, sys, tempfile
@@ -213,7 +221,7 @@ CASES = [
     (GRID, GRID_REQ, "corners.supply_v is a list", ("corners", "supply_v"), [1],
      "declares a non-empty corners.supply_v"),
     (MC, MC_REQ % "line", "corners.supply_v is a list", ("corners", "supply_v"), [1],
-     "declares a corners.supply_v mapping"),
+     "declares corners.supply_v as a mapping"),
     (GRID, GRID_REQ, "corners.temperature_c holds a string", ("corners", "temperature_c"),
      [1, "a"], "corners.temperature_c equals"),
     (MC, MC_REQ % "line", "corners.temperature_c holds a string", ("corners", "temperature_c"),
@@ -242,7 +250,6 @@ CASES = [
     # More inputs issue #205 records as already tolerated, FAIL by name with no traceback, pinned
     # like #202's.
     (GRID, GRID_BENCH, "request is a number", ("request",), 5, "request readable"),
-    (GRID, GRID_BENCH, "testbench is a number", ("testbench",), 5, "testbench as a string"),
     (MC, MC_BENCH, "yield.limits is a number", ("yield", "limits"), 5, "yield names a limits file"),
     # issue #211: the runner-read keys both suites asserted present and never read. `5` and `[]`
     # are wrong for a string, `5` and "ab" for a list, a non-string entry for a list of strings;
