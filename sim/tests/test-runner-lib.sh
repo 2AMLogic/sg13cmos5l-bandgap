@@ -282,4 +282,49 @@ rm -f "${yield_dir}"/*
 out="$(mc_yield sim/closed-loop-vref-mc/envelopes/a.json sim/closed-loop-vref-mc/envelopes/b.json)"; rc=$?
 check "mc-yield.sh: an existing yield record is refused (exit 4, same message)" "${rc}:${out##*$'\n'}" \
   "4:mc-yield.sh: ${yield_dir}/a.yield-record.json exists; artifacts are append-only."
+
+# ---- mc-yield.sh premise checks (issue #256) ----------------------------------------------
+# A yield report that contradicts the campaign's premise (no negative-control verdict, or
+# the measurement missing) exits 6 with a diagnostic and writes no yield record; an accepted
+# verdict writes the record and exits 0. The stub klt dispatches on its subcommand, and
+# `yield --format json` prints the report under test.
+rm -f "${yield_dir}"/*
+mkdir -p "${tmp}/yield/sim/tools"
+cp "${root}/sim/tools/cm5_record.py" "${tmp}/yield/sim/tools/"
+cat > "${tmp}/bin/klt" <<STUB
+#!/bin/sh
+case "\$1" in
+  --version) echo "klt-stub" ;;
+  yield-samples) echo '{}' ;;
+  yield) case " \$* " in
+    *" --format json "*) cat "${tmp}/yield/klt-report.json" ;;
+    *) echo "stub klt yield text" ;;
+  esac ;;
+esac
+STUB
+chmod +x "${tmp}/bin/klt"
+# Runs mc-yield.sh with $1 as klt's JSON yield report and reports
+# "<exit>:<last output line>:<record written?>".
+mc_yield_report() {
+  printf '%s\n' "$1" > "${tmp}/yield/klt-report.json"
+  rm -f "${yield_dir}"/*
+  local out rc
+  out="$(mc_yield sim/closed-loop-vref-mc/envelopes/a.json sim/closed-loop-vref-mc/envelopes/b.json)"; rc=$?
+  printf '%s:%s:%s' "${rc}" "${out##*$'\n'}" \
+    "$([[ -e "${yield_dir}/a.yield-record.json" ]] && echo record || echo no-record)"
+}
+check "mc-yield.sh: a report whose negative control reached no verdict exits 6, names it, writes no record" \
+  "$(mc_yield_report '{"status": "reported", "measurements": [{"name": "vref_v", "status": "reported"}]}')" \
+  "6:mc-yield.sh: the negative control reached no verdict (None):no-record"
+check "mc-yield.sh: a report missing the measurement exits 6, names it, writes no record" \
+  "$(mc_yield_report '{"status": "reported", "measurements": [{"name": "vdd_v", "status": "reported"}]}')" \
+  "6:mc-yield.sh: the yield report carries no measurement 'vref_v':no-record"
+for verdict in detected not_detected not_applicable; do
+  check "mc-yield.sh: an accepted negative-control verdict '${verdict}' writes the record (exit 0)" \
+    "$(mc_yield_report "{\"status\": \"reported\", \"measurements\": [{\"name\": \"vref_v\", \"status\": \"reported\", \"negative_control\": {\"verdict\": \"${verdict}\", \"n\": 3}}]}")" \
+    "0:mc-yield.sh: wrote sim/closed-loop-vref-mc/yield/a.yield-record.json:record"
+  check "  ... and the record carries status ok and that verdict" \
+    "$(python3 -I -c 'import json, sys; r = json.load(open(sys.argv[1])); print(r["status"], r["verdicts"]["negative_control"]["verdict"])' "${yield_dir}/a.yield-record.json" 2>&1)" \
+    "ok ${verdict}"
+done
 exit "${fails}"
