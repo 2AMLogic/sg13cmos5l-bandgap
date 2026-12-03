@@ -109,6 +109,12 @@
 # own key rather than raising on the `.get` that follows the key-presence check's `in` -- which
 # a list passes, and null or a number raised on before any FAIL line.
 #
+# The same for a numeric model library (issue #245): a campaign request whose
+# `corners.process[0].sections[0].lib` is the JSON number 5 is reported as "line corner lib 5
+# is PDK-relative", from the corners walk of 3/4 that every loaded campaign takes, and the
+# suite runs on. Before issue #245 check 5 walked the corners a second time, unvalidated, and
+# raised on the number's `.startswith` with no FAIL line at all.
+#
 # Check 5, the deck-template half of check 6, check 7's point coverage, check 9 and the
 # deck_template/testbench path agreement are shared with sim/tests/test-grid-benches.sh
 # through sim/tests/bench_checks.py (issue #192), which also owns this suite's
