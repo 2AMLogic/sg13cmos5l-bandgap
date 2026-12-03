@@ -5,6 +5,11 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-03
+
+- **PR #247**: fix(sim/tests): move the corner lib check into the validated corners walk
+- **Issue #245** (closed): Remove the duplicate model-library walk that aborts both offline bench suites
+
 ### 2026-12-02
 
 - **PR #240**: refactor(sim/tests): consolidate bench.json, placeholder, record and corners checks into bench_checks
