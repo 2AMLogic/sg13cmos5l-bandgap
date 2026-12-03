@@ -143,6 +143,14 @@
 # finds it because corner_pairs has already failed it by name. Before issue #197 each of
 # these ended in a traceback with no FAIL line.
 #
+# Malformed-request control for the shape issue #245 found, same harness: a `lib` that is
+# not a string ("corners.process[0].sections[0].lib: 5") is reported as "closed-loop-vref-pvt
+# corner lib 5 is PDK-relative" beside corner_pairs' own "section entry names a lib and a
+# section", and the suite runs to its closing "N failure(s)" line. Before issue #245 check 5
+# walked the corners a second time, unvalidated, and raised on the number's `.startswith`
+# with no FAIL line at all. That assertion is now the corners walk's, so check 8 collects the
+# pairs once per loaded request whether or not the checker's REQUIRED imports.
+#
 # Malformed-bench controls for the shape issue #202 found, same harness: a bench.json whose
 # `deck_template` is not a string or is absent fails once by name ("closed-loop-vref-pvt
 # declares deck_template as a string: 5") and leaves both fixture loops of check 6, so the
@@ -584,6 +592,11 @@ for bench, axis in sorted(DECLARED_AXIS_OMISSIONS):
           "stale declaration: %s" % ("corners.%s present" % axis if axis in bench_corners
                                      else "corners.%s is not a reference axis" % axis))
 
+# The validated corners walk runs once per loaded request here, outside the REQUIRED
+# comparison below: it is where each section's lib is asserted PDK-relative (issue #245), so
+# those library checks must not depend on an independent import having succeeded.
+pairs_of = {b: corner_pairs(b, corners_of[b]) for b in BENCHES if b in requests}
+
 # REQUIRED is imported from the checker by path -- the file name has a hyphen so it cannot be
 # named by a plain import, and it is `__main__`-guarded so executing the module runs nothing.
 required = None
@@ -604,7 +617,7 @@ if required is not None:
     for b in BENCHES:
         if b not in requests:
             continue
-        got = corner_pairs(b, corners_of[b])
+        got = pairs_of[b]
         check("%s selects exactly REQUIRED minus %s:%s" % ((b,) + STAT_EXEMPT), got == want,
               "missing %s; unexpected %s" % (sorted(want - got), sorted(got - want)))
 

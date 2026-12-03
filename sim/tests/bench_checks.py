@@ -56,18 +56,12 @@ class CheckRunner:
         return 1 if self.fails else 0
 
 
-def _list(v):
-    """`v` when it is a list, else []: a wrong-typed container reads empty, never raises."""
-    return v if isinstance(v, list) else []
-
-
 def require_list(checks, label, key, v):
     """`v` when it is a list, else [] after one FAIL naming `key`.
 
-    The reporting counterpart of _list: a wrong-typed container still reads empty, so
-    the checks after it run instead of raising, but it is reported rather than skipped,
-    and a reader sees which key was malformed (issue #197). An empty list is a valid
-    empty collection and passes.
+    A wrong-typed container reads empty, so the checks after it run instead of
+    raising, but it is reported rather than skipped, and a reader sees which key was
+    malformed (issue #197). An empty list is a valid empty collection and passes.
     """
     if isinstance(v, list):
         return v
@@ -114,10 +108,24 @@ def iter_process_sections(checks, req_label, corner_prefix, corners):
     entry is an object", "<corner> sections entry is an object"), and the walk reads empty
     rather than raising. `req_label` names the request; `corner_prefix` is what each
     corner's own assertions are prefixed with.
+
+    Each section's `lib` is asserted PDK-relative here, once per section ("<corner_prefix>
+    corner lib '...' is PDK-relative"), the per-section half of check_request_portability
+    (issue #245). That used to be a second, unvalidated walk of the same two lists, which
+    called `.startswith` on whatever truthy lib it found: a numeric one raised there and
+    ended both suites ahead of their failure summary. A lib that is not a nonempty string
+    now fails once by name with its repr, and the prefix is read only for a string. An
+    absent lib reads "".
     """
     for proc in require_objects(checks, req_label, "corners.process", corners.get("process")):
         corner = "%s corner %r" % (corner_prefix, proc.get("name"))
-        yield corner, require_objects(checks, corner, "sections", proc.get("sections"))
+        sections = require_objects(checks, corner, "sections", proc.get("sections"))
+        for sec in sections:
+            lib = sec.get("lib", "")
+            checks.check("%s corner lib %r is PDK-relative" % (corner_prefix, lib),
+                         isinstance(lib, str) and bool(lib)
+                         and not lib.startswith("/") and not lib.startswith("$"))
+        yield corner, sections
 
 
 def check_request_portability(checks, label, req):
@@ -130,19 +138,13 @@ def check_request_portability(checks, label, req):
     are read through require_mapping and `options.osdi_preload` through require_list,
     so a wrong-typed block fails once by name and reads empty rather than raising on
     `.get` or on a non-iterable, and a non-string preload entry fails the resolvable
-    check instead of raising on `.startswith`.
+    check instead of raising on `.startswith`. The per-section half, a corner section's
+    `lib` being PDK-relative, is asserted by iter_process_sections (issue #245), the one
+    walk of the corners; this function does not walk them.
     """
     blob = json.dumps({k: v for k, v in req.items() if k != "_comment"})
     for bad in ("/home/", "/Users/", os.path.expanduser("~")):
         checks.check("%s request has no %s path" % (label, bad), bad not in blob)
-    corners = req.get("corners")
-    for proc in _list(corners.get("process") if isinstance(corners, dict) else None):
-        if not isinstance(proc, dict):
-            continue
-        for sec in _list(proc.get("sections")):
-            lib = sec.get("lib", "") if isinstance(sec, dict) else ""
-            checks.check("%s corner lib %r is PDK-relative" % (label, lib),
-                         bool(lib) and not lib.startswith("/") and not lib.startswith("$"))
     rl = "%s request" % label
     models = require_mapping(checks, rl, "models", req.get("models"))
     checks.check("%s request declares models.pdk" % label, "pdk" in models)

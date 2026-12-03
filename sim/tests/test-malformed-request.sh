@@ -65,6 +65,12 @@
 # copy of #207's `testbench is a number` row for the grid bench, which ran the same suite
 # on the same input twice.
 #
+# Issue #245 is a numeric `lib`: check_request_portability walked the corners a second time,
+# unvalidated, and called `.startswith` on a truthy one, so both suites ended on an
+# AttributeError with no FAIL line and no failure summary. The lib is now asserted in the
+# validated corners walk (bench_checks' iter_process_sections), so the two rows at the end of
+# the list below fail once by name, each naming the bad library.
+#
 # Method: copy sim/, manifests/ and spec/ to a temp tree (each suite locates its root from
 # its own path), inject ONE malformed value -- into a request, a bench.json or the yield-limits
 # file, or in place of a bench.json's whole content --
@@ -309,6 +315,13 @@ CASES = [
     (MC, MC_BENCH, "bench.json is empty", RAW, "", "bench.json readable"),
     (GRID, GRID_BENCH, "bench.json is not JSON", RAW, '{"bench": ',
      "closed-loop-vref-pvt bench.json readable"),
+    # issue #245: a numeric model library, the one truthy `lib` the portability check's second
+    # corners walk raised on. It fails once by name in the validated walk, as a lib that is not
+    # a PDK-relative path.
+    (GRID, GRID_REQ, "process[0].sections[0].lib is a number",
+     ("corners", "process", 0, "sections", 0, "lib"), 5, "corner lib 5 is PDK-relative"),
+    (MC, MC_REQ % "line", "process[0].sections[0].lib is a number",
+     ("corners", "process", 0, "sections", 0, "lib"), 5, "corner lib 5 is PDK-relative"),
 ]
 
 
