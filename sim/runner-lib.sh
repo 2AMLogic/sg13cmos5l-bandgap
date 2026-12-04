@@ -145,7 +145,7 @@ PY
 CM5_DUT_SUBCKT="sg13cmos5l_bandgap_top"
 CM5_DUT_PINS="vdd vref vss"
 
-# cm5_stage_dut <tag> <repo_dir> <work_dir>: stage the in-repo migrated DUT netlist
+# cm5_stage_dut <tag> <repo_dir> <work_dir> [candidate_patch]: stage the in-repo migrated DUT netlist
 # (decision record 0006) for a bench deck to `.include`. Sets CM5_DUT_FETCHED (the file
 # as read, whose sha256 equals the pinned source blob), CM5_DUT (the staged, wrapped copy)
 # and CM5_DUT_SHA256 (the staged copy's own hash, recorded next to the source's).
@@ -203,6 +203,12 @@ kept = [l for l in lines if l.strip().lower() != ".end"]
 with open(dst, "w") as f:
     f.write("\n".join(kept) + "\n")
 PY
+  # A research bench may supply a delta against the exported amplifier. Patch only the
+  # staged copy. The original export and its provenance remain available in CM5_DUT_FETCHED.
+  if [[ -n "${4:-}" ]]; then
+    patch -s -f -F 0 "${CM5_DUT}" < "$4" \
+      || { echo "${tag}: candidate patch $4 did not apply to the staged DUT." >&2; exit 6; }
+  fi
   # shellcheck disable=SC2034  # set for the caller (grid-run.sh passes it into the record)
   CM5_DUT_SHA256="$(sha256sum "${CM5_DUT}" | cut -d' ' -f1)"
 }

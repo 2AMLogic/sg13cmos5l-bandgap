@@ -200,6 +200,17 @@ check "staged DUT is the source plus exactly those two rewritten lines" \
 check "fetched copy is byte-identical to the attested source" \
   "$(cmp -s "${dut}" "${tmp}/work/bandgap_top.fetched.spice" && echo same)" same
 
+# A research grid applies its amplifier delta to the staged copy only.
+source "${root}/sim/runner-lib.sh"
+mkdir -p "${tmp}/candidate"
+cm5_stage_dut t "${root}" "${tmp}/candidate" "${root}/sim/closed-loop-psrr-cand/amplifier.patch"
+check "candidate stages the mirror load and independent tail bias" \
+  "$(grep -cE '^(XMN2 d2 d1|XMTAIL tail nb|XMPB nb nb|XRB nb vss) ' "${CM5_DUT}")" 4
+check "candidate record hash covers the patched deck" "${CM5_DUT_SHA256}" \
+  "$(sha256sum "${CM5_DUT}" | cut -d' ' -f1)"
+check "candidate retains the pristine source for provenance" \
+  "$(cmp -s "${dut}" "${CM5_DUT_FETCHED}" && echo same)" same
+
 # Refusal: an unexpected top block is exit 6 with a named reason, never a silent flat stage.
 # A changed pin order is the case that matters most -- it is what pin_order_mismatch is.
 stage_refusal() {

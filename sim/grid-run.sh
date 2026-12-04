@@ -22,6 +22,7 @@
 # A bench directory must contain:
 #   bench.json          {bench, kind, testbench, spec_rows[], criteria, osdi[],
 #                        deck_substitutions{}, deck_template, request}
+#                       optional candidate_patch: repo-relative DUT delta for a bench with empty spec_rows.
 #                       plus the OPTIONAL `expected_failure` {rows[], failing_points, of, why}:
 #                       a bench whose grid is expected to FAIL its graded bound declares it
 #                       there with the exact point count, so sim/tests/test-grid-benches.sh
@@ -55,10 +56,13 @@ TAG="grid-run.sh[${BENCH}]"
 
 [[ -f "${BENCH_DIR}/bench.json" ]] \
   || { echo "${TAG}: ${BENCH_DIR}/bench.json is missing; not a grid bench directory." >&2; exit 2; }
-read -r TMPL_NAME REQUEST_NAME < <(python3 -I -c '
+read -r TMPL_NAME REQUEST_NAME PATCH_NAME < <(python3 -I -c '
 import json, sys
 b = json.load(open(sys.argv[1]))
-print(b.get("deck_template", "deck.cir.tmpl"), b.get("request", "request-grid.json"))
+patch = b.get("candidate_patch", "")
+if patch and b["spec_rows"] != []:
+    sys.exit("a candidate bench must declare empty spec_rows")
+print(b.get("deck_template", "deck.cir.tmpl"), b.get("request", "request-grid.json"), patch)
 ' "${BENCH_DIR}/bench.json") \
   || { echo "${TAG}: ${BENCH_DIR}/bench.json is not readable JSON." >&2; exit 2; }
 for f in "${TMPL_NAME}" "${REQUEST_NAME}"; do
@@ -80,7 +84,7 @@ cm5_pinned_source "${TAG}" "${REPO_DIR}"
 
 WORK="${SIM_DIR}/build/${BENCH}"
 rm -rf "${WORK}"; mkdir -p "${WORK}/out"
-cm5_stage_dut "${TAG}" "${REPO_DIR}" "${WORK}"
+cm5_stage_dut "${TAG}" "${REPO_DIR}" "${WORK}" "${PATCH_NAME:+${REPO_DIR}/${PATCH_NAME}}"
 
 # ---- deck: the bench's own fixture, with @@WORK@@ and bench.json's substitutions ----
 # Line 1 is a generated `*` comment on purpose (issue #19): `klt sim` `.include`s this deck
@@ -89,8 +93,8 @@ DECK="${WORK}/deck.cir"
 cm5_render_deck "${TAG}" "${TMPL}" "${BENCH_DIR}/bench.json" "${WORK}" "${DECK}"
 
 # ---- request: the committed grid request, with `netlist` pointed at the generated deck ----
-# Nothing else is rewritten. The model sections stay PDK-relative and the osdi_preload entries
-# stay `$PDK_ROOT/...`, so the fleet runner resolves both on its own box (klt sim docs,
+# Candidate requests retain the comparison limits but carry no signoff row tags.
+# The model sections stay PDK-relative and the osdi_preload entries stay `$PDK_ROOT/...`, so the fleet runner resolves both on its own box (klt sim docs,
 # "Model library resolution" and "OSDI (Verilog-A) model preload").
 #
 # $CM5_GRID_NO_STAGE=1 turns options.stage_model_inputs off and suffixes both artifacts
@@ -104,11 +108,15 @@ if [[ "${CM5_GRID_NO_STAGE:-0}" == "1" ]]; then
   SUFFIX=".image-models"
   echo "${TAG}: CM5_GRID_NO_STAGE=1 -- models resolved on the runner, NOT staged from the pin." >&2
 fi
-python3 -I - "${REQUEST_SRC}" "${REQUEST}" "${DECK}" "${CM5_GRID_NO_STAGE:-0}" <<'PY'
+python3 -I - "${REQUEST_SRC}" "${REQUEST}" "${DECK}" "${CM5_GRID_NO_STAGE:-0}" "${PATCH_NAME}" <<'PY'
 import json, sys
-src, dst, deck, no_stage = sys.argv[1:]
+src, dst, deck, no_stage, candidate = sys.argv[1:]
 r = json.load(open(src))
 r["netlist"] = deck
+if candidate:
+    for analysis in [r, *r.get("analysis_steps", [])]:
+        for measurement in analysis.get("measurements", []):
+            measurement.pop("spec_row", None)
 if no_stage == "1":
     r.setdefault("options", {})["stage_model_inputs"] = False
 json.dump(r, open(dst, "w"), indent=2)
@@ -127,11 +135,11 @@ python3 -I - "${WORK}/envelope.json" "${ENVELOPE}" "${REC}" "${ENVELOPE_NAME}" "
   "${DECK}" "${TMPL}" "${REQUEST_SRC}" "${CM5_DUT_FETCHED}" \
   "${CM5_DUT_SOURCE_PATH}" "${NGSPICE_VERSION}" "${CM5_PDK_REVISION}" "${SHA}" "${STAMP}" \
   "${SIM_DIR}/pdk.json" "${SRC_REPO}" "${SRC_COMMIT}" "${CM5_KLT_RC}" "${CM5_BACKEND}" \
-  "${WORK}/klt.err" "${BENCH}" "${SIM_DIR}/tools" "${CM5_DUT_SHA256}" "${CM5_DUT_SUBCKT}" <<'PY'
-import json, sys
+  "${WORK}/klt.err" "${BENCH}" "${SIM_DIR}/tools" "${CM5_DUT_SHA256}" "${CM5_DUT_SUBCKT}" "${REPO_DIR}" <<'PY'
+import json, os, sys
 (env_p, envelope_out, rec_p, envelope_name, bench_p, deck_p, tmpl_p, request_p, dut_p,
  dut_rel, ngspice, pdk_rev, sha, stamp, pin_p, src_repo, src_commit, klt_rc, backend,
- klt_err_p, bench, tools_dir, staged_dut_sha256, staged_dut_subckt) = sys.argv[1:]
+ klt_err_p, bench, tools_dir, staged_dut_sha256, staged_dut_subckt, repo_dir) = sys.argv[1:]
 sys.path.insert(0, tools_dir)
 from cm5_record import grid_summary, klt_version as get_klt_version, sha256, staged_models_match, write_record
 
@@ -203,6 +211,9 @@ record = {
     },
     "grid": summary,
 }
+if bench_meta.get("candidate_patch"):
+    patch = bench_meta["candidate_patch"]
+    record["candidate_patch"] = {"path": patch, "sha256": sha256(os.path.join(repo_dir, patch))}
 if reason:
     record["failure_reason"] = reason
 write_record(rec_p, record)
