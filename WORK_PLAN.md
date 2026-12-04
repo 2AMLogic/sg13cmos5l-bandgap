@@ -4,7 +4,7 @@ Roadmap generated from GitHub label state by the Guide triage agent. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-03T23:12:54Z (snapshot; compare against live labels)_
+_Generated: 2026-12-04T01:09:59Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -42,13 +42,14 @@ _None._
 
 Issues currently being built (`loom:building`).
 
-_None._
+- **#256**: Validate the Monte Carlo negative control before writing a successful yield record
+- **#258**: Use the shared deck renderer for the local Vref probe so ampersands survive in include paths
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#254**: chore(loom): resync installed Loom to v0.20.84
+_None._
 
 ## Approved (Awaiting Merge)
 
@@ -56,6 +57,7 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 
 - **#95**: feat(design): attest T1 item 1 on a normalized netlist-freshness gate — closes #26 *(held)*
 - **#161**: docs: add decision record 0019 — the declared spec_rows.5 set is eleven, not nine — closes #108 *(held: champion merge-risk hold: ratification on merge)*
+- **#257**: fix: check the yield report's premise before writing the run record — closes #256
 
 ## Proposed
 
@@ -84,10 +86,10 @@ _None._
 | Very important | 1 |
 | Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 0 |
+| In Progress (`loom:building`) | 2 |
 | Held, no other bucket | 5 |
-| PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 2 |
+| PRs awaiting review | 0 |
+| Approved PRs awaiting merge | 3 |
 | Curated | 6 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
