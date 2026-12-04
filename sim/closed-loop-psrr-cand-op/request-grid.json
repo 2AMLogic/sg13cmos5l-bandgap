@@ -1,7 +1,7 @@
 {
   "_comment": "Candidate attribution on the same corners and DC secant as closed-loop-psrr-op. The diode-load gain estimates in the original request do not apply to this mirror-load amplifier.",
   "engine": "ngspice",
-  "netlist": "../build/closed-loop-psrr-op/deck.cir",
+  "netlist": "../build/closed-loop-psrr-cand-op/deck.cir",
   "netlist_source": "schematic",
   "models": {
     "pdk": "ihp-sg13cmos5l"
