@@ -7,6 +7,10 @@ triage agent. Newest first.
 
 ### 2026-12-04
 
+- **Issue #256** (closed): Validate the Monte Carlo negative control before writing a successful yield record
+- **PR #257**: fix: check the yield report's premise before writing the run record
+- **Issue #258** (closed): Use the shared deck renderer for the local Vref probe so ampersands survive in include paths
+- **PR #260**: fix(sim): render the local Vref probe deck with the shared renderer
 - **PR #254**: chore(loom): resync installed Loom to v0.20.84
 
 ### 2026-12-03
