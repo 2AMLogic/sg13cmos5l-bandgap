@@ -169,3 +169,23 @@ ngspice warns `Unknown model type pspnqs103va - ignored` for the `*_psp_rf` mode
 PDK's `sg13g2_moshv_mod.lib` defines, because this bench preloads `psp103.osdi` and `r3_cmc.osdi`
 but not `psp103_nqs.osdi`. No device in the DUT instantiates an RF variant, so the warnings are
 inert; a bench that needs one must add that preload.
+
+## Probe on the shared renderer (issue #258)
+
+`run.sh` renders `vref.cir.tmpl` with the same `cm5_render_deck` the grid uses. The inline `sed`
+it replaced expanded an `&` in the scratch path to the matched text, so a checkout named
+`work&pin` got an include of `work@@WORK@@pin/...` and still exited 0;
+`sim/tests/test-runner-lib.sh` now runs the probe offline under both an ordinary path and
+`work&pin`.
+
+First run on the helper-rendered deck: record `records/20261204T011806Z-4583f42.json`, **`vref` =
+1.19696 V, SIMULATED, typ / 27 °C / 3.30 V, closed loop** (local backend, ngspice-47). All six
+measurements are identical to those of `records/20261113T143514Z-a7d8d30.json`, the last probe
+record written by the inline renderer, so the renderer change did not move the measurement.
+`deck_sha256` is the helper's deck: its generator comment differs from the legacy deck's, and the
+include carries the scratch path, so it is not the earlier records' hash.
+`template_sha256` is the current template's. Observed but not acted on here: the run carries one
+`info` diagnostic, `dc_homotopy_recovery` ("DC operating point recovered via dynamic gmin
+stepping"), which the earlier probe records do not; a scratch control run of the pre-change deck
+on the same klt build (not committed) gave the same six values and the same diagnostic, so it is
+the tool build's report, not the deck's.
