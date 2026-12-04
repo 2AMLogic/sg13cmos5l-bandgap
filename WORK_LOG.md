@@ -7,6 +7,8 @@ triage agent. Newest first.
 
 ### 2026-12-04
 
+- **Issue #168** (closed): psrr_dc design iteration: bench a candidate amplifier change against the measured mechanism (record 0015) on the 45-point grid, without touching the committed design
+- **PR #268**: sim(psrr-cand): record six batch grids and complete candidate comparison
 - **PR #266**: feat(sim): bench the mirror-loaded amplifier and measure its unstable response
 - **Issue #256** (closed): Validate the Monte Carlo negative control before writing a successful yield record
 - **PR #257**: fix: check the yield report's premise before writing the run record
