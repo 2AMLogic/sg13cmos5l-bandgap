@@ -5,6 +5,10 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-04
+
+- **PR #254**: chore(loom): resync installed Loom to v0.20.84
+
 ### 2026-12-03
 
 - **PR #247**: fix(sim/tests): move the corner lib check into the validated corners walk
