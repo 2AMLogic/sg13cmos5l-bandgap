@@ -8,14 +8,15 @@ First closed-loop `vref` bench (issue #14, part of #5). It is the planned bench 
 | `run.sh` | Single-corner probe: one `klt sim --backend local` unit at typ / 27 °C / 3.30 V, writes one record |
 | `vref.cir.tmpl` | Deck template: supply, substrate tie, include of the in-repo DUT netlist. Also the shared DC-supply fixture — `closed-loop-iq` and `closed-loop-vref-pvt-boxtc` name it in their `bench.json` (decision record 0017) |
 | `request-45pt.json` | The full §PVT grid (5 process × 3 temperature × 3 supply = 45), **run** — see "The 45-point grid" below |
-| `bench.json` | Grid metadata `sim/grid-run.sh` reads: the graded criteria, the spec row id, the OSDI objects |
+| `bench.json` | Grid metadata `sim/grid-run.sh` reads: the graded criteria, the spec row id, the OSDI objects. Its `deck_substitutions` (`VDD` = 3.3) also feed `run.sh`'s deck |
 | `records/` | Append-only JSON records (`<UTC>-<short sha>.json`), from both runners |
 | `envelopes/` | Append-only raw `klt sim` envelopes from the grid runner; **what `manifests/` cites for T1 item 5** |
 
 Two runners share this directory on purpose: `run.sh` is the local single-corner probe decision
 record 0009 cites, and `sim/grid-run.sh closed-loop-vref-pvt` is the 45-point grid (issue #30).
-Both read the same `request-45pt.json` and the same `vref.cir.tmpl`, so the probe cannot drift
-from the grid's models, analysis or measurements.
+Both read the same `request-45pt.json` and the same `vref.cir.tmpl`, and both render that template
+through `cm5_render_deck` with the `deck_substitutions` in `bench.json` (issue #258), so the probe
+cannot drift from the grid's deck, models, analysis or measurements.
 
 ## Run
 
@@ -25,7 +26,8 @@ source sim/env.sh && sim/grid-run.sh closed-loop-vref-pvt            # the 45-po
 ```
 
 Prerequisites are those of the smoke bench (`sim/README.md` 'Cold start'), plus both `psp103.osdi` and `r3_cmc.osdi` built (`rppd`/`rhigh`
-need `r3_cmc`). Exit codes: 0 record with `vref_v`; 3 missing prerequisite; 4 record exists;
+need `r3_cmc`). Exit codes: 0 record with `vref_v`; 2 deck template not renderable (a leftover
+`@@placeholder@@`); 3 missing prerequisite; 4 record exists;
 5 simulation failed (a record with `status: failed` and `failure_reason` is written); 6 source
 netlist missing or pin unreadable (named `SOURCE_MISSING`, no record).
 

@@ -90,6 +90,83 @@ out="$(render "EXTRA=${tmp}/deck/absent.inc")"; rc=$?
 check "render_deck refuses a missing substitution file (exit 2)" "${rc}:${out}" \
   "2:t: EXTRA substitution file ${tmp}/deck/absent.inc is missing."
 
+# ---- closed-loop-vref-pvt/run.sh: the local probe renders its deck through cm5_render_deck (issue #258)
+# The probe rendered the shared fixture with an inline `sed ... | grep -v '^\*'`, where an `&` in the
+# scratch path is sed's "the whole match": under `work&pin` it exited 0 with an include naming
+# `work@@WORK@@pin/...`, a file that does not exist. The whole probe now runs here offline, under an
+# ordinary path and under `work&pin`: the real run.sh, template, bench.json, request and DUT copied
+# into a scratch git tree, sim/env.sh replaced by a stub naming an empty osdi dir, ngspice/klt
+# stubbed. The record lands in the COPY's records/, never in the committed one.
+cat > "${tmp}/bin/klt" <<'SH'
+#!/bin/sh
+case "$1" in
+  --version) echo klt-stub ;;
+  sim) echo '{"status": "pass", "corners": [{"status": "pass", "measurements": [' \
+            '{"name": "vref_v", "value": 1.19696}, {"name": "vref_prev_v", "value": 1.19696},' \
+            '{"name": "fb_v", "value": 0.7}, {"name": "sns1_v", "value": 0.7},' \
+            '{"name": "sns2_v", "value": 0.7}, {"name": "vref_settle_v", "value": 1e-9}]}]}' ;;
+  *) echo "klt stub: unexpected arguments: $*" >&2; exit 9 ;;
+esac
+SH
+chmod +x "${tmp}/bin/klt"
+probe_tree() {
+  local t="$1" f
+  mkdir -p "${t}/sim/closed-loop-vref-pvt/records" "${t}/sim/tools" "${t}/osdi" "${t}/design/sg13cmos5l/netlist"
+  for f in sim/closed-loop-vref-pvt/run.sh sim/closed-loop-vref-pvt/bench.json sim/closed-loop-vref-pvt/vref.cir.tmpl \
+           sim/closed-loop-vref-pvt/request-45pt.json sim/runner-lib.sh sim/tools/cm5_record.py sim/pdk.json \
+           reuse.lock.json design/sg13cmos5l/netlist/bandgap_top.spice; do
+    cp "${root}/${f}" "${t}/${f}"
+  done
+  printf 'export CM5_PDK_REVISION=rev\nexport CM5_OSDI_DIR="%s/osdi"\n' "${t}" > "${t}/sim/env.sh"
+  : > "${t}/osdi/psp103.osdi"; : > "${t}/osdi/r3_cmc.osdi"
+  git init -q "${t}" && git -C "${t}" -c user.email=a@b -c user.name=t commit -q --allow-empty -m x
+  PATH="${tmp}/bin:${PATH}" bash "${t}/sim/closed-loop-vref-pvt/run.sh" 2>&1
+}
+rec_field() {  # rec_field <tree> <key>...: those fields of the copy's one record, one per line
+  python3 -I -c '
+import glob, json, sys
+(rec,) = glob.glob(sys.argv[1] + "/sim/closed-loop-vref-pvt/records/*.json")
+r = json.load(open(rec))
+for k in sys.argv[2:]:
+    print(r[k] if isinstance(r[k], str) else json.dumps(r[k], sort_keys=True))' "$@"
+}
+file_sha256() { sha256sum "$1" 2>/dev/null | cut -d' ' -f1; }
+grid_render() {  # what the grid's own cm5_render_deck call writes for <tree>'s scratch dir
+  bash -c "source '${root}/sim/runner-lib.sh'; cm5_render_deck t '${root}/sim/closed-loop-vref-pvt/vref.cir.tmpl' '${root}/sim/closed-loop-vref-pvt/bench.json' '$1/sim/build/closed-loop-vref-pvt' '$1/grid-deck.cir'" 2>/dev/null
+}
+records_before="$(find "${root}/sim/closed-loop-vref-pvt/records" -type f | wc -l)"
+check "run.sh renders its deck through cm5_render_deck, with no inline @@WORK@@ substitution" \
+  "$(grep -c '^cm5_render_deck ' "${root}/sim/closed-loop-vref-pvt/run.sh"):$(grep -c '@@WORK@@' "${root}/sim/closed-loop-vref-pvt/run.sh")" "1:0"
+for name in work 'work&pin'; do
+  t="${tmp}/${name}"; deck="${t}/sim/build/closed-loop-vref-pvt/deck.cir"
+  out="$(probe_tree "${t}")"; rc=$?
+  check "probe under '${name}': exits 0 with a settled vref_v" "${rc}:${out##*$'\n'}" \
+    "0:  vref_v = 1.19696 V (simulated, typ/27C/3.30V, closed loop)"
+  check "  ... the deck carries the seven fixture cards, the include path intact" \
+    "$(grep -v '^\*' "${deck}" 2>&1 | grep -v '^$')" \
+    "$(printf '%s\n' '.options rshunt=1e9 gmin=1e-9' 'Vvdd vdd 0 dc 3.3' 'Vvss vss 0 dc 0' '.global sub!' 'Vsub sub! vss dc 0' \
+        ".include \"${t}/sim/build/closed-loop-vref-pvt/bandgap_top.spice\"" 'Xdut vdd vref vss sg13cmos5l_bandgap_top')"
+  check "  ... the quoted include resolves to the staged DUT the record hashes" \
+    "$(file_sha256 "$(sed -n 's/^\.include "\(.*\)"$/\1/p' "${deck}")")" "$(rec_field "${t}" staged_dut_sha256)"
+  check "  ... the record is ok and hashes the deck and template that actually ran" \
+    "$(rec_field "${t}" status deck_sha256 template_sha256)" \
+    "$(printf 'ok\n%s\n%s\n' "$(file_sha256 "${deck}")" "$(file_sha256 "${t}/sim/closed-loop-vref-pvt/vref.cir.tmpl")")"
+  check "  ... and keeps the corner and the settle criterion" "$(rec_field "${t}" corner settle_criterion)" \
+    "$(printf '{"process": "typ", "temperature_c": 27, "vdd_v": 3.3}\nabs(vref at 2.0 ms - vref at 1.5 ms) < 1 mV; vref_v read at 2.0 ms of a 2 ms transient\n')"
+  check "  ... the one-corner request points at that deck" "$(python3 -I -c '
+import json, os, sys
+work = os.path.join(sys.argv[1], "sim", "build", "closed-loop-vref-pvt")
+r = json.load(open(os.path.join(work, "request.json")))
+print(r["netlist"] == os.path.join(work, "deck.cir"), [p["name"] for p in r["corners"]["process"]],
+      r["corners"]["supply_v"], r["corners"]["temperature_c"], r["options"]["timeout_s"], "batch" in r)' "${t}")" \
+    "True ['typ'] {'Vvdd': [3.3]} [27] 300 False"
+  grid_render "${t}"
+  check "  ... byte-identical to the grid's cm5_render_deck render of the same fixture" \
+    "$(cmp -s "${deck}" "${t}/grid-deck.cir" && echo same)" same
+done
+check "the offline probe runs leave the committed records untouched" \
+  "$(find "${root}/sim/closed-loop-vref-pvt/records" -type f | wc -l)" "${records_before}"
+
 # ---- cm5_stage_dut: the .SUBCKT-wrapped staged DUT (issue #80, decision record 0013) ----
 # The DUT the benches .include is derived at staging time, never committed and never edited
 # in design/: the attested source's commented-out top block becomes a live
