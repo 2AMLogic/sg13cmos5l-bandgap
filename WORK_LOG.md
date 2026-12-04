@@ -7,6 +7,7 @@ triage agent. Newest first.
 
 ### 2026-12-04
 
+- **PR #266**: feat(sim): bench the mirror-loaded amplifier and measure its unstable response
 - **Issue #256** (closed): Validate the Monte Carlo negative control before writing a successful yield record
 - **PR #257**: fix: check the yield report's premise before writing the run record
 - **Issue #258** (closed): Use the shared deck renderer for the local Vref probe so ampersands survive in include paths

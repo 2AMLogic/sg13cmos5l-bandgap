@@ -4,13 +4,14 @@ Roadmap generated from GitHub label state by the Guide triage agent. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-04T08:43:01Z (snapshot; compare against live labels)_
+_Generated: 2026-12-04T11:14:42Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
 - **#95**: feat(design): attest T1 item 1 on a normalized netlist-freshness gate *(held)*
 - **#161**: docs: add decision record 0019 — the declared spec_rows.5 set is eleven, not nine *(held: champion merge-risk hold: ratification on merge)*
+- **#263**: chore(loom): resync installed Loom to v0.20.87 *(held: champion merge-risk hold)*
 
 ## Very Important
 
@@ -57,7 +58,7 @@ PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-me
 
 - **#95**: feat(design): attest T1 item 1 on a normalized netlist-freshness gate — closes #26 *(held)*
 - **#161**: docs: add decision record 0019 — the declared spec_rows.5 set is eleven, not nine — closes #108 *(held: champion merge-risk hold: ratification on merge)*
-- **#263**: chore(loom): resync installed Loom to v0.20.87
+- **#263**: chore(loom): resync installed Loom to v0.20.87 *(held: champion merge-risk hold)*
 
 ## Proposed
 
@@ -82,12 +83,12 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 2 |
+| Operator merge-risk holds | 3 |
 | Very important | 1 |
 | Important | 3 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 1 |
-| Held, no other bucket | 5 |
+| Held, no other bucket | 6 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 3 |
 | Curated | 6 |
