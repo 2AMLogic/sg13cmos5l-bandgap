@@ -1,0 +1,33 @@
+{
+  "bench": "closed-loop-psrr-cand/probe-stability.sh",
+  "candidate_patch_sha256": "6dde928ed5df7a9441ebdb619cd7cbed933d256f2d04a01011c6607842cad34f",
+  "corner_id": "wcs/2.970V/125C",
+  "crossover_hz": 44412669.97004164,
+  "iq_op_a": 3.142067610449e-05,
+  "label": "SIMULATED",
+  "loop_gain_1hz_db": 74.99897239782,
+  "ngspice": "ngspice-47",
+  "output_leg_gds_gm": 0.001109547997107,
+  "overtracking_1hz_delivered": 0.0009824511977405,
+  "overtracking_1hz_ratio": 0.8854517337709696,
+  "pdk_revision": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+  "phase_margin_deg": -69.42580892122336,
+  "probe_source_sha256": "9247bd2fc12f6589d19b9b3b71feb48a265dd0c309021315111cd7a2ffd0cc9e",
+  "psrr_1hz_small_signal_db": 63.85748513238,
+  "repo_git_sha": "f85e977",
+  "staged_dut_sha256": "5ee7f115e6d5ec49f6f7635538f8d1d9c6fb02f8dc6ff5b85ac6bf5afdb2575d",
+  "timestamp_utc": "20261204T094050Z",
+  "unity_crossing_bracket_hz_db_deg": [
+    [
+      42986623.47082,
+      0.7399824135168,
+      -247.1472977669
+    ],
+    [
+      44668359.2151,
+      -0.1301623905274,
+      -249.8265974444
+    ]
+  ],
+  "vref_op_v": 1.191910067346
+}

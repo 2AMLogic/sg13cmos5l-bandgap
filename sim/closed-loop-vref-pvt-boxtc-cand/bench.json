@@ -1,0 +1,17 @@
+{
+  "bench": "closed-loop-vref-pvt-boxtc-cand",
+  "kind": "closed-loop-vref-pvt-boxtc-cand-grid",
+  "testbench": "sim/closed-loop-vref-pvt/vref.cir.tmpl",
+  "deck_template": "../closed-loop-vref-pvt/vref.cir.tmpl",
+  "request": "../closed-loop-vref-pvt-boxtc/request-grid.json",
+  "candidate_patch": "sim/closed-loop-psrr-cand/amplifier.patch",
+  "spec_rows": [],
+  "criteria": "Candidate comparison for tc_box, tc_endpoint using the closed-loop-vref-pvt-boxtc measurements and limits. No signoff coverage.",
+  "osdi": [
+    "psp103",
+    "r3_cmc"
+  ],
+  "deck_substitutions": {
+    "VDD": "3.3"
+  }
+}

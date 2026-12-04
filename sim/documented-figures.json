@@ -3,6 +3,9 @@
   "documents": [
     {
       "path": "sim/closed-loop-psrr/README.md"
+    },
+    {
+      "path": "sim/closed-loop-psrr-cand/README.md"
     }
   ]
 }
