@@ -286,7 +286,7 @@ for shape in null absent empty; do
     "${tmp}/grid/out/${shape}-record.json" "${shape}-envelope.json" "${tmp}/grid/bench.json" \
     "${tmp}/grid/input" "${tmp}/grid/input" "${tmp}/grid/input" "${tmp}/grid/input" design/x.spice \
     ngspice-46 rev sha stamp "${root}/sim/pdk.json" repo commit 0 batch "${tmp}/grid/klt.err" \
-    closed-loop-x "${root}/sim/tools" d s <<< "${builder}" 2>&1)"; rc=$?
+    closed-loop-x "${root}/sim/tools" d s "${root}" <<< "${builder}" 2>&1)"; rc=$?
   check "grid-run.sh record builder: an envelope whose environment is ${shape} writes the record (exit 0)" \
     "${rc}:${out}" "0:closed-loop-x: wrote ${tmp}/grid/out/${shape}-record.json
 closed-loop-x: wrote ${tmp}/grid/out/${shape}-envelope.json

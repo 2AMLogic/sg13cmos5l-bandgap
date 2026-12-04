@@ -26,17 +26,29 @@ if text.count(amp) != 1 or text.count(top) != 1:
 Path("probe.spice").write_text(text.replace(amp, amp.replace(" fb ", " drive "))
                                .replace(top, top + " drive fb"))
 PY
-cat > probe.cir <<SPICE
-SG13CMOS5L candidate stability, wcs / 2.970 V / 125 C
+cat > corner.cir <<SPICE
 .lib "$CM5_NGSPICE_MODELS/cornerMOShv.lib" mos_ss
 .lib "$CM5_NGSPICE_MODELS/cornerRES.lib" res_wcs
 .lib "$CM5_NGSPICE_MODELS/cornerPNP.lib" wcs
-.include "probe.spice"
 .temp 125
 .options rshunt=1e9 gmin=1e-9 reltol=1e-8 vntol=1e-10 abstol=1e-14
-Vdd vdd 0 dc 2.97 ac 0
 .global sub!
 Vsub sub! 0 dc 0
+SPICE
+# Cross-check the AC result on the original closed-loop candidate, without injection ports.
+cat > ringing.cir <<'SPICE'
+Closed-loop candidate response to a 1 uV supply pulse
+.include "corner.cir"
+.include "bandgap_top.spice"
+Vdd vdd 0 dc 2.97 ac 1 pulse(2.97 2.970001 50n 1n 1n 5n 10u)
+Xdut vdd vref 0 sg13cmos5l_bandgap_top
+.end
+SPICE
+cat > probe.cir <<SPICE
+SG13CMOS5L candidate stability, wcs / 2.970 V / 125 C
+.include "corner.cir"
+.include "probe.spice"
+Vdd vdd 0 dc 2.97 ac 0
 Xdut vdd vref 0 drive fb sg13cmos5l_bandgap_top
 Vdrive inj drive dc 0 ac 1
 Vload inj fb dc 0
@@ -46,10 +58,6 @@ pre_osdi $CM5_OSDI_DIR/psp103.osdi
 pre_osdi $CM5_OSDI_DIR/r3_cmc.osdi
 set wr_singlescale
 set numdgt=12
-op
-let iq = -i(Vdd)
-let required = @n.xdut.xx1.xm3.nsg13_hv_pmos[gds]/@n.xdut.xx1.xm3.nsg13_hv_pmos[gm]
-wrdata bias.dat v(vref) iq required
 ac dec 60 1 10G
 let tv = -v(drive)/v(fb)
 alter @vdrive[acmag] = 0
@@ -60,18 +68,25 @@ let gain = (ac1.tv*ti-1)/(ac1.tv+ti+2)
 let gain_db = db(gain)
 let phase_deg = cph(gain)*180/pi
 wrdata loop.dat gain_db phase_deg
-alter @itest[acmag] = 0
-alter @vdd[acmag] = 1
+source ringing.cir
+op
+let iq = -i(Vdd)
+let required = @n.xdut.xx1.xm3.nsg13_hv_pmos[gds]/@n.xdut.xx1.xm3.nsg13_hv_pmos[gm]
+wrdata bias.dat v(vref) iq required
 ac lin 1 1 1
 let psrr_db = -db(v(vref))
-let delivered = real(v(fb))-1
+let delivered = real(v(xdut.fb))-1
 wrdata supply.dat psrr_db delivered
+tran 0.25n 1u 0 0.25n
+meas tran early pp v(vref) from=80n to=180n
+meas tran late pp v(vref) from=800n to=1u
+echo \$&early \$&late > ringing.dat
 quit
 .endc
 .end
 SPICE
 ngspice -n -b probe.cir > probe.log 2>&1 || { cat probe.log >&2; exit 5; }
-if [[ ! -s bias.dat || ! -s loop.dat || ! -s supply.dat ]]; then
+if [[ ! -s bias.dat || ! -s loop.dat || ! -s supply.dat || ! -s ringing.dat ]]; then
   cat probe.log >&2
   exit 5
 fi
@@ -93,6 +108,7 @@ def rows(path):
 
 (_, vref, iq, required), = rows("bias.dat")
 (_, psrr, delivered), = rows("supply.dat")
+(early, late), = rows("ringing.dat")
 loop = rows("loop.dat")
 crossings = [(a, b) for a, b in zip(loop, loop[1:]) if (a[1] > 0) != (b[1] > 0)]
 if (len(loop) != 601 or loop[0][1] <= 0 or abs(loop[0][2]) >= 90
@@ -110,6 +126,7 @@ result = {
     "crossover_hz": f1 * (f2 / f1) ** fraction,
     "phase_margin_deg": 180 + p1 + (p2 - p1) * fraction,
     "unity_crossing_bracket_hz_db_deg": crossings[0],
+    "vref_pp_80_180ns_v": early, "vref_pp_800_1000ns_v": late,
     "psrr_1hz_small_signal_db": psrr, "overtracking_1hz_delivered": delivered,
     "output_leg_gds_gm": required, "overtracking_1hz_ratio": delivered / required,
 }
