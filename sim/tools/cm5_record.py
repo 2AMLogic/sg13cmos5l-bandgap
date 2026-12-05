@@ -102,3 +102,19 @@ def grid_summary(envelope, max_failing=60):
         "failing_points": failing[:max_failing],
         "failing_points_truncated": len(failing) > max_failing,
     }
+
+
+def staged_models_match(staged, runner_inputs):
+    """Do the models the fleet runner loaded carry the hashes this host staged?
+
+    `staged` is the envelope's `environment.staged_model_inputs` (what `klt sim`
+    uploaded from sim/pdk.json's pin) and `runner_inputs` the runner's own
+    `runner_model_inputs` report; only {name: sha256} is compared, so order and
+    the other per-file fields do not matter. Returns None -- unbound, not a
+    mismatch -- when nothing was staged or the runner did not report, so a record
+    never reads a missing report as False, or as a match.
+    """
+    if not staged or runner_inputs is None:
+        return None
+    return ({s["name"]: s["sha256"] for s in staged}
+            == {s["name"]: s["sha256"] for s in runner_inputs})

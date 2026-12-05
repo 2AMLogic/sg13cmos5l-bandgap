@@ -96,11 +96,12 @@
 #
 # Negative controls for the DUT-wrapper half of check 6 (issue #80), each run while writing it
 # and reverted before commit: (a) flipping sim/runner-lib.sh's CM5_DUT_PINS to the schematic
-# export's own "vdd vss vref" order fails FOUR times -- once per distinct deck template (the
+# export's own "vdd vss vref" order fails SIX times -- once per distinct deck template (the
 # three fixtures; "sim/closed-loop-<bench>/deck.cir.tmpl Xdut card is runner-lib.sh's cell
 # name and pin order: ['Xdut', 'vdd', 'vref', 'vss', ...] vs ['Xdut', 'vdd', 'vss', 'vref',
-# ...]") and once on the extraction tie ("...extracted/20261113T123950Z-8422e4d.spice header
-# equals the staged wrapper's cell name and pin order"), which is exactly the
+# ...]") and once on the extraction tie per committed netlist (three under
+# sim/pex-bandgap-top/extracted/ as of this writing; "...extracted/20261113T123950Z-8422e4d.spice
+# header equals the staged wrapper's cell name and pin order"), which is exactly the
 # `pin_order_mismatch` klt would report one submitted grid later. (b) deleting the `Xdut`
 # card from the shared DC fixture (the vref.cir.tmpl closed-loop-iq's bench.json names) fails
 # once ("sim/closed-loop-vref-pvt/vref.cir.tmpl deck template instantiates the staged DUT
@@ -125,28 +126,109 @@
 # absence, so this control does not flip green-to-red. Edge case, same method: deleting the
 # reference's whole `corners` mapping fails without a traceback -- the three guard FAILs
 # ("...: null" for each axis) plus the stale-declaration and REQUIRED-selection failures
-# downstream. All exit 1.
+# downstream; since issue #197 the mapping FAIL ("closed-loop-vref-pvt declares corners as a
+# mapping: None") and corner_pairs' own "closed-loop-vref-pvt declares corners.process as a
+# list: None" are printed too. All exit 1.
+#
+# Malformed-request controls for the shape issue #197 found, run by
+# sim/tests/test-malformed-request.sh: a request whose `corners` is a list, whose
+# `corners.process[0].sections` is a number ("closed-loop-vref-pvt corner 'typ' declares
+# sections as a list: 27"), whose top-level or step `measurements` holds a non-object entry
+# ("closed-loop-psrr analysis_steps.measurements entry is an object: 1"), whose `options` or
+# `models` is not a mapping, or whose `options.osdi_preload` is not a list or holds a
+# non-string is reported as FAIL lines naming the bench and the key, and the suite runs to
+# its closing "N failure(s)" line. `corners` is validated once per bench and the mapping
+# reused by every comparison in check 8, so a wrong-typed one fails once and nothing after
+# it raises on `.get`; corner_summary, the difference reporter, reads a malformed entry as it
+# finds it because corner_pairs has already failed it by name. Before issue #197 each of
+# these ended in a traceback with no FAIL line.
+#
+# Malformed-request control for the shape issue #245 found, same harness: a `lib` that is
+# not a string ("corners.process[0].sections[0].lib: 5") is reported as "closed-loop-vref-pvt
+# corner lib 5 is PDK-relative" beside corner_pairs' own "section entry names a lib and a
+# section", and the suite runs to its closing "N failure(s)" line. Before issue #245 check 5
+# walked the corners a second time, unvalidated, and raised on the number's `.startswith`
+# with no FAIL line at all. That assertion is now the corners walk's, so check 8 collects the
+# pairs once per loaded request whether or not the checker's REQUIRED imports.
+#
+# Malformed-bench controls for the shape issue #202 found, same harness: a bench.json whose
+# `deck_template` is not a string or is absent fails once by name ("closed-loop-vref-pvt
+# declares deck_template as a string: 5") and leaves both fixture loops of check 6, so the
+# suite no longer ends on os.path.join or on a KeyError; a `testbench` that is not a string
+# fails the same way inside the shared path check, which is skipped when either path cannot be
+# normalised. A tagged measurement whose `spec_row` is truthy but not a string ("<bench>
+# measurement 'vref_settle_v' declares spec_row as a string: [1]") is left untagged and the
+# row-set checks of 2/4 report it, rather than raising on the set add. A falsy `spec_row` is
+# skipped as before. Before issue #202 each of the truthy ones ended in a traceback.
+#
+# Malformed-bench controls for the shape issue #205 found, same harness: a bench.json whose
+# `deck_substitutions` is not a mapping or whose `spec_rows` is not a list ("<bench> declares
+# deck_substitutions as a mapping: 5", "<bench> declares spec_rows as a list: 5"), null included,
+# fails once by name and reads empty, so check 6 reports the placeholders unsupplied and 2/4 the
+# rows untagged rather than raising on set(); a truthy `expected_failure` that is not a mapping
+# ("closed-loop-psrr declares expected_failure as a mapping: 5") reads empty, and its three
+# comparisons in check 7 fail on it rather than raising on `.get`. A `bench` that is not a string
+# ("<bench> bench.json 'bench' matches its directory: 5") is reported by CheckRunner.check as its
+# repr. Before issue #205 each of these ended in a traceback.
+# Issue #214 is the ABSENT `spec_rows` those value injections cannot reach: check 2/4 already
+# read it as empty, and check 7's cited-envelope comparison now reads it through the same
+# accessor ("<bench> declared failing rows equal bench.json's spec_rows") instead of raising on
+# the subscript, which before #214 cut the suite off after check 7's coverage assertion.
+#
+# Runner-read keys, and the ones deliberately not validated (issue #211). `kind`, `criteria` and
+# `osdi` are the three bench.json keys check 1 asserts PRESENT but whose value nothing here
+# consumed, so "criteria: 5" passed silently and first failed in grid-run.sh, one submitted run
+# later. Each is now type-checked where section 1 first reads the file, failure-only
+# (bench_checks' check_runner_read_keys, shared with the MC suite): a well-typed value prints
+# nothing, so a passing run's output is unchanged, and a wrong-typed one fails once by name
+# ("<bench> declares criteria as a string: 5"). Deliberately NOT validated offline, a type test
+# here only duplicating klt's own request validation or the bench being fixture-only: a
+# bench.json's `_comment`; every request's `_comment`, `engine`, `netlist`, `analysis` and
+# `batch`, which no suite consumes and `klt sim` or the runner reads; and every
+# closed-loop-psrr-op key but its three fixture keys (`bench`, `request`, `spec_rows`, `kind`,
+# `criteria` and `osdi` included), that bench not being in BENCHES.
+#
+# Malformed-bench control for a file that is not JSON (issue #220), same harness: a bench.json
+# that is truncated or empty raises out of `load` itself, ahead of every shape guard, so there
+# was no FAIL line at all -- not even the key-presence one -- and the suite ended on json.load's
+# traceback. The five graded benches were already read behind section 1's try/except; the
+# fixture loop's read of a bench section 1 left out of `meta` (the fixture-only
+# closed-loop-psrr-op) was not. It is guarded the same way ("<bench> bench.json readable: ..."),
+# failing once by name and skipping the bench, which is how the fixture groups and the per-bench
+# placeholder check below already treat an absent one.
+#
+# Malformed-bench control for the document itself (issue #215), same harness: a bench.json whose
+# top level is not an object fails once by name ("<bench> bench.json is an object: []") and the
+# bench is skipped as an unreadable one is, so the benches after it and every later section still
+# run. Before issue #215 a list passed the key-presence check's `in` and the very next `.get`
+# ended the suite on a traceback after that one generic FAIL line; null or a number ended it on
+# the `in` itself, with no FAIL line at all; and the fixture-only closed-loop-psrr-op raised the
+# same way in the fixture loop, which now leaves every graded bench to section 1.
+#
+# Checks 3, 5 and 6, the per-bench deck_template/testbench path agreement and the cited
+# envelopes' point coverage are shared with sim/tests/test-mc-bench.sh through
+# sim/tests/bench_checks.py (issue #192), which also owns this suite's `check`/`load`
+# helpers. The assertion names the negative controls above quote are emitted there
+# unchanged. Since issue #238 the first read of a bench.json (section 1), the per-bench
+# placeholder check of 6, the paired-record assertions of 7 and the corners.process walk
+# of 8 are the module's too (load_bench_json, check_deck_placeholders, check_paired_record,
+# iter_process_sections), under the same names.
 set -u
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-python3 -I - "${root}" <<'PY'
-import glob, importlib.util, json, os, re, sys
+python3 -I - "${root}" "${root}/sim/tests" <<'PY'
+import glob, importlib.util, json, os, sys
 
-root = sys.argv[1]
-fails = []
+root, libdir = sys.argv[1], sys.argv[2]
+sys.path.insert(0, libdir)
+from bench_checks import (BASE_BENCH_KEYS, CheckRunner, check_deck_path_agreement,
+                          check_deck_placeholders, check_deck_template,
+                          check_envelope_coverage, check_manifest_spec_rows,
+                          check_paired_record, check_request_portability,
+                          iter_process_sections, load_bench_json, read_runner_dut_contract,
+                          require_list, require_mapping, require_objects)
 
-
-def check(name, ok, detail=""):
-    if ok:
-        print("PASS " + name)
-    else:
-        print("FAIL %s%s" % (name, (": " + detail) if detail else ""))
-        fails.append(name)
-
-
-def load(rel):
-    with open(os.path.join(root, rel)) as f:
-        return json.load(f)
-
+checks = CheckRunner(root)
+check, load = checks.check, checks.load
 
 BENCHES = [
     "closed-loop-vref-pvt",
@@ -159,22 +241,17 @@ BENCHES = [
 manifest = load("manifests/sg13cmos5l-bandgap.json")
 
 # ---- 1. bench directories are well formed -----------------------------------------------
+# Both reads below are bench_checks' load_bench_json (issue #238): unreadable JSON and a top
+# level that is not an object fail once by name and the bench is skipped (issues #215, #220),
+# and kind, criteria and osdi are type-checked at that first read, failure-only (issue #211).
+# The request is this suite's own second read.
 meta, requests = {}, {}
 for b in BENCHES:
-    try:
-        m = load("sim/%s/bench.json" % b)
-    except Exception as exc:                                    # noqa: BLE001
-        check("%s bench.json readable" % b, False, str(exc))
+    m = load_bench_json(checks, b, BASE_BENCH_KEYS + ("request",),
+                        "bench.json has every key grid-run.sh reads", prefix=b)
+    if m is None:
         continue
     meta[b] = m
-    missing = [k for k in ("bench", "kind", "testbench", "spec_rows", "criteria", "osdi",
-                           "deck_substitutions", "deck_template", "request") if k not in m]
-    check("%s bench.json has every key grid-run.sh reads" % b, not missing, str(missing))
-    check("%s bench.json 'bench' matches its directory" % b, m.get("bench") == b, m.get("bench"))
-    for key in ("deck_template", "request"):
-        rel = "sim/%s/%s" % (b, m.get(key, ""))
-        check("%s %s exists (%s)" % (b, key, m.get(key)),
-              os.path.isfile(os.path.join(root, rel)))
     try:
         requests[b] = load("sim/%s/%s" % (b, m["request"]))
     except Exception as exc:                                    # noqa: BLE001
@@ -183,21 +260,18 @@ for b in BENCHES:
 # The sixth bench (issue #93, decision record 0015-psrr-dc-attribution) is ungraded and is
 # deliberately not in BENCHES: item 5 cites exactly the five grids (asserted above), check 7
 # iterates the cited manifests and check 8 the five grids' corners mapping -- none of which
-# may grow. Its deck fixture and its placeholder supply, though, follow decision record
-# 0017 like any bench on an already-attested stimulus, so its bench.json joins the
-# per-distinct-template fixture groups and the per-bench placeholder check only.
+# may grow. Its deck fixture and its placeholder supply, though, follow decision record 0017
+# like any bench on an already-attested stimulus, so its bench.json joins the
+# per-distinct-template fixture groups and the per-bench placeholder check only. It is read
+# through the same helper, for just the three keys those checks read; a graded bench is not
+# re-read here whatever became of it in section 1.
 FIXTURE_BENCHES = BENCHES + ["closed-loop-psrr-op"]
-for b in FIXTURE_BENCHES:
-    if b in meta:
-        continue
-    m = load("sim/%s/bench.json" % b)                           # noqa: BLE001
-    missing = [k for k in ("testbench", "deck_substitutions", "deck_template") if k not in m]
-    check("%s bench.json has the keys the fixture checks read" % b, not missing, str(missing))
-    for key in ("deck_template",):
-        rel = "sim/%s/%s" % (b, m.get(key, ""))
-        check("%s %s exists (%s)" % (b, key, m.get(key)),
-              os.path.isfile(os.path.join(root, rel)))
-    meta[b] = m
+m = load_bench_json(checks, "closed-loop-psrr-op",
+                    ("testbench", "deck_substitutions", "deck_template"),
+                    "bench.json has the keys the fixture checks read", prefix="closed-loop-psrr-op",
+                    runner_read_keys=False, match_directory=False, exists_keys=("deck_template",))
+if m is not None:
+    meta["closed-loop-psrr-op"] = m
 
 # ---- 2/4. spec_row tags vs bench.json vs the manifest -----------------------------------
 cited = {}
@@ -213,18 +287,33 @@ for b in BENCHES:
     if req is None:
         continue
     tagged, graded_tagged = set(), set()
-    for m in req.get("measurements", []):
+    # Measurements are read through bench_checks' require_objects (issue #197): a
+    # wrong-typed list or a non-object entry fails once by name and is dropped, so the
+    # checks after it still run instead of raising on `.get`.
+    for m in require_objects(checks, b, "measurements", req.get("measurements")):
+        # A spec_row is a row id and goes into the two sets below, so a truthy value that is
+        # not a string fails once by name and is not tagged, rather than raising on the add
+        # (issue #202). A falsy one is skipped as before; the row-set checks below report the
+        # measurement either leaves untagged.
         row = m.get("spec_row")
-        if row:
+        if row and not isinstance(row, str):
+            check("%s measurement %r declares spec_row as a string" % (b, m.get("name")),
+                  False, repr(row))
+        elif row:
             tagged.add(row)
             if m.get("limits"):
                 graded_tagged.add(row)
-    # step measurements may not carry spec_row at all; only top-level rows are claimed
-    for step in req.get("analysis_steps", []):
-        for m in step.get("measurements", []):
+    # step measurements may not carry spec_row at all; only top-level rows are claimed.
+    # A request with no analysis_steps is the common case and reads empty silently.
+    for step in require_objects(checks, b, "analysis_steps", req.get("analysis_steps", [])):
+        for m in require_objects(checks, b, "analysis_steps.measurements",
+                                 step.get("measurements", [])):
             check("%s step measurement %r carries no spec_row" % (b, m.get("name")),
                   "spec_row" not in m)
-    declared = set(meta.get(b, {}).get("spec_rows", []))
+    # bench.json's spec_rows is a list of row ids that goes into the two sets compared below, so
+    # a wrong-typed one fails once by name and reads empty rather than raising on set() (issue
+    # #205); the row-set checks then report the bench's rows as untagged. An empty list is valid.
+    declared = set(require_list(checks, b, "spec_rows", meta.get(b, {}).get("spec_rows", [])))
     check("%s request tags exactly bench.json's spec_rows" % b, tagged == declared,
           "tagged %s vs bench.json %s" % (sorted(tagged), sorted(declared)))
     check("%s every tagged row has a limits-bearing measurement" % b,
@@ -235,46 +324,11 @@ for b in BENCHES:
                                             sorted(declared)))
 
 # ---- 3. the declared row set, and the spec's own Row id column ---------------------------
-spec_rows = manifest["spec_rows"]["5"]
-ids = [r["id"] for r in spec_rows]
-check("spec_rows.5 has no duplicate row id", len(ids) == len(set(ids)))
-gaps = {r["id"] for r in spec_rows if r.get("gap")}
-covered = {row for e in manifest["evidence"]["5"] for row in e["rows"]}
-check("every declared row is cited or a declared gap", covered | gaps == set(ids),
-      "unaccounted: %s" % sorted(set(ids) - (covered | gaps)))
-check("no row is both cited and a declared gap", not (covered & gaps), sorted(covered & gaps))
-
-with open(os.path.join(root, "spec/target-spec.md")) as f:
-    spec_text = f.read()
-spec_ids = set()
-for line in spec_text.splitlines():
-    if not line.startswith("| "):
-        continue
-    cells = re.split(r"(?<!\\)\|", line)
-    if len(cells) >= 3:
-        for token in re.findall(r"`([a-z0-9_]+)`", cells[2]):
-            spec_ids.add(token)
-for rid in ids:
-    check("row id %r appears in spec/target-spec.md's Row id column" % rid, rid in spec_ids)
+check_manifest_spec_rows(checks, manifest, "5")
 
 # ---- 5. no host-local path in a committed request ---------------------------------------
 for b, req in requests.items():
-    blob = json.dumps({k: v for k, v in req.items() if k != "_comment"})
-    for bad in ("/home/", "/Users/", os.path.expanduser("~")):
-        check("%s request has no %s path" % (b, bad), bad not in blob)
-    for proc in req.get("corners", {}).get("process", []):
-        for sec in proc.get("sections", []):
-            lib = sec.get("lib", "") if isinstance(sec, dict) else ""
-            check("%s corner lib %r is PDK-relative" % (b, lib),
-                  bool(lib) and not lib.startswith("/") and not lib.startswith("$"))
-    check("%s request declares models.pdk" % b, "pdk" in req.get("models", {}))
-    check("%s request stages its model inputs" % b,
-          req.get("options", {}).get("stage_model_inputs") is True)
-    for entry in req.get("options", {}).get("osdi_preload", []):
-        check("%s osdi_preload %r is runner-resolvable" % (b, entry),
-              entry.startswith("$PDK_ROOT/"))
-    check("%s request declares netlist_source schematic" % b,
-          req.get("netlist_source") == "schematic", req.get("netlist_source"))
+    check_request_portability(checks, b, req)
 
 # ---- 6. deck templates ------------------------------------------------------------------
 # The DUT wrapper (issue #80, decision record 0013): cm5_stage_dut emits the staged
@@ -283,19 +337,7 @@ for b, req in requests.items():
 # the same discipline check 8 applies to the checker's REQUIRED: a drift between the staging
 # header and an `Xdut` card would otherwise surface as an "unknown subckt" at load time on
 # the fleet, one submitted grid later, instead of failing offline here.
-with open(os.path.join(root, "sim/runner-lib.sh")) as f:
-    runner_lib = f.read()
-
-
-def shvar(name):
-    m = re.search(r'^%s="([^"]*)"$' % name, runner_lib, re.M)
-    return m.group(1) if m else None
-
-
-dut_subckt, dut_pins = shvar("CM5_DUT_SUBCKT"), shvar("CM5_DUT_PINS")
-check("sim/runner-lib.sh declares CM5_DUT_SUBCKT and CM5_DUT_PINS",
-      bool(dut_subckt) and bool(dut_pins), "%r %r" % (dut_subckt, dut_pins))
-want_xdut = ["Xdut"] + (dut_pins or "").split() + [dut_subckt or ""]
+dut_subckt, dut_pins, want_xdut = read_runner_dut_contract(checks)
 
 # Fixture assertions run once per DISTINCT template, not once per bench (issue #99, decision
 # record 0017): benches whose supply stimulus is already identical share one fixture
@@ -305,57 +347,37 @@ want_xdut = ["Xdut"] + (dut_pins or "").split() + [dut_subckt or ""]
 # per bench would re-read the same bytes and guard copies that no longer exist. The
 # placeholder check stays per bench, further down: each bench's own deck_substitutions
 # is read against the template its bench.json names, whatever directory that template sits in.
-tmpl_benches, tmpl_text, body_by_tpl = {}, {}, {}
+# Each bench's deck_template is resolved once, before the grouping, and reused by both loops
+# below: this is the suite's first read of it, ahead of the shared path check. A deck_template
+# that is not a string fails once by name (os.path.join raises on it), and one that is not a
+# file was already failed by name in section 1 ("<bench> deck_template exists"). A bench with
+# either leaves both loops rather than ending the suite on it (issue #202).
+def named_template(bench, m):
+    """The repo-relative deck template `bench`'s deck_template names, or None when there is
+    none to group or read: the type is checked here, the file's existence in section 1."""
+    tpl = m.get("deck_template")
+    if not isinstance(tpl, str):
+        check("%s declares deck_template as a string" % bench, False, repr(tpl))
+        return None
+    tpl_rel = os.path.normpath(os.path.join("sim", bench, tpl))
+    return tpl_rel if os.path.isfile(os.path.join(root, tpl_rel)) else None
+
+
+tpl_of = {}
 for b in FIXTURE_BENCHES:
-    m = meta.get(b)
-    if not m:
+    if meta.get(b):
+        tpl_of[b] = named_template(b, meta[b])
+tmpl_benches, tmpl_text, body_by_tpl = {}, {}, {}
+for b, tpl_rel in tpl_of.items():
+    if tpl_rel is None:
         continue
-    tpl_rel = os.path.normpath(os.path.join("sim", b, m["deck_template"]))
     tmpl_benches.setdefault(tpl_rel, []).append(b)
     if tpl_rel not in tmpl_text:
         with open(os.path.join(root, tpl_rel)) as f:
             tmpl_text[tpl_rel] = f.read()
 
 for tpl_rel in sorted(tmpl_benches):
-    tmpl = tmpl_text[tpl_rel]
-    body = [l for l in tmpl.splitlines() if l and not l.startswith("*")]
-    body_by_tpl[tpl_rel] = body
-    check("%s deck template line 1 is a comment" % tpl_rel, tmpl.splitlines()[0].startswith("*"))
-    check("%s deck template has no .control block" % tpl_rel,
-          not any(l.lower().startswith(".control") for l in body))
-    check("%s deck template has no .end card" % tpl_rel,
-          not any(l.strip().lower() == ".end" for l in body))
-    # The substrate tie (issue #83, decision record 0014): a deck that drives `sub!` with
-    # `Vsub` only ties the DUT's rppd/rhigh bulks if `sub!` is an ngspice GLOBAL net. `!` is
-    # an xschem marker and the migrated netlist carries no `.global` card, so without one
-    # here the bulk terminals stay per-instance local nodes (`xdut.xx1.sub!`) resolved by
-    # `.options rshunt` alone -- the deck's own comment would describe a tie it does not
-    # make, and no measured value would look wrong. Checked once per distinct template
-    # (issue #99): benches on an identical stimulus share one fixture file.
-    globals_ = [l.split() for l in body if l.split()[:1] == [".global"]]
-    vsub_sub = [l for l in body
-                if l.split()[:1] and l.split()[0].lower().startswith("vsub")
-                and "sub!" in l.lower()]
-    sub_global = [g for g in globals_ if "sub!" in g[1:]]
-    check("%s deck template drives sub! with a Vsub card" % tpl_rel, len(vsub_sub) == 1,
-          "%d Vsub cards naming sub!" % len(vsub_sub))
-    check("%s deck template declares sub! global where it drives it" % tpl_rel,
-          len(sub_global) == 1 if vsub_sub else not sub_global,
-          "%d .global cards naming sub! for %d Vsub sub! cards"
-          % (len(sub_global), len(vsub_sub)))
-    check("%s deck template's .global cards name only sub!" % tpl_rel,
-          all(g[1:] == ["sub!"] for g in globals_), str(globals_))
-    includes = [i for i, l in enumerate(body) if l.lower().startswith(".include")]
-    xduts = [i for i, l in enumerate(body) if l.split()[:1] == ["Xdut"]]
-    check("%s deck template instantiates the staged DUT exactly once" % tpl_rel, len(xduts) == 1,
-          "%d Xdut cards" % len(xduts))
-    if len(xduts) == 1 and len(includes) == 1:
-        check("%s instantiates the DUT after the .include that defines it" % tpl_rel,
-              xduts[0] > includes[0], "Xdut at %d, .include at %d" % (xduts[0], includes[0]))
-    if xduts:
-        card = body[xduts[0]].split()
-        check("%s Xdut card is runner-lib.sh's cell name and pin order" % tpl_rel,
-              card == want_xdut, "%s vs %s" % (card, want_xdut))
+    body_by_tpl[tpl_rel] = check_deck_template(checks, tpl_rel, tmpl_text[tpl_rel], want_xdut)
 
 # Decision record 0017, section 2: no two templates named by any bench.json may have equal
 # card bodies. Sharing is by filename, so a stimulus edit that silently moves several
@@ -371,18 +393,15 @@ check("no two named deck templates share identical card bodies", not body_dupes,
 # Per bench: every @@PLACEHOLDER@@ the template this bench names uses must be one its own
 # deck_substitutions (plus the runner's @@WORK@@) supplies. A shared fixture carries exactly
 # the placeholders its stimulus needs; a bench repointed at it supplies the same map.
+# bench_checks' check_deck_placeholders reads deck_substitutions through require_mapping
+# (issue #205): a wrong-typed or absent one fails once by name and reads empty, and the check
+# reports what is unsupplied.
 for b in FIXTURE_BENCHES:
     m = meta.get(b)
-    if not m:
+    if not m or tpl_of.get(b) is None:
         continue
-    tpl_rel = os.path.normpath(os.path.join("sim", b, m["deck_template"]))
-    tb_rel = os.path.normpath(m.get("testbench", ""))
-    check("%s deck_template and testbench resolve to the same file" % b, tpl_rel == tb_rel,
-          "deck_template->%s vs testbench->%s" % (tpl_rel, tb_rel))
-    placeholders = set(re.findall(r"@@([A-Z_]+)@@", tmpl_text.get(tpl_rel, "")))
-    supplied = set(m["deck_substitutions"]) | {"WORK"}
-    check("%s every deck placeholder is supplied" % b, placeholders <= supplied,
-          "unsupplied: %s" % sorted(placeholders - supplied))
+    check_deck_path_agreement(checks, b, m)
+    check_deck_placeholders(checks, b, tmpl_text[tpl_of[b]], m)
 
 # The wrapper's pin ORDER is only correct relative to the extracted netlist: `klt pex` reuses
 # the bench's positional Xdut line on both legs and fires pin_order_mismatch when the two
@@ -420,19 +439,20 @@ for b, entry in cited.items():
           env.get("status") == want_status, str(env.get("status")))
     check("%s cited envelope graded at least one limit" % b,
           (env.get("coverage") or {}).get("measurements_with_limits", 0) > 0)
-    # Coverage is "every expanded point returned a verdict", pass or fail -- not "every point
-    # passed". An errored or inconclusive point is a hole in the grid and is never allowed.
-    passed, failed = env.get("passed") or 0, env.get("failed") or 0
-    check("%s cited envelope covers every expanded point" % b,
-          passed + failed == env.get("corner_count") and not env.get("errored")
-          and not env.get("inconclusive"),
-          "%s pass + %s fail of %s (errored %s, inconclusive %s)"
-          % (passed, failed, env.get("corner_count"), env.get("errored"),
-             env.get("inconclusive")))
+    failed = env.get("failed") or 0
+    check_envelope_coverage(checks, "%s cited envelope covers every expanded point" % b, env)
     if exp:
+        # The block's truthiness above is the declaration; its contents are a mapping, and a
+        # truthy one that is not fails once by name and reads empty rather than raising on .get
+        # (issue #205). The three comparisons below then fail on it instead.
+        exp = require_mapping(checks, b, "expected_failure", exp)
+        # bench.json's spec_rows is read through the accessor check 2/4 uses (issue #214): an
+        # absent key reads empty and fails this comparison by name rather than raising on the
+        # subscript. The raw list, not check 2/4's set: this compares the order too.
+        spec_rows = meta.get(b, {}).get("spec_rows", [])
         check("%s declared failing rows equal bench.json's spec_rows" % b,
-              exp.get("rows") == meta[b]["spec_rows"],
-              "%s vs %s" % (exp.get("rows"), meta[b]["spec_rows"]))
+              exp.get("rows") == spec_rows,
+              "%s vs %s" % (exp.get("rows"), spec_rows))
         check("%s failing point count equals the declared %s" % (b, exp.get("failing_points")),
               failed == exp.get("failing_points"),
               "%s failing, declared %s" % (failed, exp.get("failing_points")))
@@ -445,15 +465,8 @@ for b, entry in cited.items():
         check("%s cited envelope has a record of the same name" % b, False, rec_rel)
         continue
     rec = load(rec_rel)
-    check("%s record carries schema_version 1" % b, rec.get("schema_version") == 1,
-          str(rec.get("schema_version")))
-    check("%s record names its own envelope" % b, rec.get("envelope") == rel, str(rec.get("envelope")))
     want_rec = "failed" if (meta.get(b) or {}).get("expected_failure") else "ok"
-    check("%s record status is %s as declared" % (b, want_rec),
-          rec.get("status") == want_rec, str(rec.get("status")))
-    check("%s record binds the staged models by hash" % b,
-          (rec.get("models_staged") or {}).get("hashes_match") is True,
-          json.dumps((rec.get("models_staged") or {}).get("hashes_match")))
+    check_paired_record(checks, b, rel, rec, want_rec, " as declared")
     check("%s record spec_rows equal bench.json's" % b,
           rec.get("spec_rows") == meta.get(b, {}).get("spec_rows"))
 
@@ -467,37 +480,51 @@ for b, entry in cited.items():
 # lib PDK-relative (checked in 5 above) while REQUIRED names the file only.
 STAT_EXEMPT = ("cornerPNP.lib", "stat")   # mismatch section; no PVT grid corner selects it
 
+# Every comparison in this section rereads `corners` -- the reference's axes, each bench's,
+# the declared omissions and corner_pairs -- so it is validated once per bench here and the
+# mappings reused: a wrong-typed one fails once by name and reads empty (issue #197), and no
+# comparison after it raises on `.get`. An absent one reads empty the same way; the axis
+# guards below then report each of its axes as null, as before.
+corners_of = {}
+for b, req in requests.items():
+    corners_of[b] = require_mapping(checks, b, "corners", req.get("corners"))
 
-def corner_pairs(bench, req):
-    """{(basename(lib), section)} a request selects. Malformed entries fail, never raise."""
+
+def corner_pairs(bench, corners):
+    """{(basename(lib), section)} a request selects. Malformed entries fail, never raise:
+    the two lists are read through bench_checks' iter_process_sections, the walk the MC
+    suite's sections_and_axes shares (issue #238)."""
     pairs = set()
-    for proc in (req.get("corners") or {}).get("process") or []:
-        if not isinstance(proc, dict):
-            check("%s corners.process entry is an object" % bench, False, repr(proc))
-            continue
-        for sec in proc.get("sections") or []:
-            if not isinstance(sec, dict):
-                check("%s corner %r sections entry is an object" % (bench, proc.get("name")),
-                      False, repr(sec))
-                continue
+    for corner, sections in iter_process_sections(checks, bench, bench, corners):
+        for sec in sections:
             lib, section = sec.get("lib"), sec.get("section")
             if not isinstance(lib, str) or not isinstance(section, str):
-                check("%s corner %r section entry names a lib and a section"
-                      % (bench, proc.get("name")), False, json.dumps(sec))
+                check("%s section entry names a lib and a section" % corner, False, json.dumps(sec))
                 continue
             pairs.add((os.path.basename(lib), section))
     return pairs
 
 
 def corner_summary(proc):
-    """Compact [(name, [(lib basename, section), ...]), ...], for difference reporting."""
+    """Compact [(name, [(lib basename, section), ...]), ...], for difference reporting.
+
+    A reporter, not a checker: it reads a malformed entry as it finds it and never raises
+    (issue #197), because corner_pairs has already failed that entry by name and this
+    runs once per comparison that rereads the lists.
+    """
     out = []
     for c in proc if isinstance(proc, list) else []:
         if not isinstance(c, dict):
             out.append((None, repr(c)))
             continue
-        out.append((c.get("name"), [(os.path.basename(s.get("lib", "")), s.get("section"))
-                                    for s in c.get("sections") or [] if isinstance(s, dict)]))
+        secs = []
+        entries = c.get("sections")
+        for s in entries if isinstance(entries, list) else []:
+            if isinstance(s, dict):
+                lib = s.get("lib", "")
+                secs.append((os.path.basename(lib) if isinstance(lib, str) else lib,
+                             s.get("section")))
+        out.append((c.get("name"), secs))
     return out
 
 
@@ -513,7 +540,7 @@ def first_difference(got, ref_):
 
 
 ref = BENCHES[0]
-ref_corners = (requests.get(ref) or {}).get("corners") or {}
+ref_corners = corners_of.get(ref, {})
 # Every cross-bench corners comparison below iterates the *reference's* keys, so an
 # axis the reference omits is in neither loop and is compared nowhere -- the other
 # benches' values for it read as additions, which decision record 0011 §4 accepts by
@@ -549,7 +576,7 @@ def axis_difference(axis, got, ref_axis):
 for b in BENCHES[1:]:
     if b not in requests or ref not in requests:
         continue
-    corners = requests[b].get("corners") or {}
+    corners = corners_of[b]
     ref_keys = set(ref_corners)
     for axis in sorted(ref_keys & set(corners)):
         check("%s corners.%s equals %s's" % (b, axis, ref),
@@ -559,11 +586,16 @@ for b in BENCHES[1:]:
         check("%s omits corners.%s only if it declares the axis in-analysis" % (b, axis),
               (b, axis) in DECLARED_AXIS_OMISSIONS, "undeclared omission")
 for bench, axis in sorted(DECLARED_AXIS_OMISSIONS):
-    bench_corners = (requests.get(bench) or {}).get("corners") or {}
+    bench_corners = corners_of.get(bench, {})
     check("%s declares corners.%s in-analysis and so omits it" % (bench, axis),
           axis in ref_corners and axis not in bench_corners,
           "stale declaration: %s" % ("corners.%s present" % axis if axis in bench_corners
                                      else "corners.%s is not a reference axis" % axis))
+
+# The validated corners walk runs once per loaded request here, outside the REQUIRED
+# comparison below: it is where each section's lib is asserted PDK-relative (issue #245), so
+# those library checks must not depend on an independent import having succeeded.
+pairs_of = {b: corner_pairs(b, corners_of[b]) for b in BENCHES if b in requests}
 
 # REQUIRED is imported from the checker by path -- the file name has a hyphen so it cannot be
 # named by a plain import, and it is `__main__`-guarded so executing the module runs nothing.
@@ -585,12 +617,9 @@ if required is not None:
     for b in BENCHES:
         if b not in requests:
             continue
-        got = corner_pairs(b, requests[b])
+        got = pairs_of[b]
         check("%s selects exactly REQUIRED minus %s:%s" % ((b,) + STAT_EXEMPT), got == want,
               "missing %s; unexpected %s" % (sorted(want - got), sorted(got - want)))
 
-print("" if fails else "all grid-bench consistency checks passed")
-if fails:
-    print("%d failure(s)" % len(fails))
-sys.exit(1 if fails else 0)
+sys.exit(checks.finish("all grid-bench consistency checks passed"))
 PY

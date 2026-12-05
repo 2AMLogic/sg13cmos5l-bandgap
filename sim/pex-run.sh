@@ -91,14 +91,11 @@ WORK="${SIM_DIR}/build/${BENCH}"
 rm -rf "${WORK}"; mkdir -p "${WORK}"
 mkdir -p "${BENCH_DIR}/records" "${BENCH_DIR}/envelopes" "${BENCH_DIR}/extracted"
 cm5_record_path "${TAG}" "${REPO_DIR}" "${BENCH_DIR}/records"
-REC="${BENCH_DIR}/records/${STAMP}-${SHA}.json"
 ENVELOPE_NAME="${STAMP}-${SHA}.json"
 NETLIST_NAME="${STAMP}-${SHA}.spice"
 ENVELOPE="${BENCH_DIR}/envelopes/${ENVELOPE_NAME}"
 NETLIST="${BENCH_DIR}/extracted/${NETLIST_NAME}"
-for p in "${REC}" "${ENVELOPE}" "${NETLIST}"; do
-  [[ ! -e "${p}" ]] || { echo "${TAG}: ${p} exists; these artifacts are append-only." >&2; exit 4; }
-done
+cm5_assert_append_only "${TAG}" "${ENVELOPE}" "${NETLIST}"
 
 PEX_ARGS=(
   pex "${REPO_DIR}/${LAYOUT}"
@@ -195,6 +192,7 @@ elif inventory["difference"]["status"] != "match":
         {k: v["units"] for k, v in d["extracted_only"].items()} or "{}"))
 
 extraction = (envelope or {}).get("extraction") or {}
+provenance = (envelope or {}).get("provenance") or {}
 record = {
     "schema_version": 1,
     "kind": cfg["kind"],
@@ -215,10 +213,9 @@ record = {
     "source_commit": src_commit,
     "layout": {"path": layout_rel, "sha256": sha256(layout_abs), "top_cell": cfg["top_cell"]},
     "schematic_dut": {"path": dut_rel, "sha256": sha256(dut_abs)},
-    "tool": {"klt_pin": klt_pin, "klt_version": (envelope or {}).get("provenance", {})
-             .get("klt_version"), "deck": cfg["deck"],
-             "deck_content_hash": (envelope or {}).get("provenance", {})
-             .get("deck", {}).get("content_hash")},
+    "tool": {"klt_pin": klt_pin, "klt_version": provenance.get("klt_version"),
+             "deck": cfg["deck"],
+             "deck_content_hash": (provenance.get("deck") or {}).get("content_hash")},
     "extraction": {
         "device_count": extraction.get("device_count"),
         "net_count": extraction.get("net_count"),

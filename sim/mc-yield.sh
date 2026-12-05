@@ -52,6 +52,8 @@ REPO_DIR="$(cd "${SIM_DIR}/.." && pwd)"
 BENCH="closed-loop-vref-mc"
 BENCH_DIR="${SIM_DIR}/${BENCH}"
 TAG="mc-yield.sh"
+# shellcheck source=runner-lib.sh
+source "${SIM_DIR}/runner-lib.sh"
 
 if [[ $# -ne 2 || "$1" == -* ]]; then
   echo "usage: sim/mc-yield.sh <nominal-envelope> <negative-control-envelope>" >&2
@@ -85,9 +87,7 @@ mkdir -p "${OUT_DIR}"
 SAMPLES="${OUT_DIR}/${BASE}.samples.json"
 REPORT="${OUT_DIR}/${BASE}.yield.json"
 TEXT="${OUT_DIR}/${BASE}.yield.txt"
-for p in "${SAMPLES}" "${REPORT}" "${TEXT}"; do
-  [[ ! -e "${p}" ]] || { echo "${TAG}: ${p} exists; artifacts are append-only." >&2; exit 4; }
-done
+cm5_assert_append_only "${TAG}" "${SAMPLES}" "${REPORT}" "${TEXT}"
 
 cd "${REPO_DIR}"
 echo "${TAG}: ${KLT_YIELD} --version" >&2
@@ -123,7 +123,7 @@ ${KLT_YIELD} yield "${SAMPLES#"${REPO_DIR}/"}" --limits "${LIMITS_REL}" \
 rm -f "${OUT_DIR}/.yield.err"
 
 RECORD="${OUT_DIR}/${BASE}.yield-record.json"
-[[ ! -e "${RECORD}" ]] || { echo "${TAG}: ${RECORD} exists; artifacts are append-only." >&2; exit 4; }
+cm5_assert_append_only "${TAG}" "${RECORD}"
 python3 -I - "${REPORT}" "${MEASUREMENT}" "${YIELD_RC}" "${YIELD_VERSION}" \
     "${NOMINAL_REL}" "${CONTROL_REL}" "${LIMITS_REL}" "${RECORD}" \
     "${SAMPLES#"${REPO_DIR}/"}" "${REPO_DIR}" "${SIM_DIR}/tools" <<'PY'
@@ -133,17 +133,24 @@ import datetime, json, sys
 sys.path.insert(0, tools_dir)
 from cm5_record import sha256, write_record
 r = json.load(open(report_p))
+# Both premise checks precede the record writer: a report that contradicts the campaign's
+# premise exits 6 here (`set -e` passes it through; nothing in the shell remaps it).
+def premise_fail(msg):
+    print("mc-yield.sh: %s" % msg, file=sys.stderr)
+    sys.exit(6)
 entry = None
 for m in r.get("measurements") or []:
     if m.get("name") == meas:
         entry = m
         break
 if entry is None:
-    sys.exit("%s: the yield report carries no measurement %r" % (report_p, meas))
+    premise_fail("the yield report carries no measurement %r" % meas)
+nc = entry.get("negative_control") or {}
+if nc.get("verdict") not in ("detected", "not_detected", "not_applicable"):
+    premise_fail("the negative control reached no verdict (%r)" % nc.get("verdict"))
 y = entry.get("yield") or {}
 emp = y.get("empirical") or {}
 ss = entry.get("sample_size") or {}
-nc = entry.get("negative_control") or {}
 d = entry.get("distribution") or {}
 cap = entry.get("capability") or {}
 print("  klt:               %s" % version)
@@ -194,17 +201,9 @@ write_record(record_p, {
     "warnings": r.get("warnings"),
 })
 print("  record             %s" % record_p)
-
-problems = []
-if nc.get("verdict") not in ("detected", "not_detected", "not_applicable"):
-    problems.append("the negative control reached no verdict (%r)" % nc.get("verdict"))
-if problems:
-    sys.exit("\n".join("mc-yield.sh: %s" % p for p in problems))
 PY
-status=$?
 
 echo "${TAG}: wrote ${SAMPLES#"${REPO_DIR}/"}"
 echo "${TAG}: wrote ${REPORT#"${REPO_DIR}/"}"
 echo "${TAG}: wrote ${TEXT#"${REPO_DIR}/"}"
 echo "${TAG}: wrote ${RECORD#"${REPO_DIR}/"}"
-exit $(( status == 0 ? 0 : 6 ))

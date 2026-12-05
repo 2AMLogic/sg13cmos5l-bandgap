@@ -3,6 +3,98 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage agent. Newest first.
 
+## Entries
+
+### 2026-12-04
+
+- **Issue #168** (closed): psrr_dc design iteration: bench a candidate amplifier change against the measured mechanism (record 0015) on the 45-point grid, without touching the committed design
+- **PR #268**: sim(psrr-cand): record six batch grids and complete candidate comparison
+- **PR #266**: feat(sim): bench the mirror-loaded amplifier and measure its unstable response
+- **Issue #256** (closed): Validate the Monte Carlo negative control before writing a successful yield record
+- **PR #257**: fix: check the yield report's premise before writing the run record
+- **Issue #258** (closed): Use the shared deck renderer for the local Vref probe so ampersands survive in include paths
+- **PR #260**: fix(sim): render the local Vref probe deck with the shared renderer
+- **PR #254**: chore(loom): resync installed Loom to v0.20.84
+
+### 2026-12-03
+
+- **PR #247**: fix(sim/tests): move the corner lib check into the validated corners walk
+- **Issue #245** (closed): Remove the duplicate model-library walk that aborts both offline bench suites
+
+### 2026-12-02
+
+- **PR #240**: refactor(sim/tests): consolidate bench.json, placeholder, record and corners checks into bench_checks
+- **Issue #238** (closed): Deduplicate post-#192 bench-check blocks across test-grid-benches.sh and test-mc-bench.sh
+
+### 2026-11-30
+
+- **PR #226**: test(sim/tests): reword the fifth #220 CASES row's stale comment
+- **Issue #225** (closed): sim/tests: the fifth #220 CASES row's comment describes a fixture-loop re-read that #215 already removed
+- **PR #224**: fix(sim/tests): report a non-JSON bench.json as FAIL, not a traceback
+- **Issue #220** (closed): sim/tests: an unreadable (non-JSON) bench.json still ends test-grid-benches.sh (fixture-only closed-loop-psrr-op) and test-mc-bench.sh on a traceback at their bare load
+- **PR #221**: fix(sim/tests): fail by name on a bench.json whose top level is not an object
+- **Issue #215** (closed): sim/tests: a bench.json that is not a JSON object ends both bench suites on a traceback (.get on the top level, before any shape guard)
+- **PR #223**: fix(sim): read the pex envelope's provenance null-tolerantly
+- **Issue #219** (closed): sim/pex-run.sh reads provenance.deck with the .get("deck", {}) form PR #216 removed, and deck=null is committed in 28 of 31 envelopes
+- **PR #218**: fix(sim/tests): fail by name on an absent grid bench.json spec_rows
+- **Issue #214** (closed): sim/tests: an absent grid bench.json spec_rows still ends test-grid-benches.sh on a traceback (cited-envelope block re-subscripts it)
+- **PR #217**: fix(sim/tests): fail by name on a wrong-typed kind, criteria, osdi or stat_scale_params
+- **PR #216**: fix(sim): null-tolerant environment reads, shared append-only guard
+- **Issue #211** (closed): sim/tests: a wrong-typed kind, criteria, osdi or stat_scale_params passes the bench suites silently (their value is never read)
+- **Issue #210** (closed): sim/mc-yield.sh keeps two inline append-only loops, and grid-run.sh reads `environment` without the `or {}` guard mc-run.sh uses
+
+### 2026-11-29
+
+- **PR #212**: fix(sim/tests): fail by name on a wrong-typed grid bench.json value
+- **PR #209**: test(sim/tests): pin a non-string bench.json testbench as FAIL-by-name
+- **Issue #207** (closed): sim/tests: pin a wrong-typed `testbench` as a CASES row (fixed by #206, unpinned)
+- **Issue #205** (closed): sim/tests: a wrong-typed grid bench.json value still tracebacks (bench, deck_substitutions, spec_rows, expected_failure)
+- **PR #208**: refactor(sim): share deck, osdi and append-only runner plumbing
+- **PR #206**: fix(sim/tests): report a wrong-typed bench.json value as FAIL by name
+- **Issue #203** (closed): Deduplicate shared runner plumbing across sim/grid-run.sh, sim/mc-run.sh, and sim/pex-run.sh into sim/runner-lib.sh and cm5_record.py
+- **Issue #202** (closed): sim/tests: a wrong-typed bench.json, yield-limits or spec_row value still tracebacks (.get on non-dict, unhashable)
+- **PR #201**: fix(sim/tests): report a wrong-typed request value as FAIL, not a traceback
+- **Issue #197** (closed): sim/tests: a wrong-typed container or leaf in a bench request still tracebacks (.get on non-dict, type coercion)
+- **PR #188**: chore: resync installed Loom surfaces
+
+### 2026-11-28
+
+- **PR #198**: fix(sim/tests): name a malformed bench request as FAIL, not a traceback
+- **PR #193**: test: share bench-validation checks between the grid and MC suites
+- **PR #196**: fix(sim): sort the MC placeholder loop and correct the grid header's control count
+- **PR #191**: docs: point install-once Loom surfaces at 2AMLogic/loom
+- **Issue #194** (closed): sim/tests: a malformed committed request still tracebacks instead of printing FAIL at two remaining sites
+- **Issue #192** (closed): Deduplicate shared bench-validation logic in test-grid-benches.sh and test-mc-bench.sh
+- **Issue #195** (closed): sim/tests: MC suite's placeholder PASS lines emit in set-iteration order, and the grid header's CM5_DUT_PINS control count is stale
+- **Issue #189** (closed): Install-once Loom surfaces still point at rjwalters/loom after the org move to 2AMLogic
+
+### 2026-11-24
+
+- **PR #185**: ci: pin klayout alongside klt in the signoff job
+- **PR #182**: attest: measure item 2 regenerated hash by rerunning the generators
+- **Issue #184** (closed): Pin klayout for the item-2 fresh-rerun check in signoff.yml
+- **Issue #67** (closed): Remove the tautological --regenerated default from attest/make-item2-envelope.py: the item-2 regeneration claim is true by construction
+
+### 2026-11-23
+
+- **PR #183**: layout: keep pnpMPA collector bottom contacts clear of side columns
+- **PR #181**: spec: index decision record 0021 and require every record in the README index
+- **PR #179**: sim: drop the unread model_files inventory from pdk.json
+- **PR #178**: chore: stop vendoring the T1 checklist — the pinned klayout-tools release selects it
+- **PR #175**: fix(layout): draw the pnpMPA base tie as real geometry and drop its nSD markers (DR-0022)
+- **Issue #180** (closed): spec/README.md's decision-record list omits 0021-remove-vendored-tiers-checklist.md (landed unindexed in #178)
+- **Issue #177** (closed): layout(pnpMPA): collector-ring bottom contact row overlaps side columns at corners (20 non-square Cont polygons)
+- **Issue #170** (closed): pnpMPA base rings carry zero contacts: the base tie does not exist as drawn (draw_pnpmpa cont_array underflow at w=1u l=2u)
+- **Issue #81** (closed): Remove the vendored manifests/design-evidence-tiers.md: byte-identical to the checklist bundled in the pinned klayout-tools wheel
+- **Issue #66** (closed): Remove the unread model_files table from sim/pdk.json: fifth copy of the PVT section list, with a host-dependent column
+
+### 2026-11-21
+
+- **PR #174**: docs(layout): add SG13CMOS5L layer numbers section to layout README
+- **Issue #172** (closed): Dangling cross-reference: layout/README.md has no "SG13CMOS5L layer numbers" section
+- **PR #171**: measure: pnpMPA base-tie probe — ring-free runset recognition succeeds; base rings carry zero contacts (#166)
+- **Issue #166** (closed): Scratch probe: does bandgap_top without the ten pnpMPA base-ring nSD shapes derive pnpMPA on the PDK runset and still grade its base tie? (decision record 0018 reopen condition)
+
 ### 2026-11-20
 
 - **PR #169**: feat(layout): migrate the ERC supply spec, split ties per well population, commit the clean klt 0.8.0 report

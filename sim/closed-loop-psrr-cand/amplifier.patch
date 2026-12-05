@@ -1,0 +1,18 @@
+--- bandgap_top.spice
++++ bandgap_top.spice
+@@ -43,5 +43,7 @@
+ *.iopin in_n
+ *.iopin out
+-XMTAIL tail out vdd vdd sg13_hv_pmos w=10u l=1u ng=1 m=1
++XMPB nb nb vdd vdd sg13_hv_pmos w=5u l=1u ng=1 m=1
++XRB nb vss sub! rhigh w=1u l=719.0u m=1 b=0
++XMTAIL tail nb vdd vdd sg13_hv_pmos w=10u l=1u ng=1 m=1
+ XMP1 d1 in_p tail vdd sg13_hv_pmos w=20u l=1u ng=1 m=1
+ XMP2 d2 in_n tail vdd sg13_hv_pmos w=20u l=1u ng=1 m=1
+@@ -49,5 +51,5 @@
+ XMP4 out pn vdd vdd sg13_hv_pmos w=10u l=1u ng=1 m=1
+ XMN1 d1 d1 vss vss sg13_hv_nmos w=10u l=1u ng=1 m=1
+-XMN2 d2 d2 vss vss sg13_hv_nmos w=10u l=1u ng=1 m=1
++XMN2 d2 d1 vss vss sg13_hv_nmos w=10u l=1u ng=1 m=1
+ XMN3 out d1 vss vss sg13_hv_nmos w=10u l=1u ng=1 m=1
+ XMN4 pn d2 vss vss sg13_hv_nmos w=10u l=1u ng=1 m=1
