@@ -5,6 +5,14 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-05
+
+- **PR #271**: chore(loom): resync installed Loom to v0.20.92
+- **PR #270**: docs: add decision record 0023 — item 9 narrows 13 to 10
+- **Issue #126** (closed): Decision record 0017 §1 states the drafted (pre-#98) inventory figures its own §3 supersedes
+- **Issue #108** (closed): spec: decision record 0011 §5 reports the declared row set as nine; the manifest declares eleven, and the same paragraph implies seven
+- **PR #263**: chore(loom): resync installed Loom to v0.20.87
+
 ### 2026-12-04
 
 - **Issue #168** (closed): psrr_dc design iteration: bench a candidate amplifier change against the measured mechanism (record 0015) on the 45-point grid, without touching the committed design
