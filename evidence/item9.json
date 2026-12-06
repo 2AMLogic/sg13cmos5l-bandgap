@@ -24,7 +24,7 @@
         "role": "testbench",
         "path": "sim/closed-loop-psrr-op/request-grid.json",
         "passed": true,
-        "content_hash": "sha256:2ab6ff8f459fa89a04457179b0aa2679cbf0bccf70ebcf2c5b5f811a0e78a5d7"
+        "content_hash": "sha256:dab7f05afc2b1280c2738c832e9815c283363b23de24d05b15a8a8f9f0884a5e"
       },
       {
         "check": "present",
