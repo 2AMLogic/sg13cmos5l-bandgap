@@ -10,7 +10,7 @@
     "12 points. It is a cross product because `corners` is one, and it is THIS cross product because",
     "the question is the supply dependence: each (process, temperature) pair appears at all three",
     "supplies, so within each such triple vdd is the only thing that moves. It contains the",
-    "three points the issue requires -- the worst failing point wcs/2.970V/125C (55.249 dB in the",
+    "three points the issue requires -- the worst failing point wcs/2.970V/125C (55.248 dB in the",
     "committed grid), a passing 3.63 V point (all four 3.63 V points pass; wcs/3.630V/125C is",
     "67.470 dB), and typ/3.300V/27C (59.443 dB) -- and 6 of the 12 fail the Target in that grid,",
     "6 pass.",
