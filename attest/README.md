@@ -26,7 +26,7 @@ edit or delete an existing one. The envelope does not hash the records, so they 
 ## Regenerating
 
 ```
-uvx --from "klayout-tools==0.8.0" klt signoff --attest 9 --inventory attest/item9.json -o evidence/item9.json
+uvx --from "klayout-tools==0.10.0" klt signoff --attest 9 --inventory attest/item9.json -o evidence/item9.json
 ```
 
 Then update the `content_hash` for item 9 in the manifest to the inventory's sha256 (printed as

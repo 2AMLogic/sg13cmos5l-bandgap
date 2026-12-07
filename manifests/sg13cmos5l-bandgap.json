@@ -11,8 +11,8 @@
     "`vref_trimmed_line` is the second statistical row and is a declared gap: it needs a trim network this design does not contain. `trim` is deliberately NOT declared under item 6 -- spec/target-spec.md's Monte Carlo column says `no` for it, and its own evidence is a deterministic monotonicity sweep; what it takes from the Monte Carlo is the range it has to cover, not its own statistics. Record 0016 section 4 accounts for every spec row this way.",
     "The item-6 citation DOES pin a content_hash, where the item-5 citations do not. The difference is what the hash would bind: a klt sim envelope's provenance.input hashes a per-corner deck generated under sim/build/ (gitignored), so a pin there would name a path no reviewer has. A klt yield report's freshness pin is the sample-set document its `samples` field names, and that document IS committed beside the report (...line.samples.json), carrying both populations and the sha256 of both source envelopes. So the pin is checkable from a clean checkout. Its one limit, stated by klt yield's own docs: klt signoff does not recursively re-hash the campaigns that document's `derivation` block names, so editing a source envelope without re-running sim/mc-yield.sh would leave the pin satisfied. sim/tests/test-mc-bench.sh re-checks that both named envelopes are committed, and the envelopes are append-only.",
     "A grading outcome worth knowing before reading the report: item 6's detail lists vref_untrimmed_line_3sigma under `uncovered_rows` AS WELL AS `unratified_rows`, even though the citation above resolves and passes its campaign-discipline gates (sample size sufficient, negative control detected). klt signoff's item-6 row reader counts only a citation whose report `status` is `pass`, and a klt yield report that declares no `target_yield` is `status: \"reported\"` -- which is the correct state for a row that ratifies no yield claim. Declaring a target the campaign is known to clear would make the row read as covered; that would be manufacturing a claim to satisfy a grader, so it is not done. Filed generically as klayout-tools#5490. The item-6 verdict is `unmet` / `partial_coverage` either way.",
-    "ITEM 7 (post-layout verification), added by issue #32. ONE `klt pex` envelope, produced in `--extract-only` mode (klayout-tools#3739, closed in the 0.8.0 pin this record is graded at). It is cited and graded `unmet` / `check_failed` ON PURPOSE: the curated `sg13cmos5l` extraction deck declares no bipolar class, so the extracted `bandgap_top` netlist is missing all three `pnpMPA` devices of the core (17 devices against the design's 20 cards / 27 units) and no schematic-vs-extracted delta can be computed against it. Not citing it at all would render item 7 `no_evidence`, which would hide a run that did happen and does establish something -- a clean `parasitic_integrity` result, fully biased device bodies, and the lumped-RC model's own scope statement. Every spec row the item-5 benches grade is `insufficient-evidence` for item 7; no item-5 row and no ratified bound changes. See spec/decision-records/0012-post-layout-pex-extraction-gap.md and sim/pex-bandgap-top/README.md.",
-    "No `content_hash` is pinned on the item-7 citation, for the same reason item 5's are unpinned (README.md): what pins it is the record beside it, which carries the layout, extracted-netlist and schematic-DUT sha256s plus the device inventory, and sim/tests/test-pex-device-inventory.sh re-derives that inventory from the committed netlists on every CI run."
+    "ITEM 7 (post-layout verification), added by issue #32; the per-row delta landed by decision record 0025. FIVE `klt pex` delta envelopes, one per item-5 bench, each naming the spec/target-spec.md row ids its bench's graded measurements tag, so a row no delta covers is visible in the report instead of silently absent. Every envelope was produced by `klt pex --engine klayout-runset --deck sg13cmos5l --flatten-schematic` at the 0.10.0 pin: the PDK's own LVS runset recognises the `pnpMPA` the curated deck declares no class for (the 0012 gap), the curated deck's lumped-RC parasitics are attached to the runset devices by geometric net correspondence (klayout-tools#6559/#6606), every measured device parameter is carried, and the schematic leg is the item-5 bench's own circuit -- all 1,485 of its values are bit-identical to the item-5 envelopes'. The extraction of record beside them (`sim/pex-run.sh`, `20261207T225049Z-50b6cad`) shows the same 20 device cards / 27 units as the schematic DUT, `pnpMPA` 3 cards / 10 units included. Item 7 grades `unmet` / `check_failed` ON THE EVIDENCE: `tc_box` and `tc_endpoint` miss the ratified < 50 ppm/°C Target at all 15 units post-layout (117-130 ppm/°C against 28-39 schematic) and `psrr_dc` still misses > 60 dB at 23 of 45 points (the schematic leg misses 24). The TC miss is attributed in decision record 0025 and issue #286: the folded poly resistors' PDK-extracted serpentine parameters value every bend twice under the PDK model (R1 +5.0 %, R2 +12.7 %, RPU +2.4 % in effective length), moving vref by -2.7 % and the TC from 34 to 124 ppm/°C at typ/3.30 V. No bound is edited, no extracted card is hand-edited, and the three passing benches are cited beside the two failing ones -- a single passing citation would render item 7 `met` and is exactly the cherry-pick this manifest does not do.",
+    "No `content_hash` is pinned on the item-7 citations, for the same reason item 5's are not (README.md): a delta envelope's schematic-side inputs (`testbenches[].request`, `.netlist`, `.schematic_netlist`) are the deck, request and PEX-staged DUT that sim/pex-delta-run.sh derives under sim/build/ (gitignored) from committed files, so `klt signoff` reports them `unverifiable` from a clean checkout. What pins them is the record beside each envelope: the source request and template sha256s, the derived request and deck sha256s, the staged and PEX-staged DUT sha256s, the layout and extracted-netlist sha256s, and the per-leg batch job ids. sim/tests/test-pex-device-inventory.sh re-derives every record from the files it names on every CI run -- including that the schematic leg reproduces the item-5 envelopes value for value -- and is inventoried under item 10."
   ],
   "block": "sg13cmos5l-bandgap",
   "kind": "analog",
@@ -47,12 +47,31 @@
         "rows": ["startup_self_starting", "startup_time"]
       }
     ],
-    "7": {
-      "file": "sim/pex-bandgap-top/envelopes/20261123T211655Z-3e72491.json"
-    },
+    "7": [
+      {
+        "file": "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-vref-pvt.json",
+        "rows": ["vref_nominal"]
+      },
+      {
+        "file": "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-vref-pvt-boxtc.json",
+        "rows": ["tc_endpoint", "tc_box"]
+      },
+      {
+        "file": "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-psrr.json",
+        "rows": ["psrr_dc"]
+      },
+      {
+        "file": "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-iq.json",
+        "rows": ["iq"]
+      },
+      {
+        "file": "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-startup.json",
+        "rows": ["startup_self_starting", "startup_time"]
+      }
+    ],
     "9": {
       "file": "evidence/item9.json",
-      "content_hash": "sha256:132b6e9ec438789c60b0a738206e4eaa5122616307baf7632529e678f1b83eb1"
+      "content_hash": "sha256:2fae96121e4699c799db6df36323f9b4e923d07635666567b003ba6e39191ab4"
     },
     "10": {
       "file": "evidence/item10.json",

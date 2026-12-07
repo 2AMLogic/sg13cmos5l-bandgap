@@ -151,6 +151,7 @@ def sha256(p):
         return hashlib.sha256(f.read()).hexdigest()
 
 
+manifest = json.load(open(os.path.join(root, "manifests/sg13cmos5l-bandgap.json")))
 records = sorted(glob.glob(os.path.join(root, "sim/pex-bandgap-top/records/*.json")))
 check("at least one committed item-7 record exists", bool(records))
 deltas = []
@@ -169,8 +170,14 @@ for rec_path in records:
     # The record's own hashes must still describe the files it names.
     check("%s extracted netlist matches extraction.netlist_sha256" % rel,
           sha256(netlist) == rec["extraction"]["netlist_sha256"])
+    # An extraction-of-record names the attested DUT as `schematic_dut`; a delta record follows
+    # the grid records' `source_path`/`source_file_sha256` pair. Either way it is design/'s
+    # attested netlist, and the hash must still describe it.
+    dut_path, dut_sha = ((rec["schematic_dut"]["path"], rec["schematic_dut"]["sha256"]) if mode == "extract-only"
+                         else (rec.get("source_path"), rec.get("source_file_sha256")))
     check("%s schematic DUT matches its recorded sha256" % rel,
-          sha256(rec["schematic_dut"]["path"]) == rec["schematic_dut"]["sha256"])
+          dut_path == json.load(open(os.path.join(root, "sim/pex-bandgap-top/pex.json")))["schematic_dut"]
+          and sha256(dut_path) == dut_sha, "%s %s" % (dut_path, dut_sha))
     check("%s layout matches its recorded sha256" % rel,
           sha256(rec["layout"]["path"]) == rec["layout"]["sha256"])
     check("%s quotes extraction.model and body_bias" % rel,
@@ -234,15 +241,56 @@ for rec_path in records:
           and env["extraction"].get("params_not_carried") == {})
     tb = (env.get("testbenches") or [{}])[0]
     sides = tb.get("sides") or {}
-    check("%s envelope: both legs simulated every corner" % rel,
-          all((sides.get(s) or {}).get("corners") and len(sides[s]["corners"]) == 45
-              and all(c.get("produced_value") for c in sides[s]["corners"]) for s in ("schematic", "extracted"))
+    # The grid is the one the item-5 bench runs: 45 corners for four benches, and for the
+    # temperature-coefficient bench 15 units whose `dc temp` sweep carries the temperature axis
+    # (decision record 0011). Read the expected corner count off the item-5 envelope the manifest
+    # cites for this bench, so a delta that silently dropped points fails here.
+    bench = rec["bench"]
+    cited5 = [e["file"] for e in (manifest.get("evidence") or {}).get("5") or []
+              if e["file"].split("/")[1] == bench]
+    check("%s bench %s is cited under item 5 (the grid the delta re-runs)" % (rel, bench), len(cited5) == 1, str(cited5))
+    item5 = json.load(open(os.path.join(root, cited5[0]))) if len(cited5) == 1 else {}
+    want_corners = len(item5.get("corners") or [])
+    check("%s envelope: both legs simulated every corner of the item-5 grid (%s)" % (rel, want_corners),
+          want_corners > 0
+          and all((sides.get(s_) or {}).get("corners") and len(sides[s_]["corners"]) == want_corners
+                  and all(c.get("produced_value") for c in sides[s_]["corners"]) for s_ in ("schematic", "extracted"))
           and tb.get("nothing_simulated_corners") == [],
-          json.dumps({s: len((sides.get(s) or {}).get("corners") or []) for s in sides}))
-    check("%s envelope: 45 corners compared, one delta row per corner per measurement" % rel,
-          env.get("corner_count") == 45 and len(env.get("delta") or []) == 45 * len(tb.get("measurement_names") or []),
-          "corner_count %r, %s delta rows, %s measurements" % (
-              env.get("corner_count"), len(env.get("delta") or []), len(tb.get("measurement_names") or [])))
+          json.dumps({s_: len((sides.get(s_) or {}).get("corners") or []) for s_ in sides}))
+    check("%s envelope: one delta row per corner per measurement, every corner compared" % rel,
+          env.get("corner_count") == want_corners
+          and len(env.get("delta") or []) == want_corners * len(tb.get("measurement_names") or [])
+          and (env.get("coverage") or {}).get("corners_compared") == want_corners,
+          "corner_count %r, %s delta rows, %s measurements, coverage %r" % (
+              env.get("corner_count"), len(env.get("delta") or []), len(tb.get("measurement_names") or []),
+              (env.get("coverage") or {}).get("corners_compared")))
+    # The schematic leg IS the item-5 bench's circuit (decision record 0025): every schematic-side
+    # value must reproduce the item-5 envelope's at the same corner and measurement, bit for bit.
+    # A change to the PEX staging, the flattener's global handling or the probe rewrite that
+    # moved the schematic leg would show here as a delta that is not a post-layout effect.
+    item5_values = {(c["corner_id"], m["name"]): m.get("value")
+                    for c in item5.get("corners") or [] for m in c.get("measurements") or []}
+    drifted = [(r["corner_id"], r["measurement"], r.get("schematic_value"), item5_values.get((r["corner_id"], r["measurement"])))
+               for r in env.get("delta") or []
+               if r.get("schematic_value") != item5_values.get((r["corner_id"], r["measurement"]))]
+    check("%s schematic leg reproduces every item-5 value (%s rows)" % (rel, len(env.get("delta") or [])),
+          bool(item5_values) and not drifted, json.dumps(drifted[:3]))
+    # ... and both legs ran the pinned model bytes: what each fleet runner reports it received
+    # (`remote.runner_model_inputs`) is the item-5 envelope's staged set, hash for hash, under
+    # the PDK revision sim/pdk.json pins. A `klt pex` envelope carries the runner-reported list
+    # but not the client's, so this is the binding available for a delta leg.
+    staged5 = sorted((x["name"], x["sha256"]) for x in (item5.get("environment") or {}).get("staged_model_inputs") or [])
+    pin_rev = json.load(open(os.path.join(root, "sim/pdk.json")))["revision"]
+    legs = {s_: (((sides.get(s_) or {}).get("environment") or {}).get("remote") or {}) for s_ in ("schematic", "extracted")}
+    check("%s both legs ran the item-5 envelopes' staged model bytes under the pinned PDK" % rel,
+          bool(staged5) and all(
+              sorted((x["name"], x["sha256"]) for x in (legs[s_].get("runner_model_inputs") or [])) == staged5
+              and ((legs[s_].get("worker_environment") or {}).get("pdk") or {}).get("install", {}).get("version") == pin_rev
+              and legs[s_].get("models_staged") is not False
+              for s_ in legs),
+          json.dumps({s_: {"n": len(legs[s_].get("runner_model_inputs") or []),
+                           "stamp": ((legs[s_].get("worker_environment") or {}).get("pdk") or {}).get("install", {}).get("version")}
+                      for s_ in legs}))
     # The derived request is not committed (sim/build/ is gitignored); the reduction's
     # spec_row/limits come from the bench's own committed request, which the derived one
     # copies verbatim apart from `netlist` and the probe node names.
@@ -274,7 +322,7 @@ fi
 
 # At least one delta record per graded row set once the delta route has landed: the manifest
 # cites item 7 from these, so an empty set after decision record 0025 is a regression.
-if ! python3 -I - "${root}" <<'PY'
+if python3 -I - "${root}" <<'PY'
 import glob, json, os, sys
 root = sys.argv[1]
 rows = set()

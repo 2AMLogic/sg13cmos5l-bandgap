@@ -15,7 +15,7 @@ on 2026-10-17 and predates everything below).
 
 ## Where it stands
 
-`klt signoff` at the `klt` 0.8.0 pin grades **4 of 11** T1 items `met`.
+`klt signoff` at the `klt` 0.10.0 pin grades **4 of 11** T1 items `met`.
 
 | # | Item | Verdict | Evidence or gap |
 |---|---|---|---|
@@ -25,7 +25,7 @@ on 2026-10-17 and predates everything below).
 | 4 | LVS clean | unmet / `no_evidence` | No `klt lvs` report is committed. #29 |
 | 5 | Corner verification | unmet / `check_failed` | Five closed-loop grids — four at 45 points, the TC box bench at 15 units × 166 temperatures (record `0011` §1, PR #72; re-taken in PRs #84, #85). Six rows pass; `psrr_dc` fails its Target at 24 of 45 points; four rows are declared gaps |
 | 6 | Monte Carlo | unmet / `no_evidence` | Bench in review: #31, PR #82 |
-| 7 | Post-layout | unmet / `check_failed` | `sim/pex-bandgap-top/` extraction committed (record `0012`, PR #79); it holds 17 devices against 20 cards because the curated deck extracts no `pnpMPA`, so no delta exists. #32 |
+| 7 | Post-layout | unmet / `check_failed` | Five `klt pex` delta envelopes committed through the PDK runset at the 0.10.0 pin (record `0025`): the extraction holds the design's 20 cards / 27 units and the item-5 suite was re-run on both legs over every grid. Three benches pass post-layout; `tc_box`/`tc_endpoint` miss the Target at all 15 units and `psrr_dc` at 23 of 45 — the TC miss is the folded resistors' PDK serpentine parameters (#286). #32 |
 | 8 | Characterization report | unmet / `no_evidence` | Not started. #33 |
 | 9 | Testbenches shipped | **met** | `evidence/item9.json` (#34) |
 | 10 | Repo hygiene | **met** | `evidence/item10.json` (#35); `pnpm -s test` runs the `sim/tests/` suites (PR #76) |
@@ -76,18 +76,18 @@ Startable today. None of these carries `loom:issue` yet.
   committed against `design/sg13cmos5l/netlist/`, either `match` and cited, or
   failing with each gap attributed to a filed klayout-tools issue. Open point
   for re-curation: whether the run must wait for item 1's freshness check or
-  can run against the committed netlists now, and whether the 0.8.0 pin
+  can run against the committed netlists now, and whether the 0.10.0 pin
   carries the runset grading.
 - **Item 11, power delivery (#36).** Parked on #29. Done when an ERC supply
   spec (vdd, vss, substrate and well ties) and a clean `klt erc` report for
   `bandgap_top` are committed and cited with the item-4 report. The ERC half
   does not need the LVS result and could be split out.
-- **Item 7, post-layout delta (#32).** Unblocked by klayout-tools#5481 (an
-  extraction engine that reaches devices only the PDK runset recognises) and a
-  `klt` pin move to the release that carries it. Done when the extracted
-  netlist holds all three `pnpMPA` cards, `klt pex` reports for the five
-  item-5 benches are committed under `sim/pex-bandgap-top/`, and the item-7
-  citation points at them.
+- **Item 7, post-layout delta (#32).** Done: the extracted netlist holds all
+  three `pnpMPA` cards, the five `klt pex` reports are committed under
+  `sim/pex-bandgap-top/`, and the item-7 citation points at them (record
+  `0025`). What remains is the finding they carry (#286, the folded poly
+  resistors' PDK serpentine parameters): a layout change with its own decision
+  record, items 2/3 re-attested, and these deltas re-run.
 - **PSRR design response.** Unblocked by Now 2. Done when either a design
   change with its own decision record brings `psrr_dc` to 45/45 at Target, or
   the finding is filed on `sg13g2-bandgap` as the source of the circuit.
