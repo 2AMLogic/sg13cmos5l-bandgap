@@ -10,8 +10,16 @@ the open-source xschem + ngspice flow.
 across the full PVT corner grid (issue #30,
 [`0011`](spec/decision-records/0011-corner-verification-pvt-grids.md)) — seven
 of the eleven spec rows carry measured corner evidence, one ratified Target
-(PSRR @ DC) is missed on that evidence, and the statistical and trim rows have
-none. Nothing is laid out, extracted or measured in silicon here.** The work
+(PSRR @ DC) is missed on that evidence, and the untrimmed accuracy row also
+carries a seeded, controlled Monte Carlo (issue #31,
+[`0016`](spec/decision-records/0016-statistical-mc-sections-and-window.md))
+measured at **±5.6 % (3σ)** by a mechanism this PDK only partly provides,
+while the trimmed line remains a declared gap. The layout is committed and DRC
+clean with the deck's coverage limits disclosed
+([`layout/README.md`](layout/README.md)), the post-layout extraction is
+committed but no schematic-vs-extracted delta is producible
+([`0012`](spec/decision-records/0012-post-layout-pex-extraction-gap.md)), and
+nothing is measured in silicon here.** The work
 starts from the SG13CMOS5L branch already carried in
 [sg13g2-bandgap](https://github.com/2AMLogic/sg13g2-bandgap), not from a
 blank page.
@@ -96,19 +104,47 @@ the cited envelope of each):
 |---|---|---|---|---|
 | Temp coefficient, box | < 100 ppm/°C | < 50 ppm/°C | 39.186 ppm/°C | met |
 | Temp coefficient, endpoint | < 100 ppm/°C | < 50 ppm/°C | 38.758 ppm/°C | met |
-| PSRR @ DC | > 50 dB | > 60 dB | 55.249 dB | **not met** (fallback met) |
+| PSRR @ DC | > 50 dB | > 60 dB | 55.248 dB | **not met** (fallback met) |
 | Iq | < 100 µA | < 50 µA | 41.085 µA | met |
 | Startup | self-starting | self-starting, < 1 ms | 100 µs, 45/45 self-starting | met |
 
-Still unevidenced: the untrimmed-line (3σ) and trimmed-line accuracy rows and
-the Trim row. The first needs the device-mismatch Monte Carlo (issue #31); the
-other two need a trim network this design does not have. They are declared
-gaps in the T1 item-5 report rather than left out of it.
+The untrimmed-line (3σ) row is now measured too, by the statistical Monte Carlo
+bench `sim/closed-loop-vref-mc` (issue #31,
+[`0016`](spec/decision-records/0016-statistical-mc-sections-and-window.md)):
+9 points × 300 seeded draws, a deterministic zero-spread control that reproduces
+the corner grid exactly, and a known-bad control the statistics detect.
+
+| Row | Target | Measured (SIMULATED) |
+|---|---|---|
+| Output reference, untrimmed line | untrimmed line (3σ) from the device-mismatch Monte Carlo | mean 1.19485 V, σ 22.27 mV → **mean ± 3σ = ±5.59 %**, about 11× the 11.65 mV corner envelope |
+
+It is **not** a ratified number and **not** the full device-mismatch Monte Carlo
+the Target names: `pnpMPA` has no per-instance mismatch model in this PDK, so the
+bipolar matching term — normally the dominant one — cannot be sampled at all, and
+the MOS mismatch sections are gated behind an instance parameter no `klt sim`
+request can set. The spread that *is* measured is dominated by resistor mismatch,
+which `cornerRES.lib res_stat` does sample per instance. The row is therefore
+declared `ratified: false` and T1 item 6 grades `partial_coverage`, never `met`.
+
+On the **Trim** row's condition — "a trim is ratified only if the untrimmed MC
+shows a trimmable offset" — the result is **indicated, not demonstrated**, and it
+does not edit the row. What is measured: the spread is device-drawn and large
+(±67 mV pooled at 3σ, ±87 mV at the worst point), and it comes from a resistor
+ratio rather than drift. What argues against the simple reading, also measured:
+per-point σ scales with temperature — 15.7/16.3/15.0 mV at −40 °C,
+20.2/19.8/21.5 mV at 27 °C, 27.3/28.2/29.0 mV at 125 °C, by supply, about 1.8×
+across the range — which is the signature of a gain error on the PTAT term rather
+than of a temperature-independent offset. What is *not* measured: the campaign
+uses `seed_scope: point`, so every point draws its own 300 dice and per-die
+`vref(T)` tracking was never sampled. Whether a 1-point trim at 27 °C removes the
+spread over −40…125 °C therefore does not follow from this campaign, and would
+also depend on what a trim network adjusts — none exists. Still unevidenced: the
+trimmed-line row and the Trim sweep itself.
 
 Maturity ladder: tooling resolved → spec ratified → schematic simulated
 across PVT → layout DRC/LVS-clean → post-layout re-verification → shuttle
-seat → measured silicon. **Current position: schematic simulated across PVT**
-(corner grids only; the statistical rows are not simulated yet).
+seat → measured silicon. **Current position: schematic simulated across PVT**,
+with the untrimmed accuracy row carrying statistical evidence as well.
 
 ## Tool flow
 
@@ -167,7 +203,7 @@ verdict of record is
 see [manifests/README.md](manifests/README.md) for how it is regenerated.
 
 Item 5 (full corner verification) is `unmet` / `check_failed`, blocked by two
-distinct things the report names separately. Four of the nine declared spec
+distinct things the report names separately. Four of the eleven declared spec
 rows are named **gaps** with no evidence at all. And one row that does have
 evidence, `psrr_dc`, **misses its ratified Target** at 24 of its 45 points, so
 it is a failed row rather than a covered one. Every other covered row is
@@ -194,7 +230,9 @@ no bound is relaxed). Filed upstream as
 spec/          ratified spec + decision records + porting plan
 design/        schematics / netlists (xschem)
 sim/           testbenches + PVT corner results (ngspice)
-manifests/     T1 block manifest, vendored checklist, signoff record
+manifests/     T1 block manifest, signoff record
+attest/        attestation inventories (signoff inputs)
+evidence/      generated per-item evidence records
 layout/        GDS + DRC/LVS reports (klayout-tools driven)
 measurements/  silicon characterization (empty until tape-out)
 ```

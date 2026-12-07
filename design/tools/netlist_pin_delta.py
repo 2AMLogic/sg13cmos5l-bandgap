@@ -3,7 +3,7 @@
 exactly two classified, non-topological differences and nothing else.
 
 This is the freshness predicate T1 item 1 is attested on for this block
-(spec/decision-records/0015-item1-netlist-freshness-gate.md). A raw byte compare --
+(spec/decision-records/0024-item1-netlist-freshness-gate.md). A raw byte compare --
 `klt netlist --check` -- cannot be used here, for two reasons neither of which is a
 schematic change:
 

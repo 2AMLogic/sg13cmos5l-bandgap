@@ -2,14 +2,18 @@ name: klt signoff
 
 # The block's T1 tier state is graded, not hand-read: re-render the
 # tier-verdict report from the committed block manifest and byte-compare it
-# against the committed verdict of record. A manifest, vendored checklist or
-# cited-evidence change without a regenerated record fails here.
-# See manifests/README.md.
+# against the committed verdict of record. The T1 checklist is not vendored
+# here: it is the docs/design-evidence-tiers.md bundled in the pinned
+# klayout-tools release (2AMLogic/klayout-tools at the v0.8.0 tag), so a
+# checklist change can only arrive as a pin bump, and this comparison is
+# what catches it. A manifest or cited-evidence change without a
+# regenerated record fails here. See manifests/README.md.
 
 on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
   workflow_dispatch:
 
 permissions:
@@ -26,10 +30,16 @@ jobs:
         with:
           python-version: "3.10"
 
+      # klayout is pinned next to klt because the item-2 rerun below
+      # byte-compares GDS that this klayout writes; like the klt pin, a
+      # klayout writer-output change must arrive here as a deliberate pin
+      # bump together with a regenerated envelope, never as job-time
+      # version drift. 0.30.14 is measured to reproduce the committed
+      # stream (issue #184).
       - name: Install pinned klt
-        run: pip install klayout-tools==0.8.0
+        run: pip install klayout-tools==0.8.0 klayout==0.30.14
 
-      - name: Check the item-9 inventory pins against sim/pdk.json and reuse.lock.json
+      - name: Check the item-9 inventory pins and that every offline suite is attested under item 10
         run: bash sim/tests/test-attest-pins.sh
 
       # The item-1 freshness gate itself needs xschem and the pinned PDK, so it cannot run
@@ -38,7 +48,7 @@ jobs:
       # `mm_ok=1` PDK-pin delta) from widening into "ignores everything". A resize, a deleted
       # device, a renamed net, a reordered subckt port list, mm_ok at the wrong value or on the
       # wrong device model must all still read as drift. Needs only bash and python3.
-      # See spec/decision-records/0015-item1-netlist-freshness-gate.md.
+      # See spec/decision-records/0024-item1-netlist-freshness-gate.md.
       - name: Check the item-1 netlist freshness normalization stays narrow
         run: bash design/tests/test-netlist-pin-delta.sh
 
@@ -58,12 +68,17 @@ jobs:
       - name: Check the item-9 attestation envelope has not drifted
         run: klt signoff --attest 9 --inventory attest/item9.json --check evidence/item9.json --format text
 
+      # Reruns the four layout generators in a temp copy (klayout only, no PDK) and
+      # compares the rebuilt item-2 envelope with the committed one. klayout comes
+      # from the pinned install above, so the rerun sees the same writer as klt.
+      - name: Check the item-2 envelope against a fresh generator rerun
+        run: python3 -I attest/make-item2-envelope.py --check
+
       - name: Re-run klt signoff and compare against the committed record
         run: |
           set -uo pipefail
           rc=0
           klt signoff --manifest manifests/sg13cmos5l-bandgap.json \
-                      --tiers-doc manifests/design-evidence-tiers.md \
                       --format json > "$RUNNER_TEMP/fresh-signoff.json" || rc=$?
           # 0 = every T1 item met; 3 = grader ran clean, some item unmet.
           # Anything else is a hard error.

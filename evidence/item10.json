@@ -3,21 +3,21 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 10/10 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 15/15 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 10,
-    "passed_count": 10,
+    "check_count": 15,
+    "passed_count": 15,
     "checks": [
       {
         "check": "present",
         "role": "hygiene",
         "path": ".github/workflows/signoff.yml",
         "passed": true,
-        "content_hash": "sha256:66eafdc10c1250b8f1a628a03346633020eb602f95c2b299f47e539cfb9da428"
+        "content_hash": "sha256:d91ed5e0ee60e297e6f21ed4c501129fbb8ba988052078aa9441d8019f39e994"
       },
       {
         "check": "present",
@@ -31,21 +31,21 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:43d7fb9eea93bf0399d839ef438979923b8bfded6691049700796f722329cb19"
+        "content_hash": "sha256:ec052b9551eabfd90b9a615d2c7664834fbfc87e33fbd71cc767a7f6a296d936"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "manifests/README.md",
         "passed": true,
-        "content_hash": "sha256:06be61f14f903be734461e9e4b22ccd8e97fd4b5f7918618c7582dcbe04ed872"
+        "content_hash": "sha256:13672a0ab31f6b1a2635d60432db14be1d16e0792b40214066623a80014da887"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "spec/target-spec.md",
         "passed": true,
-        "content_hash": "sha256:2d0df5fe046ddf289e640207b8013e77ca42f7d58673ed2aeadb944ae8824a08"
+        "content_hash": "sha256:badc391fb2df82ca0125e0345b2d857313655d4f3c12cd207a2d516559bcc581"
       },
       {
         "check": "command",
@@ -106,6 +106,66 @@
         "cwd": ".",
         "exit_status": 0,
         "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "mc-bench-consistency-test",
+        "argv": [
+          "bash",
+          "sim/tests/test-mc-bench.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "smoke-request-test",
+        "argv": [
+          "bash",
+          "sim/tests/test-smoke-request.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "documented-figures-fake-tree-test",
+        "argv": [
+          "bash",
+          "sim/tests/test-documented-figures.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "decision-record-numbers-test",
+        "argv": [
+          "bash",
+          "sim/tests/test-decision-record-numbers.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "malformed-request-fake-tree-test",
+        "argv": [
+          "bash",
+          "sim/tests/test-malformed-request.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
       }
     ]
   },
@@ -119,7 +179,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:5e6beb849559faf1c1420650567967b05ae0102c0a642a0b934a01931ef2a567"
+      "content_hash": "sha256:47c62e1990645b404d4bfea253771f8e49c5c1576172a06a81b2860a2522890d"
     }
   }
 }

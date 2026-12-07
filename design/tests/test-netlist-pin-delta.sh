@@ -152,7 +152,7 @@ for path in nets:
     body = open(path, encoding="utf-8").read()
     if "mm_ok" in body:
         bad.append("%s already carries mm_ok: the archived-pin premise of the "
-                   "normalization no longer holds (see decision record 0015)"
+                   "normalization no longer holds (see decision record 0024)"
                    % os.path.relpath(path, root))
 for line in bad:
     print("  " + line)

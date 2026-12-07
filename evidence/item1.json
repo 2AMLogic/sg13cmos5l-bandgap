@@ -17,7 +17,7 @@
         "role": "source",
         "path": "design/check-netlist-freshness.sh",
         "passed": true,
-        "content_hash": "sha256:fa3c27b75eba9cda084469216aadb9c8086a5fb8f853ce100a25d9c671b2d67f"
+        "content_hash": "sha256:7772d0ae919c2d99ef0d0f976a1af1df339aa55f61162d9a8e093e3dbfa32cc2"
       },
       {
         "check": "present",
@@ -73,7 +73,7 @@
         "role": "source",
         "path": "design/tools/netlist_pin_delta.py",
         "passed": true,
-        "content_hash": "sha256:aeb3e6d6fac9aecff3c82e9d75cd78df762f1affc770b90d52884f129d96c5ca"
+        "content_hash": "sha256:e954c1339026c0079aa736638a9dfd5afd2ef6bb04c964e48c776847ebdb312d"
       },
       {
         "check": "present",
@@ -182,7 +182,7 @@
         "path": "attest/item1.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:8d54a72a8dfd54b34b6326a296eb1caafcac149b966ad7b84ca9f4ccb947afb2"
+      "content_hash": "sha256:473d5ee4e4bec075ecc63831cb93421df6ed43f39a8947b18a7813d7193ce636"
     }
   }
 }

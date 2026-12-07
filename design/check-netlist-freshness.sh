@@ -8,7 +8,7 @@
 # A cell is a bare base name (bandgap_amp, bandgap_core, bandgap_startup, bandgap_top).
 # This is the command attest/item1.json declares as each derived netlist's `freshness`
 # check, so its exit status is what grades T1 item 1. See
-# spec/decision-records/0015-item1-netlist-freshness-gate.md for why the gate is a
+# spec/decision-records/0024-item1-netlist-freshness-gate.md for why the gate is a
 # normalized compare rather than `klt netlist --check` (a raw byte compare), and for
 # exactly which two differences are tolerated and why nothing else is.
 #

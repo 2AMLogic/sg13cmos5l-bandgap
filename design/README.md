@@ -11,7 +11,7 @@ files without a decision record.
 ## Netlist freshness (T1 item 1)
 
 `check-netlist-freshness.sh` is the gate T1 item 1 is attested on
-([`0015`](../spec/decision-records/0015-item1-netlist-freshness-gate.md)). Run it
+([`0024`](../spec/decision-records/0024-item1-netlist-freshness-gate.md)). Run it
 from anywhere in the repo, on a host carrying xschem 3.4.7 and the PDK revision
 `sim/pdk.json` pins (`sim/env.sh` resolves it and refuses any other revision):
 

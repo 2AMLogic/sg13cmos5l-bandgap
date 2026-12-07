@@ -52,7 +52,11 @@ Any change to the inventory or to an inventoried bench byte changes the hashes.
 its committed outcome carried through) and still re-hashes every inventoried file. A passing CI
 `--check` therefore does not re-prove the cold start; only a provisioned host's `--attest` does.
 `bash sim/tests/test-attest-pins.sh` keeps the inventory's PDK and OSDI pins equal to
-`sim/pdk.json` and `reuse.lock.json`.
+`sim/pdk.json` and `reuse.lock.json`. Its second assertion covers the *other* inventory: it
+fails if any `sim/tests/test-*.sh` suite is absent from every `attest/item10.json`
+`checks[].argv`, so a new offline suite cannot be left unattested and therefore unrun by CI
+(issue #90). The one exemption is the file itself, which `.github/workflows/signoff.yml` runs
+as its own step -- and the test grants that exemption only while the workflow still names it.
 
 ## Extending
 
@@ -61,8 +65,11 @@ re-run the regeneration above on a provisioned host, and commit the inventory, e
 manifest hash, signoff record and any new smoke record together.
 
 Done once already, for the five item-5 PVT-grid benches (issue #30, decision record 0011): the
-inventory now carries 11 entries, each bench contributing its **deck template** and its
-committed **`klt sim` request** — what the bench is. `bench.json` and `sim/grid-run.sh` are
+inventory carries 10 entries, each bench contributing its **deck template** and its
+committed **`klt sim` request** — what the bench is; benches on an identical supply stimulus
+share one template, so two grids name `closed-loop-vref-pvt/vref.cir.tmpl` and the
+ungraded attribution bench `closed-loop-psrr-op` names `closed-loop-psrr/deck.cir.tmpl`
+(decision record 0017). `bench.json` and `sim/grid-run.sh` are
 runner plumbing and are deliberately not inventoried, the same convention that already left each
 bench's `run.sh` out. The grids themselves are not cold-started here either: they go to the
 Spot batch fleet, which a GitHub runner cannot reach any more than it can reach the PDK.
@@ -84,7 +91,7 @@ the schematic with `klt netlist` and compares the result under a normalization
 that tolerates exactly two classified differences — xschem's absolute-path
 provenance comments and the `mm_ok=1` PDK-pin delta — and nothing else. Why, and
 why the netlists are not simply regenerated, is
-[`0015`](../spec/decision-records/0015-item1-netlist-freshness-gate.md); how to
+[`0024`](../spec/decision-records/0024-item1-netlist-freshness-gate.md); how to
 run it is `../design/README.md`.
 
 ### Regenerating

@@ -1,0 +1,3903 @@
+{
+  "corner_count": 12,
+  "corners": [
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/typ_2p970V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/typ_2p970V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "typ/2.970V/27C",
+      "diagnostics": [],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "margin": null,
+          "name": "lo.vref",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 1.198419090311
+        },
+        {
+          "margin": null,
+          "name": "lo.vdd",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 2.92
+        },
+        {
+          "margin": null,
+          "name": "lo.fb",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 2.116696288157
+        },
+        {
+          "margin": null,
+          "name": "hi.vref",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 1.198461635502
+        },
+        {
+          "margin": null,
+          "name": "hi.vdd",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 3.02
+        },
+        {
+          "margin": null,
+          "name": "hi.fb",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 2.216786656466
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.762878133032e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.327300520445e-08
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.749290321517e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.667327114699e-08
+        },
+        {
+          "derived_from": [
+            "hi.vdd",
+            "lo.vdd",
+            "hi.vref",
+            "lo.vref"
+          ],
+          "margin": null,
+          "name": "psrr_db",
+          "status": "pass",
+          "unit": "dB",
+          "value": 67.4229905831
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd"
+          ],
+          "margin": null,
+          "name": "overtracking_delivered",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0009036830922504
+        },
+        {
+          "derived_from": [
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_required",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0009827420095911
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd",
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_ratio",
+          "status": "pass",
+          "unit": "1",
+          "value": 0.9195527243477
+        },
+        {
+          "derived_from": [
+            "op.m1_gds",
+            "op.m1_gm"
+          ],
+          "margin": null,
+          "name": "input_leg_gds_gm",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.000908547394995
+        }
+      ],
+      "monte_carlo": null,
+      "peak_rss_bytes": 50274304,
+      "process": "typ",
+      "runtime_s": 0.278,
+      "status": "pass",
+      "steps": [
+        {
+          "kind": "op",
+          "name": "lo",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "hi",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "op",
+          "status": "ok"
+        }
+      ],
+      "supply_v": {
+        "Vvdd": 2.97
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/typ_2p970V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/typ_2p970V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "typ/2.970V/125C",
+      "diagnostics": [],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "margin": null,
+          "name": "lo.vref",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 1.193933618478
+        },
+        {
+          "margin": null,
+          "name": "lo.vdd",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 2.92
+        },
+        {
+          "margin": null,
+          "name": "lo.fb",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 2.179206160171
+        },
+        {
+          "margin": null,
+          "name": "hi.vref",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 1.193996299291
+        },
+        {
+          "margin": null,
+          "name": "hi.vdd",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 3.02
+        },
+        {
+          "margin": null,
+          "name": "hi.fb",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 2.279305545071
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.580158507779e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.562647301959e-08
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.565259593944e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 5.125108034722e-08
+        },
+        {
+          "derived_from": [
+            "hi.vdd",
+            "lo.vdd",
+            "hi.vref",
+            "lo.vref"
+          ],
+          "margin": null,
+          "name": "psrr_db",
+          "status": "pass",
+          "unit": "dB",
+          "value": 64.05730751571
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd"
+          ],
+          "margin": null,
+          "name": "overtracking_delivered",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0009938489970285
+        },
+        {
+          "derived_from": [
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_required",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.001122632334319
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd",
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_ratio",
+          "status": "pass",
+          "unit": "1",
+          "value": 0.8852844931027
+        },
+        {
+          "derived_from": [
+            "op.m1_gds",
+            "op.m1_gm"
+          ],
+          "margin": null,
+          "name": "input_leg_gds_gm",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0009961767249341
+        }
+      ],
+      "monte_carlo": null,
+      "peak_rss_bytes": 50274304,
+      "process": "typ",
+      "runtime_s": 0.232,
+      "status": "pass",
+      "steps": [
+        {
+          "kind": "op",
+          "name": "lo",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "hi",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "op",
+          "status": "ok"
+        }
+      ],
+      "supply_v": {
+        "Vvdd": 2.97
+      },
+      "temperature_c": 125
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/typ_3p300V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/typ_3p300V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "typ/3.300V/27C",
+      "diagnostics": [],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "margin": null,
+          "name": "lo.vref",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 1.198542816749
+        },
+        {
+          "margin": null,
+          "name": "lo.vdd",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 3.25
+        },
+        {
+          "margin": null,
+          "name": "lo.fb",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 2.446990746669
+        },
+        {
+          "margin": null,
+          "name": "hi.vref",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 1.198570378164
+        },
+        {
+          "margin": null,
+          "name": "hi.vdd",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 3.35
+        },
+        {
+          "margin": null,
+          "name": "hi.fb",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 2.547078475383
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.764677861954e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.17878633436e-08
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.75205061673e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.375990822679e-08
+        },
+        {
+          "derived_from": [
+            "hi.vdd",
+            "lo.vdd",
+            "hi.vref",
+            "lo.vref"
+          ],
+          "margin": null,
+          "name": "psrr_db",
+          "status": "pass",
+          "unit": "dB",
+          "value": 71.19396986035
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd"
+          ],
+          "margin": null,
+          "name": "overtracking_delivered",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0008772871350082
+        },
+        {
+          "derived_from": [
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_required",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.000920863680886
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd",
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_ratio",
+          "status": "pass",
+          "unit": "1",
+          "value": 0.9526786138033
+        },
+        {
+          "derived_from": [
+            "op.m1_gds",
+            "op.m1_gm"
+          ],
+          "margin": null,
+          "name": "input_leg_gds_gm",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0008770343883534
+        }
+      ],
+      "monte_carlo": null,
+      "peak_rss_bytes": 50274304,
+      "process": "typ",
+      "runtime_s": 0.282,
+      "status": "pass",
+      "steps": [
+        {
+          "kind": "op",
+          "name": "lo",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "hi",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "op",
+          "status": "ok"
+        }
+      ],
+      "supply_v": {
+        "Vvdd": 3.3
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/typ_3p300V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/typ_3p300V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "typ/3.300V/125C",
+      "diagnostics": [],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "margin": null,
+          "name": "lo.vref",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 1.194111426812
+        },
+        {
+          "margin": null,
+          "name": "lo.vdd",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 3.25
+        },
+        {
+          "margin": null,
+          "name": "lo.fb",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 2.509530405641
+        },
+        {
+          "margin": null,
+          "name": "hi.vref",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 1.194146723063
+        },
+        {
+          "margin": null,
+          "name": "hi.vdd",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 3.35
+        },
+        {
+          "margin": null,
+          "name": "hi.fb",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 2.609627788853
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.581797028804e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.449570385572e-08
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.568082301595e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.734646290292e-08
+        },
+        {
+          "derived_from": [
+            "hi.vdd",
+            "lo.vdd",
+            "hi.vref",
+            "lo.vref"
+          ],
+          "margin": null,
+          "name": "psrr_db",
+          "status": "pass",
+          "unit": "dB",
+          "value": 69.04542846017
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd"
+          ],
+          "margin": null,
+          "name": "overtracking_delivered",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0009738321165331
+        },
+        {
+          "derived_from": [
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_required",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.001036462562997
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd",
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_ratio",
+          "status": "pass",
+          "unit": "1",
+          "value": 0.9395728811635
+        },
+        {
+          "derived_from": [
+            "op.m1_gds",
+            "op.m1_gm"
+          ],
+          "margin": null,
+          "name": "input_leg_gds_gm",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0009711408771711
+        }
+      ],
+      "monte_carlo": null,
+      "peak_rss_bytes": 50274304,
+      "process": "typ",
+      "runtime_s": 0.223,
+      "status": "pass",
+      "steps": [
+        {
+          "kind": "op",
+          "name": "lo",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "hi",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "op",
+          "status": "ok"
+        }
+      ],
+      "supply_v": {
+        "Vvdd": 3.3
+      },
+      "temperature_c": 125
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/typ_3p630V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/typ_3p630V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "typ/3.630V/27C",
+      "diagnostics": [],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "margin": null,
+          "name": "lo.vref",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 1.198608386375
+        },
+        {
+          "margin": null,
+          "name": "lo.vdd",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 3.58
+        },
+        {
+          "margin": null,
+          "name": "lo.fb",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 2.777281145789
+        },
+        {
+          "margin": null,
+          "name": "hi.vref",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 1.198608431257
+        },
+        {
+          "margin": null,
+          "name": "hi.vdd",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 3.68
+        },
+        {
+          "margin": null,
+          "name": "hi.fb",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 2.877371489396
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.766252199977e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.287671504313e-08
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.754045382335e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.192280481565e-08
+        },
+        {
+          "derived_from": [
+            "hi.vdd",
+            "lo.vdd",
+            "hi.vref",
+            "lo.vref"
+          ],
+          "margin": null,
+          "name": "psrr_db",
+          "status": "pass",
+          "unit": "dB",
+          "value": 126.9586054099
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd"
+          ],
+          "margin": null,
+          "name": "overtracking_delivered",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0009034360711979
+        },
+        {
+          "derived_from": [
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_required",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.000881834341999
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd",
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_ratio",
+          "status": "pass",
+          "unit": "1",
+          "value": 1.024496357388
+        },
+        {
+          "derived_from": [
+            "op.m1_gds",
+            "op.m1_gm"
+          ],
+          "margin": null,
+          "name": "input_leg_gds_gm",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0008995897246758
+        }
+      ],
+      "monte_carlo": null,
+      "peak_rss_bytes": 50274304,
+      "process": "typ",
+      "runtime_s": 0.275,
+      "status": "pass",
+      "steps": [
+        {
+          "kind": "op",
+          "name": "lo",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "hi",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "op",
+          "status": "ok"
+        }
+      ],
+      "supply_v": {
+        "Vvdd": 3.63
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/typ_3p630V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/typ_3p630V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "typ/3.630V/125C",
+      "diagnostics": [],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "margin": null,
+          "name": "lo.vref",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 1.194175200325
+        },
+        {
+          "margin": null,
+          "name": "lo.vdd",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 3.58
+        },
+        {
+          "margin": null,
+          "name": "lo.fb",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 2.839857344273
+        },
+        {
+          "margin": null,
+          "name": "hi.vref",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 1.194152710274
+        },
+        {
+          "margin": null,
+          "name": "hi.vdd",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 3.68
+        },
+        {
+          "margin": null,
+          "name": "hi.fb",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 2.939963179549
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.58323774427e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.820057035691e-08
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.569933032375e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.485309483401e-08
+        },
+        {
+          "derived_from": [
+            "hi.vdd",
+            "lo.vdd",
+            "hi.vref",
+            "lo.vref"
+          ],
+          "margin": null,
+          "name": "psrr_db",
+          "status": "pass",
+          "unit": "dB",
+          "value": 72.96019115399
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd"
+          ],
+          "margin": null,
+          "name": "overtracking_delivered",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.001058352758134
+        },
+        {
+          "derived_from": [
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_required",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0009814825406905
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd",
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_ratio",
+          "status": "pass",
+          "unit": "1",
+          "value": 1.078320514382
+        },
+        {
+          "derived_from": [
+            "op.m1_gds",
+            "op.m1_gm"
+          ],
+          "margin": null,
+          "name": "input_leg_gds_gm",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.001051670741217
+        }
+      ],
+      "monte_carlo": null,
+      "peak_rss_bytes": 50274304,
+      "process": "typ",
+      "runtime_s": 0.225,
+      "status": "pass",
+      "steps": [
+        {
+          "kind": "op",
+          "name": "lo",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "hi",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "op",
+          "status": "ok"
+        }
+      ],
+      "supply_v": {
+        "Vvdd": 3.63
+      },
+      "temperature_c": 125
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/wcs_2p970V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/wcs_2p970V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "wcs/2.970V/27C",
+      "diagnostics": [],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "margin": null,
+          "name": "lo.vref",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 1.195661540886
+        },
+        {
+          "margin": null,
+          "name": "lo.vdd",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 2.92
+        },
+        {
+          "margin": null,
+          "name": "lo.fb",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 2.072334011206
+        },
+        {
+          "margin": null,
+          "name": "hi.vref",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 1.195706204943
+        },
+        {
+          "margin": null,
+          "name": "hi.vdd",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 3.02
+        },
+        {
+          "margin": null,
+          "name": "hi.fb",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 2.172423387176
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.357957848278e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 3.929060743399e-08
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.345363336024e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.230784955951e-08
+        },
+        {
+          "derived_from": [
+            "hi.vdd",
+            "lo.vdd",
+            "hi.vref",
+            "lo.vref"
+          ],
+          "margin": null,
+          "name": "psrr_db",
+          "status": "pass",
+          "unit": "dB",
+          "value": 67.00083651973
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd"
+          ],
+          "margin": null,
+          "name": "overtracking_delivered",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0008937596977843
+        },
+        {
+          "derived_from": [
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_required",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0009736320369062
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd",
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_ratio",
+          "status": "pass",
+          "unit": "1",
+          "value": 0.9179645532457
+        },
+        {
+          "derived_from": [
+            "op.m1_gds",
+            "op.m1_gm"
+          ],
+          "margin": null,
+          "name": "input_leg_gds_gm",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0009015830074979
+        }
+      ],
+      "monte_carlo": null,
+      "peak_rss_bytes": 50274304,
+      "process": "wcs",
+      "runtime_s": 0.274,
+      "status": "pass",
+      "steps": [
+        {
+          "kind": "op",
+          "name": "lo",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "hi",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "op",
+          "status": "ok"
+        }
+      ],
+      "supply_v": {
+        "Vvdd": 2.97
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/wcs_2p970V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/wcs_2p970V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "wcs/2.970V/125C",
+      "diagnostics": [],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "margin": null,
+          "name": "lo.vref",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 1.191866249883
+        },
+        {
+          "margin": null,
+          "name": "lo.vdd",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 2.92
+        },
+        {
+          "margin": null,
+          "name": "lo.fb",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 2.139233265259
+        },
+        {
+          "margin": null,
+          "name": "hi.vref",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 1.191930228878
+        },
+        {
+          "margin": null,
+          "name": "hi.vdd",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 3.02
+        },
+        {
+          "margin": null,
+          "name": "hi.fb",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 2.239331563113
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.192197136667e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.13771060042e-08
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.178418269611e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.636124869974e-08
+        },
+        {
+          "derived_from": [
+            "hi.vdd",
+            "lo.vdd",
+            "hi.vref",
+            "lo.vref"
+          ],
+          "margin": null,
+          "name": "psrr_db",
+          "status": "pass",
+          "unit": "dB",
+          "value": 63.87925182714
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd"
+          ],
+          "margin": null,
+          "name": "overtracking_delivered",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0009829785329041
+        },
+        {
+          "derived_from": [
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_required",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.001109540637349
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd",
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_ratio",
+          "status": "pass",
+          "unit": "1",
+          "value": 0.8859328805233
+        },
+        {
+          "derived_from": [
+            "op.m1_gds",
+            "op.m1_gm"
+          ],
+          "margin": null,
+          "name": "input_leg_gds_gm",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.000987002868789
+        }
+      ],
+      "monte_carlo": null,
+      "peak_rss_bytes": 50274304,
+      "process": "wcs",
+      "runtime_s": 0.27,
+      "status": "pass",
+      "steps": [
+        {
+          "kind": "op",
+          "name": "lo",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "hi",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "op",
+          "status": "ok"
+        }
+      ],
+      "supply_v": {
+        "Vvdd": 2.97
+      },
+      "temperature_c": 125
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/wcs_3p300V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/wcs_3p300V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "wcs/3.300V/27C",
+      "diagnostics": [],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "margin": null,
+          "name": "lo.vref",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 1.195791390895
+        },
+        {
+          "margin": null,
+          "name": "lo.vdd",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 3.25
+        },
+        {
+          "margin": null,
+          "name": "lo.fb",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 2.402625536411
+        },
+        {
+          "margin": null,
+          "name": "hi.vref",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 1.195820292244
+        },
+        {
+          "margin": null,
+          "name": "hi.vdd",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 3.35
+        },
+        {
+          "margin": null,
+          "name": "hi.fb",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 2.502712557723
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.3595982277e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 3.798964341619e-08
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.347871130955e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 3.971982337607e-08
+        },
+        {
+          "derived_from": [
+            "hi.vdd",
+            "lo.vdd",
+            "hi.vref",
+            "lo.vref"
+          ],
+          "margin": null,
+          "name": "psrr_db",
+          "status": "pass",
+          "unit": "dB",
+          "value": 70.78163741814
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd"
+          ],
+          "margin": null,
+          "name": "overtracking_delivered",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0008702131199767
+        },
+        {
+          "derived_from": [
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_required",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0009135464731988
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd",
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_ratio",
+          "status": "pass",
+          "unit": "1",
+          "value": 0.9525657922247
+        },
+        {
+          "derived_from": [
+            "op.m1_gds",
+            "op.m1_gm"
+          ],
+          "margin": null,
+          "name": "input_leg_gds_gm",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0008714023960926
+        }
+      ],
+      "monte_carlo": null,
+      "peak_rss_bytes": 50405376,
+      "process": "wcs",
+      "runtime_s": 0.117,
+      "status": "pass",
+      "steps": [
+        {
+          "kind": "op",
+          "name": "lo",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "hi",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "op",
+          "status": "ok"
+        }
+      ],
+      "supply_v": {
+        "Vvdd": 3.3
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/wcs_3p300V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/wcs_3p300V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "wcs/3.300V/125C",
+      "diagnostics": [],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "margin": null,
+          "name": "lo.vref",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 1.192047555754
+        },
+        {
+          "margin": null,
+          "name": "lo.vdd",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 3.25
+        },
+        {
+          "margin": null,
+          "name": "lo.fb",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 2.469554288355
+        },
+        {
+          "margin": null,
+          "name": "hi.vref",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 1.192083327441
+        },
+        {
+          "margin": null,
+          "name": "hi.vdd",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 3.35
+        },
+        {
+          "margin": null,
+          "name": "hi.fb",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 2.569650899745
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.193678942609e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.042065179362e-08
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.180964742254e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.289669810031e-08
+        },
+        {
+          "derived_from": [
+            "hi.vdd",
+            "lo.vdd",
+            "hi.vref",
+            "lo.vref"
+          ],
+          "margin": null,
+          "name": "psrr_db",
+          "status": "pass",
+          "unit": "dB",
+          "value": 68.92921152991
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd"
+          ],
+          "margin": null,
+          "name": "overtracking_delivered",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0009661138976647
+        },
+        {
+          "derived_from": [
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_required",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.001025999996288
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd",
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_ratio",
+          "status": "pass",
+          "unit": "1",
+          "value": 0.9416314826125
+        },
+        {
+          "derived_from": [
+            "op.m1_gds",
+            "op.m1_gm"
+          ],
+          "margin": null,
+          "name": "input_leg_gds_gm",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.000963847074294
+        }
+      ],
+      "monte_carlo": null,
+      "peak_rss_bytes": 50405376,
+      "process": "wcs",
+      "runtime_s": 0.12,
+      "status": "pass",
+      "steps": [
+        {
+          "kind": "op",
+          "name": "lo",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "hi",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "op",
+          "status": "ok"
+        }
+      ],
+      "supply_v": {
+        "Vvdd": 3.3
+      },
+      "temperature_c": 125
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/wcs_3p630V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/wcs_3p630V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "wcs/3.630V/27C",
+      "diagnostics": [],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "margin": null,
+          "name": "lo.vref",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 1.195860219325
+        },
+        {
+          "margin": null,
+          "name": "lo.vdd",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 3.58
+        },
+        {
+          "margin": null,
+          "name": "lo.fb",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 2.732913904266
+        },
+        {
+          "margin": null,
+          "name": "hi.vref",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 1.195860450408
+        },
+        {
+          "margin": null,
+          "name": "hi.vdd",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 3.68
+        },
+        {
+          "margin": null,
+          "name": "hi.fb",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 2.83300380533
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.361028846924e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 3.904700691167e-08
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.349665477614e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 3.80974588898e-08
+        },
+        {
+          "derived_from": [
+            "hi.vdd",
+            "lo.vdd",
+            "hi.vref",
+            "lo.vref"
+          ],
+          "margin": null,
+          "name": "psrr_db",
+          "status": "pass",
+          "unit": "dB",
+          "value": 112.7246488112
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd"
+          ],
+          "margin": null,
+          "name": "overtracking_delivered",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0008990106399853
+        },
+        {
+          "derived_from": [
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_required",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0008758710086067
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd",
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_ratio",
+          "status": "pass",
+          "unit": "1",
+          "value": 1.026418994522
+        },
+        {
+          "derived_from": [
+            "op.m1_gds",
+            "op.m1_gm"
+          ],
+          "margin": null,
+          "name": "input_leg_gds_gm",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0008953622707452
+        }
+      ],
+      "monte_carlo": null,
+      "peak_rss_bytes": 50405376,
+      "process": "wcs",
+      "runtime_s": 0.119,
+      "status": "pass",
+      "steps": [
+        {
+          "kind": "op",
+          "name": "lo",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "hi",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "op",
+          "status": "ok"
+        }
+      ],
+      "supply_v": {
+        "Vvdd": 3.63
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/wcs_3p630V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-168/sim/build/closed-loop-psrr-cand-op/out/wcs_3p630V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "wcs/3.630V/125C",
+      "diagnostics": [],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "margin": null,
+          "name": "lo.vref",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 1.192111101674
+        },
+        {
+          "margin": null,
+          "name": "lo.vdd",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 3.58
+        },
+        {
+          "margin": null,
+          "name": "lo.fb",
+          "status": "pass",
+          "step": "lo",
+          "unit": "V",
+          "value": 2.799879060442
+        },
+        {
+          "margin": null,
+          "name": "hi.vref",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 1.19208718976
+        },
+        {
+          "margin": null,
+          "name": "hi.vdd",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 3.68
+        },
+        {
+          "margin": null,
+          "name": "hi.fb",
+          "status": "pass",
+          "step": "hi",
+          "unit": "V",
+          "value": 2.899984464441
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.194984733193e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m1_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.390220583651e-08
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gm",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.182608643652e-05
+        },
+        {
+          "margin": null,
+          "name": "op.m3_gds",
+          "status": "pass",
+          "step": "op",
+          "unit": "S",
+          "value": 4.069434855634e-08
+        },
+        {
+          "derived_from": [
+            "hi.vdd",
+            "lo.vdd",
+            "hi.vref",
+            "lo.vref"
+          ],
+          "margin": null,
+          "name": "psrr_db",
+          "status": "pass",
+          "unit": "dB",
+          "value": 72.42771327811
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd"
+          ],
+          "margin": null,
+          "name": "overtracking_delivered",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.001054039994544
+        },
+        {
+          "derived_from": [
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_required",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.0009729418174973
+        },
+        {
+          "derived_from": [
+            "hi.fb",
+            "lo.fb",
+            "hi.vdd",
+            "lo.vdd",
+            "op.m3_gds",
+            "op.m3_gm"
+          ],
+          "margin": null,
+          "name": "overtracking_ratio",
+          "status": "pass",
+          "unit": "1",
+          "value": 1.083353573243
+        },
+        {
+          "derived_from": [
+            "op.m1_gds",
+            "op.m1_gm"
+          ],
+          "margin": null,
+          "name": "input_leg_gds_gm",
+          "status": "pass",
+          "unit": "V/V",
+          "value": 0.001046540300591
+        }
+      ],
+      "monte_carlo": null,
+      "peak_rss_bytes": 50405376,
+      "process": "wcs",
+      "runtime_s": 0.122,
+      "status": "pass",
+      "steps": [
+        {
+          "kind": "op",
+          "name": "lo",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "hi",
+          "status": "ok"
+        },
+        {
+          "kind": "op",
+          "name": "op",
+          "status": "ok"
+        }
+      ],
+      "supply_v": {
+        "Vvdd": 3.63
+      },
+      "temperature_c": 125
+    }
+  ],
+  "coverage": {
+    "checked": [
+      "measurement:[0,\"typ/2.970V/27C\",\"hi.fb\"]/observation",
+      "measurement:[0,\"typ/2.970V/27C\",\"hi.vdd\"]/observation",
+      "measurement:[0,\"typ/2.970V/27C\",\"hi.vref\"]/observation",
+      "measurement:[0,\"typ/2.970V/27C\",\"input_leg_gds_gm\"]/observation",
+      "measurement:[0,\"typ/2.970V/27C\",\"lo.fb\"]/observation",
+      "measurement:[0,\"typ/2.970V/27C\",\"lo.vdd\"]/observation",
+      "measurement:[0,\"typ/2.970V/27C\",\"lo.vref\"]/observation",
+      "measurement:[0,\"typ/2.970V/27C\",\"op.m1_gds\"]/observation",
+      "measurement:[0,\"typ/2.970V/27C\",\"op.m1_gm\"]/observation",
+      "measurement:[0,\"typ/2.970V/27C\",\"op.m3_gds\"]/observation",
+      "measurement:[0,\"typ/2.970V/27C\",\"op.m3_gm\"]/observation",
+      "measurement:[0,\"typ/2.970V/27C\",\"overtracking_delivered\"]/observation",
+      "measurement:[0,\"typ/2.970V/27C\",\"overtracking_ratio\"]/observation",
+      "measurement:[0,\"typ/2.970V/27C\",\"overtracking_required\"]/observation",
+      "measurement:[0,\"typ/2.970V/27C\",\"psrr_db\"]/observation",
+      "measurement:[1,\"typ/2.970V/125C\",\"hi.fb\"]/observation",
+      "measurement:[1,\"typ/2.970V/125C\",\"hi.vdd\"]/observation",
+      "measurement:[1,\"typ/2.970V/125C\",\"hi.vref\"]/observation",
+      "measurement:[1,\"typ/2.970V/125C\",\"input_leg_gds_gm\"]/observation",
+      "measurement:[1,\"typ/2.970V/125C\",\"lo.fb\"]/observation",
+      "measurement:[1,\"typ/2.970V/125C\",\"lo.vdd\"]/observation",
+      "measurement:[1,\"typ/2.970V/125C\",\"lo.vref\"]/observation",
+      "measurement:[1,\"typ/2.970V/125C\",\"op.m1_gds\"]/observation",
+      "measurement:[1,\"typ/2.970V/125C\",\"op.m1_gm\"]/observation",
+      "measurement:[1,\"typ/2.970V/125C\",\"op.m3_gds\"]/observation",
+      "measurement:[1,\"typ/2.970V/125C\",\"op.m3_gm\"]/observation",
+      "measurement:[1,\"typ/2.970V/125C\",\"overtracking_delivered\"]/observation",
+      "measurement:[1,\"typ/2.970V/125C\",\"overtracking_ratio\"]/observation",
+      "measurement:[1,\"typ/2.970V/125C\",\"overtracking_required\"]/observation",
+      "measurement:[1,\"typ/2.970V/125C\",\"psrr_db\"]/observation",
+      "measurement:[10,\"wcs/3.630V/27C\",\"hi.fb\"]/observation",
+      "measurement:[10,\"wcs/3.630V/27C\",\"hi.vdd\"]/observation",
+      "measurement:[10,\"wcs/3.630V/27C\",\"hi.vref\"]/observation",
+      "measurement:[10,\"wcs/3.630V/27C\",\"input_leg_gds_gm\"]/observation",
+      "measurement:[10,\"wcs/3.630V/27C\",\"lo.fb\"]/observation",
+      "measurement:[10,\"wcs/3.630V/27C\",\"lo.vdd\"]/observation",
+      "measurement:[10,\"wcs/3.630V/27C\",\"lo.vref\"]/observation",
+      "measurement:[10,\"wcs/3.630V/27C\",\"op.m1_gds\"]/observation",
+      "measurement:[10,\"wcs/3.630V/27C\",\"op.m1_gm\"]/observation",
+      "measurement:[10,\"wcs/3.630V/27C\",\"op.m3_gds\"]/observation",
+      "measurement:[10,\"wcs/3.630V/27C\",\"op.m3_gm\"]/observation",
+      "measurement:[10,\"wcs/3.630V/27C\",\"overtracking_delivered\"]/observation",
+      "measurement:[10,\"wcs/3.630V/27C\",\"overtracking_ratio\"]/observation",
+      "measurement:[10,\"wcs/3.630V/27C\",\"overtracking_required\"]/observation",
+      "measurement:[10,\"wcs/3.630V/27C\",\"psrr_db\"]/observation",
+      "measurement:[11,\"wcs/3.630V/125C\",\"hi.fb\"]/observation",
+      "measurement:[11,\"wcs/3.630V/125C\",\"hi.vdd\"]/observation",
+      "measurement:[11,\"wcs/3.630V/125C\",\"hi.vref\"]/observation",
+      "measurement:[11,\"wcs/3.630V/125C\",\"input_leg_gds_gm\"]/observation",
+      "measurement:[11,\"wcs/3.630V/125C\",\"lo.fb\"]/observation",
+      "measurement:[11,\"wcs/3.630V/125C\",\"lo.vdd\"]/observation",
+      "measurement:[11,\"wcs/3.630V/125C\",\"lo.vref\"]/observation",
+      "measurement:[11,\"wcs/3.630V/125C\",\"op.m1_gds\"]/observation",
+      "measurement:[11,\"wcs/3.630V/125C\",\"op.m1_gm\"]/observation",
+      "measurement:[11,\"wcs/3.630V/125C\",\"op.m3_gds\"]/observation",
+      "measurement:[11,\"wcs/3.630V/125C\",\"op.m3_gm\"]/observation",
+      "measurement:[11,\"wcs/3.630V/125C\",\"overtracking_delivered\"]/observation",
+      "measurement:[11,\"wcs/3.630V/125C\",\"overtracking_ratio\"]/observation",
+      "measurement:[11,\"wcs/3.630V/125C\",\"overtracking_required\"]/observation",
+      "measurement:[11,\"wcs/3.630V/125C\",\"psrr_db\"]/observation",
+      "measurement:[2,\"typ/3.300V/27C\",\"hi.fb\"]/observation",
+      "measurement:[2,\"typ/3.300V/27C\",\"hi.vdd\"]/observation",
+      "measurement:[2,\"typ/3.300V/27C\",\"hi.vref\"]/observation",
+      "measurement:[2,\"typ/3.300V/27C\",\"input_leg_gds_gm\"]/observation",
+      "measurement:[2,\"typ/3.300V/27C\",\"lo.fb\"]/observation",
+      "measurement:[2,\"typ/3.300V/27C\",\"lo.vdd\"]/observation",
+      "measurement:[2,\"typ/3.300V/27C\",\"lo.vref\"]/observation",
+      "measurement:[2,\"typ/3.300V/27C\",\"op.m1_gds\"]/observation",
+      "measurement:[2,\"typ/3.300V/27C\",\"op.m1_gm\"]/observation",
+      "measurement:[2,\"typ/3.300V/27C\",\"op.m3_gds\"]/observation",
+      "measurement:[2,\"typ/3.300V/27C\",\"op.m3_gm\"]/observation",
+      "measurement:[2,\"typ/3.300V/27C\",\"overtracking_delivered\"]/observation",
+      "measurement:[2,\"typ/3.300V/27C\",\"overtracking_ratio\"]/observation",
+      "measurement:[2,\"typ/3.300V/27C\",\"overtracking_required\"]/observation",
+      "measurement:[2,\"typ/3.300V/27C\",\"psrr_db\"]/observation",
+      "measurement:[3,\"typ/3.300V/125C\",\"hi.fb\"]/observation",
+      "measurement:[3,\"typ/3.300V/125C\",\"hi.vdd\"]/observation",
+      "measurement:[3,\"typ/3.300V/125C\",\"hi.vref\"]/observation",
+      "measurement:[3,\"typ/3.300V/125C\",\"input_leg_gds_gm\"]/observation",
+      "measurement:[3,\"typ/3.300V/125C\",\"lo.fb\"]/observation",
+      "measurement:[3,\"typ/3.300V/125C\",\"lo.vdd\"]/observation",
+      "measurement:[3,\"typ/3.300V/125C\",\"lo.vref\"]/observation",
+      "measurement:[3,\"typ/3.300V/125C\",\"op.m1_gds\"]/observation",
+      "measurement:[3,\"typ/3.300V/125C\",\"op.m1_gm\"]/observation",
+      "measurement:[3,\"typ/3.300V/125C\",\"op.m3_gds\"]/observation",
+      "measurement:[3,\"typ/3.300V/125C\",\"op.m3_gm\"]/observation",
+      "measurement:[3,\"typ/3.300V/125C\",\"overtracking_delivered\"]/observation",
+      "measurement:[3,\"typ/3.300V/125C\",\"overtracking_ratio\"]/observation",
+      "measurement:[3,\"typ/3.300V/125C\",\"overtracking_required\"]/observation",
+      "measurement:[3,\"typ/3.300V/125C\",\"psrr_db\"]/observation",
+      "measurement:[4,\"typ/3.630V/27C\",\"hi.fb\"]/observation",
+      "measurement:[4,\"typ/3.630V/27C\",\"hi.vdd\"]/observation",
+      "measurement:[4,\"typ/3.630V/27C\",\"hi.vref\"]/observation",
+      "measurement:[4,\"typ/3.630V/27C\",\"input_leg_gds_gm\"]/observation",
+      "measurement:[4,\"typ/3.630V/27C\",\"lo.fb\"]/observation",
+      "measurement:[4,\"typ/3.630V/27C\",\"lo.vdd\"]/observation",
+      "measurement:[4,\"typ/3.630V/27C\",\"lo.vref\"]/observation",
+      "measurement:[4,\"typ/3.630V/27C\",\"op.m1_gds\"]/observation",
+      "measurement:[4,\"typ/3.630V/27C\",\"op.m1_gm\"]/observation",
+      "measurement:[4,\"typ/3.630V/27C\",\"op.m3_gds\"]/observation",
+      "measurement:[4,\"typ/3.630V/27C\",\"op.m3_gm\"]/observation",
+      "measurement:[4,\"typ/3.630V/27C\",\"overtracking_delivered\"]/observation",
+      "measurement:[4,\"typ/3.630V/27C\",\"overtracking_ratio\"]/observation",
+      "measurement:[4,\"typ/3.630V/27C\",\"overtracking_required\"]/observation",
+      "measurement:[4,\"typ/3.630V/27C\",\"psrr_db\"]/observation",
+      "measurement:[5,\"typ/3.630V/125C\",\"hi.fb\"]/observation",
+      "measurement:[5,\"typ/3.630V/125C\",\"hi.vdd\"]/observation",
+      "measurement:[5,\"typ/3.630V/125C\",\"hi.vref\"]/observation",
+      "measurement:[5,\"typ/3.630V/125C\",\"input_leg_gds_gm\"]/observation",
+      "measurement:[5,\"typ/3.630V/125C\",\"lo.fb\"]/observation",
+      "measurement:[5,\"typ/3.630V/125C\",\"lo.vdd\"]/observation",
+      "measurement:[5,\"typ/3.630V/125C\",\"lo.vref\"]/observation",
+      "measurement:[5,\"typ/3.630V/125C\",\"op.m1_gds\"]/observation",
+      "measurement:[5,\"typ/3.630V/125C\",\"op.m1_gm\"]/observation",
+      "measurement:[5,\"typ/3.630V/125C\",\"op.m3_gds\"]/observation",
+      "measurement:[5,\"typ/3.630V/125C\",\"op.m3_gm\"]/observation",
+      "measurement:[5,\"typ/3.630V/125C\",\"overtracking_delivered\"]/observation",
+      "measurement:[5,\"typ/3.630V/125C\",\"overtracking_ratio\"]/observation",
+      "measurement:[5,\"typ/3.630V/125C\",\"overtracking_required\"]/observation",
+      "measurement:[5,\"typ/3.630V/125C\",\"psrr_db\"]/observation",
+      "measurement:[6,\"wcs/2.970V/27C\",\"hi.fb\"]/observation",
+      "measurement:[6,\"wcs/2.970V/27C\",\"hi.vdd\"]/observation",
+      "measurement:[6,\"wcs/2.970V/27C\",\"hi.vref\"]/observation",
+      "measurement:[6,\"wcs/2.970V/27C\",\"input_leg_gds_gm\"]/observation",
+      "measurement:[6,\"wcs/2.970V/27C\",\"lo.fb\"]/observation",
+      "measurement:[6,\"wcs/2.970V/27C\",\"lo.vdd\"]/observation",
+      "measurement:[6,\"wcs/2.970V/27C\",\"lo.vref\"]/observation",
+      "measurement:[6,\"wcs/2.970V/27C\",\"op.m1_gds\"]/observation",
+      "measurement:[6,\"wcs/2.970V/27C\",\"op.m1_gm\"]/observation",
+      "measurement:[6,\"wcs/2.970V/27C\",\"op.m3_gds\"]/observation",
+      "measurement:[6,\"wcs/2.970V/27C\",\"op.m3_gm\"]/observation",
+      "measurement:[6,\"wcs/2.970V/27C\",\"overtracking_delivered\"]/observation",
+      "measurement:[6,\"wcs/2.970V/27C\",\"overtracking_ratio\"]/observation",
+      "measurement:[6,\"wcs/2.970V/27C\",\"overtracking_required\"]/observation",
+      "measurement:[6,\"wcs/2.970V/27C\",\"psrr_db\"]/observation",
+      "measurement:[7,\"wcs/2.970V/125C\",\"hi.fb\"]/observation",
+      "measurement:[7,\"wcs/2.970V/125C\",\"hi.vdd\"]/observation",
+      "measurement:[7,\"wcs/2.970V/125C\",\"hi.vref\"]/observation",
+      "measurement:[7,\"wcs/2.970V/125C\",\"input_leg_gds_gm\"]/observation",
+      "measurement:[7,\"wcs/2.970V/125C\",\"lo.fb\"]/observation",
+      "measurement:[7,\"wcs/2.970V/125C\",\"lo.vdd\"]/observation",
+      "measurement:[7,\"wcs/2.970V/125C\",\"lo.vref\"]/observation",
+      "measurement:[7,\"wcs/2.970V/125C\",\"op.m1_gds\"]/observation",
+      "measurement:[7,\"wcs/2.970V/125C\",\"op.m1_gm\"]/observation",
+      "measurement:[7,\"wcs/2.970V/125C\",\"op.m3_gds\"]/observation",
+      "measurement:[7,\"wcs/2.970V/125C\",\"op.m3_gm\"]/observation",
+      "measurement:[7,\"wcs/2.970V/125C\",\"overtracking_delivered\"]/observation",
+      "measurement:[7,\"wcs/2.970V/125C\",\"overtracking_ratio\"]/observation",
+      "measurement:[7,\"wcs/2.970V/125C\",\"overtracking_required\"]/observation",
+      "measurement:[7,\"wcs/2.970V/125C\",\"psrr_db\"]/observation",
+      "measurement:[8,\"wcs/3.300V/27C\",\"hi.fb\"]/observation",
+      "measurement:[8,\"wcs/3.300V/27C\",\"hi.vdd\"]/observation",
+      "measurement:[8,\"wcs/3.300V/27C\",\"hi.vref\"]/observation",
+      "measurement:[8,\"wcs/3.300V/27C\",\"input_leg_gds_gm\"]/observation",
+      "measurement:[8,\"wcs/3.300V/27C\",\"lo.fb\"]/observation",
+      "measurement:[8,\"wcs/3.300V/27C\",\"lo.vdd\"]/observation",
+      "measurement:[8,\"wcs/3.300V/27C\",\"lo.vref\"]/observation",
+      "measurement:[8,\"wcs/3.300V/27C\",\"op.m1_gds\"]/observation",
+      "measurement:[8,\"wcs/3.300V/27C\",\"op.m1_gm\"]/observation",
+      "measurement:[8,\"wcs/3.300V/27C\",\"op.m3_gds\"]/observation",
+      "measurement:[8,\"wcs/3.300V/27C\",\"op.m3_gm\"]/observation",
+      "measurement:[8,\"wcs/3.300V/27C\",\"overtracking_delivered\"]/observation",
+      "measurement:[8,\"wcs/3.300V/27C\",\"overtracking_ratio\"]/observation",
+      "measurement:[8,\"wcs/3.300V/27C\",\"overtracking_required\"]/observation",
+      "measurement:[8,\"wcs/3.300V/27C\",\"psrr_db\"]/observation",
+      "measurement:[9,\"wcs/3.300V/125C\",\"hi.fb\"]/observation",
+      "measurement:[9,\"wcs/3.300V/125C\",\"hi.vdd\"]/observation",
+      "measurement:[9,\"wcs/3.300V/125C\",\"hi.vref\"]/observation",
+      "measurement:[9,\"wcs/3.300V/125C\",\"input_leg_gds_gm\"]/observation",
+      "measurement:[9,\"wcs/3.300V/125C\",\"lo.fb\"]/observation",
+      "measurement:[9,\"wcs/3.300V/125C\",\"lo.vdd\"]/observation",
+      "measurement:[9,\"wcs/3.300V/125C\",\"lo.vref\"]/observation",
+      "measurement:[9,\"wcs/3.300V/125C\",\"op.m1_gds\"]/observation",
+      "measurement:[9,\"wcs/3.300V/125C\",\"op.m1_gm\"]/observation",
+      "measurement:[9,\"wcs/3.300V/125C\",\"op.m3_gds\"]/observation",
+      "measurement:[9,\"wcs/3.300V/125C\",\"op.m3_gm\"]/observation",
+      "measurement:[9,\"wcs/3.300V/125C\",\"overtracking_delivered\"]/observation",
+      "measurement:[9,\"wcs/3.300V/125C\",\"overtracking_ratio\"]/observation",
+      "measurement:[9,\"wcs/3.300V/125C\",\"overtracking_required\"]/observation",
+      "measurement:[9,\"wcs/3.300V/125C\",\"psrr_db\"]/observation"
+    ],
+    "corners_simulated": 12,
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"typ/2.970V/27C\",\"hi.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/2.970V/27C\",\"hi.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/2.970V/27C\",\"hi.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/2.970V/27C\",\"input_leg_gds_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/2.970V/27C\",\"lo.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/2.970V/27C\",\"lo.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/2.970V/27C\",\"lo.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/2.970V/27C\",\"op.m1_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/2.970V/27C\",\"op.m1_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/2.970V/27C\",\"op.m3_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/2.970V/27C\",\"op.m3_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/2.970V/27C\",\"overtracking_delivered\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/2.970V/27C\",\"overtracking_ratio\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/2.970V/27C\",\"overtracking_required\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/2.970V/27C\",\"psrr_db\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/125C\",\"hi.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/125C\",\"hi.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/125C\",\"hi.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/125C\",\"input_leg_gds_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/125C\",\"lo.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/125C\",\"lo.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/125C\",\"lo.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/125C\",\"op.m1_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/125C\",\"op.m1_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/125C\",\"op.m3_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/125C\",\"op.m3_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/125C\",\"overtracking_delivered\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/125C\",\"overtracking_ratio\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/125C\",\"overtracking_required\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/125C\",\"psrr_db\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"wcs/3.630V/27C\",\"hi.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"wcs/3.630V/27C\",\"hi.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"wcs/3.630V/27C\",\"hi.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"wcs/3.630V/27C\",\"input_leg_gds_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"wcs/3.630V/27C\",\"lo.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"wcs/3.630V/27C\",\"lo.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"wcs/3.630V/27C\",\"lo.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"wcs/3.630V/27C\",\"op.m1_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"wcs/3.630V/27C\",\"op.m1_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"wcs/3.630V/27C\",\"op.m3_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"wcs/3.630V/27C\",\"op.m3_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"wcs/3.630V/27C\",\"overtracking_delivered\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"wcs/3.630V/27C\",\"overtracking_ratio\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"wcs/3.630V/27C\",\"overtracking_required\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"wcs/3.630V/27C\",\"psrr_db\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"wcs/3.630V/125C\",\"hi.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"wcs/3.630V/125C\",\"hi.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"wcs/3.630V/125C\",\"hi.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"wcs/3.630V/125C\",\"input_leg_gds_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"wcs/3.630V/125C\",\"lo.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"wcs/3.630V/125C\",\"lo.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"wcs/3.630V/125C\",\"lo.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"wcs/3.630V/125C\",\"op.m1_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"wcs/3.630V/125C\",\"op.m1_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"wcs/3.630V/125C\",\"op.m3_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"wcs/3.630V/125C\",\"op.m3_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"wcs/3.630V/125C\",\"overtracking_delivered\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"wcs/3.630V/125C\",\"overtracking_ratio\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"wcs/3.630V/125C\",\"overtracking_required\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"wcs/3.630V/125C\",\"psrr_db\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/3.300V/27C\",\"hi.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/3.300V/27C\",\"hi.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/3.300V/27C\",\"hi.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/3.300V/27C\",\"input_leg_gds_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/3.300V/27C\",\"lo.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/3.300V/27C\",\"lo.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/3.300V/27C\",\"lo.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/3.300V/27C\",\"op.m1_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/3.300V/27C\",\"op.m1_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/3.300V/27C\",\"op.m3_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/3.300V/27C\",\"op.m3_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/3.300V/27C\",\"overtracking_delivered\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/3.300V/27C\",\"overtracking_ratio\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/3.300V/27C\",\"overtracking_required\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/3.300V/27C\",\"psrr_db\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/125C\",\"hi.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/125C\",\"hi.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/125C\",\"hi.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/125C\",\"input_leg_gds_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/125C\",\"lo.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/125C\",\"lo.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/125C\",\"lo.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/125C\",\"op.m1_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/125C\",\"op.m1_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/125C\",\"op.m3_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/125C\",\"op.m3_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/125C\",\"overtracking_delivered\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/125C\",\"overtracking_ratio\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/125C\",\"overtracking_required\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/125C\",\"psrr_db\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.630V/27C\",\"hi.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.630V/27C\",\"hi.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.630V/27C\",\"hi.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.630V/27C\",\"input_leg_gds_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.630V/27C\",\"lo.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.630V/27C\",\"lo.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.630V/27C\",\"lo.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.630V/27C\",\"op.m1_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.630V/27C\",\"op.m1_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.630V/27C\",\"op.m3_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.630V/27C\",\"op.m3_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.630V/27C\",\"overtracking_delivered\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.630V/27C\",\"overtracking_ratio\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.630V/27C\",\"overtracking_required\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.630V/27C\",\"psrr_db\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.630V/125C\",\"hi.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.630V/125C\",\"hi.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.630V/125C\",\"hi.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.630V/125C\",\"input_leg_gds_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.630V/125C\",\"lo.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.630V/125C\",\"lo.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.630V/125C\",\"lo.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.630V/125C\",\"op.m1_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.630V/125C\",\"op.m1_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.630V/125C\",\"op.m3_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.630V/125C\",\"op.m3_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.630V/125C\",\"overtracking_delivered\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.630V/125C\",\"overtracking_ratio\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.630V/125C\",\"overtracking_required\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.630V/125C\",\"psrr_db\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/2.970V/27C\",\"hi.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/2.970V/27C\",\"hi.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/2.970V/27C\",\"hi.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/2.970V/27C\",\"input_leg_gds_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/2.970V/27C\",\"lo.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/2.970V/27C\",\"lo.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/2.970V/27C\",\"lo.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/2.970V/27C\",\"op.m1_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/2.970V/27C\",\"op.m1_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/2.970V/27C\",\"op.m3_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/2.970V/27C\",\"op.m3_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/2.970V/27C\",\"overtracking_delivered\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/2.970V/27C\",\"overtracking_ratio\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/2.970V/27C\",\"overtracking_required\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"wcs/2.970V/27C\",\"psrr_db\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/2.970V/125C\",\"hi.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/2.970V/125C\",\"hi.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/2.970V/125C\",\"hi.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/2.970V/125C\",\"input_leg_gds_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/2.970V/125C\",\"lo.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/2.970V/125C\",\"lo.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/2.970V/125C\",\"lo.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/2.970V/125C\",\"op.m1_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/2.970V/125C\",\"op.m1_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/2.970V/125C\",\"op.m3_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/2.970V/125C\",\"op.m3_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/2.970V/125C\",\"overtracking_delivered\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/2.970V/125C\",\"overtracking_ratio\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/2.970V/125C\",\"overtracking_required\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"wcs/2.970V/125C\",\"psrr_db\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/3.300V/27C\",\"hi.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/3.300V/27C\",\"hi.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/3.300V/27C\",\"hi.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/3.300V/27C\",\"input_leg_gds_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/3.300V/27C\",\"lo.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/3.300V/27C\",\"lo.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/3.300V/27C\",\"lo.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/3.300V/27C\",\"op.m1_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/3.300V/27C\",\"op.m1_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/3.300V/27C\",\"op.m3_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/3.300V/27C\",\"op.m3_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/3.300V/27C\",\"overtracking_delivered\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/3.300V/27C\",\"overtracking_ratio\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/3.300V/27C\",\"overtracking_required\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"wcs/3.300V/27C\",\"psrr_db\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"wcs/3.300V/125C\",\"hi.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"wcs/3.300V/125C\",\"hi.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"wcs/3.300V/125C\",\"hi.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"wcs/3.300V/125C\",\"input_leg_gds_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"wcs/3.300V/125C\",\"lo.fb\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"wcs/3.300V/125C\",\"lo.vdd\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"wcs/3.300V/125C\",\"lo.vref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"wcs/3.300V/125C\",\"op.m1_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"wcs/3.300V/125C\",\"op.m1_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"wcs/3.300V/125C\",\"op.m3_gds\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"wcs/3.300V/125C\",\"op.m3_gm\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"wcs/3.300V/125C\",\"overtracking_delivered\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"wcs/3.300V/125C\",\"overtracking_ratio\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"wcs/3.300V/125C\",\"overtracking_required\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"wcs/3.300V/125C\",\"psrr_db\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "known": true,
+    "measurements_declared": 15,
+    "measurements_with_limits": 0,
+    "nothing_checked": false,
+    "nothing_checked_reasons": [],
+    "schema_version": 1,
+    "skipped": [],
+    "unknown": [],
+    "unrecognized_limit_keys": []
+  },
+  "diagnostic_counts": {
+    "by_code": {},
+    "by_severity": {},
+    "corners_with_diagnostics": 0
+  },
+  "environment": {
+    "backend": {
+      "requested": "batch",
+      "resolved": "batch",
+      "source": "flag"
+    },
+    "client_ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
+    "corner_section_libs": [
+      {
+        "name": "cornerPNP.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "c47c8ae5550bab99885ec179c6e583bfcbd1853be788a2fc7cbc822a3e02e9d4"
+      },
+      {
+        "name": "cornerMOShv.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a"
+      },
+      {
+        "name": "cornerRES.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "c6d749e72cfa2e06e4a14fac3f5662541bf6197b89265ecbedd632fd3503c425"
+      }
+    ],
+    "engine": "ngspice",
+    "engine_build": {
+      "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+      "probe": "ok",
+      "reason": null,
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******"
+    },
+    "engine_host": "worker",
+    "engine_version": "47",
+    "models_lib": {
+      "path": null,
+      "scope": "absent"
+    },
+    "models_lib_sha256": null,
+    "models_lib_sha256_scope": "client",
+    "netlist_closure": [
+      {
+        "path": "sim/build/closed-loop-psrr-cand-op/deck.cir",
+        "scope": "repo",
+        "sha256": "de4807d0472f0346db6e0238768970d061eb91aa3dd618773b7af3cfbc6ba921"
+      },
+      {
+        "path": "sim/build/closed-loop-psrr-cand-op/bandgap_top.spice",
+        "scope": "repo",
+        "sha256": "5ee7f115e6d5ec49f6f7635538f8d1d9c6fb02f8dc6ff5b85ac6bf5afdb2575d"
+      }
+    ],
+    "netlist_identity": "sha256:44fefbe624209c2be697255c41e5d208f470abb1319d4d8f844aaf0a69546b4e",
+    "netlist_sha256": "de4807d0472f0346db6e0238768970d061eb91aa3dd618773b7af3cfbc6ba921",
+    "netlist_source": "schematic",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "ngspice_options": {
+      "abstol": 1e-14,
+      "reltol": 1e-08,
+      "vntol": 1e-10
+    },
+    "osdi_preload_runner_resolved": [
+      {
+        "entry": "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+        "reason": "env_var"
+      },
+      {
+        "entry": "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/r3_cmc.osdi",
+        "reason": "env_var"
+      }
+    ],
+    "remote": {
+      "ami_id": "ami-0ef97934ba6eaa916",
+      "availability_zone": "us-east-1d",
+      "client_collected_at": "2026-12-04T11:13:28.110162Z",
+      "client_klt_version": "0.9.2",
+      "client_launched_at": "2026-12-04T11:12:53.741236Z",
+      "client_status_terminal_at": "2026-12-04T11:13:26.552607Z",
+      "client_submitted_at": "2026-12-04T11:12:11.775241Z",
+      "concurrency": "1",
+      "elapsed_seconds": 11,
+      "exit_code": "0",
+      "instance_id": "i-00c443c245fb042a6",
+      "instance_type": "c7i.4xlarge",
+      "job_ceiling": {
+        "basis": "conservative_serial_bound",
+        "check": "enforce",
+        "exceeds_ceiling": false,
+        "job_bound_s": 1560.0,
+        "max_job_seconds": 3600.0,
+        "max_job_seconds_source": "fleet_config",
+        "max_units_per_job": 29,
+        "overhead_s": 120.0,
+        "per_unit_timeout_s": 120,
+        "recommended_hosts": 1,
+        "unit_count": 12
+      },
+      "job_id": "klt-sim-45ef2894c88a",
+      "lifecycle": "spot",
+      "models_lib_comparison": {
+        "reason": "runner_hash_unavailable",
+        "status": "not_comparable"
+      },
+      "physical_cores": "8",
+      "provider": "aws-batch-fleet",
+      "region": "us-east-1",
+      "runner_compatibility": "match",
+      "runner_klt_version": "0.9.0",
+      "runner_model_inputs": [
+        {
+          "name": "cornerPNP.lib",
+          "sha256": "65986abd36f61498fd859b66ab1e199e897fd58174c5b6ff789498350d8a0a64"
+        },
+        {
+          "name": "cornerMOShv.lib",
+          "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+        },
+        {
+          "name": "cornerRES.lib",
+          "sha256": "bd2fdd7cf19ec817c23c1539c7ab013612e959b8b0698e0a482a7af5ca91d0f9"
+        },
+        {
+          "name": "sg13cmos5l_pnpMPA_mod.lib",
+          "sha256": "0283ad85c094dd1e1be635c5b405c4d4c96ac053423781f25e702bdfbcadaeaa"
+        },
+        {
+          "name": "sg13cmos5l_pnpMPA_stat.lib",
+          "sha256": "f8ec3f58c793d065028823248f2fee95cec2d69aceca1fb7dae0203bdc0680ad"
+        },
+        {
+          "name": "sg13g2_moshv_mod.lib",
+          "sha256": "bf75d51ba73ab6c40bdb76306c9df74f80229db42ee63e3f4cc30a1911645af2"
+        },
+        {
+          "name": "sg13g2_svaricaphv_mod.lib",
+          "sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb"
+        },
+        {
+          "name": "sg13g2_moshv_mismatch.lib",
+          "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+        },
+        {
+          "name": "sg13g2_moshv_mod_mismatch.lib",
+          "sha256": "97eba3d2d47596488e0e128f950dc30742d1da80cdeec1f7385a9e13cb460936"
+        },
+        {
+          "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+          "sha256": "064e1c751508149f2674914c1791c418195c55fff7d82236d20c2c79f49030fe"
+        },
+        {
+          "name": "sg13g2_moshv_stat.lib",
+          "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+        },
+        {
+          "name": "resistors_mod.lib",
+          "sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43"
+        },
+        {
+          "name": "resistors_mod_mismatch.lib",
+          "sha256": "ce5ea8559df174fbdad8192e45e5d65772ae3af90af61ba295419b2cb5154b29"
+        },
+        {
+          "name": "resistors_stat.lib",
+          "sha256": "9e34411ed09a569323adec8181e4bdd6832af279c9e05b181f00cb2e5d696db6"
+        },
+        {
+          "name": "sg13g2_moshv_parm.lib",
+          "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+        }
+      ],
+      "runner_models_lib_sha256": null,
+      "runner_request_features": {
+        "missing": [],
+        "required": [
+          "analysis_steps",
+          "measurements[].expr",
+          "corners.process[].sections[]",
+          "options.ngspice_init",
+          "options.ngspice_options",
+          "options.osdi_preload",
+          "options.stage_model_inputs"
+        ],
+        "status": "supported"
+      },
+      "spot": true,
+      "state": "done",
+      "worker_environment": {
+        "capture": "ok",
+        "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+        "diagnostics": [
+          "pdk stamp unreadable: FileNotFoundError"
+        ],
+        "engine_build_comparison": {
+          "status": "match"
+        },
+        "image_manifest": null,
+        "model_inputs": [
+          {
+            "name": "cornerPNP.lib",
+            "sha256": "65986abd36f61498fd859b66ab1e199e897fd58174c5b6ff789498350d8a0a64"
+          },
+          {
+            "name": "cornerMOShv.lib",
+            "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+          },
+          {
+            "name": "cornerRES.lib",
+            "sha256": "bd2fdd7cf19ec817c23c1539c7ab013612e959b8b0698e0a482a7af5ca91d0f9"
+          },
+          {
+            "name": "sg13cmos5l_pnpMPA_mod.lib",
+            "sha256": "0283ad85c094dd1e1be635c5b405c4d4c96ac053423781f25e702bdfbcadaeaa"
+          },
+          {
+            "name": "sg13cmos5l_pnpMPA_stat.lib",
+            "sha256": "f8ec3f58c793d065028823248f2fee95cec2d69aceca1fb7dae0203bdc0680ad"
+          },
+          {
+            "name": "sg13g2_moshv_mod.lib",
+            "sha256": "bf75d51ba73ab6c40bdb76306c9df74f80229db42ee63e3f4cc30a1911645af2"
+          },
+          {
+            "name": "sg13g2_svaricaphv_mod.lib",
+            "sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb"
+          },
+          {
+            "name": "sg13g2_moshv_mismatch.lib",
+            "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+          },
+          {
+            "name": "sg13g2_moshv_mod_mismatch.lib",
+            "sha256": "97eba3d2d47596488e0e128f950dc30742d1da80cdeec1f7385a9e13cb460936"
+          },
+          {
+            "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+            "sha256": "064e1c751508149f2674914c1791c418195c55fff7d82236d20c2c79f49030fe"
+          },
+          {
+            "name": "sg13g2_moshv_stat.lib",
+            "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+          },
+          {
+            "name": "resistors_mod.lib",
+            "sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43"
+          },
+          {
+            "name": "resistors_mod_mismatch.lib",
+            "sha256": "ce5ea8559df174fbdad8192e45e5d65772ae3af90af61ba295419b2cb5154b29"
+          },
+          {
+            "name": "resistors_stat.lib",
+            "sha256": "9e34411ed09a569323adec8181e4bdd6832af279c9e05b181f00cb2e5d696db6"
+          },
+          {
+            "name": "sg13g2_moshv_parm.lib",
+            "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+          }
+        ],
+        "omp_num_threads": null,
+        "pdk": {
+          "models_staged": true,
+          "root": "/opt/pdk",
+          "stamp_scheme": null,
+          "stamp_scope": "image",
+          "stamp_sha256": null,
+          "stamp_text": null,
+          "variant": "ihp-sg13cmos5l"
+        },
+        "pdk_stamp_comparison": {
+          "basis": "staged_model_inputs",
+          "status": "match"
+        },
+        "simulator": {
+          "binary_source": "PATH",
+          "requested_binary": "ngspice",
+          "selected_path": "/usr/local/bin/ngspice",
+          "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******\n",
+          "version_probe": "ok"
+        }
+      }
+    },
+    "staged_model_inputs": [
+      {
+        "field": "corners.process[0].sections[0].lib",
+        "kind": "library",
+        "name": "cornerPNP.lib",
+        "rewritten": true,
+        "sha256": "65986abd36f61498fd859b66ab1e199e897fd58174c5b6ff789498350d8a0a64",
+        "source_sha256": "c47c8ae5550bab99885ec179c6e583bfcbd1853be788a2fc7cbc822a3e02e9d4",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "library",
+        "name": "cornerMOShv.lib",
+        "rewritten": true,
+        "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62",
+        "source_sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "field": "corners.process[0].sections[2].lib",
+        "kind": "library",
+        "name": "cornerRES.lib",
+        "rewritten": true,
+        "sha256": "bd2fdd7cf19ec817c23c1539c7ab013612e959b8b0698e0a482a7af5ca91d0f9",
+        "source_sha256": "c6d749e72cfa2e06e4a14fac3f5662541bf6197b89265ecbedd632fd3503c425",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "field": "corners.process[0].sections[0].lib",
+        "kind": "dependency",
+        "name": "sg13cmos5l_pnpMPA_mod.lib",
+        "rewritten": false,
+        "sha256": "0283ad85c094dd1e1be635c5b405c4d4c96ac053423781f25e702bdfbcadaeaa",
+        "source_sha256": "0283ad85c094dd1e1be635c5b405c4d4c96ac053423781f25e702bdfbcadaeaa"
+      },
+      {
+        "field": "corners.process[0].sections[0].lib",
+        "kind": "dependency",
+        "name": "sg13cmos5l_pnpMPA_stat.lib",
+        "rewritten": false,
+        "sha256": "f8ec3f58c793d065028823248f2fee95cec2d69aceca1fb7dae0203bdc0680ad",
+        "source_sha256": "f8ec3f58c793d065028823248f2fee95cec2d69aceca1fb7dae0203bdc0680ad"
+      },
+      {
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "name": "sg13g2_moshv_mod.lib",
+        "rewritten": true,
+        "sha256": "bf75d51ba73ab6c40bdb76306c9df74f80229db42ee63e3f4cc30a1911645af2",
+        "source_sha256": "58ce3084c253f2d3753c3b95386e8f4b81dcadfed4f4503dce56862a556c3328",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "name": "sg13g2_svaricaphv_mod.lib",
+        "rewritten": false,
+        "sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb",
+        "source_sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb"
+      },
+      {
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "name": "sg13g2_moshv_mismatch.lib",
+        "rewritten": false,
+        "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "source_sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+      },
+      {
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "name": "sg13g2_moshv_mod_mismatch.lib",
+        "rewritten": true,
+        "sha256": "97eba3d2d47596488e0e128f950dc30742d1da80cdeec1f7385a9e13cb460936",
+        "source_sha256": "75c30f6975aad4cfe95af7c80fcea142ab0df6c9d7667c09120c7d0c9b814801",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+        "rewritten": false,
+        "sha256": "064e1c751508149f2674914c1791c418195c55fff7d82236d20c2c79f49030fe",
+        "source_sha256": "064e1c751508149f2674914c1791c418195c55fff7d82236d20c2c79f49030fe"
+      },
+      {
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "name": "sg13g2_moshv_stat.lib",
+        "rewritten": false,
+        "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "source_sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+      },
+      {
+        "field": "corners.process[0].sections[2].lib",
+        "kind": "dependency",
+        "name": "resistors_mod.lib",
+        "rewritten": false,
+        "sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43",
+        "source_sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43"
+      },
+      {
+        "field": "corners.process[0].sections[2].lib",
+        "kind": "dependency",
+        "name": "resistors_mod_mismatch.lib",
+        "rewritten": false,
+        "sha256": "ce5ea8559df174fbdad8192e45e5d65772ae3af90af61ba295419b2cb5154b29",
+        "source_sha256": "ce5ea8559df174fbdad8192e45e5d65772ae3af90af61ba295419b2cb5154b29"
+      },
+      {
+        "field": "corners.process[0].sections[2].lib",
+        "kind": "dependency",
+        "name": "resistors_stat.lib",
+        "rewritten": false,
+        "sha256": "9e34411ed09a569323adec8181e4bdd6832af279c9e05b181f00cb2e5d696db6",
+        "source_sha256": "9e34411ed09a569323adec8181e4bdd6832af279c9e05b181f00cb2e5d696db6"
+      },
+      {
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "name": "sg13g2_moshv_parm.lib",
+        "rewritten": false,
+        "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "source_sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+      }
+    ]
+  },
+  "errored": 0,
+  "failed": 0,
+  "inconclusive": 0,
+  "measurements": [
+    {
+      "limits": null,
+      "max": {
+        "corner_id": "typ/3.630V/27C",
+        "value": 1.198608386375
+      },
+      "min": {
+        "corner_id": "wcs/2.970V/125C",
+        "value": 1.191866249883
+      },
+      "name": "lo.vref",
+      "plausible_range": {
+        "max": 2.0,
+        "min": 0.5
+      },
+      "status": "pass",
+      "step": "lo",
+      "unit": "V",
+      "worst_case": {
+        "corner_id": "typ/2.970V/27C",
+        "margin": null,
+        "value": 1.198419090311
+      }
+    },
+    {
+      "limits": null,
+      "max": {
+        "corner_id": "typ/3.630V/27C",
+        "value": 3.58
+      },
+      "min": {
+        "corner_id": "typ/2.970V/27C",
+        "value": 2.92
+      },
+      "name": "lo.vdd",
+      "status": "pass",
+      "step": "lo",
+      "unit": "V",
+      "worst_case": {
+        "corner_id": "typ/2.970V/27C",
+        "margin": null,
+        "value": 2.92
+      }
+    },
+    {
+      "limits": null,
+      "max": {
+        "corner_id": "typ/3.630V/125C",
+        "value": 2.839857344273
+      },
+      "min": {
+        "corner_id": "wcs/2.970V/27C",
+        "value": 2.072334011206
+      },
+      "name": "lo.fb",
+      "status": "pass",
+      "step": "lo",
+      "unit": "V",
+      "worst_case": {
+        "corner_id": "typ/2.970V/27C",
+        "margin": null,
+        "value": 2.116696288157
+      }
+    },
+    {
+      "limits": null,
+      "max": {
+        "corner_id": "typ/3.630V/27C",
+        "value": 1.198608431257
+      },
+      "min": {
+        "corner_id": "wcs/2.970V/125C",
+        "value": 1.191930228878
+      },
+      "name": "hi.vref",
+      "plausible_range": {
+        "max": 2.0,
+        "min": 0.5
+      },
+      "status": "pass",
+      "step": "hi",
+      "unit": "V",
+      "worst_case": {
+        "corner_id": "typ/2.970V/27C",
+        "margin": null,
+        "value": 1.198461635502
+      }
+    },
+    {
+      "limits": null,
+      "max": {
+        "corner_id": "typ/3.630V/27C",
+        "value": 3.68
+      },
+      "min": {
+        "corner_id": "typ/2.970V/27C",
+        "value": 3.02
+      },
+      "name": "hi.vdd",
+      "status": "pass",
+      "step": "hi",
+      "unit": "V",
+      "worst_case": {
+        "corner_id": "typ/2.970V/27C",
+        "margin": null,
+        "value": 3.02
+      }
+    },
+    {
+      "limits": null,
+      "max": {
+        "corner_id": "typ/3.630V/125C",
+        "value": 2.939963179549
+      },
+      "min": {
+        "corner_id": "wcs/2.970V/27C",
+        "value": 2.172423387176
+      },
+      "name": "hi.fb",
+      "status": "pass",
+      "step": "hi",
+      "unit": "V",
+      "worst_case": {
+        "corner_id": "typ/2.970V/27C",
+        "margin": null,
+        "value": 2.216786656466
+      }
+    },
+    {
+      "limits": null,
+      "max": {
+        "corner_id": "typ/3.630V/27C",
+        "value": 4.766252199977e-05
+      },
+      "min": {
+        "corner_id": "wcs/2.970V/125C",
+        "value": 4.192197136667e-05
+      },
+      "name": "op.m1_gm",
+      "status": "pass",
+      "step": "op",
+      "unit": "S",
+      "worst_case": {
+        "corner_id": "typ/2.970V/27C",
+        "margin": null,
+        "value": 4.762878133032e-05
+      }
+    },
+    {
+      "limits": null,
+      "max": {
+        "corner_id": "typ/3.630V/125C",
+        "value": 4.820057035691e-08
+      },
+      "min": {
+        "corner_id": "wcs/3.300V/27C",
+        "value": 3.798964341619e-08
+      },
+      "name": "op.m1_gds",
+      "status": "pass",
+      "step": "op",
+      "unit": "S",
+      "worst_case": {
+        "corner_id": "typ/2.970V/27C",
+        "margin": null,
+        "value": 4.327300520445e-08
+      }
+    },
+    {
+      "limits": null,
+      "max": {
+        "corner_id": "typ/3.630V/27C",
+        "value": 4.754045382335e-05
+      },
+      "min": {
+        "corner_id": "wcs/2.970V/125C",
+        "value": 4.178418269611e-05
+      },
+      "name": "op.m3_gm",
+      "status": "pass",
+      "step": "op",
+      "unit": "S",
+      "worst_case": {
+        "corner_id": "typ/2.970V/27C",
+        "margin": null,
+        "value": 4.749290321517e-05
+      }
+    },
+    {
+      "limits": null,
+      "max": {
+        "corner_id": "typ/2.970V/125C",
+        "value": 5.125108034722e-08
+      },
+      "min": {
+        "corner_id": "wcs/3.630V/27C",
+        "value": 3.80974588898e-08
+      },
+      "name": "op.m3_gds",
+      "status": "pass",
+      "step": "op",
+      "unit": "S",
+      "worst_case": {
+        "corner_id": "typ/2.970V/27C",
+        "margin": null,
+        "value": 4.667327114699e-08
+      }
+    },
+    {
+      "derived_from": [
+        "hi.vdd",
+        "lo.vdd",
+        "hi.vref",
+        "lo.vref"
+      ],
+      "limits": null,
+      "max": {
+        "corner_id": "typ/3.630V/27C",
+        "value": 126.9586054099
+      },
+      "min": {
+        "corner_id": "wcs/2.970V/125C",
+        "value": 63.87925182714
+      },
+      "name": "psrr_db",
+      "plausible_range": {
+        "max": 140.0,
+        "min": 0.0
+      },
+      "status": "pass",
+      "unit": "dB",
+      "worst_case": {
+        "corner_id": "typ/2.970V/27C",
+        "margin": null,
+        "value": 67.4229905831
+      }
+    },
+    {
+      "derived_from": [
+        "hi.fb",
+        "lo.fb",
+        "hi.vdd",
+        "lo.vdd"
+      ],
+      "limits": null,
+      "max": {
+        "corner_id": "typ/3.630V/125C",
+        "value": 0.001058352758134
+      },
+      "min": {
+        "corner_id": "wcs/3.300V/27C",
+        "value": 0.0008702131199767
+      },
+      "name": "overtracking_delivered",
+      "status": "pass",
+      "unit": "V/V",
+      "worst_case": {
+        "corner_id": "typ/2.970V/27C",
+        "margin": null,
+        "value": 0.0009036830922504
+      }
+    },
+    {
+      "derived_from": [
+        "op.m3_gds",
+        "op.m3_gm"
+      ],
+      "limits": null,
+      "max": {
+        "corner_id": "typ/2.970V/125C",
+        "value": 0.001122632334319
+      },
+      "min": {
+        "corner_id": "wcs/3.630V/27C",
+        "value": 0.0008758710086067
+      },
+      "name": "overtracking_required",
+      "status": "pass",
+      "unit": "V/V",
+      "worst_case": {
+        "corner_id": "typ/2.970V/27C",
+        "margin": null,
+        "value": 0.0009827420095911
+      }
+    },
+    {
+      "derived_from": [
+        "hi.fb",
+        "lo.fb",
+        "hi.vdd",
+        "lo.vdd",
+        "op.m3_gds",
+        "op.m3_gm"
+      ],
+      "limits": null,
+      "max": {
+        "corner_id": "wcs/3.630V/125C",
+        "value": 1.083353573243
+      },
+      "min": {
+        "corner_id": "typ/2.970V/125C",
+        "value": 0.8852844931027
+      },
+      "name": "overtracking_ratio",
+      "status": "pass",
+      "unit": "1",
+      "worst_case": {
+        "corner_id": "typ/2.970V/27C",
+        "margin": null,
+        "value": 0.9195527243477
+      }
+    },
+    {
+      "derived_from": [
+        "op.m1_gds",
+        "op.m1_gm"
+      ],
+      "limits": null,
+      "max": {
+        "corner_id": "typ/3.630V/125C",
+        "value": 0.001051670741217
+      },
+      "min": {
+        "corner_id": "wcs/3.300V/27C",
+        "value": 0.0008714023960926
+      },
+      "name": "input_leg_gds_gm",
+      "status": "pass",
+      "unit": "V/V",
+      "worst_case": {
+        "corner_id": "typ/2.970V/27C",
+        "margin": null,
+        "value": 0.000908547394995
+      }
+    }
+  ],
+  "metrics": {
+    "sim__corner__count": 12,
+    "sim__corner__errored_count": 0,
+    "sim__corner__failed_count": 0,
+    "sim__corner__inconclusive_count": 0,
+    "sim__corner__passed_count": 12
+  },
+  "netlist": {
+    "path": "sim/build/closed-loop-psrr-cand-op/deck.cir",
+    "scope": "repo"
+  },
+  "passed": 12,
+  "provenance": {
+    "deck": null,
+    "input": {
+      "content_hash": "sha256:de4807d0472f0346db6e0238768970d061eb91aa3dd618773b7af3cfbc6ba921",
+      "role": "netlist"
+    },
+    "klayout_version": "0.30.14",
+    "klt_git_commit": "046ba74652fc096bd97071fc3237f7159dd40183",
+    "klt_reinstall_spec": "klayout-tools==0.9.2",
+    "klt_version": "0.9.2",
+    "pdk": {
+      "name": "ihp-sg13cmos5l",
+      "source": "PDK_ROOT environment variable",
+      "version": null
+    }
+  },
+  "schema_version": 3,
+  "status": "pass"
+}
