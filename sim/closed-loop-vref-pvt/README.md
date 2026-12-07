@@ -109,9 +109,14 @@ they are append-only, and each carries the `template_sha256`/`deck_sha256` of wh
 
 ### Result (SIMULATED, batch fleet, 2026-11-13)
 
+<!-- figure: {"envelope":"envelopes/20261113T111044Z-3830083.json","kind":"count","subset":{},"status":"pass","printed":{"value":"45/45"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T111044Z-3830083.json","kind":"extremum","measurement":"vref_settle_v","extremum":"max","subset":{},"printed":{"value":"10.3","unit":"nV","corner":"wcs/3.630V/-40C"}} -->
+
 **45/45 points pass**, graded on the settle criterion decision record 0009 ratified for this
 bench, now applied to every point: `vref_settle_v`, the largest `|vref(t) − vref(2 ms)|` over
-t ∈ (1.5 ms, 2 ms], **< 1 mV**. Worst case **1.03e-8 V** at `wcs/3.630V/-40C`.
+t ∈ (1.5 ms, 2 ms], **< 1 mV**. Worst case **10.3 nV** at `wcs/3.630V/-40C`.
+
+<!-- figure: {"envelope":"envelopes/20261113T111044Z-3830083.json","kind":"range","measurement":"vref_v","subset":{},"printed":{"min":"1.18874","max":"1.20039","unit":"V"}} -->
 
 `vref` over the grid spans **1.18874 V** (`wcs/2.970V/125C`) **… 1.20039 V**
 (`bcs/3.630V/-40C`), a ±0.49 % band about its midpoint. That span is **evidence, not a ratified
@@ -126,6 +131,9 @@ reference.
 
 Two envelopes from that session are committed, and the pair is itself the measurement that
 bounds the fleet-image provenance gap:
+
+<!-- figure: {"envelope":"envelopes/20261113T112115Z-3830083.image-models.json","kind":"count","subset":{},"status":"pass","anchor":"image-models","printed":{"value":"45/45"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T111044Z-3830083.json","kind":"count","subset":{},"status":"pass","anchor":"111044Z","printed":{"value":"45/45"}} -->
 
 | Envelope | Models | Job | Result |
 |---|---|---|---|

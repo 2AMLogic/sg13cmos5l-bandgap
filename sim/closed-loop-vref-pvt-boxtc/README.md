@@ -40,10 +40,13 @@ A bandgap's DC operating point is the classic place to land on the degenerate (z
 solution instead of the intended one, so a DC analysis is not free. It was checked before being
 used, at this PDK pin:
 
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"cell","measurement":"vref_27_v","corner":"typ/3.300V/27C","anchor":"index 67","printed":{"value":"1.196960","unit":"V"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"cell","measurement":"vref_125_v","corner":"typ/3.300V/27C","anchor":"125 °C sweep","printed":{"value":"1.19093","unit":"V"}} -->
+
 | Where | Analysis | `vref` |
 |---|---|---|
 | `closed-loop-vref-pvt`, typ/3.30 V/27 °C | 2 ms transient, settled | 1.19696 V (decision record 0009) |
-| this bench, typ/3.30 V, sweep index 67 | `dc temp` | 1.196961 V |
+| this bench, typ/3.30 V, sweep index 67 | `dc temp` | 1.196960 V |
 | this bench, typ/3.30 V, 7.14 °C and 125 °C sweep points | `dc temp` | 1.19746 V and 1.19093 V |
 
 The DC solve lands on the same closed-loop operating point, to six digits. That continuity is
@@ -70,19 +73,34 @@ Envelope `envelopes/20261113T115709Z-0be5a53.json`, record
 `records/20261113T115709Z-0be5a53.json`, job `klt-sim-8da2d44d701e`, ngspice-47,
 PDK `f7bca32…` (model text staged and hash-matched; see `sim/README.md`).
 
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"count","subset":{},"status":"pass","printed":{"value":"15/15"}} -->
+
 **15/15 units pass.** Graded against the ratified **Target** bound of < 50 ppm/°C (decision
 record 0011 §2). The earlier envelope `envelopes/20261113T111153Z-3830083.json` is the same
 grid graded against the Fallback; it is kept as append-only evidence and is no longer cited.
 
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"extremum","measurement":"tc_box_ppm_per_c","extremum":"max","subset":{},"anchor":"`tc_box_ppm_per_c`","printed":{"value":"39.186","corner":"bcs/3.630V/27C"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"extremum","measurement":"tc_box_ppm_per_c","extremum":"min","subset":{},"anchor":"`tc_box_ppm_per_c`","printed":{"value":"29.139"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"extremum","measurement":"tc_endpoint_ppm_per_c","extremum":"max","subset":{},"anchor":"`tc_endpoint_ppm_per_c`","printed":{"value":"38.759","corner":"bcs/3.630V/27C"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"extremum","measurement":"tc_endpoint_ppm_per_c","extremum":"min","subset":{},"anchor":"`tc_endpoint_ppm_per_c`","printed":{"value":"27.997"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"range","measurement":"temp_points","subset":{},"anchor":"`temp_points`","printed":{"min":"166","max":"166"}} -->
+
 | Measurement | Worst case | Binding corner | Best case |
 |---|---|---|---|
-| `tc_box_ppm_per_c` | **39.186 ppm/°C** | `bcs/3.630V/27C` | 29.140 ppm/°C (`wcs/2.970V`) |
-| `tc_endpoint_ppm_per_c` | **38.758 ppm/°C** | `bcs/3.630V/27C` | 27.998 ppm/°C (`wcs/2.970V`) |
+| `tc_box_ppm_per_c` | **39.186 ppm/°C** | `bcs/3.630V/27C` | 29.139 ppm/°C (`wcs/2.970V`) |
+| `tc_endpoint_ppm_per_c` | **38.759 ppm/°C** | `bcs/3.630V/27C` | 27.997 ppm/°C (`wcs/2.970V`) |
 | `temp_points` | 166 | every unit | 166 |
 
-`vref` over the whole 15 × 166 set spans **1.188738 V … 1.200459 V**.
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"extremum","measurement":"vref_min_v","extremum":"min","subset":{},"printed":{"value":"1.188738","unit":"V"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"extremum","measurement":"vref_max_v","extremum":"max","subset":{},"printed":{"value":"1.200460","unit":"V"}} -->
+
+`vref` over the whole 15 × 166 set spans **1.188738 V … 1.200460 V**.
 
 Against the row's other two columns, reported and **not** graded (`bench.json` says why):
+
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"extremum","measurement":"tc_box_ppm_per_c","extremum":"max","subset":{},"anchor":"Fallback","printed":{"value":"39.186"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"extremum","measurement":"tc_box_ppm_per_c","extremum":"max","subset":{},"anchor":"Target","printed":{"value":"39.186"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"extremum","measurement":"tc_box_ppm_per_c","extremum":"max","subset":{},"anchor":"Stretch","printed":{"value":"39.186"}} -->
 
 | Column | Bound | Worst measured | Verdict |
 |---|---|---|---|

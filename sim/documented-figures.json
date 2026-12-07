@@ -6,6 +6,18 @@
     },
     {
       "path": "sim/closed-loop-psrr-cand/README.md"
+    },
+    {
+      "path": "sim/closed-loop-iq/README.md"
+    },
+    {
+      "path": "sim/closed-loop-startup/README.md"
+    },
+    {
+      "path": "sim/closed-loop-vref-pvt/README.md"
+    },
+    {
+      "path": "sim/closed-loop-vref-pvt-boxtc/README.md"
     }
   ]
 }
