@@ -60,15 +60,15 @@ startup cell's own contribution to the shared `fb` node (`|i(XMKFB)| ≤ 50 nA`)
 that because it had inlined the devices. This bench cannot: splitting that net would mean
 editing the migrated DUT, which decision record 0006 forbids.
 
-<!-- figure: {"envelope":"envelopes/20261113T111658Z-3830083.json","kind":"extremum","measurement":"det_release_ratio","extremum":"max","subset":{},"printed":{"value":"0.0089"}} -->
-<!-- figure: {"envelope":"envelopes/20261113T111658Z-3830083.json","kind":"extremum","measurement":"det_final_v","extremum":"max","subset":{},"printed":{"value":"32.3","unit":"mV"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T111658Z-3830083.json","kind":"extremum","measurement":"det_release_ratio","extremum":"max","subset":{},"printed":{"value":"0.0089","corner":"wcs/3.630V/125C"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T111658Z-3830083.json","kind":"extremum","measurement":"det_final_v","extremum":"max","subset":{},"printed":{"value":"32.3","unit":"mV","corner":"wcs/3.630V/125C"}} -->
 The release is graded on the startup cell's **detect node** instead, through the hierarchical
 name `v(xdut.xx3.det)` (`xdut.` is the DUT `.subckt` wrapper decision record 0013 stages;
 the node itself is unchanged) — which is `XMKFB`'s gate drive, and is the source's *other*, equivalent
 release criterion (`v(det) ≤ 0.2·vdd`). A released startup cell holds `det` near ground, and
-`XMKFB` is then off by construction; the measured worst case is `det/vdd` = 0.0089, i.e. 32.3 mV
-of gate drive at 3.63 V, far below the device's threshold. The `|i(XMKFB)| ≤ 50 nA` form of the
-criterion is not re-measured here, and the source's record is where it lives.
+`XMKFB` is then off by construction. Both maxima occur at `wcs/3.630V/125C`, where
+`det/vdd` reaches 0.0089 and the gate drive reaches 32.3 mV, far below the device's threshold.
+The source record provides the `|i(XMKFB)| ≤ 50 nA` measurement.
 
 ## The band, and the clock the time is measured from
 
@@ -83,7 +83,7 @@ would each be easier to pass. `analysis.linearize` resamples the transient onto 
 grid before the expressions run, so the time has a deterministic 2 µs resolution instead of
 depending on where the solver happened to step; every measurement here is an `expr` over those
 linearized vectors — no `.meas` cards — so all of them read the same grid. `vref_start_v` is
-recorded to show the release really was from zero (worst magnitude over the grid: 5.4e-19 V).
+recorded to verify the release from zero. Its magnitude stays below 5.5e-19 V across the grid.
 
 ## Result (SIMULATED, batch fleet, 2026-11-13)
 

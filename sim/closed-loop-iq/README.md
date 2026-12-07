@@ -58,7 +58,7 @@ grid graded against the Fallback; it is kept as append-only evidence and is no l
 | Measurement | Worst case | Binding corner | Best case |
 |---|---|---|---|
 | `iq_a` | **41.086 µA** | `bcs/3.630V/125C` | 19.548 µA (`wcs/2.970V/-40C`) |
-| `iq_settle_a` | 0.758 pA | `wcs/3.630V/-40C` | 2.24 fA |
+| `iq_settle_a` | 0.758 pA | `wcs/3.630V/-40C` | 2.23 fA |
 | `vref_v` | 1.188738 V … 1.200392 V | — | — |
 
 Against the row's other two columns, reported and **not** graded (`bench.json` says why):
