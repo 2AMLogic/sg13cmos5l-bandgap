@@ -158,7 +158,7 @@ if inventory is not None:
         d["status"], inventory["schematic"]["device_cards"],
         inventory["schematic"]["device_units"], inventory["extracted"]["device_cards"],
         inventory["extracted"]["device_units"]))
-    for name, c in d["schematic_only"].items():
+    for c in d["schematic_only"].values():
         print("  NOT EXTRACTED: %s -- %s card(s), %s unit(s)" % (
             "/".join(c["names"]), c["instances"], c["units"]))
 if reason:

@@ -6,16 +6,20 @@ repo's own append-only record beside it, and is what sim/tests/test-pex-device-i
 re-derives offline. Nothing here re-grades a row: a row's verdict is the envelope's own, which
 mirrors the extracted-side measurement against the bench's ratified limits.
 
-    python3 -I sim/tools/pex_delta_record.py --envelope <klt pex json> --envelope-out <committed> \
-        --record <record.json> --pex-config sim/pex-bandgap-top/pex.json --bench <item-5 bench> \
-        --request <derived request> --source-request <committed bench request> --source-request-rel <path> \
+    python3 -I sim/tools/pex_delta_record.py --envelope <klt pex json> \
+        --envelope-out <committed> --record <record.json> \
+        --pex-config sim/pex-bandgap-top/pex.json --bench <item-5 bench> \
+        --request <derived request> --source-request <committed bench request> \
+        --source-request-rel <path> \
         --request-derivation <pex_derive.py request summary.json> \
         --deck <derived deck> --template <bench template> --template-rel <path> \
         --derivation <pex_derive.py stage-dut summary.json> --staged-dut <cm5_stage_dut output> \
         --source-dut <attested source as fetched> --pex-dut <PEX-staged DUT> \
         --layout <gds> --layout-rel <path> --dut-rel <path> --bench-json <bench.json> \
-        --extracted-netlist <committed path or ''> --netlist-name <name> --envelope-name <name> \
-        --klt-rc <rc> --backend <backend> --ngspice <ver> --pdk-rev <rev> --git-sha <sha> --stamp <utc> \
+        --extracted-netlist <committed path or ''> --netlist-name <name> \
+        --envelope-name <name> \
+        --klt-rc <rc> --backend <backend> --ngspice <ver> --pdk-rev <rev> \
+        --git-sha <sha> --stamp <utc> \
         --src-repo <r> --src-commit <c> --klt-err <file> [--probe]
 
 Exit 0 = the delta ran and every delta row passed; 5 = it ran and did not pass, or `klt pex`
@@ -71,7 +75,8 @@ def reduce_delta(envelope, defs):
             else:
                 binding = min(ext, key=lambda r: r["extracted_value"])
                 active = lo.get("min")
-            binding = {"corner_id": binding["corner_id"], "extracted_value": binding["extracted_value"],
+            binding = {"corner_id": binding["corner_id"],
+                       "extracted_value": binding["extracted_value"],
                        "schematic_value": binding.get("schematic_value"), "active_bound": active,
                        "margin": (active - binding["extracted_value"]) if "max" in lo
                        else (binding["extracted_value"] - active)}
@@ -85,7 +90,8 @@ def reduce_delta(envelope, defs):
             "schematic_failed": sum(1 for r in rs if r.get("schematic_status") == "fail"),
             "worst_abs_delta_pct": None if worst is None else {
                 "delta_pct": worst["delta_pct"], "corner_id": worst["corner_id"],
-                "schematic_value": worst.get("schematic_value"), "extracted_value": worst.get("extracted_value")},
+                "schematic_value": worst.get("schematic_value"),
+                "extracted_value": worst.get("extracted_value")},
             "binding_extracted": binding,
             "non_passing_corners": failing,
         })
@@ -162,7 +168,6 @@ def main(argv=None):
     cfg = json.load(open(args.pex_config))
     bench_meta = json.load(open(args.bench_json))
     request = json.load(open(args.request))
-    source_request = json.load(open(args.source_request))
     derivation = json.load(open(args.derivation))
     request_derivation = json.load(open(args.request_derivation))
     pin = json.load(open(os.path.join(os.path.dirname(os.path.abspath(args.pex_config)),
@@ -187,7 +192,8 @@ def main(argv=None):
 
     reason = None
     if int(args.klt_rc) not in (0, 3, 4):
-        reason = "klt pex exited %s: %s" % (args.klt_rc, open(args.klt_err).read()[-600:].strip())
+        reason = "klt pex exited %s: %s" % (
+            args.klt_rc, open(args.klt_err).read()[-600:].strip())
     elif envelope is None:
         reason = "klt pex wrote no parseable JSON envelope"
     elif envelope.get("status") != "pass":
@@ -245,7 +251,8 @@ def main(argv=None):
             "device_params": cfg["device_params"],
         },
         "simulator": {"ngspice": args.ngspice, "backend": args.backend,
-                      "wait_for_capacity_s": None if args.probe else cfg["delta"]["wait_for_capacity_s"]},
+                      "wait_for_capacity_s": (None if args.probe
+                                              else cfg["delta"]["wait_for_capacity_s"])},
         "extraction": {
             "device_count": extraction.get("device_count"),
             "net_count": extraction.get("net_count"),
@@ -308,7 +315,8 @@ def main(argv=None):
         "sides": {"schematic": side("schematic"), "extracted": side("extracted"),
                   "nothing_simulated_corners": tb.get("nothing_simulated_corners")},
         "delta": delta,
-        "envelope": "sim/%s/envelopes/%s" % (cfg["bench"], args.envelope_name) if envelope is not None else None,
+        "envelope": ("sim/%s/envelopes/%s" % (cfg["bench"], args.envelope_name)
+                     if envelope is not None else None),
         "extracted_netlist": args.extracted_netlist or None,
     }
     if reason:
@@ -323,14 +331,15 @@ def main(argv=None):
         print("  delta %s: %s/%s rows passed over %s corners (simulated, %s backend)" % (
             delta["status"], delta["passed"], delta["delta_rows"], delta["corners"], args.backend))
         for row in delta["spec_rows"]:
-            print("  %-22s %-8s %s" % (row["spec_row"], row["status"],
-                                       "" if row["status"] == "pass" else
-                                       "non-passing: %s" % ", ".join(row["non_passing_corners"][:6]) +
-                                       (" ..." if len(row["non_passing_corners"]) > 6 else "")))
+            print("  %-22s %-8s %s" % (
+            row["spec_row"], row["status"], "" if row["status"] == "pass" else
+            "non-passing: %s" % ", ".join(row["non_passing_corners"][:6]) +
+            (" ..." if len(row["non_passing_corners"]) > 6 else "")))
         for m in delta["measurements"]:
             w = m["worst_abs_delta_pct"]
             if w:
-                print("  %-22s worst |delta| %7.3f%% at %s" % (m["measurement"], w["delta_pct"], w["corner_id"]))
+                print("  %-22s worst |delta| %7.3f%% at %s" % (
+                    m["measurement"], w["delta_pct"], w["corner_id"]))
     if reason:
         print("%s: NOT PASSED: %s" % (args.bench, reason), file=sys.stderr)
         return 5

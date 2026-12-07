@@ -75,8 +75,12 @@ def _nodes(card):
 
 def _cards(lines):
     """(index, card) for every non-blank, non-comment, non-continuation line."""
-    return [(i, s) for i, raw in enumerate(lines)
-            for s in [raw.split(";", 1)[0].strip()] if s and not s.startswith(("*", "+"))]
+    out = []
+    for i, raw in enumerate(lines):
+        card = raw.split(";", 1)[0].strip()
+        if card and not card.startswith(("*", "+")):
+            out.append((i, card))
+    return out
 
 
 def stage_dut(args):
@@ -122,8 +126,8 @@ def stage_dut(args):
         if any(pin in _nodes(s) for s, _ in root_x):
             exposed.append({"pin": pin, "how": "root-level net declared as a root pin"})
             continue
-        owners = [d for d in leaves.values()
-                  if pin not in d["pins"] and any(pin in _nodes(c) for c in d["body"] if not c.startswith("."))]
+        owners = [d for d in leaves.values() if pin not in d["pins"]
+                  and any(pin in _nodes(c) for c in d["body"] if not c.startswith("."))]
         if not owners:
             _fail("PROBE_UNRESOLVED", "%s is neither a root-level net nor internal to a leaf" % pin)
         if len(owners) > 1:
@@ -136,7 +140,8 @@ def stage_dut(args):
         call_s, toks = calls[0]
         call_line_i = [i for i, s in cards if s == call_s and i > root["header_i"]]
         if len(call_line_i) != 1:
-            _fail("PROBE_AMBIGUOUS", "the root call %r appears %d times" % (call_s, len(call_line_i)))
+            _fail("PROBE_AMBIGUOUS",
+                  "the root call %r appears %d times" % (call_s, len(call_line_i)))
         edits[leaf["header_i"]] = leaf["header"] + " " + pin
         edits[call_line_i[0]] = " ".join(toks[:-1] + [pin, toks[-1]])
         promoted.append({"pin": pin, "leaf": leaf["name"]})
@@ -155,10 +160,11 @@ def stage_dut(args):
 
 def deck(args):
     lines = open(args.infile).read().splitlines()
-    hits = [i for i, l in enumerate(lines) if l.strip() == args.old_dut_line]
+    hits = [i for i, raw in enumerate(lines) if raw.strip() == args.old_dut_line]
     if len(hits) != 1:
-        _fail("XDUT_LINE_UNEXPECTED", "want exactly one %r, found %d" % (args.old_dut_line, len(hits)))
-    includes = [i for i, l in enumerate(lines) if DUT_INCLUDE_RE.match(l)]
+        _fail("XDUT_LINE_UNEXPECTED",
+              "want exactly one %r, found %d" % (args.old_dut_line, len(hits)))
+    includes = [i for i, raw in enumerate(lines) if DUT_INCLUDE_RE.match(raw)]
     if len(includes) != 1:
         _fail("DUT_INCLUDE_UNEXPECTED", "want exactly one .include, found %d" % len(includes))
     lines[hits[0]] = args.dut_line
@@ -195,7 +201,8 @@ def request(args):
     leftover = [m.get("name") for m in r.get("measurements", [])
                 if any("xdut." in str(m.get(k)) for k in ("expr", "spice"))]
     if leftover:
-        _fail("PROBE_UNREWRITTEN", "measurements still name xdut.*: %s" % ", ".join(map(str, leftover)))
+        _fail("PROBE_UNREWRITTEN", "measurements still name xdut.*: %s"
+              % ", ".join(map(str, leftover)))
     with open(args.out, "w") as f:
         json.dump(r, f, indent=2)
         f.write("\n")
