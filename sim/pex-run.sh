@@ -4,11 +4,11 @@
 #
 #   source sim/env.sh && sim/pex-run.sh
 #
-# One invocation runs ONE `klt pex` request over the committed top-cell GDS at the klt
-# version sim/pex-bandgap-top/pex.json pins, then writes three append-only artifacts:
+# One invocation runs ONE `klt pex --extract-only` request over the committed top-cell GDS
+# at the klt version sim/pex-bandgap-top/pex.json pins, then writes three append-only
+# artifacts:
 #
 #   <bench>/envelopes/<UTC>-<short sha>.json   the raw `klt pex --format json` envelope.
-#                                              THIS is what manifests/ cites for T1 item 7.
 #   <bench>/extracted/<UTC>-<short sha>.spice  the extracted netlist that envelope's
 #                                              `extraction.netlist_sha256` names, committed so
 #                                              the device inventory below is auditable offline.
@@ -17,18 +17,23 @@
 #                                              body-bias blocks quoted from the envelope, and
 #                                              the schematic-vs-extracted device inventory.
 #
-# WHY `--extract-only` AND NOT A DELTA GRID. Item 7 wants the spec suite re-run against the
-# extracted netlist. The curated `sg13cmos5l` extraction deck declares no bipolar device
-# class, so the three `pnpMPA` devices of the bandgap core are not recognised and are simply
-# ABSENT from every netlist `klt extract` produces for this layout -- which
-# sim/tools/pex_device_inventory.py measures here rather than asserting. An extracted leg
-# simulated on that netlist still converges and still reports numbers, so running the 45-point
-# grids against it would manufacture deltas between two different circuits. The extraction
-# report plus the inventory is the honest artifact; see sim/pex-bandgap-top/README.md and
-# spec/decision-records/0012-post-layout-pex-extraction-gap.md. `klt pex`'s extraction-only
-# mode is klayout-tools#3739, which spec/target-spec.md §Signoff named as the item-7 gate.
+# This is the EXTRACTION OF RECORD, not the delta: it establishes that the committed layout
+# extracts, with parasitics, to the same 20 device cards / 27 units the schematic DUT
+# instantiates -- `pnpMPA` 3 cards / 10 units included -- which is what makes a delta run a
+# comparison of like with like. The per-row deltas are sim/pex-delta-run.sh's, one per
+# item-5 bench, and cite this directory's config too.
+#
+# THE ROUTE (decision record 0025). `klt pex --engine klayout-runset --deck sg13cmos5l`:
+# the PDK's own KLayout LVS runset recognises the `pnpMPA` the curated deck declares no
+# class for (the 0012 gap), and `--deck` attaches that curated deck's lumped-RC network to
+# the runset devices by geometric net correspondence (klayout-tools#6606). `--device-param`
+# carries every measured parameter onto the cards; `--pins`/`--rename-declared-pins` give
+# the header the order and spelling the PEX-staged schematic DUT is wrapped with, so the
+# same `Xdut` line binds on both legs of a delta run. sim/tools/pex_device_inventory.py
+# measures the device sets rather than trusting the route.
 #
 # Nothing here is simulated: every figure is layout-derived (geometry and deck coefficients).
+# The five `klt pex` delta runs that ARE simulated are sim/pex-delta-run.sh's.
 #
 # Exit: 0 the extraction ran and the device inventory MATCHES (a delta run would compare like
 # with like); 2 bad usage / malformed bench directory; 3 missing prerequisite; 4 an artifact
@@ -62,30 +67,14 @@ for tool in uvx python3 sha256sum git; do
     || { echo "${TAG}: ${tool} not on PATH." >&2; exit 3; }
 done
 
-read -r LAYOUT TOP_CELL DECK PDK PINS RENAME KLT_PIN DUT_REL < <(python3 -I -c '
-import json, sys
-c = json.load(open(sys.argv[1]))
-missing = [k for k in ("layout", "top_cell", "deck", "pdk", "pins",
-                       "rename_declared_pins", "klt_pin", "schematic_dut") if k not in c]
-if missing:
-    sys.exit("pex.json is missing %s" % ", ".join(missing))
-print(c["layout"], c["top_cell"], c["deck"], c["pdk"], c["pins"],
-      "1" if c["rename_declared_pins"] else "0", c["klt_pin"], c["schematic_dut"])
-' "${BENCH_DIR}/pex.json") \
-  || { echo "${TAG}: ${BENCH_DIR}/pex.json is not a readable config." >&2; exit 2; }
-
-for rel in "${LAYOUT}" "${DUT_REL}"; do
+cm5_pex_config "${TAG}" "${BENCH_DIR}/pex.json"
+for rel in "${PEX_LAYOUT}" "${PEX_DUT_REL}"; do
   [[ -f "${REPO_DIR}/${rel}" ]] \
     || { echo "${TAG}: SOURCE_MISSING ${rel} is not in this tree." >&2; exit 6; }
 done
 cm5_pinned_source "${TAG}" "${REPO_DIR}"
-
-# `uvx --from "klayout-tools==<pin>" klt` is the sanctioned way to run a pinned klt without
-# touching the host tool install (CLAUDE.md, "Never change host-wide tools"). The pin is
-# pex.json's, so the committed envelope is reproducible at the version manifests/ grades with.
-# $CM5_KLT_CMD overrides it for an operator who already has that version resolved.
-# shellcheck disable=SC2206  # deliberate word split: this is a command line, not one word.
-KLT_CMD=(${CM5_KLT_CMD:-uvx --from "klayout-tools==${KLT_PIN}" klt})
+cm5_pex_args "${TAG}"
+cm5_pex_klt "${TAG}"
 
 WORK="${SIM_DIR}/build/${BENCH}"
 rm -rf "${WORK}"; mkdir -p "${WORK}"
@@ -97,21 +86,15 @@ ENVELOPE="${BENCH_DIR}/envelopes/${ENVELOPE_NAME}"
 NETLIST="${BENCH_DIR}/extracted/${NETLIST_NAME}"
 cm5_assert_append_only "${TAG}" "${ENVELOPE}" "${NETLIST}"
 
-PEX_ARGS=(
-  pex "${REPO_DIR}/${LAYOUT}"
-  --deck "${DECK}"
+PEX_ARGS+=(
   --extract-only
-  --top "${TOP_CELL}"
-  --pdk "${PDK}"
-  --pdk-root "${PDK_ROOT}"
-  --pins "${PINS}"
   -o "${WORK}/extracted.spice"
   --outdir "${WORK}/out"
   --format json
+  "${REPO_DIR}/${PEX_LAYOUT}"
 )
-[[ "${RENAME}" == "1" ]] && PEX_ARGS+=(--rename-declared-pins)
 
-echo "${TAG}: ${KLT_CMD[*]} pex --extract-only --deck ${DECK} --top ${TOP_CELL}" >&2
+echo "${TAG}: ${KLT_CMD[*]} pex --extract-only --engine ${PEX_ENGINE} --deck-file ${PEX_DECK_FILE} --deck ${PEX_DECK} --top ${PEX_TOP} --pins $(IFS=,; echo "${PEX_PINS[*]}") (${#PEX_DEVICE_PARAMS[@]} --device-param)" >&2
 KLT_RC=0
 "${KLT_CMD[@]}" "${PEX_ARGS[@]}" > "${WORK}/envelope.json" 2> "${WORK}/klt.err" || KLT_RC=$?
 # `--extract-only` reports `status: not_checked` and exits 4 BY DESIGN (no measurement leg to
@@ -128,9 +111,9 @@ if [[ -s "${WORK}/extracted.spice" ]]; then
   # Run from the repo root with repo-relative paths: the inventory report is committed
   # inside the record, so it must not carry this host's absolute paths.
   ( cd "${REPO_DIR}" && python3 -I sim/tools/pex_device_inventory.py \
-      --schematic "${DUT_REL}" \
+      --schematic "${PEX_DUT_REL}" \
       --extracted "sim/${BENCH}/extracted/${NETLIST_NAME}" \
-      --extracted-top "${TOP_CELL}" \
+      --extracted-top "${PEX_TOP}" \
       --format json -o "${INVENTORY}" > /dev/null ) || INV_RC=$?
   if (( INV_RC > 1 )); then
     echo "${TAG}: pex_device_inventory.py exited ${INV_RC}." >&2
@@ -144,7 +127,8 @@ set +e
 python3 -I "${SIM_DIR}/tools/pex_record.py" \
   "${WORK}/envelope.json" "${ENVELOPE}" "${REC}" "${ENVELOPE_NAME}" \
   "${BENCH_DIR}/pex.json" "${INVENTORY}" "${INV_RC}" "${KLT_RC}" \
-  "${REPO_DIR}/${LAYOUT}" "${LAYOUT}" "${REPO_DIR}/${DUT_REL}" "${DUT_REL}" \
+  "${REPO_DIR}/${PEX_LAYOUT}" "${PEX_LAYOUT}" "${REPO_DIR}/${PEX_DUT_REL}" "${PEX_DUT_REL}" \
   "${NETLIST_NAME}" "${CM5_PDK_REVISION}" "${SHA}" "${STAMP}" "${SIM_DIR}/pdk.json" \
-  "${SRC_REPO}" "${SRC_COMMIT}" "${KLT_PIN}" "${BENCH}" "${WORK}/klt.err"
+  "${SRC_REPO}" "${SRC_COMMIT}" "${KLT_PIN}" "${BENCH}" "${WORK}/klt.err" \
+  "${PEX_ENGINE}" "${PEX_DECK_FILE}" "${PEX_DECK}" "${PEX_PINS[*]}" "${PEX_DEVICE_PARAMS[*]}"
 exit $?

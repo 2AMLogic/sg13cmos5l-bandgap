@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Stub-tool test for sim/runner-lib.sh, sim/tools/cm5_record.py and sim/tools/pex_record.py.
+# Stub-tool test for sim/runner-lib.sh, sim/tools/cm5_record.py, sim/tools/pex_record.py,
+# sim/tools/pex_derive.py and sim/tools/pex_delta_record.py.
 # Needs only bash and python3: no PDK, no ngspice, no klt. Run: bash sim/tests/test-runner-lib.sh
 set -u
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -300,40 +301,63 @@ done
 mkdir -p "${tmp}/pex/out"
 : > "${tmp}/pex/input"; printf 'stub klt stderr\n' > "${tmp}/pex/klt.err"
 printf '%s\n' '{"difference": {"status": "match", "kind": "model_set", "schematic_only": {}, "extracted_only": {}}, "schematic": {"device_cards": 1, "device_units": 1}, "extracted": {"device_cards": 1, "device_units": 1}}' > "${tmp}/pex/inventory.json"
+# sim/pex-run.sh's record builder (sim/tools/pex_record.py) at the runset-engine argument list:
+# the last five positionals are the engine, the PDK-relative runset file, the curated deck, the
+# header pin order and the device-parameter mappings (decision record 0025).
 pex_builder() {
   python3 -I "${root}/sim/tools/pex_record.py" \
     "${tmp}/pex/env.json" "${tmp}/pex/out/$1-envelope.json" "${tmp}/pex/out/$1-record.json" \
     "$1-envelope.json" "${root}/sim/pex-bandgap-top/pex.json" "${tmp}/pex/inventory.json" 0 "$2" \
     "${tmp}/pex/input" layout/x.gds "${tmp}/pex/input" design/x.spice x.spice rev sha stamp \
-    "${root}/sim/pdk.json" repo commit 0.8.0 pex-bandgap-top "${tmp}/pex/klt.err" \
+    "${root}/sim/pdk.json" repo commit 0.10.0 pex-bandgap-top "${tmp}/pex/klt.err" \
+    klayout-runset ihp-sg13cmos5l/libs.tech/klayout/tech/lvs/sg13cmos5l.lvs sg13cmos5l \
+    "det fb sns1 sns2 vdd vref vss" "sg13_hv_nmos:W=w:u pnpMPA:m=m" \
     2> "${tmp}/pex/stderr"
 }
 pex_tool() { python3 -I -c '
 import json, sys
 print(json.dumps(json.load(open(sys.argv[1]))["tool"], sort_keys=True))' "${tmp}/pex/out/$1-record.json" 2>&1; }
+pex_extraction() { python3 -I -c '
+import json, sys
+rec = json.load(open(sys.argv[1]))
+print(json.dumps({k: rec["extraction"][k] for k in ("header_pins", "engine", "parasitics_carried")}, sort_keys=True))' "${tmp}/pex/out/$1-record.json" 2>&1; }
+RUNSET_FILE="ihp-sg13cmos5l/libs.tech/klayout/tech/lvs/sg13cmos5l.lvs"
+runset_tool() { printf '{"deck": "sg13cmos5l", "device_params": ["sg13_hv_nmos:W=w:u", "pnpMPA:m=m"], "engine": "klayout-runset", "klayout_version": %s, "klt_pin": "0.10.0", "klt_version": %s, "runset": {"content_hash": %s, "deck_file": "%s", "deck_vars": null, "exit_status": null, "klayout_application_version": %s}}' "$1" "$2" "$3" "${RUNSET_FILE}" "$4"; }
 for shape in deck-null deck-absent deck-empty provenance-null provenance-absent provenance-empty populated; do
   case "${shape}" in
-    deck-null) printf '{"status": "not_checked", "provenance": {"klt_version": "0.8.0", "deck": null}}\n' > "${tmp}/pex/env.json" ;;
-    deck-absent) printf '{"status": "not_checked", "provenance": {"klt_version": "0.8.0"}}\n' > "${tmp}/pex/env.json" ;;
-    deck-empty) printf '{"status": "not_checked", "provenance": {"klt_version": "0.8.0", "deck": {}}}\n' > "${tmp}/pex/env.json" ;;
-    provenance-null) printf '{"status": "not_checked", "provenance": null}\n' > "${tmp}/pex/env.json" ;;
-    provenance-absent) printf '{"status": "not_checked"}\n' > "${tmp}/pex/env.json" ;;
-    provenance-empty) printf '{"status": "not_checked", "provenance": {}}\n' > "${tmp}/pex/env.json" ;;
-    populated) printf '{"status": "not_checked", "provenance": {"klt_version": "0.8.0", "deck": {"content_hash": "sha256:abc"}}}\n' > "${tmp}/pex/env.json" ;;
+    deck-null) printf '{"status": "not_checked", "extraction": {"parasitics_carried": true, "engine": "klayout-runset"}, "provenance": {"klt_version": "0.10.0", "deck": null}}\n' > "${tmp}/pex/env.json" ;;
+    deck-absent) printf '{"status": "not_checked", "extraction": {"parasitics_carried": true, "engine": "klayout-runset"}, "provenance": {"klt_version": "0.10.0"}}\n' > "${tmp}/pex/env.json" ;;
+    deck-empty) printf '{"status": "not_checked", "extraction": {"parasitics_carried": true, "engine": "klayout-runset"}, "provenance": {"klt_version": "0.10.0", "deck": {}}}\n' > "${tmp}/pex/env.json" ;;
+    provenance-null) printf '{"status": "not_checked", "extraction": {"parasitics_carried": true, "engine": "klayout-runset"}, "provenance": null}\n' > "${tmp}/pex/env.json" ;;
+    provenance-absent) printf '{"status": "not_checked", "extraction": {"parasitics_carried": true, "engine": "klayout-runset"}}\n' > "${tmp}/pex/env.json" ;;
+    provenance-empty) printf '{"status": "not_checked", "extraction": {"parasitics_carried": true, "engine": "klayout-runset"}, "provenance": {}}\n' > "${tmp}/pex/env.json" ;;
+    populated) printf '{"status": "not_checked", "extraction": {"parasitics_carried": true, "engine": "klayout-runset", "net_correspondence": {"matched": [{"curated": "vss"}], "unmatched_runset_nets": [], "attached_card_count": 27}}, "provenance": {"klt_version": "0.10.0", "klayout_version": "0.30.14", "runset": {"content_hash": "sha256:abc", "klayout_application_version": "0.30.12"}}}\n' > "${tmp}/pex/env.json" ;;
   esac
   case "${shape}" in
-    deck-*) want_tool='{"deck": "sg13cmos5l", "deck_content_hash": null, "klt_pin": "0.8.0", "klt_version": "0.8.0"}' ;;
-    provenance-*) want_tool='{"deck": "sg13cmos5l", "deck_content_hash": null, "klt_pin": "0.8.0", "klt_version": null}' ;;
-    populated) want_tool='{"deck": "sg13cmos5l", "deck_content_hash": "sha256:abc", "klt_pin": "0.8.0", "klt_version": "0.8.0"}' ;;
+    deck-*) want_tool="$(runset_tool null '"0.10.0"' null null)" ;;
+    provenance-*) want_tool="$(runset_tool null null null null)" ;;
+    populated) want_tool="$(runset_tool '"0.30.14"' '"0.10.0"' '"sha256:abc"' '"0.30.12"')" ;;
   esac
   out="$(pex_builder "${shape}" 4)"; rc=$?
   check "pex-run.sh record builder: the ${shape} envelope writes record and envelope, nothing on stderr (exit 0)" \
     "${rc}:${out}:$(cat "${tmp}/pex/stderr")" "0:pex-bandgap-top: wrote ${tmp}/pex/out/${shape}-record.json
 pex-bandgap-top: wrote ${tmp}/pex/out/${shape}-envelope.json
   device inventory: match; schematic 1 cards/1 units vs extracted 1/1
-  extraction ran and the device inventory matches (layout-derived, extract-only):"
+  extraction ran, carried parasitics, and the device inventory matches (layout-derived, extract-only):"
   check "  ... and records tool as" "$(pex_tool "${shape}")" "${want_tool}"
+  check "  ... and records the header pins and engine" "$(pex_extraction "${shape}")" \
+    '{"engine": "klayout-runset", "header_pins": ["det", "fb", "sns1", "sns2", "vdd", "vref", "vss"], "parasitics_carried": true}'
 done
+check "pex-run.sh record builder: the populated envelope's net correspondence is summarised" \
+  "$(python3 -I -c '
+import json, sys
+nc = json.load(open(sys.argv[1]))["extraction"]["net_correspondence"]
+print(nc["matched"], nc["attached_card_count"], nc["unmatched_runset_nets"])' "${tmp}/pex/out/populated-record.json")" "1 27 []"
+
+printf '{"status": "not_checked", "extraction": {"parasitics_carried": false}, "provenance": {"klt_version": "0.10.0"}}\n' > "${tmp}/pex/env.json"
+out="$(pex_builder no-parasitics 4)"; rc=$?
+check "pex-run.sh record builder: an extraction that attached no parasitic card is NOT GRADEABLE by name (exit 5)" \
+  "${rc}:$(cat "${tmp}/pex/stderr")" "5:pex-bandgap-top: NOT GRADEABLE: the merged extraction attached no parasitic card (parasitics_carried=False); klt signoff refuses an item-7 citation of it as no_parasitics"
 
 printf 'not json\n' > "${tmp}/pex/env.json"
 out="$(pex_builder unparseable 4)"; rc=$?
@@ -341,16 +365,272 @@ check "pex-run.sh record builder: an unparseable envelope writes the record, no 
   "${rc}:${out}:$(cat "${tmp}/pex/stderr"):$([[ -e "${tmp}/pex/out/unparseable-envelope.json" ]] && echo yes || echo no)" \
   "5:pex-bandgap-top: wrote ${tmp}/pex/out/unparseable-record.json
   device inventory: match; schematic 1 cards/1 units vs extracted 1/1:pex-bandgap-top: NOT GRADEABLE: klt pex wrote no parseable JSON envelope:no"
-check "  ... and records tool as" "$(pex_tool unparseable)" \
-  '{"deck": "sg13cmos5l", "deck_content_hash": null, "klt_pin": "0.8.0", "klt_version": null}'
+check "  ... and records tool as" "$(pex_tool unparseable)" "$(runset_tool null null null null)"
 
-printf '{"status": "not_checked", "provenance": {"klt_version": "0.8.0", "deck": null}}\n' > "${tmp}/pex/env.json"
+printf '{"status": "not_checked", "extraction": {"parasitics_carried": true, "engine": "klayout-runset"}, "provenance": {"klt_version": "0.10.0", "deck": null}}\n' > "${tmp}/pex/env.json"
 out="$(pex_builder klt-failed 1)"; rc=$?
-check "pex-run.sh record builder: a failed klt pex whose envelope carries deck: null writes record AND envelope (exit 5, not an orphaned envelope)" \
+check "pex-run.sh record builder: a failed klt pex whose envelope parses writes record AND envelope (exit 5, not an orphaned envelope)" \
   "${rc}:${out}:$(cat "${tmp}/pex/stderr")" "5:pex-bandgap-top: wrote ${tmp}/pex/out/klt-failed-record.json
 pex-bandgap-top: wrote ${tmp}/pex/out/klt-failed-envelope.json
   device inventory: match; schematic 1 cards/1 units vs extracted 1/1:pex-bandgap-top: NOT GRADEABLE: klt pex exited 1 (expected 4 for --extract-only): stub klt stderr"
 
+# ---- cm5_pex_config / cm5_pex_args / cm5_pex_klt: the shared `klt pex` argument list (issue #32)
+# pex.json is the one place the item-7 route is recorded; the helpers turn it into the words klt
+# hears. Run against the real committed config -- needs no PDK or klt.
+pex_env() { PDK_ROOT="${tmp}/pdkroot" bash -c "source '${root}/sim/runner-lib.sh'; SIM_DIR='${root}/sim'; cm5_pex_config t '${1}'; cm5_pex_args t >/dev/null; cm5_pex_klt t; echo \"engine=\${PEX_ENGINE} deck=\${PEX_DECK} file=\${PEX_DECK_FILE}\"; echo \"pins=\${PEX_PINS[*]}\"; echo \"args=\${PEX_ARGS[*]}\"; echo \"klt=\${KLT_CMD[*]}\"; echo \"probes=\${PEX_PROBE_PINS[*]} globals=\${PEX_DUT_GLOBALS[*]}\"" 2>&1; }
+mkdir -p "${tmp}/pdkroot/ihp-sg13cmos5l/libs.tech/klayout/tech/lvs"; : > "${tmp}/pdkroot/ihp-sg13cmos5l/libs.tech/klayout/tech/lvs/sg13cmos5l.lvs"
+out="$(pex_env "${root}/sim/pex-bandgap-top/pex.json")"; rc=$?
+check "pex helpers: the committed pex.json reads into the runset route (exit 0)" "${rc}:${out}" \
+"0:engine=klayout-runset deck=sg13cmos5l file=ihp-sg13cmos5l/libs.tech/klayout/tech/lvs/sg13cmos5l.lvs
+pins=det fb sns1 sns2 vdd vref vss
+args=pex --engine klayout-runset --deck-file ${tmp}/pdkroot/ihp-sg13cmos5l/libs.tech/klayout/tech/lvs/sg13cmos5l.lvs --deck sg13cmos5l --top sg13cmos5l_bandgap_top --pins det,fb,sns1,sns2,vdd,vref,vss --rename-declared-pins $(python3 -I -c '
+import json, sys
+print(" ".join("--device-param " + p for p in json.load(open(sys.argv[1]))["device_params"]))' "${root}/sim/pex-bandgap-top/pex.json")
+klt=uvx --from klayout-tools==0.10.0 klt
+probes=det fb sns1 sns2 globals=sub!"
+check "pex helpers: --pdk/--pdk-root are never on the argument list (the runset engine refuses them)" \
+  "$(grep -c -- '--pdk' <<< "${out}")" 0
+check "pex helpers: one --device-param per entry, 25 of them" "$([[ "$(grep -o -- '--device-param' <<< "${out}" | wc -l)" == 25 ]] && echo 25)" 25
+out="$(PDK_ROOT="${tmp}/nosuchpdk" bash -c "source '${root}/sim/runner-lib.sh'; SIM_DIR='${root}/sim'; cm5_pex_config t '${root}/sim/pex-bandgap-top/pex.json'; cm5_pex_args t" 2>&1)"; rc=$?
+check "pex helpers: a PDK install without the runset file is exit 3, named" "${rc}:${out##*$'\n'}" \
+  "3:t: ${tmp}/nosuchpdk/ihp-sg13cmos5l/libs.tech/klayout/tech/lvs/sg13cmos5l.lvs is not in this PDK install (sim/pdk.json pin)."
+out="$(PDK_ROOT="${tmp}/pdkroot" CM5_KLT_CMD="klt-pinned --x" bash -c "source '${root}/sim/runner-lib.sh'; SIM_DIR='${root}/sim'; cm5_pex_config t '${root}/sim/pex-bandgap-top/pex.json'; cm5_pex_klt t; echo \"\${KLT_CMD[*]}\"" 2>&1)"
+check "pex helpers: CM5_KLT_CMD overrides the uvx pin" "${out}" "klt-pinned --x"
+for bad in missing-key pins-unsorted pins-dupe unknown-key probe-outside; do
+  python3 -I - "${root}/sim/pex-bandgap-top/pex.json" "${tmp}/pex-${bad}.json" "${bad}" <<'PY'
+import json, sys
+src, dst, bad = sys.argv[1:]
+c = json.load(open(src))
+if bad == "missing-key":
+    del c["deck_file"]
+elif bad == "pins-unsorted":
+    c["pins"] = ["vdd", "vss", "vref"]
+elif bad == "pins-dupe":
+    c["pins"] = ["det", "det", "fb", "sns1", "sns2", "vdd", "vref", "vss"]
+elif bad == "unknown-key":
+    c["pdk"] = "ihp-sg13cmos5l"
+elif bad == "probe-outside":
+    c["probe_pins"] = ["det", "nosuchnet"]
+json.dump(c, open(dst, "w"), indent=2)
+PY
+  out="$(PDK_ROOT="${tmp}/pdkroot" bash -c "source '${root}/sim/runner-lib.sh'; SIM_DIR='${root}/sim'; cm5_pex_config t '${tmp}/pex-${bad}.json'" 2>&1)"; rc=$?
+  check "pex helpers: a ${bad} pex.json is refused (exit 2, named)" "${rc}:${out##*$'\n'}" "2:t: ${tmp}/pex-${bad}.json is not a readable item-7 config."
+done
+out="$(PDK_ROOT="${tmp}/pdkroot" bash -c "source '${root}/sim/runner-lib.sh'; SIM_DIR='${root}/sim'; cm5_pex_config t '${tmp}/pex-unknown-key.json'" 2>&1)"
+check "  ... and an unknown key names itself on stderr" "${out%%$'\n'*}" "pex.json carries an unknown key 'pdk'"
+
+# ---- cm5_pex_commit_netlist: append-only, byte-identical reuse (issue #32) ------------------
+mkdir -p "${tmp}/simdir/pex-bandgap-top/extracted"
+printf 'netlist A\n' > "${tmp}/simdir/pex-bandgap-top/extracted/20260101T000000Z-aaaaaaa.spice"
+printf 'netlist A\n' > "${tmp}/a.spice"; printf 'netlist B\n' > "${tmp}/b.spice"; printf 'netlist C\n' > "${tmp}/c.spice"
+net() { local o rc; o="$(bash -c "source '${root}/sim/runner-lib.sh'; SIM_DIR='${tmp}/simdir'; cm5_pex_commit_netlist t '$1' pex-bandgap-top '$2'" 2>&1)"; rc=$?; echo "${o} rc=${rc}"; }
+check "commit_netlist: a byte-identical netlist names the committed copy" "$(net "${tmp}/a.spice" 20260102T000000Z-bbbbbbb.spice)" \
+  "sim/pex-bandgap-top/extracted/20260101T000000Z-aaaaaaa.spice rc=0"
+check "commit_netlist: new bytes are committed under their own name" "$(net "${tmp}/b.spice" 20260102T000000Z-bbbbbbb.spice)" \
+  "sim/pex-bandgap-top/extracted/20260102T000000Z-bbbbbbb.spice rc=0"
+check "  ... and the file is there with those bytes" "$(cat "${tmp}/simdir/pex-bandgap-top/extracted/20260102T000000Z-bbbbbbb.spice")" "netlist B"
+check "commit_netlist: a different netlist under an existing name is refused (exit 4, append-only)" "$(net "${tmp}/c.spice" 20260102T000000Z-bbbbbbb.spice)" \
+  "t: sim/pex-bandgap-top/extracted/20260102T000000Z-bbbbbbb.spice exists with other bytes; artifacts are append-only. rc=4"
+
+# ---- sim/tools/pex_derive.py: the PEX-staged DUT, deck and request (decision record 0025) ----
+# Run against the real staged DUT and the real committed bench files -- needs no PDK or klt.
+derive="${root}/sim/tools/pex_derive.py"
+mkdir -p "${tmp}/derive"
+source "${root}/sim/runner-lib.sh"
+cm5_stage_dut t "${root}" "${tmp}/derive" >/dev/null 2>&1
+out="$(python3 -I "${derive}" stage-dut --staged "${CM5_DUT}" --out "${tmp}/derive/pex.spice" \
+  --pins det fb sns1 sns2 vdd vref vss --global 'sub!' 2>&1)"; rc=$?
+check "pex_derive stage-dut: the real staged DUT derives (exit 0)" "${rc}" 0
+check "  ... its root wrapper carries the extracted header, in order" \
+  "$(grep -c '^\.subckt sg13cmos5l_bandgap_top det fb sns1 sns2 vdd vref vss$' "${tmp}/derive/pex.spice")" 1
+check "  ... det is promoted to a bandgap_startup pin on the definition and the one root call" \
+  "$(grep -cE '^(\.subckt bandgap_startup vdd vss sns1 fb det|Xx3 vdd vss sns1 fb det bandgap_startup)$' "${tmp}/derive/pex.spice")" 2
+check "  ... sub! is declared global inside the DUT so --flatten-schematic keeps it global" \
+  "$(grep -c '^\.global sub!$' "${tmp}/derive/pex.spice")" 1
+check "  ... and the derivation is exactly three rewritten lines plus one inserted" \
+  "$(diff "${CM5_DUT}" "${tmp}/derive/pex.spice" | grep -c '^[<>]')" 7
+check "  ... summarising what it did" "$(python3 -I -c '
+import json, sys
+d = json.load(sys.stdin)
+print(d["source_root_pins"], [p["pin"] for p in d["promoted"]], [p["pin"] for p in d["exposed"]], d["globals"])' <<< "${out}")" \
+  "['vdd', 'vref', 'vss'] ['det'] ['fb', 'sns1', 'sns2'] ['sub!']"
+# A probe that is internal to a leaf the root calls twice is ambiguous and refused, nothing written.
+sed -e 's/^\.subckt bandgap_startup vdd vss sns1 fb$/.subckt bandgap_startup vdd vss sns1 fb/' "${CM5_DUT}" > "${tmp}/derive/twice.spice"
+printf 'Xx4 vdd vss sns1 fb bandgap_startup\n' | sed -i '/^Xx3 /r /dev/stdin' "${tmp}/derive/twice.spice"
+out="$(python3 -I "${derive}" stage-dut --staged "${tmp}/derive/twice.spice" --out "${tmp}/derive/twice-out.spice" \
+  --pins det fb sns1 sns2 vdd vref vss 2>&1)"; rc=$?
+check "pex_derive stage-dut: a probe internal to a twice-called leaf is refused (exit 3, nothing written)" \
+  "${rc}:${out}:$([[ -e "${tmp}/derive/twice-out.spice" ]] && echo written || echo none)" \
+  "3:pex_derive: PROBE_AMBIGUOUS: det is in bandgap_startup, which the root calls 2 times:none"
+out="$(python3 -I "${derive}" stage-dut --staged "${CM5_DUT}" --out "${tmp}/derive/none.spice" \
+  --pins det fb sns1 sns2 nosuch vdd vref vss 2>&1)"; rc=$?
+check "pex_derive stage-dut: a pin that is no net anywhere is refused (exit 3)" "${rc}:${out}" \
+  "3:pex_derive: PROBE_UNRESOLVED: nosuch is neither a root-level net nor internal to a leaf"
+out="$(python3 -I "${derive}" stage-dut --staged "${CM5_DUT}" --out "${tmp}/derive/none.spice" \
+  --pins det fb sns1 sns2 vdd vref vss vref 2>&1)"; rc=$?
+check "pex_derive stage-dut: a repeated pin is refused (exit 3)" "${rc}:${out}" "3:pex_derive: PINS_NOT_UNIQUE: det fb sns1 sns2 vdd vref vss vref"
+
+cm5_render_deck t "${root}/sim/closed-loop-startup/deck.cir.tmpl" "${root}/sim/closed-loop-startup/bench.json" "${tmp}/derive" "${tmp}/derive/deck.rendered.cir"
+out="$(python3 -I "${derive}" deck --in "${tmp}/derive/deck.rendered.cir" --out "${tmp}/derive/deck.cir" \
+  --dut-line "Xdut det fb sns1 sns2 vdd vref vss sg13cmos5l_bandgap_top" 2>&1)"; rc=$?
+check "pex_derive deck: the rendered startup deck re-pins its Xdut line (exit 0)" "${rc}" 0
+check "  ... exactly one Xdut line, the pex one, and the include untouched" \
+  "$(grep -cE '^(Xdut det fb sns1 sns2 vdd vref vss sg13cmos5l_bandgap_top|\.include "'"${tmp//./\\.}"'/derive/bandgap_top\.spice")$' "${tmp}/derive/deck.cir")" 2
+printf 'Xdut vdd vref vss sg13cmos5l_bandgap_top\nXdut vdd vref vss sg13cmos5l_bandgap_top\n.include "x"\n' > "${tmp}/derive/two.cir"
+out="$(python3 -I "${derive}" deck --in "${tmp}/derive/two.cir" --out "${tmp}/derive/two-out.cir" --dut-line "Xdut x" 2>&1)"; rc=$?
+check "pex_derive deck: two Xdut lines are refused (exit 3)" "${rc}:${out}" \
+  "3:pex_derive: XDUT_LINE_UNEXPECTED: want exactly one 'Xdut vdd vref vss sg13cmos5l_bandgap_top', found 2"
+
+for b in closed-loop-startup closed-loop-vref-pvt closed-loop-vref-pvt-boxtc closed-loop-psrr closed-loop-iq; do
+  req="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["request"])' "${root}/sim/${b}/bench.json")"
+  out="$(python3 -I "${derive}" request --src "${root}/sim/${b}/${req}" --out "${tmp}/derive/${b}.json" \
+    --netlist "${tmp}/derive/deck.cir" --pins det fb sns1 sns2 vdd vref vss 2>&1)"; rc=$?
+  check "pex_derive request: ${b}'s committed request derives (exit 0, no xdut.* probe left)" \
+    "${rc}:$(python3 -I -c '
+import json, sys
+r = json.load(open(sys.argv[1]))
+ms = r["measurements"] + [m for s in r.get("analysis_steps", []) or [] for m in s["measurements"]]
+print(sum("xdut." in str(m.get(k)) for m in ms for k in ("expr", "spice")))' "${tmp}/derive/${b}.json")" "0:0"
+done
+check "  ... the startup request's probes are the deck-level pin names" \
+  "$(python3 -I -c '
+import json, sys
+r = json.load(open(sys.argv[1]))
+print([m["expr"] for m in r["measurements"] if m["name"] in ("sns1_final_v", "sns2_final_v", "fb_final_v", "det_final_v")])' "${tmp}/derive/closed-loop-startup.json")" \
+  "['v(sns1)[length(time)-1]', 'v(sns2)[length(time)-1]', 'v(fb)[length(time)-1]', 'v(det)[length(time)-1]']"
+check "  ... the vref request's .meas cards likewise" \
+  "$(python3 -I -c '
+import json, sys
+r = json.load(open(sys.argv[1]))
+print([m["spice"] for m in r["measurements"] if m["name"] in ("fb_v", "sns1_v", "sns2_v")])' "${tmp}/derive/closed-loop-vref-pvt.json")" \
+  "['.meas tran fb_v find v(fb) at=2m', '.meas tran sns1_v find v(sns1) at=2m', '.meas tran sns2_v find v(sns2) at=2m']"
+check "  ... netlist points at the derived deck and everything else is copied verbatim" \
+  "$(python3 -I -c '
+import json, sys
+a = json.load(open(sys.argv[1])); b = json.load(open(sys.argv[2]))
+a["netlist"] = b["netlist"]
+for m, n in zip(a["measurements"], b["measurements"]):
+    m.pop("expr", None); m.pop("spice", None); n.pop("expr", None); n.pop("spice", None)
+print(a == b)' "${root}/sim/closed-loop-startup/request-grid.json" "${tmp}/derive/closed-loop-startup.json")" "True"
+python3 -I - "${root}/sim/closed-loop-startup/request-grid.json" "${tmp}/derive/outside.json" <<'PY'
+import json, sys
+r = json.load(open(sys.argv[1]))
+r["measurements"][4]["expr"] = "v(xdut.tail)[length(time)-1]"
+json.dump(r, open(sys.argv[2], "w"))
+PY
+out="$(python3 -I "${derive}" request --src "${tmp}/derive/outside.json" --out "${tmp}/derive/outside-out.json" \
+  --netlist "${tmp}/derive/deck.cir" --pins det fb sns1 sns2 vdd vref vss 2>&1)"; rc=$?
+check "pex_derive request: a probe outside the pin set is refused (exit 3, nothing written)" \
+  "${rc}:${out}:$([[ -e "${tmp}/derive/outside-out.json" ]] && echo written || echo none)" \
+  "3:pex_derive: PROBE_NOT_A_PIN: v(xdut.tail) names a net outside the pex pin set:none"
+
+# ---- sim/tools/pex_delta_record.py: the delta reduction and the record writer -----------------
+mkdir -p "${tmp}/delta"
+python3 -I - "${tmp}/delta" <<'PY'
+import json, sys
+out = sys.argv[1]
+req = {"measurements": [
+    {"name": "vref_v", "spice": ".meas tran vref_v find v(vref) at=2m"},
+    {"name": "psrr_db", "expr": "db(x)", "limits": {"min": 60}, "spec_row": "psrr_dc"},
+    {"name": "iq_a", "expr": "i", "limits": {"max": 5e-05}, "spec_row": "iq"}]}
+json.dump(req, open(out + "/request.json", "w"))
+corners = ["typ/2.970V/-40C", "typ/3.300V/27C", "wcs/3.630V/125C"]
+def row(c, m, s, e, st="pass", sst="pass"):
+    return {"spec_row": m, "testbench": "r", "measurement": m, "corner_id": c,
+            "schematic_value": s, "extracted_value": e,
+            "delta_pct": None if s in (None, 0) else round(100 * (e - s) / abs(s), 3),
+            "status": st, "schematic_status": sst, "extracted_status": st}
+delta = []
+for c in corners:
+    delta.append(row(c, "vref_v", 1.2, 1.188))
+    delta.append(row(c, "psrr_db", 59.0, 61.0, "pass", "fail"))
+    delta.append(row(c, "iq_a", 1e-05, 2e-05, "pass"))
+delta[4].update({"extracted_value": 59.5, "status": "fail", "extracted_status": "fail", "delta_pct": 0.847})
+delta[7].update({"extracted_value": None, "status": "error", "extracted_status": "error", "delta_pct": None})
+side = {"corners": [{"corner_id": c, "produced_value": True} for c in corners],
+        "environment": {"engine": "ngspice"}}
+env = {"schema_version": 2, "status": "fail", "corner_count": 3, "passed": 7, "failed": 1, "errored": 1,
+       "schematic_failed": 3, "delta": delta, "coverage": {"corners_compared": 3, "delta_rows": 9},
+       "extraction": {"engine": "klayout-runset", "parasitics_carried": True, "params_not_carried": {},
+                      "device_count": 20, "net_count": 13, "model": {"capacitance": "c"},
+                      "net_correspondence": {"matched": [{"curated": "vss"}], "attached_card_count": 27}},
+       "body_bias": {"status": "not_assessed", "unbiased_device_count": None},
+       "provenance": {"klt_version": "0.10.0", "klayout_version": "0.30.14",
+                      "runset": {"content_hash": "sha256:abc", "klayout_application_version": "0.30.12"}},
+       "model_mismatch": None, "instance_params_not_carried": {"sg13_hv_nmos": ["m", "ng"]},
+       "testbenches": [{"request_sha256": "sha256:1", "sides": {
+           "schematic": side,
+           "extracted": {"corners": side["corners"],
+                         "environment": {"engine": "ngspice", "remote": {"job_id": "j-1"}}}}}]}
+json.dump(env, open(out + "/env.json", "w"))
+open(out + "/klt.err", "w").write("")
+for p in ("layout", "staged", "source", "pexdut", "deck", "template"):
+    open(out + "/" + p, "w").write(p + "\n")
+json.dump({"bench": "closed-loop-x", "spec_rows": ["psrr_dc", "iq"], "criteria": "c", "osdi": []},
+          open(out + "/bench.json", "w"))
+json.dump({"root_pins": ["det", "fb", "sns1", "sns2", "vdd", "vref", "vss"], "promoted": [], "exposed": [], "globals": ["sub!"]},
+          open(out + "/stage-dut.json", "w"))
+json.dump({"node_map": {"fb": "v(fb)"}}, open(out + "/request-derivation.json", "w"))
+PY
+delta_rc=0
+python3 -I "${root}/sim/tools/pex_delta_record.py" --envelope "${tmp}/delta/env.json" \
+  --envelope-out "${tmp}/delta/out-envelope.json" --record "${tmp}/delta/out-record.json" \
+  --pex-config "${root}/sim/pex-bandgap-top/pex.json" --bench closed-loop-x \
+  --request "${tmp}/delta/request.json" --source-request "${tmp}/delta/request.json" --source-request-rel sim/x/request.json \
+  --request-derivation "${tmp}/delta/request-derivation.json" --deck "${tmp}/delta/deck" --template "${tmp}/delta/template" \
+  --template-rel sim/x/deck.cir.tmpl --derivation "${tmp}/delta/stage-dut.json" --staged-dut "${tmp}/delta/staged" \
+  --source-dut "${tmp}/delta/source" --pex-dut "${tmp}/delta/pexdut" --layout "${tmp}/delta/layout" --layout-rel layout/x.gds \
+  --dut-rel design/x.spice --bench-json "${tmp}/delta/bench.json" --extracted-netlist sim/pex-bandgap-top/extracted/a.spice \
+  --netlist-name a.spice --envelope-name a.closed-loop-x.json --klt-rc 3 --backend batch --ngspice ngspice-47 --pdk-rev rev \
+  --git-sha sha --stamp stamp --src-repo repo --src-commit commit --klt-err "${tmp}/delta/klt.err" \
+  > "${tmp}/delta/stdout" 2> "${tmp}/delta/stderr" || delta_rc=$?
+check "pex_delta_record: a failing delta is written and reported, exit 5" "${delta_rc}:$(tail -1 "${tmp}/delta/stderr")" \
+  "5:closed-loop-x: NOT PASSED: delta status 'fail': 7/9 delta rows passed (1 failed, 1 errored)"
+check "  ... the envelope is committed whole (re-serialised, content-equal)" "$(python3 -I -c '
+import json, sys
+print(json.load(open(sys.argv[1])) == json.load(open(sys.argv[2])))' "${tmp}/delta/env.json" "${tmp}/delta/out-envelope.json")" True
+py="$(python3 -I - "${tmp}/delta/out-record.json" <<'PY'
+import json, sys
+r = json.load(open(sys.argv[1]))
+d = r["delta"]
+print(r["status"], r["kind"], r["label"], r["mode"], r["probe"], r["t1_item"])
+print(json.dumps(d["spec_rows"], sort_keys=True))
+print(json.dumps([(m["measurement"], m["counts"], m["schematic_failed"], m["worst_abs_delta_pct"]["delta_pct"], (m["binding_extracted"] or {}).get("margin")) for m in d["measurements"]], sort_keys=True))
+print(r["envelope"], r["extracted_netlist"], r["body_bias"]["status"], r["model_mismatch"], r["extraction"]["net_correspondence"]["attached_card_count"])
+print(r["sides"]["extracted"]["environment"]["remote"], r["testbench"]["node_map"], r["staged_dut"]["derivation"]["root_pins"], r["tool"]["runset"]["content_hash"])
+PY
+)"
+check "  ... the record reduces rows per measurement and per spec row, quoting the envelope's verdicts" "${py}" \
+"failed pex-delta SIMULATED testbench False 7
+[{\"corners\": 3, \"counts\": {\"error\": 0, \"fail\": 0, \"pass\": 3, \"skipped\": 0}, \"measurements\": [\"iq_a\"], \"non_passing_corners\": [], \"spec_row\": \"iq\", \"status\": \"pass\"}, {\"corners\": 3, \"counts\": {\"error\": 1, \"fail\": 1, \"pass\": 1, \"skipped\": 0}, \"measurements\": [\"psrr_db\"], \"non_passing_corners\": [\"typ/3.300V/27C\", \"wcs/3.630V/125C\"], \"spec_row\": \"psrr_dc\", \"status\": \"error\"}]
+[[\"iq_a\", {\"error\": 0, \"fail\": 0, \"pass\": 3, \"skipped\": 0}, 0, 100.0, 3e-05], [\"psrr_db\", {\"error\": 1, \"fail\": 1, \"pass\": 1, \"skipped\": 0}, 3, 3.39, -0.5], [\"vref_v\", {\"error\": 0, \"fail\": 0, \"pass\": 3, \"skipped\": 0}, 0, -1.0, null]]
+sim/pex-bandgap-top/envelopes/a.closed-loop-x.json sim/pex-bandgap-top/extracted/a.spice not_assessed None 27
+{'job_id': 'j-1'} {'fb': 'v(fb)'} ['det', 'fb', 'sns1', 'sns2', 'vdd', 'vref', 'vss'] sha256:abc"
+python3 -I - "${tmp}/delta/env.json" <<'PY'
+import json, sys
+e = json.load(open(sys.argv[1]))
+e["status"] = "pass"; e["passed"] = 9; e["failed"] = 0; e["errored"] = 0
+for r in e["delta"]:
+    r.update({"status": "pass", "extracted_status": "pass", "schematic_value": 60.0, "extracted_value": 60.0, "delta_pct": 0.0})
+json.dump(e, open(sys.argv[1].replace("env.json", "env-pass.json"), "w"))
+e["model_mismatch"] = {"kind": "model_set"}
+json.dump(e, open(sys.argv[1].replace("env.json", "env-mm.json"), "w"))
+PY
+delta_write() { python3 -I "${root}/sim/tools/pex_delta_record.py" --envelope "${tmp}/delta/$1" --envelope-out "${tmp}/delta/$2-envelope.json" --record "${tmp}/delta/$2-record.json" --pex-config "${root}/sim/pex-bandgap-top/pex.json" --bench closed-loop-x --request "${tmp}/delta/request.json" --source-request "${tmp}/delta/request.json" --source-request-rel sim/x/request.json --request-derivation "${tmp}/delta/request-derivation.json" --deck "${tmp}/delta/deck" --template "${tmp}/delta/template" --template-rel sim/x/deck.cir.tmpl --derivation "${tmp}/delta/stage-dut.json" --staged-dut "${tmp}/delta/staged" --source-dut "${tmp}/delta/source" --pex-dut "${tmp}/delta/pexdut" --layout "${tmp}/delta/layout" --layout-rel layout/x.gds --dut-rel design/x.spice --bench-json "${tmp}/delta/bench.json" --extracted-netlist "" --netlist-name "" --envelope-name "$2.json" --klt-rc "$3" --backend batch --ngspice ngspice-47 --pdk-rev rev --git-sha sha --stamp stamp --src-repo repo --src-commit commit --klt-err "${tmp}/delta/klt.err" 2>&1; }
+out="$(delta_write env-pass.json pass 0)"; rc=$?
+check "pex_delta_record: a passing delta is exit 0 with status ok" "${rc}:$(grep -c 'wrote' <<< "${out}"):$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r["status"], r["delta"]["status"], [s["status"] for s in r["delta"]["spec_rows"]])' "${tmp}/delta/pass-record.json")" "0:2:ok pass ['pass', 'pass']"
+out="$(delta_write env-mm.json mm 0)"; rc=$?
+check "pex_delta_record: a non-null model_mismatch is NOT PASSED even with status pass (exit 5)" "${rc}:$(grep -o 'NOT PASSED.*' <<< "${out}")" \
+  "5:NOT PASSED: model_mismatch is not null: the two legs do not instantiate the same devices"
+printf 'not json\n' > "${tmp}/delta/env-bad.json"
+out="$(delta_write env-bad.json bad 1)"; rc=$?
+check "pex_delta_record: a failed klt pex writes the record alone (exit 5)" "${rc}:$(grep -o 'NOT PASSED.*' <<< "${out}"):$([[ -e "${tmp}/delta/bad-record.json" ]] && echo record || echo no-record):$([[ -e "${tmp}/delta/bad-envelope.json" ]] && echo env || echo no-env)" \
+  "5:NOT PASSED: klt pex exited 1: :record:no-env"
+out="$(delta_write env-pass.json dup 0)"; rc=$?
+before="$(sha256sum "${tmp}/delta/dup-record.json" | cut -d' ' -f1)"
+out="$(delta_write env-pass.json dup 0 2>/dev/null)"; rc=$?
+check "pex_delta_record: a second run under the same name is refused and leaves the first record (append-only)" \
+  "${rc}:$(cmp -s "${tmp}/delta/dup-record.json" "${tmp}/delta/dup-record.json" && sha256sum "${tmp}/delta/dup-record.json" | cut -d' ' -f1)" "1:${before}"
 mkdir -p "${tmp}/yield/sim/closed-loop-vref-mc/envelopes" "${tmp}/yield/sim/closed-loop-vref-mc/yield"
 cp "${root}/sim/mc-yield.sh" "${root}/sim/runner-lib.sh" "${tmp}/yield/sim/"
 printf '{"yield": {"limits": "yield-limits.json", "measurement": "vref_v"}}\n' > "${tmp}/yield/sim/closed-loop-vref-mc/bench.json"
