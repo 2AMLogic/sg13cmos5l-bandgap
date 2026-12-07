@@ -1,10 +1,13 @@
 {
   "_comment": [
-    "The T1-item-7 (post-layout verification) extraction request, read by sim/pex-run.sh (issue #32).",
-    "`spec_rows` are the spec/target-spec.md rows item 7 would have to carry a schematic-vs-extracted delta for -- the same seven graded rows the five item-5 PVT-grid benches cover (decision record 0011). They are declared here as the row set this artifact is ACCOUNTABLE for, not as rows it covers: the extraction-only report carries no delta[] at all, so no row is graded met from it.",
-    "`mode` is `extract-only` (klayout-tools#3739), the gate spec/target-spec.md §Signoff named. It is not a narrowing of item 7 for convenience: the curated `sg13cmos5l` extraction deck declares no bipolar device class, so the bandgap core's three `pnpMPA` devices are absent from every netlist `klt extract` produces for this layout, and a measurement leg run on that netlist would compare two different circuits. sim/tools/pex_device_inventory.py measures that, and sim/pex-bandgap-top/README.md plus spec/decision-records/0012-post-layout-pex-extraction-gap.md state it.",
-    "`pins` plus `rename_declared_pins` reduce the extracted `.SUBCKT` header to the three pins the schematic top declares (vdd, vss, vref), which is the interface a delta run's testbench would have to instantiate on both legs. Without them flat extraction promotes all 13 named nets and the header carries KLayout's joined names (`fb|out`, `in_n|sns1`, `in_p|sns2`).",
-    "`klt_pin` is the version the committed envelope was produced at and the version manifests/README.md pins `klt signoff` to, so the cited artifact and its grader are the same build. `uvx --from` runs it without touching the host tool install."
+    "The T1-item-7 (post-layout verification) request config, read by sim/pex-run.sh (the extraction of record) and sim/pex-delta-run.sh (one schematic-vs-extracted delta per item-5 bench). Issue #32; decision records 0012 and 0025.",
+    "`engine` is `klayout-runset` (klayout-tools#6559, first in a PyPI release at 0.10.0): the PDK's own KLayout LVS runset (`deck_file`, PDK_ROOT-relative) recognises the `pnpMPA` the curated deck declares no class for, and `deck` names that curated deck so its lumped-RC parasitic network is attached to the runset devices by geometric net correspondence (klayout-tools#6606). The curated deck alone (the 0.8.0 run of record) extracted 17 devices against the design's 20 cards / 27 units; this route extracts all 20 / 27, which sim/tools/pex_device_inventory.py measures on every run rather than asserting.",
+    "`device_params` carries every parameter the runset measures onto the device cards (klayout-tools#5513), spelled the way the PDK's own subcircuits declare them: MOS `w`/`l`/`as`/`ad`/`ps`/`pd` (KLayout writes a MOS call `S G D B` onto a subcircuit declared `d g s b`, so the junction parameters are cross-declared exactly as docs/cli/extract.md 'Carrying measured parameters' prescribes), `pnpMPA` `a`/`p`/`m`, resistors `w`/`l`/`ps`/`b`/`m`. Without them every device would simulate at the PDK subcircuit's own defaults and `delta[]` would not be a post-layout delta. The serpentine resistors are the case that matters: the runset measures R1 as b=15, l=40.055u (the schematic says b=0, l=647u), and the PDK model computes a folded resistor's effective length as (b+1)*l + (2/kappa*weff + ps)*b -- what that does to the delta is sim/pex-bandgap-top/README.md's first finding.",
+    "`pins` is the extracted `.SUBCKT` header's pin order, verbatim: klt lists the declared pins alphabetically after `--rename-declared-pins` applies the curated extractor's single-alias rename, so `fb|out` becomes `fb` and `in_n|sns1` becomes `sns1`. The first three of `probe_pins` (`fb`, `sns1`, `sns2`) are the layout's own joined names for nets the schematic calls by one name; `det` is internal to `bandgap_startup`. All four are promoted to pins so ONE deck instantiation binds on both legs and one measurement expression addresses the same net on each: klt pex reuses the bench's positional `Xdut` line verbatim on both sides, and the schematic leg's wrapper is staged with this same header by sim/tools/pex_derive.py. The block's electrical interface is unchanged: it is `vdd`, `vss` and `vref`; the other four are verification probe points.",
+    "`dut_globals` are declared `.global` inside the PEX-staged schematic DUT so `klt pex --flatten-schematic` keeps them global when it inlines the leaf subcircuits. The item-5 decks declare `.global sub!` themselves (decision record 0014); the flattener only honours a global the DUT file declares, and a prefixed `Xx1.sub!` would leave every poly resistor's bulk floating on the schematic leg.",
+    "`klt_pin` is the version the committed envelopes were produced at and the version manifests/README.md pins `klt signoff` to, so the cited artifact and its grader are the same build. `uvx --from` runs it without touching the host tool install.",
+    "`delta.benches` are the five item-5 PVT-grid benches (decision record 0011), each re-run by sim/pex-delta-run.sh as ONE `klt pex` request over the whole 45-point grid on the Spot batch fleet: the committed `klt sim` request, pointed at a deck derived from the bench's own template, with its `v(xdut.<node>)` probes rewritten to the pin names above. `rows` are the spec/target-spec.md row ids that bench's graded measurements carry as `spec_row` tags and are what the manifest names the envelope for.",
+    "`spec_rows` are the seven graded rows item 7 is accountable for -- the same rows the five item-5 benches cover. Each delta report carries `delta[]` rows for every (corner, measurement) pair of its bench; a row's `status` mirrors the extracted-side measurement against the bench's own ratified limits, which no delta run edits."
   ],
   "bench": "pex-bandgap-top",
   "kind": "pex-extract-only",
@@ -13,11 +16,25 @@
   "layout": "layout/sg13cmos5l-bandgap_top/sg13cmos5l-bandgap_top.gds",
   "top_cell": "sg13cmos5l_bandgap_top",
   "schematic_dut": "design/sg13cmos5l/netlist/bandgap_top.spice",
+  "engine": "klayout-runset",
   "deck": "sg13cmos5l",
-  "pdk": "ihp-sg13cmos5l",
-  "pins": "vdd,vss,vref",
+  "deck_file": "ihp-sg13cmos5l/libs.tech/klayout/tech/lvs/sg13cmos5l.lvs",
+  "device_params": [
+    "sg13_hv_nmos:W=w:u", "sg13_hv_nmos:L=l:u",
+    "sg13_hv_nmos:AS=ad:p", "sg13_hv_nmos:AD=as:p",
+    "sg13_hv_nmos:PS=pd:u", "sg13_hv_nmos:PD=ps:u",
+    "sg13_hv_pmos:W=w:u", "sg13_hv_pmos:L=l:u",
+    "sg13_hv_pmos:AS=ad:p", "sg13_hv_pmos:AD=as:p",
+    "sg13_hv_pmos:PS=pd:u", "sg13_hv_pmos:PD=ps:u",
+    "pnpMPA:A=a:p", "pnpMPA:P=p:u", "pnpMPA:m=m",
+    "rppd:w=w:u", "rppd:l=l:u", "rppd:ps=ps:u", "rppd:b=b", "rppd:m=m",
+    "rhigh:w=w:u", "rhigh:l=l:u", "rhigh:ps=ps:u", "rhigh:b=b", "rhigh:m=m"
+  ],
+  "pins": ["det", "fb", "sns1", "sns2", "vdd", "vref", "vss"],
+  "probe_pins": ["det", "fb", "sns1", "sns2"],
   "rename_declared_pins": true,
-  "klt_pin": "0.8.0",
+  "dut_globals": ["sub!"],
+  "klt_pin": "0.10.0",
   "spec_rows": [
     "vref_nominal",
     "tc_endpoint",
@@ -27,5 +44,36 @@
     "startup_self_starting",
     "startup_time"
   ],
-  "criteria": "T1 item 7 is graded on a `klt pex` schematic-vs-extracted delta per spec row. This run produces the extraction half only: `klt pex --extract-only` on the committed `bandgap_top` GDS, with `extraction.model` and `body_bias` quoted into the record, plus a schematic-vs-extracted device inventory. No spec row is graded met or missed from it, and no bound is relaxed: the per-row delta is NOT PRODUCED because the curated `sg13cmos5l` extraction deck recognises no bipolar device, so the extracted netlist is missing all three `pnpMPA` devices of the bandgap core and any delta computed against it would be a delta between two different circuits. Every one of the seven declared rows is therefore `insufficient-evidence` for item 7; their item-5 (schematic) evidence is unaffected."
+  "delta": {
+    "backend": "batch",
+    "wait_for_capacity_s": 600,
+    "benches": [
+      {
+        "bench": "closed-loop-vref-pvt",
+        "request": "request-45pt.json",
+        "rows": ["vref_nominal"]
+      },
+      {
+        "bench": "closed-loop-vref-pvt-boxtc",
+        "request": "request-grid.json",
+        "rows": ["tc_endpoint", "tc_box"]
+      },
+      {
+        "bench": "closed-loop-psrr",
+        "request": "request-grid.json",
+        "rows": ["psrr_dc"]
+      },
+      {
+        "bench": "closed-loop-iq",
+        "request": "request-grid.json",
+        "rows": ["iq"]
+      },
+      {
+        "bench": "closed-loop-startup",
+        "request": "request-grid.json",
+        "rows": ["startup_self_starting", "startup_time"]
+      }
+    ]
+  },
+  "criteria": "T1 item 7 is graded on a `klt pex` schematic-vs-extracted delta per spec row, taken on the netlist extracted from the committed `bandgap_top` GDS. This extraction of record produces the netlist half: `klt pex --extract-only --engine klayout-runset --deck sg13cmos5l` with every measured device parameter carried, `extraction.model` and `body_bias` quoted into the record, and the schematic-vs-extracted device inventory. No spec row is graded from it; the per-row deltas are the five `klt pex` testbench runs sim/pex-delta-run.sh commits under `envelopes/<utc>-<sha>.<bench>.json`, one per item-5 bench over the 45-point grid. Each delta row's status mirrors the extracted-side measurement against the bench's own ratified limits: no bound is edited, no spec row is relaxed, and a row whose evidence depends on MoM capacitor spread stays `insufficient-evidence`."
 }

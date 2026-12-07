@@ -235,3 +235,130 @@ cm5_grid_submit() {
     tail -20 "${errlog}" >&2 || true
   fi
 }
+
+# ---- T1-item-7 PEX helpers (issue #32, decision record 0025) ----------------------
+# Shared by sim/pex-run.sh (the extraction of record) and sim/pex-delta-run.sh (one
+# schematic-vs-extracted delta per item-5 bench). Both drive `klt pex` through the PDK's
+# own LVS runset with the curated deck's parasitics merged on, at the pin sim/pex-bandgap-top/
+# pex.json records; what differs is only whether a testbench rides along.
+
+# cm5_pex_config <tag> <pex_json>: reads the item-7 config into PEX_LAYOUT, PEX_TOP,
+# PEX_DUT_REL, PEX_ENGINE, PEX_DECK, PEX_DECK_FILE, PEX_RENAME (1/0), KLT_PIN and the arrays
+# PEX_DEVICE_PARAMS, PEX_PINS, PEX_PROBE_PINS, PEX_DUT_GLOBALS. Exit 2 unless every key is
+# present and shaped as expected -- an unknown key is refused too, so a renamed field cannot
+# silently fall back to a default.
+cm5_pex_config() {
+  local tag="$1" cfg="$2" k v listing
+  PEX_DEVICE_PARAMS=(); PEX_PINS=(); PEX_PROBE_PINS=(); PEX_DUT_GLOBALS=()
+  PEX_LAYOUT="" PEX_TOP="" PEX_DUT_REL="" PEX_ENGINE="" PEX_DECK="" PEX_DECK_FILE="" PEX_RENAME="" KLT_PIN=""
+  listing="$(python3 -I - "${cfg}" <<'PY'
+import json, sys
+c = json.load(open(sys.argv[1]))
+ALLOWED = {"_comment", "bench", "kind", "mode", "t1_item", "layout", "top_cell", "schematic_dut",
+           "engine", "deck", "deck_file", "device_params", "pins", "probe_pins",
+           "rename_declared_pins", "dut_globals", "klt_pin", "spec_rows", "criteria", "delta"}
+for key in sorted(set(c) - ALLOWED):
+    sys.exit("pex.json carries an unknown key '%s'" % key)
+def need(key):
+    if key not in c:
+        sys.exit("pex.json is missing %s" % key)
+    return c[key]
+for key in ("layout", "top_cell", "schematic_dut", "engine", "deck", "deck_file", "klt_pin"):
+    v = need(key)
+    if not isinstance(v, str) or not v:
+        sys.exit("pex.json %s is not a non-empty string" % key)
+    print("%s\t%s" % (key, v))
+rename = need("rename_declared_pins")
+if not isinstance(rename, bool):
+    sys.exit("pex.json rename_declared_pins is not a boolean")
+print("rename_declared_pins\t%s" % ("1" if rename else "0"))
+for key, name in (("device_params", "device_param"), ("pins", "pin"), ("probe_pins", "probe_pin"),
+                  ("dut_globals", "dut_global")):
+    vals = need(key)
+    if not isinstance(vals, list) or not all(isinstance(x, str) and x and "\t" not in x for x in vals):
+        sys.exit("pex.json %s is not a list of non-empty strings" % key)
+    for x in vals:
+        print("%s\t%s" % (name, x))
+pins, probes = c["pins"], c["probe_pins"]
+if len(set(pins)) != len(pins) or sorted(pins) != list(pins):
+    sys.exit("pex.json pins must be unique and in klt's header (alphabetical) order: %r" % (pins,))
+if any(p not in pins for p in probes):
+    sys.exit("pex.json probe_pins must all be in pins")
+PY
+  )" || { echo "${tag}: ${cfg} is not a readable item-7 config." >&2; exit 2; }
+  # shellcheck disable=SC2034  # the PEX_* variables are set for the caller, like cm5_gate's NGSPICE_VERSION
+  while IFS=$'\t' read -r k v; do
+    case "${k}" in
+      layout) PEX_LAYOUT="${v}" ;;
+      top_cell) PEX_TOP="${v}" ;;
+      schematic_dut) PEX_DUT_REL="${v}" ;;
+      engine) PEX_ENGINE="${v}" ;;
+      deck) PEX_DECK="${v}" ;;
+      deck_file) PEX_DECK_FILE="${v}" ;;
+      rename_declared_pins) PEX_RENAME="${v}" ;;
+      klt_pin) KLT_PIN="${v}" ;;
+      device_param) PEX_DEVICE_PARAMS+=("${v}") ;;
+      pin) PEX_PINS+=("${v}") ;;
+      probe_pin) PEX_PROBE_PINS+=("${v}") ;;
+      dut_global) PEX_DUT_GLOBALS+=("${v}") ;;
+    esac
+  done <<< "${listing}"
+  for v in PEX_LAYOUT PEX_TOP PEX_DUT_REL PEX_ENGINE PEX_DECK PEX_DECK_FILE KLT_PIN; do
+    [[ -n "${!v}" ]] || { echo "${tag}: pex.json left ${v} empty." >&2; exit 2; }
+  done
+  if (( ${#PEX_DEVICE_PARAMS[@]} == 0 || ${#PEX_PINS[@]} == 0 )); then
+    echo "${tag}: pex.json declares no device_params or no pins." >&2; exit 2
+  fi
+}
+
+# cm5_pex_args <tag>: sets PEX_ARGS, the arguments every `klt pex` call of this repo shares
+# after the pinned `klt` word: the verb, the engine, the PDK's runset file (resolved against
+# PDK_ROOT), the curated parasitic deck, the top cell, the declared pin set in header order,
+# and one `--device-param` per measured parameter. The layout positional and the mode flags
+# (`--extract-only`, or a testbench and `--flatten-schematic`) are the caller's to append.
+# `--pdk`/`--pdk-root` are deliberately absent: the runset engine refuses both by name (the
+# runset is self-describing). Exit 3 if the pinned PDK install does not carry the runset file.
+cm5_pex_args() {
+  local tag="$1" p
+  [[ -f "${PDK_ROOT}/${PEX_DECK_FILE}" ]] \
+    || { echo "${tag}: ${PDK_ROOT}/${PEX_DECK_FILE} is not in this PDK install (sim/pdk.json pin)." >&2; exit 3; }
+  PEX_ARGS=(pex --engine "${PEX_ENGINE}" --deck-file "${PDK_ROOT}/${PEX_DECK_FILE}" --deck "${PEX_DECK}"
+            --top "${PEX_TOP}" --pins "$(IFS=,; echo "${PEX_PINS[*]}")")
+  [[ "${PEX_RENAME}" == "1" ]] && PEX_ARGS+=(--rename-declared-pins)
+  for p in "${PEX_DEVICE_PARAMS[@]}"; do
+    PEX_ARGS+=(--device-param "${p}")
+  done
+}
+
+# cm5_pex_klt <tag>: sets KLT_CMD, the pinned `klt` every item-7 runner invokes.
+# `uvx --from "klayout-tools==<pin>" klt` is the sanctioned way to run a pinned klt without
+# touching the host tool install (CLAUDE.md, "Never change host-wide tools"). The pin is
+# pex.json's, so the committed envelope is reproducible at the version manifests/ grades
+# with. $CM5_KLT_CMD overrides it for an operator who already has that version resolved.
+# shellcheck disable=SC2206  # deliberate word split: this is a command line, not one word.
+cm5_pex_klt() {
+  # shellcheck disable=SC2034  # set for the caller
+  KLT_CMD=(${CM5_KLT_CMD:-uvx --from "klayout-tools==${KLT_PIN}" klt})
+}
+
+# cm5_pex_commit_netlist <tag> <extracted_spice> <bench> <netlist_name>: put a run's
+# extracted netlist under <SIM_DIR>/<bench>/extracted/ append-only and print the repo-relative
+# path the record should name. Extraction is deterministic for a given layout, deck and klt
+# build, so a delta run that reproduces the extraction of record byte for byte names that
+# committed file instead of a fifth identical copy; a run whose netlist differs writes a new
+# one beside it. Exit 4 if a DIFFERENT file already exists under the name (append-only).
+cm5_pex_commit_netlist() {
+  local tag="$1" src="$2" bench="$3" name="$4" sha f
+  sha="$(sha256sum "${src}" | cut -d' ' -f1)"
+  for f in "${SIM_DIR}/${bench}"/extracted/*.spice; do
+    [[ -f "${f}" ]] || continue
+    if [[ "$(sha256sum "${f}" | cut -d' ' -f1)" == "${sha}" ]]; then
+      echo "sim/${bench}/extracted/$(basename "${f}")"
+      return 0
+    fi
+  done
+  [[ ! -e "${SIM_DIR}/${bench}/extracted/${name}" ]] \
+    || { echo "${tag}: sim/${bench}/extracted/${name} exists with other bytes; artifacts are append-only." >&2; exit 4; }
+  cp "${src}" "${SIM_DIR}/${bench}/extracted/${name}"
+  echo "sim/${bench}/extracted/${name}"
+}
