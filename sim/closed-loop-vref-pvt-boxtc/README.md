@@ -8,7 +8,7 @@ corners × 3 supplies. Every figure is **simulated**.
 |---|---|
 | `bench.json` | Grid metadata `sim/grid-run.sh` reads: the graded criteria, the spec row ids, the OSDI objects |
 | `../closed-loop-vref-pvt/vref.cir.tmpl` | Deck fixture, shared with the reference bench (`bench.json` names it; decision record 0017 — the supply stimulus is byte-identical); no transient here |
-| `request-grid.json` | The committed, host-portable `klt sim` request: 15 units, each a 166-point DC sweep of `TEMP` |
+| `request-grid.json` | The committed, host-portable `klt sim` request for the corner grid and DC sweep of `TEMP` |
 | `records/`, `envelopes/` | Append-only evidence (see `sim/README.md` §PVT grids) |
 
 ```bash
@@ -25,9 +25,9 @@ to a post-hoc script, which would put the row's actual number outside the cited 
 So the sweep moves inside the unit: `analysis.kind: "dc"` with `args: "temp -40 125 1"` solves
 the whole characteristic in one corner unit, and the endpoint and box reductions are ordinary
 `klt sim` `expr` measurements over the swept `v(vref)` vector, graded by `limits` like any
-other. The grid is therefore 5 process × 3 supply = **15 units**, each covering 166
-temperatures. The row's own requirement of "8 or more temperature points" is graded, not
-asserted: `temp_points` is `length(v(vref))` with `limits: {min: 8}`.
+other. The grid runs one sweep per process and supply pair. The row's requirement of eight
+or more temperature points is graded by applying `limits: {min: 8}` to `temp_points`,
+the length of `v(vref)`.
 
 One consequence to read correctly: because temperature is not an axis, each unit's `corner_id`
 reads `<process>/<supply>/27C` — `klt sim`'s default `.temp` card, which the `dc temp` sweep
@@ -40,11 +40,14 @@ A bandgap's DC operating point is the classic place to land on the degenerate (z
 solution instead of the intended one, so a DC analysis is not free. It was checked before being
 used, at this PDK pin:
 
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"cell","measurement":"vref_27_v","corner":"typ/3.300V/27C","anchor":"`typ/3.300V/27C`, sweep index 67","printed":{"value":"1.196960","unit":"V"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"cell","measurement":"vref_125_v","corner":"typ/3.300V/27C","anchor":"`typ/3.300V/27C`, 125 °C sweep point","printed":{"value":"1.19093","unit":"V"}} -->
+
 | Where | Analysis | `vref` |
 |---|---|---|
 | `closed-loop-vref-pvt`, typ/3.30 V/27 °C | 2 ms transient, settled | 1.19696 V (decision record 0009) |
-| this bench, typ/3.30 V, sweep index 67 | `dc temp` | 1.196961 V |
-| this bench, typ/3.30 V, 7.14 °C and 125 °C sweep points | `dc temp` | 1.19746 V and 1.19093 V |
+| this bench, `typ/3.300V/27C`, sweep index 67 | `dc temp` | 1.196960 V |
+| this bench, `typ/3.300V/27C`, 125 °C sweep point | `dc temp` | 1.19093 V |
 
 The DC solve lands on the same closed-loop operating point, to six digits. That continuity is
 re-checked on every run rather than taken on trust: `vref_m40_v`, `vref_27_v`, `vref_125_v`,
@@ -53,11 +56,11 @@ solve is failed instead of being recorded as a characteristic.
 
 ## The two methods, written out
 
-`dc temp -40 125 1` yields 166 points, index *i* at temperature −40 + *i* °C, so index 0 is
-−40 °C, index 67 is 27 °C and index 165 is 125 °C. Both methods divide by the 165 °C span:
+With `dc temp -40 125 1`, index *i* is at temperature −40 + *i* °C. Index 0 is −40 °C,
+index 67 is 27 °C and index 165 is 125 °C. Both methods divide by the 165 °C span.
 
 - **box**: `1e6 × (max(vref) − min(vref)) / (165 × (max(vref) + min(vref))/2)` — normalised at
-  the box midpoint, over all 166 points.
+  the box midpoint, over the full sweep.
 - **endpoint**: `1e6 × |vref(125 °C) − vref(−40 °C)| / (165 × vref(27 °C))` — normalised at
   27 °C, the two endpoints only.
 
@@ -70,19 +73,35 @@ Envelope `envelopes/20261113T115709Z-0be5a53.json`, record
 `records/20261113T115709Z-0be5a53.json`, job `klt-sim-8da2d44d701e`, ngspice-47,
 PDK `f7bca32…` (model text staged and hash-matched; see `sim/README.md`).
 
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"count","subset":{},"status":"pass","printed":{"value":"15/15"}} -->
+
 **15/15 units pass.** Graded against the ratified **Target** bound of < 50 ppm/°C (decision
 record 0011 §2). The earlier envelope `envelopes/20261113T111153Z-3830083.json` is the same
 grid graded against the Fallback; it is kept as append-only evidence and is no longer cited.
 
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"extremum","measurement":"tc_box_ppm_per_c","extremum":"max","subset":{},"anchor":"`tc_box_ppm_per_c`","printed":{"value":"39.186","corner":"bcs/3.630V/27C"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"extremum","measurement":"tc_box_ppm_per_c","extremum":"min","subset":{},"anchor":"`tc_box_ppm_per_c`","printed":{"value":"29.139","corner":"wcs/2.970V/27C"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"extremum","measurement":"tc_endpoint_ppm_per_c","extremum":"max","subset":{},"anchor":"`tc_endpoint_ppm_per_c`","printed":{"value":"38.759","corner":"bcs/3.630V/27C"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"extremum","measurement":"tc_endpoint_ppm_per_c","extremum":"min","subset":{},"anchor":"`tc_endpoint_ppm_per_c`","printed":{"value":"27.997","corner":"wcs/2.970V/27C"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"range","measurement":"temp_points","subset":{},"anchor":"`temp_points`","printed":{"min":"166","max":"166"}} -->
+
 | Measurement | Worst case | Binding corner | Best case |
 |---|---|---|---|
-| `tc_box_ppm_per_c` | **39.186 ppm/°C** | `bcs/3.630V/27C` | 29.140 ppm/°C (`wcs/2.970V`) |
-| `tc_endpoint_ppm_per_c` | **38.758 ppm/°C** | `bcs/3.630V/27C` | 27.998 ppm/°C (`wcs/2.970V`) |
-| `temp_points` | 166 | every unit | 166 |
+| `tc_box_ppm_per_c` | **39.186 ppm/°C** | `bcs/3.630V/27C` | 29.139 ppm/°C (`wcs/2.970V/27C`) |
+| `tc_endpoint_ppm_per_c` | **38.759 ppm/°C** | `bcs/3.630V/27C` | 27.997 ppm/°C (`wcs/2.970V/27C`) |
+| `temp_points` | 166 per unit | — | — |
 
-`vref` over the whole 15 × 166 set spans **1.188738 V … 1.200459 V**.
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"extremum","measurement":"vref_min_v","extremum":"min","subset":{},"printed":{"value":"1.188738","unit":"V"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"extremum","measurement":"vref_max_v","extremum":"max","subset":{},"printed":{"value":"1.200460","unit":"V"}} -->
+
+Across the units and temperature points counted above, `vref` spans
+**1.188738 V … 1.200460 V**.
 
 Against the row's other two columns, reported and **not** graded (`bench.json` says why):
+
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"extremum","measurement":"tc_box_ppm_per_c","extremum":"max","subset":{},"anchor":"Fallback","printed":{"value":"39.186"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"extremum","measurement":"tc_box_ppm_per_c","extremum":"max","subset":{},"anchor":"Target","printed":{"value":"39.186"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T115709Z-0be5a53.json","kind":"extremum","measurement":"tc_box_ppm_per_c","extremum":"max","subset":{},"anchor":"Stretch","printed":{"value":"39.186"}} -->
 
 | Column | Bound | Worst measured | Verdict |
 |---|---|---|---|
