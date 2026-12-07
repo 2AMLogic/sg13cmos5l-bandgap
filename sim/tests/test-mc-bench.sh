@@ -16,7 +16,15 @@
 #  3. The campaigns are comparable and are what they claim to be: the zero control selects
 #     no statistical section at all, the line and inflated campaigns do, and line /
 #     inflated run the same axes and the same measurements, because `klt yield-samples`
-#     pairs them as nominal and negative control.
+#     pairs them as nominal and negative control. And the four requests share ONE BODY:
+#     everything but what defines a campaign -- its `_comment`, `monte_carlo.n`, the process
+#     sections and the axes -- is compared whole against the line campaign's, not by
+#     measurement name only (issue #278). The four request files are one body copied by
+#     hand and frozen by decision record 0016 (each record's request_sha256 names them), so
+#     a measurement's `spice`/`expr`, a `limits` bound, `options.timeout_s`, a `batch.*` or
+#     a `monte_carlo.{vary,seed_scope,k_sigma}` that lands in one request and not the other
+#     three used to pass every offline check and surface at the first fleet submit; it now
+#     fails here, naming the drifted key.
 #  4. The line campaign really does draw N >= 300 per point, which is the sample size
 #     the issue and T1 item 6 ask a statistical claim to carry.
 #  5. No committed request names a path that only exists on the submitting host, and each
@@ -44,8 +52,14 @@
 # digit fails check 2 ("yield window max equals the item-5 envelope's measured max");
 # adding `res_stat` to the zero campaign's sections fails check 3 ("zero campaign selects
 # no statistical section"); dropping the line campaign's n to 299 fails check 4; deleting
-# the record beside an envelope fails check 7. All exit 1. Inventoried as a T1 item-10
-# hygiene check (attest/item10.json), so CI re-runs it through `klt signoff --attest 10`.
+# the record beside an envelope fails check 7. All exit 1. The shared-body half of check 3
+# (issue #278) the same way: `options.timeout_s` 60 in the zero request alone fails "zero
+# request shares the line campaign's request body" naming "options.timeout_s"; fb_v's
+# `spice` changed in the line request alone fails the other three campaigns' lines, each
+# naming "measurements[2].spice"; and the intentional differences (n, sections, axes,
+# `_comment`) fail nothing: the committed files differ in exactly those, and pass.
+# Inventoried as a T1 item-10 hygiene check (attest/item10.json), so CI re-runs it through
+# `klt signoff --attest 10`.
 #
 # Malformed-request controls (issue #194), run by sim/tests/test-malformed-request.sh rather
 # than by hand: a campaign request whose `corners` is missing or wrong-typed, whose
@@ -271,13 +285,15 @@ STAT = re.compile(r"stat|mismatch")
 
 
 def sections_and_axes(name, req):
-    """(section names, (Vvdd, temperature_c)) a campaign's request declares, each axis
-    sorted. A missing or wrong-typed `corners`, `process`, `sections`, `supply_v` or
+    """(section names, (Vvdd, temperature_c), corners) a campaign's request declares, each
+    axis sorted. A missing or wrong-typed `corners`, `process`, `sections`, `supply_v` or
     `temperature_c` fails by name and reads empty, so a malformed request is reported and
     the checks after it still run instead of a traceback (issue #194). The corners walk is
     bench_checks' iter_process_sections, the one the grid suite's corner_pairs uses, and the
     axes read through require_mapping and require_list (issue #238); only a section entry
-    that is an object without a string `section` is this function's own check."""
+    that is an object without a string `section` is this function's own check. The validated
+    `corners` mapping is returned too, for the shared body of check 3 to strip the axes and
+    the sections from, so a malformed one is reported once here and not once per consumer."""
     label = "%s request" % name
     corners = require_mapping(checks, label, "corners", req.get("corners"))
     secs = []
@@ -291,12 +307,12 @@ def sections_and_axes(name, req):
     axes = [sorted(require_list(checks, label, "corners.%s" % key, v), key=repr)
             for key, v in (("supply_v.Vvdd", supply.get("Vvdd")),
                            ("temperature_c", corners.get("temperature_c")))]
-    return secs, tuple(axes)
+    return secs, tuple(axes), corners
 
 
-secs, ax = {}, {}
+secs, ax, corners_of = {}, {}, {}
 for name, req in requests.items():
-    secs[name], ax[name] = sections_and_axes(name, req)
+    secs[name], ax[name], corners_of[name] = sections_and_axes(name, req)
 if "zero" in requests:
     check("zero campaign selects no statistical section",
           not any(STAT.search(s) for s in secs["zero"]), str(sorted(set(secs["zero"]))))
@@ -335,6 +351,72 @@ for name in requests:
     mc = mc_blocks[name]
     check("%s request declares monte_carlo n/seed/vary" % name,
           all(k in mc for k in ("n", "seed", "vary")), str(sorted(mc)))
+
+# The four requests are one body (issue #278). What defines a campaign, and so the only
+# part of a request that may differ between them: the explanatory `_comment`, the sample
+# count `monte_carlo.n`, the process sections `corners.process` and the axes. Everything
+# else is compared whole, each request against the line campaign's (the population, the
+# reference of every comparison above), where names alone were compared before: a drifted
+# `spice`/`expr`, `limits` bound, `options.timeout_s`, `batch.*` or
+# `monte_carlo.{vary,seed_scope,k_sigma}` in one request passed every offline check. The
+# files themselves stay as committed, each record's request_sha256 naming them (decision
+# record 0016): this contains the copy's drift risk offline instead of removing the copy.
+# The two nested mappings are the ones already validated (sections_and_axes' corners and
+# mc_blocks), so a malformed one is reported once where it is read and reads empty here.
+CAMPAIGN_CORNERS_KEYS = ("process", "supply_v", "temperature_c")
+
+
+def without_comments(v):
+    """`v` with every `_comment` key dropped, at any depth: the prose is each campaign's own."""
+    if isinstance(v, dict):
+        return {k: without_comments(w) for k, w in v.items() if k != "_comment"}
+    if isinstance(v, list):
+        return [without_comments(w) for w in v]
+    return v
+
+
+def shared_body(name):
+    """Request `name`'s shared body: the request minus its comments and campaign-defining keys."""
+    body = {k: without_comments(v) for k, v in requests[name].items()
+            if k not in ("_comment", "corners", "monte_carlo")}
+    body["corners"] = without_comments({k: v for k, v in corners_of[name].items()
+                                        if k not in CAMPAIGN_CORNERS_KEYS})
+    body["monte_carlo"] = without_comments({k: v for k, v in mc_blocks[name].items()
+                                            if k != "n"})
+    return body
+
+
+def differing_paths(a, b, path=""):
+    """The paths at which `a` and `b` differ, each named to the deepest node both sides have:
+    a leaf to itself, a type or a length mismatch to its container. Types are compared
+    strictly, as JSON values are (20 and 20.0 differ), the way the issue's own key-by-key
+    `json.dumps(..., sort_keys=True)` comparison reads them."""
+    if type(a) is not type(b):
+        return [path or "<root>"]
+    if isinstance(a, dict):
+        out = []
+        for k in sorted(set(a) | set(b)):
+            at = "%s.%s" % (path, k) if path else k
+            out += [at] if k not in a or k not in b else differing_paths(a[k], b[k], at)
+        return out
+    if isinstance(a, list):
+        if len(a) != len(b):
+            return ["%s (length %d vs %d)" % (path or "<root>", len(a), len(b))]
+        return [p for i, (x, y) in enumerate(zip(a, b))
+                for p in differing_paths(x, y, "%s[%d]" % (path, i))]
+    return [] if a == b else [path or "<root>"]
+
+
+# line is the reference while it is declared; a bench.json without it compares the rest
+# against the first campaign it does declare, so the body is still compared.
+ref = "line" if "line" in requests else next(iter(requests), None)
+bodies = {name: shared_body(name) for name in requests}
+for name in requests:
+    if name != ref:
+        drift = differing_paths(bodies[name], bodies[ref])
+        check("%s request shares the %s campaign's request body (all but n, sections, axes "
+              "and comments)" % (name, ref), not drift,
+              ", ".join(drift[:8]) + (", ..." if len(drift) > 8 else ""))
 
 # ---- 5. no host-local path in a committed request ---------------------------------------
 for name, req in requests.items():
