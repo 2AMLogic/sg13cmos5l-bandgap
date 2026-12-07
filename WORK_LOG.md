@@ -12,6 +12,7 @@ triage agent. Newest first.
 - **Issue #126** (closed): Decision record 0017 §1 states the drafted (pre-#98) inventory figures its own §3 supersedes
 - **Issue #108** (closed): spec: decision record 0011 §5 reports the declared row set as nine; the manifest declares eleven, and the same paragraph implies seven
 - **PR #263**: chore(loom): resync installed Loom to v0.20.87
+- **PR #161**: docs: add decision record 0019 — the declared spec_rows.5 set is eleven, not nine
 
 ### 2026-12-04
 
