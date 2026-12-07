@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Stub-tool test for sim/runner-lib.sh and sim/tools/cm5_record.py. Needs only bash and
-# python3: no PDK, no ngspice, no klt. Run: bash sim/tests/test-runner-lib.sh
+# Stub-tool test for sim/runner-lib.sh, sim/tools/cm5_record.py and sim/tools/pex_record.py.
+# Needs only bash and python3: no PDK, no ngspice, no klt. Run: bash sim/tests/test-runner-lib.sh
 set -u
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 tmp="$(mktemp -d)"
@@ -300,16 +300,13 @@ done
 mkdir -p "${tmp}/pex/out"
 : > "${tmp}/pex/input"; printf 'stub klt stderr\n' > "${tmp}/pex/klt.err"
 printf '%s\n' '{"difference": {"status": "match", "kind": "model_set", "schematic_only": {}, "extracted_only": {}}, "schematic": {"device_cards": 1, "device_units": 1}, "extracted": {"device_cards": 1, "device_units": 1}}' > "${tmp}/pex/inventory.json"
-builder_start="$(awk '/<<.PY.$/ {s=NR} /from cm5_record import sha256, write_record/ {print s; exit}' "${root}/sim/pex-run.sh")"
-builder="$(awk -v s="${builder_start}" 'NR>s && /^PY$/ {exit} NR>s' "${root}/sim/pex-run.sh")"
-check "pex-run.sh record builder is located in the runner by its cm5_record import" \
-  "${builder_start:+found}:${builder:+body}" "found:body"
 pex_builder() {
-  python3 -I - "${tmp}/pex/env.json" "${tmp}/pex/out/$1-envelope.json" "${tmp}/pex/out/$1-record.json" \
+  python3 -I "${root}/sim/tools/pex_record.py" \
+    "${tmp}/pex/env.json" "${tmp}/pex/out/$1-envelope.json" "${tmp}/pex/out/$1-record.json" \
     "$1-envelope.json" "${root}/sim/pex-bandgap-top/pex.json" "${tmp}/pex/inventory.json" 0 "$2" \
     "${tmp}/pex/input" layout/x.gds "${tmp}/pex/input" design/x.spice x.spice rev sha stamp \
-    "${root}/sim/pdk.json" repo commit 0.8.0 pex-bandgap-top "${tmp}/pex/klt.err" "${root}/sim/tools" \
-    <<< "${builder}" 2> "${tmp}/pex/stderr"
+    "${root}/sim/pdk.json" repo commit 0.8.0 pex-bandgap-top "${tmp}/pex/klt.err" \
+    2> "${tmp}/pex/stderr"
 }
 pex_tool() { python3 -I -c '
 import json, sys

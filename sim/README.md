@@ -23,7 +23,7 @@ one **ungraded** attribution bench that says why the `psrr_dc` row misses its Ta
 | | *Staging wraps the DUT*: `cm5_stage_dut` derives `.subckt sg13cmos5l_bandgap_top vdd vref vss` from the attested netlist's commented-out top block, without editing it, so one deck serves both legs of the item-7 delta. Decks instantiate it as `Xdut` and address internal nodes as `v(xdut.…)`. Decision record 0013 |
 | `mc-run.sh`, `mc-yield.sh` | The Monte Carlo pair: one campaign to the fleet, then `klt yield-samples` + `klt yield` over two committed envelopes |
 | `pex-bandgap-top/` | T1 item 7 (post-layout verification): the committed `klt pex --extract-only` envelope, the extracted netlist, and the schematic-vs-extracted device inventory. **No delta** — see below |
-| `pex-run.sh`, `tools/pex_device_inventory.py` | The item-7 runner and the offline device-inventory comparator it embeds in each record |
+| `pex-run.sh`, `tools/pex_record.py`, `tools/pex_device_inventory.py` | The item-7 runner, the record writer it calls, and the offline device-inventory comparator it embeds in each record |
 | `runner-lib.sh`, `tools/cm5_record.py` | Shared by the bench runners: tool/ngspice gates, append-only record path and write, klt-envelope value extraction and grid reduction (record 0008, extended by 0011) |
 | `tools/stat_locality.py` | Measures whether a model section varies a device per instance or globally, by instantiating the same device twice and comparing — the question `klt sim`'s own `family_mismatch` report cannot answer for this PDK |
 | `ENV-DECISION.md` | Why `env.sh` is this repo's own and the OSDI builder is adopted by pin |
