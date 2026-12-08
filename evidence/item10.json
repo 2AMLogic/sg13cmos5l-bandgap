@@ -3,21 +3,21 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 15/15 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 16/16 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 15,
-    "passed_count": 15,
+    "check_count": 16,
+    "passed_count": 16,
     "checks": [
       {
         "check": "present",
         "role": "hygiene",
         "path": ".github/workflows/signoff.yml",
         "passed": true,
-        "content_hash": "sha256:f273a4d26188a803475d7d5262d843330dd177bc417403d420cfc6d8e411e470"
+        "content_hash": "sha256:9bb59000310e427059dfbb7857b07f6172b24787a65e4af82aea7dbdf171e771"
       },
       {
         "check": "present",
@@ -38,7 +38,7 @@
         "role": "hygiene",
         "path": "manifests/README.md",
         "passed": true,
-        "content_hash": "sha256:19716703c353857c967f2223277480000841fd6f8d568e2f4557689ec30e59ad"
+        "content_hash": "sha256:908b15bf45eaca25b6a19b82bfa346b6e7d718088cf51860e2f6545d7e5eec39"
       },
       {
         "check": "present",
@@ -122,6 +122,18 @@
       {
         "check": "command",
         "role": "audit",
+        "name": "item8-report-consistency-test",
+        "argv": [
+          "bash",
+          "sim/tests/test-item8-report.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
         "name": "smoke-request-test",
         "argv": [
           "bash",
@@ -181,7 +193,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:47c62e1990645b404d4bfea253771f8e49c5c1576172a06a81b2860a2522890d"
+      "content_hash": "sha256:7857a80986113ff7f80218786256992fdf800a6c842654002a2a9a50b485b644"
     }
   }
 }
