@@ -256,9 +256,11 @@ top report, which the manifest cites. The runset recognises every family the
 design draws on the layout side (20 cards, `pnpMPA` included), so #3094 and
 `pnpMPA` recognition are closed on this stream; the mismatches are
 attributed, none waived: #9437 and #9438 above, and two the design owns —
-[#286](https://github.com/2AMLogic/sg13cmos5l-bandgap/issues/286) (the
-serpentine resistor parameters, which the runset compares exactly against
-straight-bar cards) and
+[#291](https://github.com/2AMLogic/sg13cmos5l-bandgap/issues/291) (the
+resistor cards describe straight bars, which the runset compares exactly
+against the serpentine layout
+[`0026`](decision-records/0026-pdk-serpentine-fold-convention.md) draws; the
+LVS half that record left open) and
 [#290](https://github.com/2AMLogic/sg13cmos5l-bandgap/issues/290) (the
 poly-resistor body net `sub!` is untied in the item-1 netlists while the
 layout ties the substrate to `vss`; decision record

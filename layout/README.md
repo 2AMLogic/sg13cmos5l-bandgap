@@ -261,4 +261,4 @@ item-1 netlist; requests, reports and their attribution are in
 cards (`pnpMPA` and both poly-resistor flavours included), and the findings
 split between two klayout-tools gaps (klayout-tools#9437, the reference
 conversion for `sg13cmos5l.lvs`; #9438, the port-label layer the runset
-reads) and two the design owns (#286, #290). Freshness: `layout/lvs/run-lvs.sh`.
+reads) and two the design owns (#291, #290). Freshness: `layout/lvs/run-lvs.sh`.

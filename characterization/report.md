@@ -332,7 +332,7 @@ verification.
 
 | Column | Requirement | State | T1 item |
 |---|---|---|---|
-| Fallback | DRC clean, every LVS gap attributed to a filed klayout-tools issue | DRC **clean**. LVS has run on the top and all three leaves against the item-1 netlists (`layout/lvs/`): every report `mismatch`. The layout side recognises all 20 cards (`pnpMPA` included); the two tool gaps are filed (klayout-tools#9437, #9438) and the other two causes are the design's own (#286, #290) — attributed in `layout/lvs/README.md`, none waived | 3 `met`, 4 `unmet` / `check_failed` |
+| Fallback | DRC clean, every LVS gap attributed to a filed klayout-tools issue | DRC **clean**. LVS has run on the top and all three leaves against the item-1 netlists (`layout/lvs/`): every report `mismatch`. The layout side recognises all 20 cards (`pnpMPA` included); the two tool gaps are filed (klayout-tools#9437, #9438) and the other two causes are the design's own (#291, #290) — attributed in `layout/lvs/README.md`, none waived | 3 `met`, 4 `unmet` / `check_failed` |
 | Target | DRC + LVS clean | DRC half evidenced; **LVS half fails**: `layout/lvs/top.json` is `mismatch` | |
 
 **Evidence:** `layout/sg13cmos5l-bandgap_top/drc.json` (`klt drc`, status `clean`,
@@ -356,7 +356,7 @@ the gap is visible to the grader rather than removed from the row set.
 | `vref_trimmed_line`, `trim` | declared gap, no bench | needs a trim network the design does not contain | #5 (tracker); `ROADMAP.md` *Later* |
 | `supply` | declared gap, no result | Target met by construction; asserting it from the request's own supply would be circular | #5 (tracker); the LV stretch is `ROADMAP.md` *Later* |
 | Area | no ratified budget | footprint derived; budget is a spec decision | #5 (tracker) |
-| Signoff | **LVS half fails** | DRC clean; LVS `mismatch` on the top and on all three leaves, each finding attributed | klayout-tools#9437, #9438 (tool); #286, #290 (design) |
+| Signoff | **LVS half fails** | DRC clean; LVS `mismatch` on the top and on all three leaves, each finding attributed | klayout-tools#9437, #9438 (tool); #291, #290 (design) |
 
 The three `uncited_rows` entries name the T1 tracker #5: no dedicated work issue
 exists for any of them as of this report, and `ROADMAP.md` files the trim network

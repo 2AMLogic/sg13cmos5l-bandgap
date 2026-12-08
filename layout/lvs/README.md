@@ -5,8 +5,12 @@ GDS with its item-1 schematic netlist, plus the requests that produced them
 and the runner that regenerates and freshness-checks them. **Every report is
 `mismatch`**, and T1 item 4 grades **`unmet` / `check_failed`** on the top
 report (`manifests/sg13cmos5l-bandgap.signoff.json`). Nothing was edited to
-change that: each failure is attributed below to a filed issue, two of them
-in this repo and two in `2AMLogic/klayout-tools`.
+change that: each failure is attributed below to a filed issue — two in
+`2AMLogic/klayout-tools` (#9437, #9438) and two in this repo (#291, #290;
+#291 is the LVS half decision record
+[`0026`](../../spec/decision-records/0026-pdk-serpentine-fold-convention.md)
+left open when it repaired the fold). The reports are against the committed
+stream of `eeebb281…` (top), the one item 2 cites.
 
 ## The route
 
@@ -88,12 +92,17 @@ outright, one `port.name_mismatch` per port (measured: `Port mismatch '$19'
 vs. 'VDD'`, …). Under this engine the stream can therefore never `match`
 as labelled.
 
-**#286 — the serpentine resistor parameters, behind #9437's `0`.** With
-the reference in the runset's dialect the resistors are read but still do
-not pair: the layout extracts `R1 rppd w=2u l=40.055u b=15 ps=0.408u`
-against a card that says `l=647.0u b=0`, and the runset compares `w`, `l`,
-`ps`, `b`, `m` exactly. #286 owns the decision (its option 3 already names
-LVS as the check that would flag it).
+**#291 — the resistor cards, behind #9437's `0`.** With the reference in
+the runset's dialect the resistors are read but still do not pair: the
+layout extracts `R1 rppd w=2u l=38.028u b=15 ps=0.408u` against a card that
+says `l=647.0u b=0`, and the runset compares `w`, `l`, `ps`, `b`, `m`
+exactly. Decision record [`0026`](../../spec/decision-records/0026-pdk-serpentine-fold-convention.md)
+redrew the fold in the PDK's convention so the compact model values each
+resistor at its nominal, and measured this same LVS result on both streams
+(its §4: 15/20 devices, the three resistors unpaired, "the clean LVS
+criterion remains open under #29"). The layout is now right; the card and
+the layout describe one device two ways, and #291 owns the decision on which
+side changes.
 
 **#290 — `sub!` is untied in the item-1 netlist.** The resistors' body
 terminals sit on `sub!`, which is xschem's global marker, not a SPICE
@@ -116,15 +125,16 @@ every member is. `core` fails for the four reasons above, not this one.
 
 ### What a `match` needs, measured
 
-Each row adds one fix to the one above, on scratch copies, through
-`klt lvs` 0.10.0 (the hand-written native-dialect reference stands in for
-#9437; the restated resistor cards for #286; the body terminal on `vss` for
-#290; the port texts copied to 8/25 for #9438):
+Each row adds one fix to the one above, on scratch copies of the committed
+stream, through `klt lvs` 0.10.0 (the hand-written native-dialect reference
+stands in for #9437; the resistor cards restated at the extracted
+`(l, b, ps)` for #291; the body terminal on `vss` for #290; the port texts
+copied to 8/25 for #9438):
 
 | Reference / stream | Circuit pair | `klt lvs` |
 |---|---|---|
-| Committed netlist, native cards | devices 14 MOS + Q1 matched; resistors unpaired | `mismatch` |
-| + resistor cards restated at the extracted `(l, b, ps)` | every device paired | `mismatch`: `SUB!` has no counterpart |
+| Committed netlist, native cards | 14 MOS + Q1 matched; resistors unpaired | `mismatch` |
+| + resistor cards restated at the extracted `(l, b, ps)` | every device paired, equal parameters | `mismatch`: `X1.SUB!`, `X3.SUB!` have no counterpart |
 | + resistor body on `vss` | **`Match`**, 20/20 devices, 13/13 nets | `mismatch`: 3 × `port.name_mismatch` |
 | + port texts on 8/25 | `Match` | **`match`**, 3/3 pins |
 
