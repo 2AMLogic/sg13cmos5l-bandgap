@@ -14,7 +14,7 @@ the inventory `attest/item8.json` (`attest/README.md`).
 - **Every value is SIMULATED** (ngspice on the batch fleet, PDK
   `ihp-sg13cmos5l` at `f7bca32`, `psp103` + `r3_cmc` OSDI). None is silicon.
 - **Nothing is softened.** `psrr_dc` **misses its ratified Target** at more than
-  half the grid; post-layout, both `tc` rows miss theirs at every unit; three rows
+  half the grid, and still at 24/45 post-layout; three rows
   are declared gaps with no evidence. Each is stated where it sits, and again in
   [Declared gaps and misses](#declared-gaps-and-misses).
 
@@ -76,14 +76,14 @@ marked Fallback or Stretch.
 | Output reference, untrimmed line (3σ) | `vref_untrimmed_line_3sigma` | mean 1.19485 V, σ 22.272 mV; mean ± 3σ = [1.12803 V, 1.26166 V] (±5.59 %) | pooled, 2700 draws | `measured, partial mechanism`; **not a ratified number** | not run post-layout |
 | Output reference, trimmed line | `vref_trimmed_line` | none | — | `target-only`; declared gap | — |
 | Trim | `trim` | none | — | `target-only`; declared gap | — |
-| Temp coefficient | `tc_endpoint` | **38.759 ppm/°C** | `bcs`/3.63 V, 27 °C unit | **met** (< 50) | **FAIL**, 15/15 units |
-| Temp coefficient | `tc_box` | **39.186 ppm/°C** | `bcs`/3.63 V, 27 °C unit | **met** (< 50) | **FAIL**, 15/15 units |
-| PSRR @ DC | `psrr_dc` | **24/45 points FAIL**; worst 55.248 dB | `wcs`/2.97 V/125 °C | **Target NOT met**; Fallback met | **FAIL**, 23/45 |
+| Temp coefficient | `tc_endpoint` | **38.759 ppm/°C** | `bcs`/3.63 V, 27 °C unit | **met** (< 50) | pass, 15/15 units |
+| Temp coefficient | `tc_box` | **39.186 ppm/°C** | `bcs`/3.63 V, 27 °C unit | **met** (< 50) | pass, 15/15 units |
+| PSRR @ DC | `psrr_dc` | **24/45 points FAIL**; worst 55.248 dB | `wcs`/2.97 V/125 °C | **Target NOT met**; Fallback met | **FAIL**, 24/45 |
 | Supply | `supply` | none (met by construction) | — | declared gap | — |
 | Iq | `iq` | **41.086 µA** worst | `bcs`/3.63 V/125 °C | **met** (< 50 µA) | pass, 45/45 |
 | Startup | `startup_self_starting` | 45/45 pass on three criteria | every point | **met** | pass, 45/45 |
 | Startup | `startup_time` | **0.0001 s** (100 µs) | `wcs`/2.97 V/−40 °C | **met** (< 1 ms) | pass, 102 µs worst |
-| Area | — (no Row id) | 33 607.5 µm² footprint; **no budget ratified** | `bandgap_top` | `target-only` | — |
+| Area | — (no Row id) | 33 347.8 µm² footprint; **no budget ratified** | `bandgap_top` | `target-only` | — |
 | Signoff | — (no Row id) | DRC clean; **LVS `mismatch`** (14 of 20 devices paired; attributed, none waived) | `bandgap_top` | `target-only` | — |
 
 ## Rows in detail
@@ -106,9 +106,9 @@ bound exists; what is recorded is the row's own quantity, settled.
 
 **Evidence:** `sim/closed-loop-vref-pvt/envelopes/20261113T143258Z-a7d8d30.json`
 (`klt sim`, 45/45 pass; record `sim/closed-loop-vref-pvt/records/20261113T143258Z-a7d8d30.json`).
-**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-vref-pvt.json`,
-pass 45/45; the extracted-leg `vref` is 1.16518 V at the binding point against the
-schematic leg's 1.19696 V (−2.655 %), and sits −3.55 % to −2.05 % below the
+**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-vref-pvt.json`,
+pass 45/45; the extracted-leg `vref` is 1.19695 V at the binding point against the
+schematic leg's 1.19696 V (−0.001 %), and sits −0.061 % to +0.056 % from the
 schematic leg over the grid. `klt signoff` grades item 5 `unmet` / `check_failed`
 on `psrr_dc` only; this row is covered.
 
@@ -185,13 +185,14 @@ inside both figures.
 
 **Evidence:** `sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json`
 (`klt sim`, 15/15 pass against the ratified Target bound).
-**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-vref-pvt-boxtc.json`
-— **the Target is missed at every unit**: `tc_box` 116.97–129.52 ppm/°C and
-`tc_endpoint` 116.57–129.03 ppm/°C on the extracted leg, against the schematic leg's
-29.14–39.19 / 28.00–38.76. The miss is attributed (issue #286, decision record 0025):
-the folded poly resistors' PDK-extracted serpentine parameters value every bend
-twice. It is a layout finding; the rows' schematic status is unchanged until a
-repaired stream is re-run, and no bound is edited.
+**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-vref-pvt-boxtc.json`
+— pass 15/15 units: `tc_box` 28.07–40.67 ppm/°C and `tc_endpoint` 26.72–40.35 ppm/°C
+on the extracted leg, against the schematic leg's 29.14–39.19 / 28.00–38.76, so both
+rows are inside the ratified Target (< 50) post-layout. The earlier extracted-leg
+miss (116.97–129.52 / 116.57–129.03 ppm/°C at every unit, issue #286, decision record
+0025) was the folded poly resistors' serpentine convention; the layout was redrawn in
+the PDK's convention (decision record 0026) and the deltas re-run, with no bound edited.
+The superseded stream's deltas stay committed beside these.
 
 ### PSRR @ DC — `psrr_dc`
 
@@ -237,9 +238,9 @@ specified or simulated, and any future one would depend on capacitor values and 
 
 **Evidence:** `sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json`
 (`klt sim`, status `fail`, 24 failing).
-**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-psrr.json`
-— still **failing, 23/45** points at or below 60 dB; worst 56.06 dB at
-`wcs/2.970V/125C` (the schematic leg misses 24).
+**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-psrr.json`
+— still **failing, 24/45** points at or below 60 dB; worst 55.209 dB at
+`wcs/2.970V/125C` (the schematic leg also misses 24, worst 55.249 dB).
 
 ### Supply — `supply`
 
@@ -273,8 +274,8 @@ temperatures × 3 supplies; settled.
 
 **Evidence:** `sim/closed-loop-iq/envelopes/20261113T142946Z-a7d8d30.json` (`klt sim`,
 45/45 pass against the ratified Target bound).
-**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-iq.json`,
-pass 45/45, 36.73 µA worst.
+**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-iq.json`,
+pass 45/45, 41.02 µA worst at `bcs/3.630V/125C`.
 
 ### Startup — `startup_self_starting`, `startup_time`
 
@@ -304,7 +305,7 @@ above, from the inherited source bench.
 
 **Evidence:** `sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json`
 (`klt sim`, 45/45 pass).
-**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-startup.json`,
+**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-startup.json`,
 pass 45/45, `t_settle_s` 102 µs worst at `wcs/2.970V/-40C`.
 
 ### Area — no Row id
@@ -316,8 +317,8 @@ target. T1 item 2 (Layout) grades the cell, not corner verification.
 
 | Quantity | Value | Source |
 |---|---|---|
-| bounding box | 248.0 × 135.514 µm | `layout/area.json` |
-| footprint | 33 607.5 µm² | `layout/README.md`, decision record 0007 |
+| bounding box | 248.0 × 134.467 µm | `layout/area.json` |
+| footprint | 33 347.8 µm² | `layout/README.md`, decision record 0026 |
 
 **Evidence:** `evidence/item2.json` (T1 item 2 `met`: the committed
 `layout/sg13cmos5l-bandgap_top/sg13cmos5l-bandgap_top.gds`, reproducibly generated).
@@ -350,8 +351,7 @@ the gap is visible to the grader rather than removed from the row set.
 
 | Row | Kind | State | Owner |
 |---|---|---|---|
-| `psrr_dc` | **Target miss** | 24/45 grid points below > 60 dB, worst 55.248 dB; Fallback met at all 45; still 23/45 post-layout | #265 (design response); attribution in decision record 0015 |
-| `tc_endpoint`, `tc_box` | **Target miss, post-layout only** | met on the schematic leg; missed at all 15 units on the extracted leg | #286 (layout repair); decision record 0025 |
+| `psrr_dc` | **Target miss** | 24/45 grid points below > 60 dB, worst 55.248 dB; Fallback met at all 45; still 24/45 post-layout | #265 (design response); attribution in decision record 0015 |
 | `vref_untrimmed_line_3sigma` | unratified figure | measured by a partial mechanism; `ratified: false`; item 6 `partial_coverage` | bipolar and MOS mismatch sampling, `ROADMAP.md` *Later* |
 | `vref_trimmed_line`, `trim` | declared gap, no bench | needs a trim network the design does not contain | #5 (tracker); `ROADMAP.md` *Later* |
 | `supply` | declared gap, no result | Target met by construction; asserting it from the request's own supply would be circular | #5 (tracker); the LV stretch is `ROADMAP.md` *Later* |
@@ -377,11 +377,11 @@ point at.
 | `sim/closed-loop-iq/envelopes/20261113T142946Z-a7d8d30.json` | `klt sim` | 5 | `iq` |
 | `sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json` | `klt sim` | 5 | `startup_self_starting`, `startup_time` |
 | `sim/closed-loop-vref-mc/yield/20261115T101609Z-4197d88.line.yield.json` | `klt yield` (status `reported`) | 6 | `vref_untrimmed_line_3sigma` |
-| `sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-vref-pvt.json` | `klt pex` | 7 | `vref_nominal` |
-| `sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-vref-pvt-boxtc.json` | `klt pex` (status `fail`) | 7 | `tc_endpoint`, `tc_box` |
-| `sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-psrr.json` | `klt pex` (status `fail`) | 7 | `psrr_dc` |
-| `sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-iq.json` | `klt pex` | 7 | `iq` |
-| `sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-startup.json` | `klt pex` | 7 | `startup_self_starting`, `startup_time` |
+| `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-vref-pvt.json` | `klt pex` | 7 | `vref_nominal` |
+| `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-vref-pvt-boxtc.json` | `klt pex` | 7 | `tc_endpoint`, `tc_box` |
+| `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-psrr.json` | `klt pex` (status `fail`) | 7 | `psrr_dc` |
+| `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-iq.json` | `klt pex` | 7 | `iq` |
+| `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-startup.json` | `klt pex` | 7 | `startup_self_starting`, `startup_time` |
 | `evidence/item2.json` | `attest/make-item2-envelope.py` | 2 | Area |
 | `layout/sg13cmos5l-bandgap_top/drc.json` | `klt drc` | 3 | Signoff |
 | `layout/lvs/top.json` | `klt lvs` (status `mismatch`) | 4 | Signoff |

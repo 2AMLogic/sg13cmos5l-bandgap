@@ -1,0 +1,281 @@
+{
+  "bench": "pex-bandgap-top",
+  "body_bias": {
+    "status": "not_assessed",
+    "unbiased_device_count": null,
+    "unbiased_nets": null,
+    "unbiased_pmos_body_nets": null
+  },
+  "criteria": "T1 item 7 is graded on a `klt pex` schematic-vs-extracted delta per spec row, taken on the netlist extracted from the committed `bandgap_top` GDS. This extraction of record produces the netlist half: `klt pex --extract-only --engine klayout-runset --deck sg13cmos5l` with every measured device parameter carried, `extraction.model` and `body_bias` quoted into the record, and the schematic-vs-extracted device inventory. No spec row is graded from it; the per-row deltas are the five `klt pex` testbench runs sim/pex-delta-run.sh commits under `envelopes/<utc>-<sha>.<bench>.json`, one per item-5 bench over the 45-point grid. Each delta row's status mirrors the extracted-side measurement against the bench's own ratified limits: no bound is edited, no spec row is relaxed, and a row whose evidence depends on MoM capacitor spread stays `insufficient-evidence`.",
+  "delta": [],
+  "device_inventory": {
+    "difference": {
+      "count_only": {},
+      "detail": "both netlists instantiate the same device models the same number of times.",
+      "extracted_only": {},
+      "kind": null,
+      "schematic_only": {},
+      "status": "match"
+    },
+    "extracted": {
+      "device_cards": 20,
+      "device_units": 27,
+      "devices": {
+        "pnpMPA": {
+          "instances": 3,
+          "units": 10
+        },
+        "rhigh": {
+          "instances": 1,
+          "units": 1
+        },
+        "rppd": {
+          "instances": 2,
+          "units": 2
+        },
+        "sg13_hv_nmos": {
+          "instances": 6,
+          "units": 6
+        },
+        "sg13_hv_pmos": {
+          "instances": 8,
+          "units": 8
+        }
+      },
+      "entry": "sg13cmos5l_bandgap_top",
+      "netlist": "sim/pex-bandgap-top/extracted/20261208T004239Z-bffb6a1.spice",
+      "parasitic_and_primitive_cards": {
+        "capacitor_cards": 13,
+        "inductor_cards": 0,
+        "resistor_cards": 14
+      },
+      "sha256": "22268b89ae05d26e9e88f1f47c4696277df6879407db96a103cac3a9f9e8e7a4",
+      "source_cards": 0,
+      "warnings": []
+    },
+    "kind": "pex-device-inventory",
+    "schema_version": 1,
+    "schematic": {
+      "device_cards": 20,
+      "device_units": 27,
+      "devices": {
+        "pnpMPA": {
+          "instances": 3,
+          "units": 10
+        },
+        "rhigh": {
+          "instances": 1,
+          "units": 1
+        },
+        "rppd": {
+          "instances": 2,
+          "units": 2
+        },
+        "sg13_hv_nmos": {
+          "instances": 6,
+          "units": 6
+        },
+        "sg13_hv_pmos": {
+          "instances": 8,
+          "units": 8
+        }
+      },
+      "entry": "<top level>",
+      "netlist": "design/sg13cmos5l/netlist/bandgap_top.spice",
+      "parasitic_and_primitive_cards": {
+        "capacitor_cards": 0,
+        "inductor_cards": 0,
+        "resistor_cards": 0
+      },
+      "sha256": "a29624d3bbcc89e2f7132ecfb278dd793b248c84b9f74ab51685f8ecde929ad5",
+      "source_cards": 0,
+      "warnings": []
+    }
+  },
+  "envelope": "sim/pex-bandgap-top/envelopes/20261208T004239Z-bffb6a1.json",
+  "extracted_netlist": "sim/pex-bandgap-top/extracted/20261208T004239Z-bffb6a1.spice",
+  "extraction": {
+    "device_classes": [
+      "pnpMPA",
+      "rhigh",
+      "rppd",
+      "sg13_hv_nmos",
+      "sg13_hv_pmos"
+    ],
+    "device_count": 20,
+    "device_counts": {
+      "pnpMPA": 3,
+      "rhigh": 1,
+      "rppd": 2,
+      "sg13_hv_nmos": 6,
+      "sg13_hv_pmos": 8
+    },
+    "engine": "klayout-runset",
+    "extra_circuits": [],
+    "header_pins": [
+      "det",
+      "fb",
+      "sns1",
+      "sns2",
+      "vdd",
+      "vref",
+      "vss"
+    ],
+    "model": {
+      "capacitance": "net-to-ground for every net's own (non-coupled) area/perimeter, plus net-to-net for the vertical-overlap coupling `coupling` describes below -- a coupled net pair gets a direct capacitor between their two hub nodes, not just capacitors to the deck's ground/substrate net",
+      "coupling": "vertical overlap (crossover) unconditionally -- where one net's conductor on an adjacent metal level sits directly over another *distinct* net's conductor, that overlap area is charged between the two nets instead of to ground (issue #760) -- plus lateral (same-layer, sidewall) coupling, but only for a net pair naming one of the caller's declared `--critical-net` nets (issue #976): facing-edge length within that layer's own minimum-spacing lookback is charged between the two nets, *additively* (not deducted from either net's substrate fringe term, unlike the vertical case -- a known simplification). Any same-layer pair with neither side named `--critical-net`, and fringe shielding in general, are still not modelled",
+      "frequency": "quasi-static -- one frequency-independent R and C per net; no skin effect, no distributed transmission-line behavior",
+      "resistance": "single lumped series resistance per net, distributed as a star across that net's device terminals (issue #592) -- not a per-segment, distributed RC ladder, *unless* `--distributed-rc` names this net via `--critical-net` (issue #977, Epic #709 Phase 2b): then the net's terminals are ordered along their approximate physical spread and its total R/C is broken into a chain of per-segment resistors (segment length proportional to inter-terminal distance) with a ground capacitor at each terminal node (proportional to its adjacent segment length/2), instead of one star hub -- still an approximation (terminal position is a device-placement proxy, not true per-segment routing geometry), but a strictly finer-grained one than the single-hub star"
+    },
+    "net_correspondence": {
+      "attached_card_count": 27,
+      "declared_ports": [
+        {
+          "cluster_id": 10,
+          "curated": "det",
+          "declared": "det",
+          "runset": "\\$25",
+          "runset_cluster_id": 10
+        },
+        {
+          "cluster_id": 8,
+          "curated": "fb",
+          "declared": "fb",
+          "runset": "\\$23",
+          "runset_cluster_id": 8
+        },
+        {
+          "cluster_id": 3,
+          "curated": "sns1",
+          "declared": "sns1",
+          "runset": "\\$4",
+          "runset_cluster_id": 3
+        },
+        {
+          "cluster_id": 5,
+          "curated": "sns2",
+          "declared": "sns2",
+          "runset": "\\$6",
+          "runset_cluster_id": 5
+        },
+        {
+          "cluster_id": 7,
+          "curated": "vdd",
+          "declared": "vdd",
+          "runset": "\\$19",
+          "runset_cluster_id": 7
+        },
+        {
+          "cluster_id": 6,
+          "curated": "vref",
+          "declared": "vref",
+          "runset": "\\$18",
+          "runset_cluster_id": 6
+        },
+        {
+          "cluster_id": 14,
+          "curated": "vss",
+          "declared": "vss",
+          "runset": "\\$1",
+          "runset_cluster_id": 1
+        }
+      ],
+      "disagreements": [],
+      "incomplete_geometry": [],
+      "matched": 13,
+      "omitted_couplings": [],
+      "substrate_return": {
+        "curated": "vsubs",
+        "node": "vsubs",
+        "runset": null,
+        "tie_resistance_ohm": 1000000000000.0
+      },
+      "unmatched_curated_nets": [],
+      "unmatched_runset_nets": []
+    },
+    "net_count": 13,
+    "netlist_sha256": "22268b89ae05d26e9e88f1f47c4696277df6879407db96a103cac3a9f9e8e7a4",
+    "params_not_carried": {},
+    "parasitics_carried": true
+  },
+  "kind": "pex-extract-only",
+  "label": "LAYOUT-DERIVED (extraction only; no simulation leg)",
+  "layout": {
+    "path": "layout/sg13cmos5l-bandgap_top/sg13cmos5l-bandgap_top.gds",
+    "sha256": "eeebb281920105093b170cc4f01de58464ff6a557c3eeaf8d6b486a229c85ba9",
+    "top_cell": "sg13cmos5l_bandgap_top"
+  },
+  "measurement": {
+    "command": null,
+    "mode": "extract-only",
+    "sides": null,
+    "timeout_s": null
+  },
+  "mode": "extract-only",
+  "pdk": {
+    "name": "ihp-sg13cmos5l",
+    "pin_file": "sim/pdk.json"
+  },
+  "pdk_revision": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+  "repo_git_sha": "bffb6a1",
+  "schema_version": 2,
+  "schematic_dut": {
+    "path": "design/sg13cmos5l/netlist/bandgap_top.spice",
+    "sha256": "a29624d3bbcc89e2f7132ecfb278dd793b248c84b9f74ab51685f8ecde929ad5"
+  },
+  "source_commit": "52535387e6ccf0a89f6490901a9abb2b78144176",
+  "source_repo": "2AMLogic/sg13g2-bandgap",
+  "spec_rows": [
+    "vref_nominal",
+    "tc_endpoint",
+    "tc_box",
+    "psrr_dc",
+    "iq",
+    "startup_self_starting",
+    "startup_time"
+  ],
+  "status": "ok",
+  "t1_item": 7,
+  "timestamp_utc": "20261208T004239Z",
+  "tool": {
+    "deck": "sg13cmos5l",
+    "device_params": [
+      "sg13_hv_nmos:W=w:u",
+      "sg13_hv_nmos:L=l:u",
+      "sg13_hv_nmos:AS=ad:p",
+      "sg13_hv_nmos:AD=as:p",
+      "sg13_hv_nmos:PS=pd:u",
+      "sg13_hv_nmos:PD=ps:u",
+      "sg13_hv_pmos:W=w:u",
+      "sg13_hv_pmos:L=l:u",
+      "sg13_hv_pmos:AS=ad:p",
+      "sg13_hv_pmos:AD=as:p",
+      "sg13_hv_pmos:PS=pd:u",
+      "sg13_hv_pmos:PD=ps:u",
+      "pnpMPA:A=a:p",
+      "pnpMPA:P=p:u",
+      "pnpMPA:m=m",
+      "rppd:w=w:u",
+      "rppd:l=l:u",
+      "rppd:ps=ps:u",
+      "rppd:b=b",
+      "rppd:m=m",
+      "rhigh:w=w:u",
+      "rhigh:l=l:u",
+      "rhigh:ps=ps:u",
+      "rhigh:b=b",
+      "rhigh:m=m"
+    ],
+    "engine": "klayout-runset",
+    "klayout_version": "0.30.14",
+    "klt_pin": "0.10.0",
+    "klt_version": "0.10.0",
+    "runset": {
+      "content_hash": "sha256:0d91cb6e4c4aba974ffb07175614c183faab1cb8c6b7fab483e38d3cfcb5df5c",
+      "deck_file": "ihp-sg13cmos5l/libs.tech/klayout/tech/lvs/sg13cmos5l.lvs",
+      "deck_vars": {},
+      "exit_status": 0,
+      "klayout_application_version": "0.30.12"
+    }
+  }
+}

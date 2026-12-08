@@ -8,6 +8,7 @@ Files are byte-for-byte the source's, unedited; the record lists each blob.
 | Path | Role |
 |---|---|
 | `_klayout_builder_base.py`, `common_sg13cmos5l.py` | shared drawing helpers (imported by every generator) |
+| `serpentine.py` | the PDK-convention serpentine plan and core geometry for the folded poly resistors (issue #286, pure Python) |
 | `sg13cmos5l-bandgap_{core,amp,startup}/generate.py` + `.gds` | leaf cells |
 | `sg13cmos5l-bandgap_top/generate.py` + `.gds` | assembly: instantiates the three leaf GDS and draws the inter-cell routing |
 | `area.json` | `klt stats` envelope of the top GDS (layout-derived area, see below) |
@@ -92,26 +93,39 @@ at `33249ff` / PR #41, item 3 at `fce5dca` / PR #44; both cited by 0022).
 Issue #177 (PR #183) regenerated the streams once more: the `pnpMPA` collector ring's
 bottom `Cont` row now stops `CNT_B` short of the side columns, as #170's follow-up
 already did for the base ring, so no L-shaped `ContBar`-class polygons remain in the
-collector ring. The committed top stream is `sha256:7222dd7e542cd…` (rerun byte-identical),
-DRC is clean on `core` and `top` at klayout 0.30.12, and the item-2/item-3 hashes, the
+collector ring. That top stream was `sha256:7222dd7e542cd…` (rerun byte-identical),
+DRC clean on `core` and `top` at klayout 0.30.12, and the item-2/item-3 hashes, the
 item-7 `klt pex` extraction and the signoff record were refreshed in the same change.
 The 0022 stream `sha256:7f6e35d5fa145…` is preserved at
 `sim/pex-bandgap-top/superseded/7f6e35d5fa14-bandgap_top.gds`.
+
+Issue #286 ([decision record 0026](../spec/decision-records/0026-pdk-serpentine-fold-convention.md))
+regenerated them once more: the three folded poly resistors are drawn in the PDK's own
+serpentine convention ([`serpentine.py`](serpentine.py)), so the `(w, l, b, ps)` the PDK
+LVS runset measures off them reproduce the schematic's `l` under the compact model —
+#173's fold over-valued them by 5.0 / 12.7 / 2.4 % on that path. Only the legs'
+y-geometry moved; every terminal and the top assembly's routing are unchanged. The
+committed top stream is `sha256:eeebb2819201…` (rerun byte-identical at klayout
+0.30.14), DRC is clean on `core`, `startup` and `top` (`klayout-tools==0.8.0`,
+`klayout==0.30.12`), the item-2/item-3 hashes and the item-7 extraction of record were
+refreshed in the same change, and the `7222dd7e…` stream is preserved at
+`sim/pex-bandgap-top/superseded/7222dd7e542c-bandgap_top.gds`.
 
 ## Assembled-top area (layout-derived, not simulated)
 
 From `klt stats` on `sg13cmos5l-bandgap_top.gds`, top cell
 `sg13cmos5l_bandgap_top` (`area.json`):
 
-- Bounding box: 248.0 × 135.514 µm = **33 607.5 µm²** (the cell footprint; the
-  Area row of `spec/target-spec.md` is "whole `bandgap_top` cell"). Unchanged
-  by the 0022 repair — the base-ring walls widen inward from the fixed PCell
-  outer extents.
-- Drawn area, all layers, overlaps unioned: 21 153.10 µm²
-  (raw sum 21 252.47 µm²; down from 21 177.44 / 21 279.96 on the pre-0022
-  stream — the ten removed `nSD` rings outweigh the widened base walls — and from
-  21 153.49 / 21 252.98 on the 0022 stream: the collector rows' end cuts no longer
-  overlap the side columns', #177).
+- Bounding box: 248.0 × 134.467 µm = **33 347.8 µm²** (the cell footprint; the
+  Area row of `spec/target-spec.md` is "whole `bandgap_top` cell"). 248.0 ×
+  135.514 µm = 33 607.5 µm² through #177; #286's redraw of the folded resistors
+  brought `startup`'s top down 1.05 µm (RPU's core is 43.657 µm tall against
+  43.704).
+- Drawn area, all layers, overlaps unioned: 21 059.64 µm²
+  (raw sum 21 159.00 µm²; 21 153.10 / 21 252.47 µm² on the #177 stream — the
+  PDK-convention serpentine draws the same model value in 0.7 % less conductor
+  area — and 21 177.44 / 21 279.96 on the pre-0022 stream: the ten removed `nSD`
+  rings outweigh the widened base walls).
 
 This gives the number only; no budget is set, and the Area row stays
 `target-only`. The stream is not claimed to be LVS-clean (issue #29).

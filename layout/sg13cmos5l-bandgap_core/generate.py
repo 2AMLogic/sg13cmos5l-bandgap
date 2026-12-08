@@ -226,9 +226,12 @@ Y_Q3 = 0.0
 #: **even** count so each resistor's two terminals come out on its own
 #: bottom row (odd counts leave end B on top -- see `_draw_poly_res`), which
 #: is what keeps `e2`/`e3`'s drops into the PNP rows below unchanged in
-#: kind. Folding conserves the drawn conductor length exactly
-#: (`_klayout_builder_base.fold_plan`), so neither nominal value moves.
-#: Measured: R1 38.12 x 40.055 um, R2 14.0 x 13.85 um.
+#: kind. Since issue #286 the fold is the PDK's own serpentine convention
+#: (`layout/serpentine.py`): the parameters the PDK runset measures off it
+#: reproduce the schematic's `l` under the compact model, where #173's
+#: first fold -- which conserved drawn length instead -- over-valued R1 by
+#: 5.0 % and R2 by 12.7 %. Measured: R1 38.12 x 40.028 um, R2 14.0 x
+#: 14.048 um.
 R1_LEGS = 16
 R2_LEGS = 6
 
@@ -282,9 +285,10 @@ X_SNS1_PORT = -10.0
 #: R1 was a 2 um-tall bar on the y=15 row and the whole y=16..58 band at
 #: x=176..184.5 was empty field, so sns2's poly underpass could cross vref's
 #: trunk anywhere up there. Folded, R1's body occupies x=179.8..218.3 for
-#: the entire y=15..55.06 band -- a GatPoly underpass at y=50 would merge
+#: the entire y=13..53.03 band (its bottom links reach 2 um below the y=15
+#: stripe origin, issue #286) -- a GatPoly underpass at y=50 would merge
 #: straight into R1's own conductor and short `sns2` to `vref`. 57.0 clears
-#: R1's top (55.055) by ~1.6 um once poly_tab's own 0.7 um-tall landing pad
+#: R1's top (53.028) by ~3.6 um once poly_tab's own 0.7 um-tall landing pad
 #: is accounted for, and still sits 1.1 um below the mirror row's own
 #: NWell/ThickGateOx bottom (58.48).
 Y_SNS2_PORT = 57.0
@@ -447,7 +451,7 @@ def _route(
     # drop -- the bus is already one continuous Metal1 shape spanning every
     # unit's landing x, so widening its own `route_h` span costs nothing
     # else in the floorplan (x=58..123.75 at y=34 is clear field: R2's own
-    # body sits above, y=44..57.85, and the vss aisle at x=87 only exists
+    # body sits above, y=42..56.05, and the vss aisle at x=87 only exists
     # for y in [0, 30] -- see this module's own docstring).
     for q in q2_units:
         route_v(b, L_METAL1, pad_center_x(q["emitter_pad"]), Q2_BUS_Y,

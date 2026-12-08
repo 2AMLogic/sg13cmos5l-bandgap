@@ -86,6 +86,13 @@
         "bash",
         "sim/tests/test-malformed-request.sh"
       ]
+    },
+    {
+      "name": "layout-serpentine-leff-test",
+      "argv": [
+        "bash",
+        "sim/tests/test-layout-serpentine.sh"
+      ]
     }
   ]
 }

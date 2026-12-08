@@ -133,7 +133,7 @@ manifest cites for item 5, 6 or 7, and `sim/tests/test-item8-report.sh` (invento
 item 10) fails if that stops holding row for row, if a row leaves the inventory, or if the
 report stops naming a row or an envelope. The inventory's `description` is the scope
 disclosure `klt` carries into the envelope and the tier record: which rows are misses
-(`psrr_dc`; both `tc` rows post-layout), which are gaps, and why.
+(`psrr_dc`, on both legs), which are gaps, and why.
 
 ### Freshness commands
 
