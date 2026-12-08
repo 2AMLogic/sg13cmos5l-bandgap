@@ -233,8 +233,37 @@ on 2026-10-17 and re-read on 2026-11-13:
   renders `nothing_checked` with the extraction it read under
   `detail.cited_evidence`; the extraction of record is no longer cited for
   item 7, the five delta envelopes are.
+- #9437: `klt lvs` with `"engine": "klayout-runset"` and
+  `reference.form: "subckt-call"` on `sg13cmos5l.lvs` does not get the
+  native-card conversion #7836/#7855 gave `sg13g2.lvs` (it is keyed on that
+  file name), so MOS `X` cards land under `nfet`/`pfet`, poly-resistor cards
+  keep a positional `0` the IHP reader misreads, and `pnpMPA` `X` cards
+  vanish with no finding. Filed while running item 4 — **open**.
+- #9438: under the same engine a layout whose ports are labelled on the
+  curated deck's `.pin` layer (8/2) extracts with zero pins, because the
+  runset reads its own text layer (8/25); strict-port mode then fails an
+  otherwise-correct compare with `port.name_mismatch` on every port. Filed
+  while running item 4 — **open**.
 
 Not claimed: that this list is complete.
+
+**LVS (T1 item 4), as of 2026-12-08.** Four `klt lvs` reports are committed
+under [`layout/lvs/`](../layout/lvs/README.md) — `bandgap_top` and its three
+leaves, each against its item-1 netlist through the PDK's own runset
+(`"engine": "klayout-runset"`, deck `sha256:0d91cb6e…`, `klt` 0.10.0). All
+four are `mismatch`, and item 4 grades **`unmet` / `check_failed`** on the
+top report, which the manifest cites. The runset recognises every family the
+design draws on the layout side (20 cards, `pnpMPA` included), so #3094 and
+`pnpMPA` recognition are closed on this stream; the mismatches are
+attributed, none waived: #9437 and #9438 above, and two the design owns —
+[#286](https://github.com/2AMLogic/sg13cmos5l-bandgap/issues/286) (the
+serpentine resistor parameters, which the runset compares exactly against
+straight-bar cards) and
+[#290](https://github.com/2AMLogic/sg13cmos5l-bandgap/issues/290) (the
+poly-resistor body net `sub!` is untied in the item-1 netlists while the
+layout ties the substrate to `vss`; decision record
+[`0014`](decision-records/0014-substrate-net-global.md) is the simulation
+half). The Signoff row's Target is not met.
 
 **Post-layout verification (T1 item 7), as of 2026-12-07.** The spec suite has
 been re-run against the netlist extracted from the committed top stream.

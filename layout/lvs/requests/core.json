@@ -1,0 +1,18 @@
+{
+  "engine": "klayout-runset",
+  "layout": {
+    "file": "layout/sg13cmos5l-bandgap_core/sg13cmos5l-bandgap_core.gds",
+    "top": "sg13cmos5l_bandgap_core"
+  },
+  "reference": {
+    "netlist": "design/sg13cmos5l/netlist/bandgap_core.spice",
+    "top": "bandgap_core",
+    "form": "subckt-call",
+    "deck": "sg13cmos5l",
+    "device_map": {
+      "sg13_hv_pmos": "sg13_hv_pmos",
+      "sg13_hv_nmos": "sg13_hv_nmos"
+    }
+  },
+  "deck_file": "${PDK_ROOT}/ihp-sg13cmos5l/libs.tech/klayout/tech/lvs/sg13cmos5l.lvs"
+}
