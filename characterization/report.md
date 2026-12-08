@@ -84,7 +84,7 @@ marked Fallback or Stretch.
 | Startup | `startup_self_starting` | 45/45 pass on three criteria | every point | **met** | pass, 45/45 |
 | Startup | `startup_time` | **0.0001 s** (100 µs) | `wcs`/2.97 V/−40 °C | **met** (< 1 ms) | pass, 102 µs worst |
 | Area | — (no Row id) | 33 347.8 µm² footprint; **no budget ratified** | `bandgap_top` | `target-only` | — |
-| Signoff | — (no Row id) | DRC clean; **no LVS report of record** | `bandgap_top` | `target-only` | — |
+| Signoff | — (no Row id) | DRC clean; **LVS `mismatch`** (14 of 20 devices paired; attributed, none waived) | `bandgap_top` | `target-only` | — |
 
 ## Rows in detail
 
@@ -332,13 +332,16 @@ verification.
 
 | Column | Requirement | State | T1 item |
 |---|---|---|---|
-| Fallback | DRC clean, every LVS gap attributed to a filed klayout-tools issue | DRC **clean**; the known LVS gaps are each attributed in `spec/target-spec.md` §Signoff, but no LVS report of record is committed | 3 `met`, 4 `unmet` / `no_evidence` |
-| Target | DRC + LVS clean | DRC half evidenced; **LVS half not evidenced** | |
+| Fallback | DRC clean, every LVS gap attributed to a filed klayout-tools issue | DRC **clean**. LVS has run on the top and all three leaves against the item-1 netlists (`layout/lvs/`): every report `mismatch`. The layout side recognises all 20 cards (`pnpMPA` included); the two tool gaps are filed (klayout-tools#9437, #9438) and the other two causes are the design's own (#291, #290) — attributed in `layout/lvs/README.md`, none waived | 3 `met`, 4 `unmet` / `check_failed` |
+| Target | DRC + LVS clean | DRC half evidenced; **LVS half fails**: `layout/lvs/top.json` is `mismatch` | |
 
 **Evidence:** `layout/sg13cmos5l-bandgap_top/drc.json` (`klt drc`, status `clean`,
 0 violations, with its deck coverage disclosed: 6 layers in the stream without
-rules and 24 rules skipped under the `sg13cmos5l` deck). The LVS report is issue
-#29. This report does not claim the Target.
+rules and 24 rules skipped under the `sg13cmos5l` deck).
+`layout/lvs/top.json` (`klt lvs`, `"engine": "klayout-runset"`, the PDK's own
+runset at the pinned revision, status `mismatch`, 14 of 20 devices and 5 of 13
+nets matched, `power_connectivity` `unchecked`). This report does not claim
+the Target.
 
 ## Declared gaps and misses
 
@@ -353,7 +356,7 @@ the gap is visible to the grader rather than removed from the row set.
 | `vref_trimmed_line`, `trim` | declared gap, no bench | needs a trim network the design does not contain | #5 (tracker); `ROADMAP.md` *Later* |
 | `supply` | declared gap, no result | Target met by construction; asserting it from the request's own supply would be circular | #5 (tracker); the LV stretch is `ROADMAP.md` *Later* |
 | Area | no ratified budget | footprint derived; budget is a spec decision | #5 (tracker) |
-| Signoff | LVS half unevidenced | DRC clean; no LVS report of record | #29 |
+| Signoff | **LVS half fails** | DRC clean; LVS `mismatch` on the top and on all three leaves, each finding attributed | klayout-tools#9437, #9438 (tool); #291, #290 (design) |
 
 The three `uncited_rows` entries name the T1 tracker #5: no dedicated work issue
 exists for any of them as of this report, and `ROADMAP.md` files the trim network
@@ -363,7 +366,7 @@ and the LV supply stretch as spec questions before any bench could.
 
 Every envelope below is cited in `manifests/sg13cmos5l-bandgap.json` for the item
 named. The eleven `klt sim`, `klt yield` and `klt pex` envelopes are exactly what
-`attest/item8.json` cites; the last two are what the id-less Area and Signoff rows
+`attest/item8.json` cites; the last three are what the id-less Area and Signoff rows
 point at.
 
 | Evidence | Produced by | Item | Rows |
@@ -381,6 +384,7 @@ point at.
 | `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-startup.json` | `klt pex` | 7 | `startup_self_starting`, `startup_time` |
 | `evidence/item2.json` | `attest/make-item2-envelope.py` | 2 | Area |
 | `layout/sg13cmos5l-bandgap_top/drc.json` | `klt drc` | 3 | Signoff |
+| `layout/lvs/top.json` | `klt lvs` (status `mismatch`) | 4 | Signoff |
 
 ## Grading and regenerating
 

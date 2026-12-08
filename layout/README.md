@@ -250,3 +250,15 @@ Every rule in `rules_skipped` is reported as `inapplicable` with reason
 Metal2+ or via geometry, so those rules had nothing to check. Rule-free
 drawn layers (`8/2`, `28/0`, `44/0`, `63/0`, `111/0`, `128/0`) are not
 checked at all. This is a deck coverage limit, not a waiver.
+
+## LVS (T1 item 4)
+
+`klt lvs` with `"engine": "klayout-runset"` — the PDK's own runset, since the
+curated deck declares no `pnpMPA` class — on each committed cell against its
+item-1 netlist; requests, reports and their attribution are in
+[`lvs/`](lvs/README.md). Every report is `mismatch` and T1 item 4 grades
+`unmet` / `check_failed` on the top report: the layout side recognises all 20
+cards (`pnpMPA` and both poly-resistor flavours included), and the findings
+split between two klayout-tools gaps (klayout-tools#9437, the reference
+conversion for `sg13cmos5l.lvs`; #9438, the port-label layer the runset
+reads) and two the design owns (#291, #290). Freshness: `layout/lvs/run-lvs.sh`.
