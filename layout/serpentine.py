@@ -125,7 +125,7 @@ def serpentine_plan(w_um: float, l_um: float, legs: int, gap_min_um: float) -> d
         "gap_um": gap_nm / NM_PER_UM,
         "pitch_um": (w_nm + gap_nm) / NM_PER_UM,
         "width_um": ((legs - 1) * (w_nm + gap_nm) + w_nm) / NM_PER_UM,
-        "height_um": (leg_nm + (2 * w_nm if legs > 1 else 0)) / NM_PER_UM,
+        "height_um": (leg_nm + min(bends, 2) * w_nm) / NM_PER_UM,
         "link_um": w_nm / NM_PER_UM,
         "reported_l_um": (leg_nm + (w_nm if legs > 1 else 0)) / NM_PER_UM,
         "nominal_um": l_nm / NM_PER_UM,
@@ -163,7 +163,6 @@ def serpentine_core_geometry(x0: float, y0: float, w_um: float, legs: int, plan:
     leg_len = plan["leg_len_um"]
     pitch = plan["pitch_um"]
     y_top = y0 + leg_len
-    linked = legs > 1
 
     def leg_x(i: int) -> float:
         return x0 + i * pitch
@@ -176,8 +175,8 @@ def serpentine_core_geometry(x0: float, y0: float, w_um: float, legs: int, plan:
             core.append((leg_x(i), y_top, leg_x(i + 1) + w_um, y_top + w_um))
         else:
             core.append((leg_x(i), y0 - w_um, leg_x(i + 1) + w_um, y0))
-    y_bot = y0 - (w_um if linked else 0.0)
-    y_ext_top = y_top + (w_um if linked else 0.0)
+    y_bot = min(box[1] for box in core)
+    y_ext_top = max(box[3] for box in core)
 
     def bbox(
         end_a_pad: tuple[float, float, float, float],

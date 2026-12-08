@@ -32,6 +32,7 @@ fails=0
 
 if ! python3 -I - "${root}" <<'PY'
 import glob, json, os, re, sys
+from collections import defaultdict
 
 root = sys.argv[1]
 sys.path.insert(0, os.path.join(root, "layout"))
@@ -124,6 +125,20 @@ for legs, l in ((2, 60.0), (3, 100.0), (5, 300.0), (7, 400.0)):
           and abs(rep["l"] - (plan["leg_len_um"] + w)) < 1e-9 and rep["b"] == legs - 1,
           "%r %r" % (geom["ports"], rep))
 
+    if legs == 2:
+        # Both ends are at the bottom, and the only link is above the stripes.
+        core = geom["core"]
+        bottom = min(box[1] for box in core)
+        upper = max(box[3] for box in core)
+        # Use pads inside the core's extents so they cannot hide a phantom bottom link.
+        bbox = geom["bbox"](core[0], core[1])
+        check("legs=2: core, plan and bbox include only the top link",
+              bottom == geom["y_bot"] == bbox[1] == Y0
+              and upper == geom["y_ext_top"] == bbox[3] == top + w
+              and abs(plan["height_um"] - (upper - bottom)) < 1e-9,
+              "core y=%r, bbox=%r, planned height=%r"
+              % ((bottom, upper), bbox, plan["height_um"]))
+
 plan = serpentine_plan(2.0, 647.0, 1, GAP_MIN)
 geom = serpentine_core_geometry(X0, Y0, 2.0, 1, plan)
 rep = dict(runset_res_params(geom, 2.0, 1, plan), nominal=647.0)
@@ -172,7 +187,7 @@ def si(tok):
 
 
 def resistor_cards(path):
-    """Every `X... <rppd|rhigh> k=v ...` card, as {model, w, l, b, ps} in um."""
+    """Every `X... <rppd|rhigh> k=v ...` card, with dimensions in um."""
     cards = []
     with open(os.path.join(root, path), encoding="utf-8") as fh:
         for line in fh:
@@ -185,44 +200,77 @@ def resistor_cards(path):
                 continue
             m = model_at[0]
             kv = dict(t.split("=", 1) for t in tok[m + 1:] if "=" in t)
-            cards.append({"model": tok[m], "w": si(kv["w"]) * 1e6, "l": si(kv["l"]) * 1e6,
+            cards.append({"name": tok[0][1:], "model": tok[m],
+                          "w": si(kv["w"]) * 1e6, "l": si(kv["l"]) * 1e6,
                           "b": int(float(kv.get("b", "0"))), "ps": si(kv.get("ps", "0u")) * 1e6})
     return cards
-
-
-def name_of(model, l):
-    return "RPU" if model == "rhigh" else ("R1" if l > 500 else "R2")
 
 
 # legs each resistor is folded into (generate.py's R1_LEGS / R2_LEGS / RPU_LEGS)
 LEGS = {"R1": 16, "R2": 6, "RPU": 32}
 
 
-def check_cards(label, cards, want_ok):
-    schematic = {}
-    for leaf in ("bandgap_core.spice", "bandgap_startup.spice"):
-        for c in resistor_cards(os.path.join("design/sg13cmos5l/netlist", leaf)):
-            schematic[name_of(c["model"], c["l"])] = c
-    check("%s: three resistor cards, one per schematic rppd/rhigh" % label,
-          len(cards) == 3 and len(schematic) == 3, "%d cards, %d schematic" % (len(cards), len(schematic)))
-    if len(cards) != 3:
-        return
-    # The extracted card carries the fold's parameters, not the schematic's b=0 bar, so the
-    # cards are paired by model and width, then by rank of l within that pair (R1 > R2).
-    for model, w in sorted({(c["model"], c["w"]) for c in cards}):
-        ext = sorted((c for c in cards if (c["model"], c["w"]) == (model, w)),
+def group_by_model_and_width(cards):
+    groups = defaultdict(list)
+    for card in cards:
+        groups[card["model"], card["w"]].append(card)
+    return groups
+
+
+def pair_resistors(cards, schematic):
+    extracted_groups = group_by_model_and_width(cards)
+    schematic_groups = group_by_model_and_width(schematic)
+    extracted_counts = {key: len(group) for key, group in extracted_groups.items()}
+    schematic_counts = {key: len(group) for key, group in schematic_groups.items()}
+    if extracted_counts != schematic_counts:
+        raise ValueError("model/width counts: extracted %r, schematic %r"
+                         % (extracted_counts, schematic_counts))
+
+    # Within each model/width group, pair by descending effective length (R1 > R2).
+    pairs = []
+    for key in sorted(schematic_groups):
+        ext = sorted(extracted_groups[key],
                      key=lambda c: -model_leff_um(c["w"], c["l"], c["b"], c["ps"]))
-        sch = sorted((s for n, s in schematic.items() if (s["model"], s["w"]) == (model, w)), key=lambda c: -c["l"])
-        for c, sc in zip(ext, sch):
-            name = name_of(model, sc["l"])
-            legs = LEGS[name]
-            rel = 100 * (model_leff_um(c["w"], c["l"], c["b"], c["ps"]) / sc["l"] - 1.0)
-            shape_ok = (c["b"] == legs - 1 and c["w"] == w
-                        and GAP_MIN - 1e-9 <= c["ps"] < GAP_MIN + legs / NM_PER_UM)
-            value_ok = abs(rel) <= 100 * TOL if want_ok else rel > 2.0
-            check("%s %s: b = legs-1 = %d, ps at or above the floor, leff %s (%+.4f %%)"
-                  % (label, name, legs, "within +-0.1 %" if want_ok else "misses nominal by the #173 margin", rel),
-                  shape_ok and value_ok, "card %r vs schematic l=%s -> %+.4f %%" % (c, sc["l"], rel))
+        sch = sorted(schematic_groups[key], key=lambda c: -c["l"])
+        pairs.extend(zip(ext, sch))
+    return pairs
+
+
+def check_cards(label, cards, want_ok):
+    schematic = []
+    for leaf in ("bandgap_core.spice", "bandgap_startup.spice"):
+        schematic.extend(resistor_cards(os.path.join("design/sg13cmos5l/netlist", leaf)))
+    try:
+        pairs = pair_resistors(cards, schematic)
+    except ValueError as exc:
+        check("%s: matching model/width groups" % label, False, str(exc))
+        return
+    paired_names = sorted(sc["name"] for _, sc in pairs)
+    complete = paired_names == sorted(LEGS)
+    check("%s: matching model/width groups cover R1, R2 and RPU once each" % label,
+          complete, repr(paired_names))
+    if not complete:
+        return
+    for c, sc in pairs:
+        name = sc["name"]
+        legs = LEGS[name]
+        rel = 100 * (model_leff_um(c["w"], c["l"], c["b"], c["ps"]) / sc["l"] - 1.0)
+        shape_ok = (c["b"] == legs - 1
+                    and GAP_MIN - 1e-9 <= c["ps"] < GAP_MIN + legs / NM_PER_UM)
+        value_ok = abs(rel) <= 100 * TOL if want_ok else rel > 2.0
+        expectation = "within +-0.1 %" if want_ok else "misses nominal by the #173 margin"
+        check("%s %s: b = %d, ps at or above the floor, leff %s (%+.4f %%)"
+              % (label, name, legs - 1, expectation, rel),
+              shape_ok and value_ok, "card %r vs schematic l=%s -> %+.4f %%" % (c, sc["l"], rel))
+
+    mutated = [dict(c, w=2.0) if sc["name"] == "RPU" else c for c, sc in pairs]
+    mutation_check = "%s: changing RPU's extracted width from 1u to 2u is rejected" % label
+    try:
+        pair_resistors(mutated, schematic)
+    except ValueError:
+        check(mutation_check, True)
+    else:
+        check(mutation_check, False, "pairing accepted the mutated width")
 
 
 records = sorted(glob.glob(os.path.join(root, "sim/pex-bandgap-top/records/*.json")))

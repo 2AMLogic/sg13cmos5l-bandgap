@@ -75,19 +75,13 @@ own geometry the runset reports `l = l_s + w` — its `length + width` step — 
 every parity, so the Curator's formula `leff = (b+1)·l_leg + (2/κ·w_eff + ps)·b`
 is off by `(b+1)·w`. The arithmetic below uses the measured rule.
 
-Two further facts are recorded, not resolved here:
-
-- The PCell's own `CbResCalc` label uses `l_s` where the runset-fed model uses
-  `l_s + w`, so a PCell-drawn serpentine's label and its LVS-extracted card
-  disagree by `(b+1)·w / leff` (5.0 % for R1's shape). That is an inconsistency
-  inside the PDK (IHP-Open-PDK at `f7bca326…`), between two of its own
-  artefacts; which one matches silicon is not knowable from this repo. What the
-  post-layout simulation consumes is the runset-fed model, and that is the path
-  this record targets.
-- `klt lvs` against the schematic (T1 item 4) remains issue #29's open, attributed
-  gap — the curated deck recognises no `rppd` and no `pnpMPA` — and this record
-  does not change it. The LVS-class check this repo has is the PDK-runset
-  extraction's device inventory, which still matches card for card (§3).
+The PCell's own `CbResCalc` label uses `l_s` where the runset-fed model uses
+`l_s + w`, so a PCell-drawn serpentine's label and its LVS-extracted card
+disagree by `(b+1)·w / leff` (5.0 % for R1's shape). That is an inconsistency
+inside the PDK (IHP-Open-PDK at `f7bca326…`), between two of its own
+artefacts; which one matches silicon is not knowable from this repo. What the
+post-layout simulation consumes is the runset-fed model, and that is the path
+this record targets.
 
 ## Decision
 
@@ -167,12 +161,54 @@ gives +5.0 / +12.7 / +2.4 %, as #286 stated.
   R1/R2/RPU and for leg counts 1, 2, 3, 5, 7; #173's construction as a known-bad
   control that fails by the measured +5.0 / +12.7 / +2.4 %; and the committed
   extraction of record's `rppd`/`rhigh` cards checked against the schematic
-  cards, with the superseded #173-fold extraction (kept, append-only) as the
-  end-to-end negative control.
+  cards, with the superseded #173-fold extraction as the effective-length
+  negative control. Both comparisons require matching model/width group
+  counts and one check each for R1, R2 and RPU. Both reject an RPU width of
+  2 µm. The two-stripe case also checks the bounds of the single top link.
 - **Area** (`klt stats`, `layout/area.json`): top bbox 248.0 × 134.467 µm =
   33 351.8 µm² (was 135.514 µm, 33 607.5 µm²); drawn area 21 159.00 µm² raw /
   21 059.64 µm² merged (was 21 252.47 / 21 153.10). The Area row stays
   `target-only`.
+
+#### LVS on the base and regenerated streams
+
+Ran `klt lvs` 0.10.0 with `engine: klayout-runset`, KLayout 0.30.12 and the
+unmodified `ihp-sg13cmos5l/libs.tech/klayout/tech/lvs/sg13cmos5l.lvs` from PDK
+`f7bca32694fe3d58be0cc7d9df4b9f5db7161a14`. The layout top was
+`sg13cmos5l_bandgap_top`. The reference was the committed
+`design/sg13cmos5l/netlist/bandgap_top.spice`, identical on base and head.
+Both streams returned `mismatch` (exit 3) with the top circuit present
+only on the layout side. Selecting the reference top `bandgap_top` explicitly
+gave the same result. The runset reader does not turn the simulator's
+`XM`, `XQ` and `XR` subcircuit calls into its native device cards.
+
+For a second pass, staged the reference with `cm5_stage_dut` from
+`sim/runner-lib.sh`. In the scratch copy, removed the leading `X` from the
+primitive `XM`, `XQ` and `XR` cards and wrote the existing PNP area and
+perimeter expressions as `a=2p p=6u`. Then ran the same strict LVS request
+against that copy, with reference top `sg13cmos5l_bandgap_top`. The two
+reports had identical mismatch details and net correspondence.
+
+| Stream | Committed schematic | Native-card diagnostic |
+|---|---|---|
+| Base `41ed4a5`, GDS `7222dd7e542c…` | `mismatch`, layout-only top | `mismatch`, 15/20 devices matched, 22 findings |
+| Regenerated GDS `eeebb2819201…` | `mismatch`, layout-only top | `mismatch`, 15/20 devices matched, 22 findings |
+
+The diagnostic left the three folded resistors unpaired on both sides of
+both comparisons. On both streams it also reported two PNP connectivity
+differences, 11 net findings (including the two schematic `SUB!` nets
+without counterparts) and three reference-only pin findings. In the fresh
+runset-emitted layout netlists, the device terminal lists were identical.
+The only card differences were the three extracted resistor `l` values
+in §3. The PEX records name the corresponding terminal nets
+`vref/e3/vss` (R1), `sns2/e2/vss` (R2) and `vdd/det/vss` (RPU) on both
+streams.
+
+The clean LVS criterion remains open under [#29](https://github.com/2AMLogic/sg13cmos5l-bandgap/issues/29),
+and T1 item 4 remains `unmet / no_evidence` in the signoff record. The
+device inventory in §3 establishes device counts. The earlier curated
+[extraction record](../../sim/pex-bandgap-top/records/20261123T211655Z-3e72491.json)
+counts two `rppd` devices and zero `pnpMPA` devices.
 
 ### 5. The post-layout deltas: the TC rows pass again
 
@@ -224,8 +260,8 @@ the refused submits left nothing committed.
   (−0.7 %) for the same model value: the drawing and the model agree on what is
   drawn, instead of the drawing being bent to fit the model.
 - **Carry the schematic's `b=0` cards forward by hand.** Forbidden by #32's
-  Out of Scope for the extracted netlist, and `klt lvs` would flag `b` against
-  the schematic.
+  Out of Scope for the extracted netlist. It would discard the fold parameters
+  measured on the layout.
 - **Change the leg count or the floorplan.** Not needed: the PCell construction
   keeps #173's x-footprint and comes out within 0.2 µm of #173's fold in y (R1
   40.028 against 40.055, R2 14.048 against 13.85, RPU 43.657 against 43.704).
