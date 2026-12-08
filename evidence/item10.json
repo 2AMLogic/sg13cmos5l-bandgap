@@ -38,7 +38,7 @@
         "role": "hygiene",
         "path": "manifests/README.md",
         "passed": true,
-        "content_hash": "sha256:908b15bf45eaca25b6a19b82bfa346b6e7d718088cf51860e2f6545d7e5eec39"
+        "content_hash": "sha256:171e81dd8ad2e1090dbd4fb5b303f4725c89b07304e849770f62b4fb6247ed2d"
       },
       {
         "check": "present",

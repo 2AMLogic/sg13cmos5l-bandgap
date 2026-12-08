@@ -165,6 +165,13 @@ checklist this grades against) or cited evidence must regenerate
 the record in the same PR. `.github/workflows/signoff.yml` re-runs the
 command with the same pin (0.10.0), accepts exit 0 and 3 only, and byte-compares.
 
+**Render the record with every cited inventory tracked by git** (`git add` is
+enough). `klt signoff` verifies a `scope: "repo"` input against the git index,
+not the working tree, so a brand-new, still-untracked `attest/itemN.json`
+grades its citation `input_verified: null` locally; CI checks the file out
+tracked, renders `true`, and the byte-compare fails on that one field. This is
+how PR #289's first CI run failed.
+
 ## Item 10 attestation
 
 ```

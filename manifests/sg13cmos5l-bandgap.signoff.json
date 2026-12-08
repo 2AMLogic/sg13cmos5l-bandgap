@@ -759,7 +759,7 @@
         "kind": "generic",
         "check_status": "pass",
         "content_hash": "sha256:2c0f245846692ce63434d57f9d370bf6a398f9cc87423255bc104d0c7a0002cf",
-        "input_verified": null,
+        "input_verified": true,
         "exit_status": 0,
         "attestation": {
           "tool_produced": true,
