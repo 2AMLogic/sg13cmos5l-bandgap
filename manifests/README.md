@@ -6,7 +6,8 @@ citation per checklist item as artifacts land (item 1: `evidence/item1.json`,
 see below and `attest/README.md`; item 2: `evidence/item2.json`,
 written by `attest/make-item2-envelope.py`, see `layout/README.md`; item 5: a
 **list** of five `klt sim` envelopes, see below; item 7: a
-**list** of five `klt pex` delta envelopes, see below; item 9:
+**list** of five `klt pex` delta envelopes, see below; item 8:
+`evidence/item8.json`, produced from `attest/item8.json`, see below; item 9:
 `evidence/item9.json`, see `attest/README.md`; item 10: `evidence/item10.json`,
 produced from `attest/item10.json`).
 
@@ -209,6 +210,13 @@ Update the item-1 `content_hash` in the manifest to the envelope's
 own sha256), then regenerate the signoff record above. CI runs the
 same command with `--check`.
 
+**Render the record with every cited inventory tracked by git** (`git add` is
+enough). `klt signoff` verifies a `scope: "repo"` input against the git index,
+not the working tree, so a brand-new, still-untracked `attest/itemN.json`
+grades its citation `input_verified: null` locally; CI checks the file out
+tracked, renders `true`, and the byte-compare fails on that one field. This is
+how PR #289's first CI run failed.
+
 ## Item 10 attestation
 
 ```
@@ -218,3 +226,16 @@ uvx --from "klayout-tools==0.10.0" klt signoff --attest 10 \
 
 Update the `content_hash` cited in the manifest if the envelope changes, then
 regenerate the record. CI runs the same command with `--check`.
+
+## Item 8 attestation
+
+The aggregated per-row characterization report `characterization/report.md` is cited
+through the envelope `klt signoff --attest 8` writes from `attest/item8.json`, with
+the inventory's sha256 as `content_hash`. Item 8 `met` means the report exists, is
+current and names an evidence record for every row it covers; it does **not** mean
+the rows pass — `psrr_dc` fails its Target in the report exactly as it does under
+item 5, and the miss is printed there. The inventory cites only envelopes this
+manifest already cites for items 5, 6 and 7, row for row (`sim/tests/test-item8-report.sh`
+fails otherwise), and declares the three rows with no evidence as `uncited_rows` rather
+than dropping them. Commands, and why the freshness commands are the offline suites:
+`attest/README.md`.

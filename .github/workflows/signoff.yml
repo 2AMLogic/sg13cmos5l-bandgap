@@ -100,3 +100,14 @@ jobs:
           # Checks flagged local_only (none today) are skipped visibly.
           klt signoff --attest 10 --inventory attest/item10.json \
                       --check evidence/item10.json
+
+      - name: Re-attest T1 item 8 against the committed envelope
+        run: |
+          # Exit 0 = the characterization report and every envelope it cites still
+          # hash to the committed attestation and the freshness commands still pass;
+          # 3 = drifted. The manifest's item-8 content_hash pins evidence/item8.json
+          # itself, not what it attests, so without this step an edit to
+          # characterization/report.md or to a cited envelope would leave item 8 `met`
+          # on a stale attestation (attest/README.md).
+          klt signoff --attest 8 --inventory attest/item8.json \
+                      --check evidence/item8.json

@@ -1,13 +1,13 @@
 # T1 attestation inventories
 
 This directory holds one `klt signoff --attest` inventory per attested T1 item:
-`item1.json` (design sources), `item9.json` (testbenches shipped) and
-`item10.json` (repo hygiene), plus `make-item2-envelope.py` for item 2. Every
+`item1.json` (design sources), `item8.json` (characterization report),
+`item9.json` (testbenches shipped) and `item10.json` (repo hygiene), plus `make-item2-envelope.py` for item 2. Every
 envelope they produce lands in `../evidence/` and is cited by
 `../manifests/sg13cmos5l-bandgap.json`.
 
-**Everything below is about item 9 unless a heading says otherwise**; item 1 has
-its own section at the end, item 10's regeneration command is in
+**Everything below is about item 9 unless a heading says otherwise**; item 1 and
+item 8 have their own sections at the end, item 10's regeneration command is in
 `../manifests/README.md`, and item 2's is in `../layout/README.md`.
 
 ## Item 9 (testbenches shipped)
@@ -17,7 +17,7 @@ its own section at the end, item 10's regeneration command is in
 - `../evidence/item9.json`: the envelope `klt signoff --attest 9` produced from it, cited by
   `manifests/sg13cmos5l-bandgap.json`.
 
-## Cold-start invocation
+### Cold-start invocation
 
 From the repo root, on a host with the pinned PDK, ngspice >= 43 and `psp103.osdi` (`sim/README.md`):
 
@@ -29,13 +29,13 @@ This is one single-corner local `ngspice` run (typ / 27 C / 3.3 V). The 45-point
 (`sim/closed-loop-vref-pvt/`) is inventoried as a bench but is not the cold start: it goes to the
 batch fleet through `klt sim`.
 
-## Append-only records
+### Append-only records
 
 Each attestation run executes `run_smoke.sh`, which writes one new `sim/smoke/records/*.json`.
 Those records are append-only evidence: commit the new one with the regenerated envelope, never
 edit or delete an existing one. The envelope does not hash the records, so they do not cause drift.
 
-## Regenerating
+### Regenerating
 
 ```
 uvx --from "klayout-tools==0.10.0" klt signoff --attest 9 --inventory attest/item9.json -o evidence/item9.json
@@ -45,7 +45,7 @@ Then update the `content_hash` for item 9 in the manifest to the inventory's sha
 `inventory:`), and regenerate the signoff record as in `manifests/README.md`.
 Any change to the inventory or to an inventoried bench byte changes the hashes.
 
-## What CI skips
+### What CI skips
 
 `cold_start` is `local_only`: GitHub's runner has no PDK, ngspice 43+ or OSDI objects. CI runs
 `klt signoff --attest 9 ... --check`, which lists the cold start under `skipped_checks` (`[SKIP]`,
@@ -58,7 +58,7 @@ fails if any `sim/tests/test-*.sh` suite is absent from every `attest/item10.jso
 (issue #90). The one exemption is the file itself, which `.github/workflows/signoff.yml` runs
 as its own step -- and the test grants that exemption only while the workflow still names it.
 
-## Extending
+### Extending
 
 When a bench lands, add its bench files to `testbenches` (repo-relative, unique, no symlinks),
 re-run the regeneration above on a provisioned host, and commit the inventory, envelope,
@@ -118,3 +118,51 @@ A green CI run therefore does **not** re-prove the re-export; only a provisioned
 host's `--attest` does. What CI *does* re-prove on every push is that the
 normalization stayed narrow, via `design/tests/test-netlist-pin-delta.sh`, which
 needs only bash and python3.
+
+## Item 8: characterization report
+
+- `item8.json`: the inventory. Names the report (`characterization/report.md`), the eleven
+  Row ids of `manifests/sg13cmos5l-bandgap.json` `spec_rows.5`, the envelope(s) each row's
+  verdict rests on, the rows with no evidence (`uncited_rows`, each with the issue that
+  owns it), and per cited envelope the command that re-proves its freshness.
+- `../evidence/item8.json`: the envelope `klt signoff --attest 8` produced from it, cited by
+  `manifests/sg13cmos5l-bandgap.json` with the inventory's sha256 as `content_hash`.
+
+The report aggregates evidence that already exists: every envelope it cites is one the
+manifest cites for item 5, 6 or 7, and `sim/tests/test-item8-report.sh` (inventoried under
+item 10) fails if that stops holding row for row, if a row leaves the inventory, or if the
+report stops naming a row or an envelope. The inventory's `description` is the scope
+disclosure `klt` carries into the envelope and the tier record: which rows are misses
+(`psrr_dc`; both `tc` rows post-layout), which are gaps, and why.
+
+### Freshness commands
+
+`envelope_checks` is one command per cited envelope, and it is not the cited verb's own
+`--check`: `klt pex` and `klt yield` have none, and `klt sim --check` re-verifies the deck
+closure under `sim/build/`, which is gitignored, so it exits 3 from any clean checkout
+(`manifests/README.md`). What re-proves each envelope from committed files is the offline
+suite that already guards it: `test-grid-benches.sh` for the five `klt sim` envelopes,
+`test-pex-device-inventory.sh` for the five `klt pex` deltas and `test-mc-bench.sh` for the
+`klt yield` report. Each is a committed script needing only bash and python3, so CI re-runs
+them here as well as under item 10. The `--attest` itself re-hashes the report and every
+cited envelope, which is the half no suite covers.
+
+### Regenerating
+
+```
+uvx --from "klayout-tools==0.10.0" klt signoff --attest 8 --inventory attest/item8.json -o evidence/item8.json
+```
+
+Commit the inventory, the envelope, the manifest `content_hash` (the inventory's sha256,
+printed as `inventory:`) and the regenerated signoff record together, as for item 9. Any
+edit to the report, to a cited envelope or to the inventory needs a re-attestation; CI runs
+the same command with `--check`, and the manifest's `content_hash` alone would not catch a
+report edit, since it pins only `evidence/item8.json`.
+
+### Figures
+
+The item-5 figures the report prints are re-derived per CI run by
+`sim/tools/check-documented-figures.py` from the envelopes the report cites
+(`sim/documented-figures.json`). That checker reads `klt sim` envelopes only, so the
+item-6 and item-7 figures are quoted from the `klt yield` report and the `klt pex`
+deltas and are not machine-checked; the report says so where it says how to read it.
