@@ -17,7 +17,7 @@
         "role": "hygiene",
         "path": ".github/workflows/signoff.yml",
         "passed": true,
-        "content_hash": "sha256:d91ed5e0ee60e297e6f21ed4c501129fbb8ba988052078aa9441d8019f39e994"
+        "content_hash": "sha256:9cfbcc34615a15efc9ca8a13ede106041a9922ae535b7e4640591f4c09238809"
       },
       {
         "check": "present",
@@ -31,21 +31,21 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:ec052b9551eabfd90b9a615d2c7664834fbfc87e33fbd71cc767a7f6a296d936"
+        "content_hash": "sha256:f6d8387a1f0a62ce404067b90c5cffd7f311a594129572f67da406a737cb99fb"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "manifests/README.md",
         "passed": true,
-        "content_hash": "sha256:13672a0ab31f6b1a2635d60432db14be1d16e0792b40214066623a80014da887"
+        "content_hash": "sha256:a68f735725acb772a41e7eaa8701c572fabebf6a22151c6dbc5d2b42ddc7b61e"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "spec/target-spec.md",
         "passed": true,
-        "content_hash": "sha256:badc391fb2df82ca0125e0345b2d857313655d4f3c12cd207a2d516559bcc581"
+        "content_hash": "sha256:5bd8910854a7e510c4ea82e87db61cf60ce4245c539d6a1571786ad299afa40b"
       },
       {
         "check": "command",
@@ -170,8 +170,10 @@
     ]
   },
   "provenance": {
-    "klt_version": "0.8.0",
-    "klayout_version": null,
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {

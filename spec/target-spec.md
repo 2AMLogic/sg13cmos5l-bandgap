@@ -70,7 +70,7 @@ decks, which T1 items 2, 3 and 4 grade, not corner verification.
 | PSRR @ DC | `psrr_dc` | DC, all 5 corners × −40/27/125 °C × 3 supplies; closed loop | closed-loop PSRR (`sim/closed-loop-psrr`) | no | `measured, PVT grid` ([`0011`](decision-records/0011-corner-verification-pvt-grids.md)). 45 points, two DC operating points per point and a 0.1 V supply secant; envelope `sim/closed-loop-psrr/envelopes/20261113T115930Z-0be5a53.json`, graded **against the ratified Target bound** (> 60 dB): **21/45 pass, 24/45 FAIL**. The failing points are every one of the 15 at 2.97 V and 9 of the 15 at 3.30 V; none of the 15 at 3.63 V fails. **SIMULATED** worst case **55.249 dB** at `wcs`/2.97 V/125 °C, best 68.330 dB at `bcs`/3.63 V/27 °C. **Target (> 60 dB) NOT met at more than half the grid**; Fallback (> 50 dB) met at all 45, reported but not graded; Stretch (> 70 dB) not met. This row is therefore a **failed row** of T1 item 5 (`failed_rows: ["psrr_dc"]`), which is what the evidence says: the miss is recorded, not accommodated, and no bound is edited. DC only: no frequency point is specified, and none is simulated. Any future frequency point would depend on MoM/MOS capacitor values and be `insufficient-evidence` until a sensitivity sweep exists. |
 | Supply | `supply` | 2.97 / 3.30 / 3.63 V on HV devices; the 1.2 V LV stretch needs an LV-flavour re-derivation of the core and amplifier | every bench above, run on the same supply grid | no | Target met **by construction** (HV device rating, inherited), not by a result. Stretch: `target-only`. Every one of the five item-5 envelopes did run this exact supply axis, so the grid exercised the ratified window; the row is nonetheless declared a **gap** under `spec_rows.5` in `manifests/sg13cmos5l-bandgap.json`, because asserting coverage from a supply value the request itself set would be circular. |
 | Iq | `iq` | Assembled, self-biased block; all 5 corners × −40/27/125 °C × 3 supplies; settled | closed-loop Iq (`sim/closed-loop-iq`) | no | `measured, PVT grid` ([`0011`](decision-records/0011-corner-verification-pvt-grids.md)). 45 points, settled; envelope `sim/closed-loop-iq/envelopes/20261113T115819Z-0be5a53.json`, 45/45 pass **against the ratified Target bound** (< 50 µA). **SIMULATED** worst case **41.085 µA** at `bcs`/3.63 V/125 °C, best 19.548 µA. Target (< 50 µA) **met**, and so the Fallback (< 100 µA) too; Stretch (< 20 µA) not met at the worst corner. 'Settled' is graded too: the drift of \|i(Vvdd)\| over the last 0.5 ms is below 1 pA at every point. |
-| Startup | `startup_self_starting`, `startup_time` | Release from `vdd` = 0; all 5 corners × −40/27/125 °C × 3 supplies; time to settle inside the band | closed-loop startup (`sim/closed-loop-startup`, decision record 0011); the inherited `sim/sg13cmos5l-closed-loop-startup` and `-pex` at the pin remain the source of the self-starting record and of the only post-layout startup evidence | no | `measured, PVT grid` ([`0011`](decision-records/0011-corner-verification-pvt-grids.md)), superseding `partial`. 45 points; envelope `sim/closed-loop-startup/envelopes/20261113T111658Z-3830083.json`, 45/45 pass. The row's only numeric bound is its Target's `< 1 ms` (the Fallback column carries no time at all), so that is the bound graded here — the same ratified-Target rule the other four benches now follow. The qualitative 'self-starting' both columns share is graded on the source bench's own three criteria: startup released (`v(det)/v(vdd)` ≤ 0.2, worst 0.00890), loop closed (\|sns1 − sns2\| ≤ 20 mV, worst 0.494 mV), `fb` not railed (headroom ≥ 0.05 V, worst 0.701 V). **The `< 1 ms` Target is now extracted**, which the inherited source record 20260829-085039-94869af never did: **SIMULATED** `t_settle_s` = **100 µs** worst case at `wcs`/2.97 V/−40 °C (74 µs best), measured from the release at `vdd` = 0 and so including the 200 µs ramp, to a ±1 % band on the settled `vref`. Source PEX records remain the only post-layout startup evidence. |
+| Startup | `startup_self_starting`, `startup_time` | Release from `vdd` = 0; all 5 corners × −40/27/125 °C × 3 supplies; time to settle inside the band | closed-loop startup (`sim/closed-loop-startup`, decision record 0011); the inherited `sim/sg13cmos5l-closed-loop-startup` and `-pex` at the pin remain the source of the self-starting record and of the only post-layout startup evidence | no | `measured, PVT grid` ([`0011`](decision-records/0011-corner-verification-pvt-grids.md)), superseding `partial`. 45 points; envelope `sim/closed-loop-startup/envelopes/20261113T111658Z-3830083.json`, 45/45 pass. The row's only numeric bound is its Target's `< 1 ms` (the Fallback column carries no time at all), so that is the bound graded here — the same ratified-Target rule the other four benches now follow. The qualitative 'self-starting' both columns share is graded on the source bench's own three criteria: startup released (`v(det)/v(vdd)` ≤ 0.2, worst 0.00890), loop closed (\|sns1 − sns2\| ≤ 20 mV, worst 0.494 mV), `fb` not railed (headroom ≥ 0.05 V, worst 0.701 V). **The `< 1 ms` Target is now extracted**, which the inherited source record 20260829-085039-94869af never did: **SIMULATED** `t_settle_s` = **100 µs** worst case at `wcs`/2.97 V/−40 °C (74 µs best), measured from the release at `vdd` = 0 and so including the 200 µs ramp, to a ±1 % band on the settled `vref`. Post-layout startup is now the item-7 delta's (`sim/pex-bandgap-top`, decision record 0025): **SIMULATED** 45/45 pass, `t_settle_s` 102 µs worst at `wcs`/2.97 V/−40 °C; the source PEX records remain the earlier evidence. |
 | Area | — | Whole `bandgap_top` cell | layout area from the assembled floorplan | no | `target-only`. No budget number is set. Layout-derived footprint of the migrated floorplan: 33 607.5 µm² (`layout/README.md`, decision record 0007); not a budget. |
 | Signoff | — | `klt drc`, `klt lvs`, `klt erc` on every cell and on the top | per-cell reports under `layout/` | no | `target-only`. See §Signoff. |
 
@@ -197,8 +197,8 @@ on 2026-10-17 and re-read on 2026-11-13:
   card-for-card against the schematic)
 - #3739: `klt pex` needs a testbench or measure command to produce an
   extraction-only report (gated post-layout re-verification) — **closed,
-  completed** in `klt` 0.8.0, the pin this repo grades at; it is what
-  `sim/pex-bandgap-top/` is produced with
+  completed** in `klt` 0.8.0; `sim/pex-run.sh` still produces the extraction
+  of record with it
 - #5457: a `klt sim` request that selects corners with per-section corner
   libraries has no `models.lib`, so nothing in a batch report can attest the
   models the runner executed (filed while running the item-5 grids). Compounded
@@ -219,29 +219,57 @@ on 2026-10-17 and re-read on 2026-11-13:
   route #4927 documents cannot produce an extracted **netlist**, and an
   extraction whose deck has no class for a drawn device family omits it with no
   coverage disclosure (`klt drc` publishes `coverage.rules_skipped`; extraction
-  publishes no counterpart). Filed while running item 7. **This is what gates
-  item 7**: the extracted `bandgap_top` netlist is missing all three `pnpMPA`
-  devices, so no schematic-vs-extracted delta can be computed —
+  publishes no counterpart). Filed while running item 7 — **closed**: the
+  disclosure half landed, the capability half as #5481 (`klt extract
+  --engine klayout-runset`) and #6559/#6606 (the same engine on `klt pex`,
+  with the curated deck's parasitics merged on), first in a PyPI release at
+  `klt` 0.10.0. The 0012-era gap it recorded — an extracted `bandgap_top`
+  netlist missing all three `pnpMPA` devices — no longer holds:
   [`0012`](decision-records/0012-post-layout-pex-extraction-gap.md),
-  `sim/pex-bandgap-top/`.
+  [`0025`](decision-records/0025-item7-pex-delta-via-pdk-runset.md).
 - #5479: an `--extract-only` `klt pex` citation renders T1 item 7 `unmet` /
   `check_failed` with `citation: null`, indistinguishable from a delta run that
-  ran and failed. Filed while citing item 7.
+  ran and failed. Filed while citing item 7 — **closed**: such a citation now
+  renders `nothing_checked` with the extraction it read under
+  `detail.cited_evidence`; the extraction of record is no longer cited for
+  item 7, the five delta envelopes are.
 
 Not claimed: that this list is complete.
 
-**Post-layout verification (T1 item 7), as of 2026-11-13.** The extraction half
-is committed and reproducible — `sim/pex-bandgap-top/` carries a `klt pex
---extract-only` envelope for the committed top stream at the `klt` 0.8.0 pin,
-with `extraction.model` and `body_bias` (`"biased"`, 0 unbiased device bodies)
-quoted into its record. The **per-row delta is not producible**: the extracted
-netlist holds 17 devices against the design's 20 cards / 27 units, the whole
-difference being the core's three `pnpMPA` devices (#5477 above), measured by
-`sim/tools/pex_device_inventory.py` rather than asserted. Every row the item-5
-grids grade is therefore `insufficient-evidence` **for item 7**; their item-5
-evidence and every ratified bound in the table above are unaffected, and no row
-is relaxed. See
-[`0012`](decision-records/0012-post-layout-pex-extraction-gap.md).
+**Post-layout verification (T1 item 7), as of 2026-12-07.** The spec suite has
+been re-run against the netlist extracted from the committed top stream.
+`sim/pex-run.sh` is the extraction of record (`20261207T225049Z-50b6cad`): `klt
+pex --engine klayout-runset --deck sg13cmos5l` at the `klt` 0.10.0 pin, 20 device
+cards / 27 units — the schematic DUT's own, `pnpMPA` 3 cards / 10 units included
+— 13 nets all matched to the curated deck's parasitics, every measured device
+parameter carried; `extraction.model` and `body_bias` are quoted verbatim into
+its record. `sim/pex-delta-run.sh` re-ran each of the five item-5 benches on both
+legs over its whole grid on the batch fleet (decision record
+[`0025`](decision-records/0025-item7-pex-delta-via-pdk-runset.md)); the five
+`klt pex` envelopes `sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.<bench>.json`
+are what the manifest cites for item 7, and their schematic legs reproduce the
+item-5 envelopes bit for bit (1,485 of 1,485 values). Item 7 grades **`unmet` /
+`check_failed`** on them, and no ratified bound in the table above is edited:
+
+- **SIMULATED**, extracted leg: `tc_box` 117.0–129.5 ppm/°C and `tc_endpoint`
+  116.6–129.0 ppm/°C at every one of the 15 units (`closed-loop-vref-pvt-boxtc`),
+  against the schematic leg's 29.1–39.2 / 28.0–38.8 — the < 50 ppm/°C Target is
+  **missed post-layout at every unit**;
+- `psrr_dc` 56.06 dB worst at `wcs`/2.97 V/125 °C, missing > 60 dB at 23 of 45
+  (`closed-loop-psrr`; the schematic leg misses 24);
+- `vref_nominal`, `iq` (36.73 µA worst), `startup_self_starting` and
+  `startup_time` (102 µs worst) pass at every point post-layout.
+
+The closed-loop `vref` sits −2.05 % to −3.55 % below its schematic-leg value
+(1.16518 V against 1.19696 V at typ / 3.30 V / 27 °C). The TC miss is
+attributed (issue #286, [`0025`](decision-records/0025-item7-pex-delta-via-pdk-runset.md)):
+the folded poly resistors' PDK-extracted serpentine parameters value every bend
+twice under the PDK model (R1 +5.0 %, R2 +12.7 % in effective length). It is a
+layout finding, not a spec one; the rows' status above is unchanged until a
+repaired stream is re-run. Full account and every disclosure the runset route
+makes: `sim/pex-bandgap-top/README.md`. The 0012-era extraction remains
+committed as the history of the earlier gap
+([`0012`](decision-records/0012-post-layout-pex-extraction-gap.md)).
 
 ## Open questions, status after this spec
 

@@ -60,13 +60,15 @@ startup cell's own contribution to the shared `fb` node (`|i(XMKFB)| ≤ 50 nA`)
 that because it had inlined the devices. This bench cannot: splitting that net would mean
 editing the migrated DUT, which decision record 0006 forbids.
 
+<!-- figure: {"envelope":"envelopes/20261113T111658Z-3830083.json","kind":"extremum","measurement":"det_release_ratio","extremum":"max","subset":{},"printed":{"value":"0.0089","corner":"wcs/3.630V/125C"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T111658Z-3830083.json","kind":"extremum","measurement":"det_final_v","extremum":"max","subset":{},"printed":{"value":"32.3","unit":"mV","corner":"wcs/3.630V/125C"}} -->
 The release is graded on the startup cell's **detect node** instead, through the hierarchical
 name `v(xdut.xx3.det)` (`xdut.` is the DUT `.subckt` wrapper decision record 0013 stages;
 the node itself is unchanged) — which is `XMKFB`'s gate drive, and is the source's *other*, equivalent
 release criterion (`v(det) ≤ 0.2·vdd`). A released startup cell holds `det` near ground, and
-`XMKFB` is then off by construction; the measured worst case is `det/vdd` = 0.0089, i.e. 8.9 mV
-of gate drive at 3.63 V, far below the device's threshold. The `|i(XMKFB)| ≤ 50 nA` form of the
-criterion is not re-measured here, and the source's record is where it lives.
+`XMKFB` is then off by construction. Both maxima occur at `wcs/3.630V/125C`, where
+`det/vdd` reaches 0.0089 and the gate drive reaches 32.3 mV, far below the device's threshold.
+The source record provides the `|i(XMKFB)| ≤ 50 nA` measurement.
 
 ## The band, and the clock the time is measured from
 
@@ -81,7 +83,7 @@ would each be easier to pass. `analysis.linearize` resamples the transient onto 
 grid before the expressions run, so the time has a deterministic 2 µs resolution instead of
 depending on where the solver happened to step; every measurement here is an `expr` over those
 linearized vectors — no `.meas` cards — so all of them read the same grid. `vref_start_v` is
-recorded to show the release really was from zero (worst magnitude over the grid: 5.4e-19 V).
+recorded to verify the release from zero. Its magnitude stays below 5.5e-19 V across the grid.
 
 ## Result (SIMULATED, batch fleet, 2026-11-13)
 
@@ -89,13 +91,20 @@ Envelope `envelopes/20261113T111658Z-3830083.json`, record
 `records/20261113T111658Z-3830083.json`, job `klt-sim-629bfa96b6f0`, ngspice-47,
 PDK `f7bca32…` (model text staged and hash-matched; see `sim/README.md`).
 
+<!-- figure: {"envelope":"envelopes/20261113T111658Z-3830083.json","kind":"count","subset":{},"status":"pass","printed":{"value":"45/45"}} -->
+
 **45/45 points pass.**
+
+<!-- figure: {"envelope":"envelopes/20261113T111658Z-3830083.json","kind":"extremum","measurement":"dvsns_v","extremum":"max","subset":{},"anchor":"`dvsns_v`","printed":{"value":"0.494","unit":"mV","corner":"bcs/2.970V/125C"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T111658Z-3830083.json","kind":"extremum","measurement":"det_release_ratio","extremum":"max","subset":{},"anchor":"`det_release_ratio`","printed":{"value":"0.00890","corner":"wcs/3.630V/125C"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T111658Z-3830083.json","kind":"extremum","measurement":"fb_headroom_v","extremum":"min","subset":{},"anchor":"`fb_headroom_v`","printed":{"value":"0.700","unit":"V","corner":"bcs/3.630V/125C"}} -->
+<!-- figure: {"envelope":"envelopes/20261113T111658Z-3830083.json","kind":"range","measurement":"time_points","subset":{},"anchor":"`time_points`","printed":{"min":"1001","max":"1001"}} -->
 
 | Measurement | Bound | Worst case | Binding corner |
 |---|---|---|---|
 | `dvsns_v` (loop closed) | ≤ 20 mV | **0.494 mV** | `bcs/2.970V/125C` |
 | `det_release_ratio` (startup released) | ≤ 0.2 | **0.00890** | `wcs/3.630V/125C` |
-| `fb_headroom_v` (not railed) | ≥ 0.05 V | **0.701 V** | `bcs/3.630V/125C` |
+| `fb_headroom_v` (not railed) | ≥ 0.05 V | **0.700 V** | `bcs/3.630V/125C` |
 | `t_settle_s` | < 1 ms | **100 µs** | `wcs/2.970V/-40C` |
 | `time_points` | ≥ 8 | 1001 | every point |
 
@@ -105,6 +114,8 @@ final value from then on. That is why the figure is reported with the ramp inclu
 it would have made the number meaningless here.
 
 Against the row's columns:
+
+<!-- figure: {"envelope":"envelopes/20261113T111658Z-3830083.json","kind":"count","subset":{},"status":"pass","anchor":"Fallback","printed":{"value":"45/45"}} -->
 
 | Column | Bound | Measured | Verdict |
 |---|---|---|---|

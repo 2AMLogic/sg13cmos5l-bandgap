@@ -4,7 +4,7 @@ name: klt signoff
 # tier-verdict report from the committed block manifest and byte-compare it
 # against the committed verdict of record. The T1 checklist is not vendored
 # here: it is the docs/design-evidence-tiers.md bundled in the pinned
-# klayout-tools release (2AMLogic/klayout-tools at the v0.8.0 tag), so a
+# klayout-tools release (2AMLogic/klayout-tools at the v0.10.0 tag), so a
 # checklist change can only arrive as a pin bump, and this comparison is
 # what catches it. A manifest or cited-evidence change without a
 # regenerated record fails here. See manifests/README.md.
@@ -37,7 +37,7 @@ jobs:
       # version drift. 0.30.14 is measured to reproduce the committed
       # stream (issue #184).
       - name: Install pinned klt
-        run: pip install klayout-tools==0.8.0 klayout==0.30.14
+        run: pip install klayout-tools==0.10.0 klayout==0.30.14
 
       - name: Check the item-9 inventory pins and that every offline suite is attested under item 10
         run: bash sim/tests/test-attest-pins.sh

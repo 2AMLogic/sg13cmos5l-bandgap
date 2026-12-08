@@ -408,17 +408,37 @@ for b in FIXTURE_BENCHES:
 # headers hold the same pins in a different order (and flat_dut_mismatch with no wrapper at
 # all). Every committed extracted netlist is checked, so a re-extraction that reorders the
 # pins fails here offline rather than at the item-7 delta run (#32).
+#
+# Two wrapper contracts are committed (decision record 0025). The 0012-era extractions carry the
+# three-pin block interface, which is `sim/runner-lib.sh`'s CM5_DUT_PINS; a runset-era record
+# states its own header under `extraction.header_pins` -- the block pins plus the probe nets the
+# benches measure, in the order `sim/pex-delta-run.sh` stages the PEX schematic DUT with -- and
+# that list must be `sim/pex-bandgap-top/pex.json`'s `pins`, because the delta decks instantiate
+# the pinned order, not whatever the extractor happened to write.
 extracted = sorted(glob.glob(os.path.join(root, "sim/pex-bandgap-top/extracted/*.spice")))
 check("a committed extracted netlist exists to check the wrapper against", bool(extracted))
+pex_records = [json.load(open(p)) for p in
+               glob.glob(os.path.join(root, "sim/pex-bandgap-top/records/*.json"))]
+pex_pins = load("sim/pex-bandgap-top/pex.json")["pins"]
 for path in extracted:
     rel = os.path.relpath(path, root)
     with open(path) as f:
         heads = [l.split() for l in f if l.upper().startswith(".SUBCKT ")]
     check("%s declares exactly one top .SUBCKT" % rel, len(heads) == 1, str(len(heads)))
-    if len(heads) == 1:
+    if len(heads) != 1:
+        continue
+    owners = [r for r in pex_records if r.get("extracted_netlist") == rel]
+    check("%s is named by at least one committed item-7 record" % rel, bool(owners))
+    declared = {tuple(r["extraction"]["header_pins"]) for r in owners if "header_pins" in r.get("extraction", {})}
+    if declared:
+        check("%s records agree on one header" % rel, len(declared) == 1, str(declared))
+        want_head = [dut_subckt] + list(next(iter(declared)))
+        check("%s header is pex.json's pin order (the delta decks' Xdut order)" % rel,
+              want_head[1:] == pex_pins, "%s vs %s" % (want_head[1:], pex_pins))
+    else:
         want_head = [dut_subckt] + (dut_pins or "").split()
-        check("%s header equals the staged wrapper's cell name and pin order" % rel,
-              heads[0][1:] == want_head, "%s vs %s" % (heads[0][1:], want_head))
+    check("%s header equals the wrapper its records stage, cell name and pin order" % rel,
+          heads[0][1:] == want_head, "%s vs %s" % (heads[0][1:], want_head))
 
 # ---- 7. cited envelopes exist, are graded as declared, and are paired with a record ------
 # An envelope that FAILS is still valid evidence -- since decision record 0011 §2 the grids

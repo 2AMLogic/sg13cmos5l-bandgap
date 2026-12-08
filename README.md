@@ -103,9 +103,9 @@ the cited envelope of each):
 | Row | Fallback | Target | Worst measured | Target verdict |
 |---|---|---|---|---|
 | Temp coefficient, box | < 100 ppm/°C | < 50 ppm/°C | 39.186 ppm/°C | met |
-| Temp coefficient, endpoint | < 100 ppm/°C | < 50 ppm/°C | 38.758 ppm/°C | met |
+| Temp coefficient, endpoint | < 100 ppm/°C | < 50 ppm/°C | 38.759 ppm/°C | met |
 | PSRR @ DC | > 50 dB | > 60 dB | 55.248 dB | **not met** (fallback met) |
-| Iq | < 100 µA | < 50 µA | 41.085 µA | met |
+| Iq | < 100 µA | < 50 µA | 41.086 µA | met |
 | Startup | self-starting | self-starting, < 1 ms | 100 µs, 45/45 self-starting | met |
 
 The untrimmed-line (3σ) row is now measured too, by the statistical Monte Carlo
@@ -156,9 +156,9 @@ with the untrimmed accuracy row carrying statistical evidence as well.
 ## Reproduce
 
 Every figure the repo produces is **simulated**, and each record names its
-corner and testbench — except the two that are **layout-derived** and labelled
-as such: the assembled-top area (`layout/area.json`) and the post-layout
-extraction (`sim/pex-bandgap-top/`), both of which come from geometry and deck
+corner and testbench — except the assembled-top area (`layout/area.json`) and
+the post-layout extraction of record (`sim/pex-run.sh`), which are
+**layout-derived** and labelled as such: they come from geometry and deck
 coefficients, not from a simulator. All commands run from the repo root; the
 full cold start (PDK pin, ngspice, OSDI build) is in
 [`sim/README.md`](sim/README.md) and is not repeated here.
@@ -179,15 +179,19 @@ full cold start (PDK pin, ngspice, OSDI build) is in
   plus a record. Grids never run as a local `ngspice` loop. What each bench
   grades, and why: [`sim/README.md`](sim/README.md) §PVT grids and each bench's
   own README.
-- **Post-layout extraction** (T1 item 7): `source sim/env.sh && sim/pex-run.sh`.
-  Runs `klt pex --extract-only` on the committed top GDS at the pinned `klt`
-  version and appends an envelope, the extracted netlist and a record. It exits
-  **5**, on the device inventory: the curated `sg13cmos5l` extraction deck
-  recognises no bipolar, so the extracted netlist is missing all three `pnpMPA`
-  devices of the core and **no schematic-vs-extracted delta is producible**.
+- **Post-layout verification** (T1 item 7): `source sim/env.sh && sim/pex-run.sh`
+  extracts the committed top GDS through the PDK's own LVS runset with the
+  curated deck's parasitics merged on, at the pinned `klt` version, and exits 0
+  when the extracted netlist holds the design's 20 cards / 27 units (`pnpMPA`
+  included). `source sim/env.sh && sim/pex-delta-run.sh <bench>` then re-runs one
+  item-5 bench on both legs over its grid on the fleet and appends a `klt pex`
+  delta envelope and record. Five such deltas are committed; item 7 grades
+  **`unmet` / `check_failed`** on them — the TC rows miss their Target at every
+  unit post-layout, attributed to the folded resistors' PDK serpentine
+  parameters ([#286](https://github.com/2AMLogic/sg13cmos5l-bandgap/issues/286)).
   What that does and does not establish:
   [`sim/pex-bandgap-top/README.md`](sim/pex-bandgap-top/README.md) and
-  [`0012`](spec/decision-records/0012-post-layout-pex-extraction-gap.md).
+  [`0025`](spec/decision-records/0025-item7-pex-delta-via-pdk-runset.md).
 - **Signoff record** (T1 grading): regenerate it as described in
   [`manifests/README.md`](manifests/README.md).
 - **Offline checks** (no PDK, no ngspice, no network): `pnpm -s test` runs every
@@ -211,17 +215,20 @@ it is a failed row rather than a covered one. Every other covered row is
 the ratified Target column throughout; see
 [`0011`](spec/decision-records/0011-corner-verification-pvt-grids.md) §2 and §5.
 
-Item 7 (post-layout verification) is `unmet` / `check_failed` on a **cited**
-`klt pex` report. The extraction itself is committed and clean — 13 nets with no
-`parasitic_integrity` finding, every device body biased — but it holds 17 devices
-against the design's 20 cards / 27 units, the whole difference being the core's
-three `pnpMPA` devices, which the curated `sg13cmos5l` extraction deck declares
-no class for. A delta computed against that netlist would compare two different
-circuits, so none is produced and every spec row stays
-`insufficient-evidence` **for item 7** (their item-5 evidence is unaffected and
-no bound is relaxed). Filed upstream as
-[klayout-tools#5477](https://github.com/2AMLogic/klayout-tools/issues/5477) and
-[#5479](https://github.com/2AMLogic/klayout-tools/issues/5479); the decision is
+Item 7 (post-layout verification) is `unmet` / `check_failed` on five **cited**
+`klt pex` delta envelopes, one per item-5 bench (decision record
+[`0025`](spec/decision-records/0025-item7-pex-delta-via-pdk-runset.md)). The
+extraction now holds the design's own 20 device cards / 27 units — `pnpMPA`
+included, through the PDK's own LVS runset at the `klt` 0.10.0 pin — and each
+bench was re-run on both legs over its whole grid, the schematic leg reproducing
+the item-5 envelopes bit for bit. Post-layout, `vref_nominal`, `iq`,
+`startup_self_starting` and `startup_time` pass at every point; `tc_box` and
+`tc_endpoint` **miss their ratified Target at every unit** (117–130 ppm/°C
+against 29–39 on the schematic leg) and `psrr_dc` still misses it at 23 of 45.
+The TC miss is the folded poly resistors' PDK serpentine parameters
+([#286](https://github.com/2AMLogic/sg13cmos5l-bandgap/issues/286)); no bound
+is edited and no extracted card is hand-edited to make a row pass. The earlier
+extraction-only state is recorded in
 [`0012`](spec/decision-records/0012-post-layout-pex-extraction-gap.md).
 
 ## Repo layout

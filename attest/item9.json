@@ -29,7 +29,7 @@
       "revision": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14"
     },
     "tools": {
-      "klt": "0.8.0",
+      "klt": "0.10.0",
       "ngspice": "46",
       "osdi_build": "2AMLogic/sg13g2-bandgap@66f9d846130fc6f06ecaa24b1021c3304496f6b9"
     }

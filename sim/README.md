@@ -22,8 +22,8 @@ one **ungraded** attribution bench that says why the `psrr_dc` row misses its Ta
 | `grid-run.sh` | The one runner for every bench directory above that has a `bench.json` — the five grids and `closed-loop-psrr-op`: stages the migrated DUT, renders the deck, submits the committed request to the batch fleet, writes the envelope and the record |
 | | *Staging wraps the DUT*: `cm5_stage_dut` derives `.subckt sg13cmos5l_bandgap_top vdd vref vss` from the attested netlist's commented-out top block, without editing it, so one deck serves both legs of the item-7 delta. Decks instantiate it as `Xdut` and address internal nodes as `v(xdut.…)`. Decision record 0013 |
 | `mc-run.sh`, `mc-yield.sh` | The Monte Carlo pair: one campaign to the fleet, then `klt yield-samples` + `klt yield` over two committed envelopes |
-| `pex-bandgap-top/` | T1 item 7 (post-layout verification): the committed `klt pex --extract-only` envelope, the extracted netlist, and the schematic-vs-extracted device inventory. **No delta** — see below |
-| `pex-run.sh`, `tools/pex_record.py`, `tools/pex_device_inventory.py` | The item-7 runner, the record writer it calls, and the offline device-inventory comparator it embeds in each record |
+| `pex-bandgap-top/` | T1 item 7 (post-layout verification): the extraction of record (`klt pex --extract-only` through the PDK runset, the extracted netlist, the device inventory) and **five `klt pex` delta envelopes**, one per item-5 bench, each the bench's whole grid on both legs. Item 7 grades `unmet` / `check_failed` on them — see below |
+| `pex-run.sh`, `pex-delta-run.sh`, `tools/pex_record.py`, `tools/pex_delta_record.py`, `tools/pex_derive.py`, `tools/pex_device_inventory.py` | The item-7 extraction and delta runners, the record writers they call, the run-time derivations that let one deck bind on both legs, and the offline device-inventory comparator |
 | `runner-lib.sh`, `tools/cm5_record.py` | Shared by the bench runners: tool/ngspice gates, append-only record path and write, klt-envelope value extraction and grid reduction (record 0008, extended by 0011) |
 | `tools/stat_locality.py` | Measures whether a model section varies a device per instance or globally, by instantiating the same device twice and comparing — the question `klt sim`'s own `family_mismatch` report cannot answer for this PDK |
 | `ENV-DECISION.md` | Why `env.sh` is this repo's own and the OSDI builder is adopted by pin |
@@ -484,42 +484,41 @@ unit scaling, the keyed nearest-rounding split with both verdicts of the reversa
 boundary-aware literal presence, the degenerate-range straddle, and a real-tree exit-0
 assertion plus the real-tree decimal accounting); inventoried under `attest/item10.json`.
 
-## Post-layout extraction (T1 item 7): what is committed, and what is not producible
+## Post-layout verification (T1 item 7): the extraction of record and the five deltas
 
 ```bash
-source sim/env.sh && sim/pex-run.sh
+source sim/env.sh && sim/pex-run.sh                           # extraction of record; exit 0
+source sim/env.sh && sim/pex-delta-run.sh closed-loop-startup  # one bench's delta; exit 0 pass, 5 fail
 ```
 
-One `klt pex --extract-only` run of `layout/sg13cmos5l-bandgap_top/sg13cmos5l-bandgap_top.gds`
-at the `klt` 0.8.0 pin, writing three append-only artifacts under `pex-bandgap-top/`
-(`envelopes/`, `extracted/`, `records/`) on the same terms as the grid benches. Item 7 cites
-the envelope; the record quotes `extraction.model` and `body_bias` verbatim and embeds the
-device inventory.
+Both runners drive `klt pex --engine klayout-runset --deck sg13cmos5l` at the `klt` 0.10.0
+pin (decision record 0025): the PDK's own LVS runset recognises the `pnpMPA` the curated deck
+declares no class for (the 0012 gap, klayout-tools#5477/#6559), `--deck` attaches the curated
+deck's lumped-RC parasitics to the runset devices by geometric net correspondence
+(klayout-tools#6606), and `--device-param` carries every measured parameter onto the cards.
+`pex-run.sh` is the extraction of record — `--extract-only`, the device inventory, exit 0 only
+when the extracted netlist instantiates the schematic DUT's 20 cards / 27 units **and**
+parasitics attached — and writes layout-derived artifacts only. `pex-delta-run.sh <bench>`
+re-runs one item-5 bench's committed `klt sim` request on both legs over its whole grid on the
+batch fleet (`--backend batch --wait-for-capacity 600`) and commits the envelope, the record
+and — unless a byte-identical one is there already — the extracted netlist. **Those five
+envelopes are what the manifest cites for item 7**, and every figure in them is SIMULATED.
 
-**The schematic-vs-extracted delta item 7 actually wants is not producible**, and the runner
-exits 5 saying so. The curated `sg13cmos5l` extraction deck declares no bipolar device class
-(`klt deck devices --deck sg13cmos5l`: `nfet`, `pfet`, `cap_cmomi`, `cap_cmomf`, `rsil`,
-`rppd`, `rhigh`), so the bandgap core's three `pnpMPA` devices are not recognised and are
-**absent** from the extracted netlist: 17 devices against the design's 20 cards / 27 units,
-every MOS and both poly-resistor flavours matching card-for-card and the entire difference
-being the bipolar. `tools/pex_device_inventory.py` measures that from the two committed
-netlists (no PDK, no klt, no network) and `tests/test-pex-device-inventory.sh` re-derives it
-on every CI run. An extracted leg simulated on that netlist would converge and report
-numbers, so the 45-point grids are deliberately **not** re-run against it.
+The one deck binds on both legs because `tools/pex_derive.py` stages the schematic DUT with
+the extracted header's pin list (`det fb sns1 sns2 vdd vref vss`: the block pins plus the
+probe nets the benches measure, `--rename-declared-pins` spelling), promotes `det` to a
+`bandgap_startup` pin, declares `sub!` global inside the DUT so `--flatten-schematic` keeps
+it, and rewrites the bench's `v(xdut.…)` probes to the pin names. Nothing under `design/` or a
+bench directory is edited. The schematic leg is the item-5 bench's circuit — all 1,485 of its
+values are bit-identical to the item-5 envelopes — which `tests/test-pex-device-inventory.sh`
+re-derives offline with the inventory and every record's per-row reduction.
 
-The device-recognition gap is upstream and already ruled out of scope there
-(klayout-tools#4927: the PDK's own runset recognises `pnpMPA` and `klt lvs` with `"engine":
-"klayout-runset"` in its request is the supported path, but `klt extract`/`klt pex` have no
-engine selector at all). Filed
-as generic friction: [`klayout-tools#5477`](https://github.com/2AMLogic/klayout-tools/issues/5477)
-(no coverage disclosure for a deck's missing device class, and no runset route for
-extraction) and [`#5479`](https://github.com/2AMLogic/klayout-tools/issues/5479) (an
-extraction-only citation renders item 7 `check_failed` with `citation: null`). Full account:
-[`pex-bandgap-top/README.md`](pex-bandgap-top/README.md) and decision record
-[`0012`](../spec/decision-records/0012-post-layout-pex-extraction-gap.md).
-
-Nothing in `pex-bandgap-top/` is simulated: it is **layout-derived** — geometry out of the
-committed GDS, R/C out of the deck's own coefficients.
+The result is **`unmet` / `check_failed`**: `tc_box`/`tc_endpoint` miss the ratified Target at
+all 15 units post-layout and `psrr_dc` at 23 of 45, attributed to the folded poly resistors'
+PDK serpentine parameters (issue #286). `CM5_PEX_PROBE=typ/3.3/27` narrows a delta run to one
+local corner under `sim/build/` for debugging; it is never a citable artifact. Full account,
+with every disclosure the runset route makes (`body_bias: not_assessed`,
+`substrate_return`, the coarser merged parasitic model): [`pex-bandgap-top/README.md`](pex-bandgap-top/README.md).
 
 ## Item 9 attestation
 

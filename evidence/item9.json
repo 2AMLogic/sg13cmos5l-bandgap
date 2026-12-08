@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 9,
-  "summary": "T1 item 9 (Testbenches shipped): 13/13 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 9 (Testbenches shipped): 24/24 attestation checks passed (klt signoff --attest)",
   "source": "attest/item9.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 13,
-    "passed_count": 13,
+    "check_count": 24,
+    "passed_count": 24,
     "checks": [
       {
         "check": "present",
@@ -96,6 +96,76 @@
         "local_only": true
       },
       {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/closed-loop-iq/request-grid.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/closed-loop-psrr-op/request-grid.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/closed-loop-psrr/deck.cir.tmpl",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/closed-loop-psrr/request-grid.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/closed-loop-startup/deck.cir.tmpl",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/closed-loop-startup/request-grid.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/closed-loop-vref-pvt-boxtc/request-grid.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/closed-loop-vref-pvt/request-45pt.json",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/closed-loop-vref-pvt/vref.cir.tmpl",
+        "declared": 0,
+        "passed": true
+      },
+      {
+        "check": "dependency_binding",
+        "role": "testbench",
+        "testbench": "sim/smoke/smoke.cir",
+        "declared": 0,
+        "passed": true
+      },
+      {
         "check": "pin",
         "role": "pdk",
         "passed": true,
@@ -109,16 +179,26 @@
         "role": "tools",
         "passed": true,
         "value": {
-          "klt": "0.8.0",
+          "klt": "0.10.0",
           "ngspice": "46",
           "osdi_build": "2AMLogic/sg13g2-bandgap@66f9d846130fc6f06ecaa24b1021c3304496f6b9"
         }
+      },
+      {
+        "check": "pin",
+        "role": "tool_version",
+        "tool": "klt",
+        "passed": true,
+        "value": "0.10.0"
       }
-    ]
+    ],
+    "description": "T1 item 9 (Testbenches shipped). cold_start is local_only: it needs the pinned combined IHP-Open-PDK checkout, ngspice >= 43 and a built psp103.osdi (sim/README.md), none of which a GitHub runner has. It runs sim/smoke/run_smoke.sh, which appends one sim/smoke/records/*.json per run. The five PVT-grid benches (issue #30, decision record 0011) are inventoried but not cold-started here: their grids go to the batch fleet through klt sim, which a GitHub runner cannot reach either. sim/closed-loop-psrr-op (issue #93) is inventoried on the same terms and is likewise not cold-started: it is a shipped testbench, but it grades nothing -- no limits, no spec_row tag, no manifest citation -- so it appears here and nowhere else in this manifest. Each bench contributes its deck template and its committed klt sim request -- what the bench IS; since decision record 0017, benches whose supply stimulus is identical share one deck template, so closed-loop-iq and closed-loop-vref-pvt-boxtc name closed-loop-vref-pvt/vref.cir.tmpl and closed-loop-psrr-op names closed-loop-psrr/deck.cir.tmpl, and no distinct fixture leaves this inventory. bench.json and sim/grid-run.sh are runner plumbing and are not inventoried, the same convention that leaves the per-bench run.sh out. See attest/README.md."
   },
   "provenance": {
-    "klt_version": "0.8.0",
-    "klayout_version": null,
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
     "input": {
@@ -126,7 +206,7 @@
         "path": "attest/item9.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:132b6e9ec438789c60b0a738206e4eaa5122616307baf7632529e678f1b83eb1"
+      "content_hash": "sha256:2fae96121e4699c799db6df36323f9b4e923d07635666567b003ba6e39191ab4"
     }
   }
 }

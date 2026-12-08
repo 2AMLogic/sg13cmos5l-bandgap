@@ -1,0 +1,74 @@
+* extracted by klt extract --engine klayout-runset --deck-file sg13cmos5l.lvs
+* parasitics attached from curated deck 'sg13cmos5l' via geometric net correspondence (issue #6606): 13 net(s) matched, 0 unmatched runset net(s), 0 disagreement(s) -- see the report's extraction.net_correspondence
+
+* cell sg13cmos5l_bandgap_top
+.GLOBAL vsubs
+.SUBCKT sg13cmos5l_bandgap_top det fb sns1 sns2 vdd vref vss
+* device instance $1 r0 *1 0,80 sg13_hv_nmos
+X$1 vss d1 fb vss sg13_hv_nmos as=4p ad=4p l=1u ps=20.8u pd=20.8u w=10u
+* device instance $2 r0 *1 20,80 sg13_hv_nmos
+X$2 vss d1 d1 vss sg13_hv_nmos as=4p ad=4p l=1u ps=20.8u pd=20.8u w=10u
+* device instance $3 r0 *1 45,80 sg13_hv_nmos
+X$3 vss d2 d2 vss sg13_hv_nmos as=4p ad=4p l=1u ps=20.8u pd=20.8u w=10u
+* device instance $4 r0 *1 65,80 sg13_hv_nmos
+X$4 vss d2 pn vss sg13_hv_nmos as=4p ad=4p l=1u ps=20.8u pd=20.8u w=10u
+* device instance $5 r0 *1 155,80 sg13_hv_nmos
+X$5 vss sns1 det vss sg13_hv_nmos as=4p ad=4p l=0.5u ps=20.8u pd=20.8u w=10u
+* device instance $6 r0 *1 180,80 sg13_hv_nmos
+X$6 vss det fb vss sg13_hv_nmos as=0.8p ad=0.8p l=0.5u ps=4.8u pd=4.8u w=2u
+* device instance $7 r0 *1 0,60 sg13_hv_pmos
+X$7 sns1 fb vdd vdd sg13_hv_pmos as=4p ad=4p l=1u ps=20.8u pd=20.8u w=10u
+* device instance $8 r0 *1 45,60 sg13_hv_pmos
+X$8 sns2 fb vdd vdd sg13_hv_pmos as=4p ad=4p l=1u ps=20.8u pd=20.8u w=10u
+* device instance $9 r0 *1 180,60 sg13_hv_pmos
+X$9 vref fb vdd vdd sg13_hv_pmos as=4p ad=4p l=1u ps=20.8u pd=20.8u w=10u
+* device instance $10 r0 *1 20,100 sg13_hv_pmos
+X$10 d1 sns2 tail vdd sg13_hv_pmos as=8p ad=8p l=1u ps=40.8u pd=40.8u w=20u
+* device instance $11 r0 *1 45,100 sg13_hv_pmos
+X$11 d2 sns1 tail vdd sg13_hv_pmos as=8p ad=8p l=1u ps=40.8u pd=40.8u w=20u
+* device instance $12 r0 *1 20,120 sg13_hv_pmos
+X$12 tail fb vdd vdd sg13_hv_pmos as=4p ad=4p l=1u ps=20.8u pd=20.8u w=10u
+* device instance $13 r0 *1 45,120 sg13_hv_pmos
+X$13 fb pn vdd vdd sg13_hv_pmos as=4p ad=4p l=1u ps=20.8u pd=20.8u w=10u
+* device instance $14 r0 *1 70,120 sg13_hv_pmos
+X$14 pn pn vdd vdd sg13_hv_pmos as=4p ad=4p l=1u ps=20.8u pd=20.8u w=10u
+* device instance $15 r0 *1 214.37,-3.01 pnpMPA
+X$15 vss vss e3 pnpMPA a=2p p=6u m=1
+* device instance $16 r0 *1 -2.75,26.99 pnpMPA
+X$16 vss vss sns1 pnpMPA a=2p p=6u m=1
+* device instance $17 r0 *1 121,26.99 pnpMPA
+X$17 vss vss e2 pnpMPA a=2p p=6u m=8
+* device instance $18 r0 *1 179.995,14.995 rppd
+X$18 vref e3 vss rppd b=15 l=40.055u m=1 ps=0.408u w=2u
+* device instance $19 r0 *1 44.995,43.995 rppd
+X$19 sns2 e2 vss rppd b=5 l=13.85u m=1 ps=0.4u w=2u
+* device instance $20 r0 *1 99.995,87.995 rhigh
+X$20 vdd det vss rhigh b=31 l=43.704u m=1 ps=0.412u w=1u
+Rd1_plr d1 d1__kltph 24.7761
+Cd1_plc d1__kltph vsubs 5.65798e-15
+Rd2_plr d2 d2__kltph 24.7761
+Cd2_plc d2__kltph vsubs 5.65798e-15
+Rdet_plr det det__kltph 22.5595
+Cdet_plc det__kltph vsubs 5.4704e-15
+Re2_plr e2 e2__kltph 50.6494
+Ce2_plc e2__kltph vsubs 1.50114e-14
+Re3_plr e3 e3__kltph 5.3647
+Ce3_plc e3__kltph vsubs 1.75363e-15
+Rfb_plr fb fb__kltph 69.3562
+Cfb_plc fb__kltph vsubs 3.46036e-14
+Rpn_plr pn pn__kltph 28.7153
+Cpn_plc pn__kltph vsubs 6.64821e-15
+Rsns1_plr sns1 sns1__kltph 49.4089
+Csns1_plc sns1__kltph vsubs 2.71502e-14
+Rsns2_plr sns2 sns2__kltph 107.004
+Csns2_plc sns2__kltph vsubs 4.75091e-14
+Rtail_plr tail tail__kltph 29.7874
+Ctail_plc tail__kltph vsubs 6.49031e-15
+Rvdd_plr vdd vdd__kltph 113.772
+Cvdd_plc vdd__kltph vsubs 2.56492e-14
+Rvref_plr vref vref__kltph 37.0648
+Cvref_plc vref__kltph vsubs 9.16719e-15
+Rvss_plr vss vss__kltph 270.728
+Cvss_plc vss__kltph vsubs 8.08936e-14
+Rvsubs_dctie vsubs 0 1e+12
+.ENDS sg13cmos5l_bandgap_top
