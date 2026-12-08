@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 15/15 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 16/16 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 15,
-    "passed_count": 15,
+    "check_count": 16,
+    "passed_count": 16,
     "checks": [
       {
         "check": "present",
@@ -31,14 +31,14 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:f6d8387a1f0a62ce404067b90c5cffd7f311a594129572f67da406a737cb99fb"
+        "content_hash": "sha256:f80a1eb66e499a26ba71d71ba7f8ed1de515485936d892d58efc2af7e8a95e8b"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "manifests/README.md",
         "passed": true,
-        "content_hash": "sha256:19716703c353857c967f2223277480000841fd6f8d568e2f4557689ec30e59ad"
+        "content_hash": "sha256:05c1b080256f27eb859967d92cfaef16ff32fd93542b5c5e9d7dc12c68438493"
       },
       {
         "check": "present",
@@ -166,6 +166,18 @@
         "cwd": ".",
         "exit_status": 0,
         "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "layout-serpentine-leff-test",
+        "argv": [
+          "bash",
+          "sim/tests/test-layout-serpentine.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
       }
     ]
   },
@@ -181,7 +193,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:47c62e1990645b404d4bfea253771f8e49c5c1576172a06a81b2860a2522890d"
+      "content_hash": "sha256:0a961009c18aaaea66910968a3000eae60a060782373dbaac69282360930e952"
     }
   }
 }

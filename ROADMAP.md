@@ -25,7 +25,7 @@ on 2026-10-17 and predates everything below).
 | 4 | LVS clean | unmet / `no_evidence` | No `klt lvs` report is committed. #29 |
 | 5 | Corner verification | unmet / `check_failed` | Five closed-loop grids — four at 45 points, the TC box bench at 15 units × 166 temperatures (record `0011` §1, PR #72; re-taken in PRs #84, #85). Six rows pass; `psrr_dc` fails its Target at 24 of 45 points; four rows are declared gaps |
 | 6 | Monte Carlo | unmet / `no_evidence` | Bench in review: #31, PR #82 |
-| 7 | Post-layout | unmet / `check_failed` | Five `klt pex` delta envelopes committed through the PDK runset at the 0.10.0 pin (record `0025`): the extraction holds the design's 20 cards / 27 units and the item-5 suite was re-run on both legs over every grid. Three benches pass post-layout; `tc_box`/`tc_endpoint` miss the Target at all 15 units and `psrr_dc` at 23 of 45 — the TC miss is the folded resistors' PDK serpentine parameters (#286). #32 |
+| 7 | Post-layout | unmet / `check_failed` | Five `klt pex` delta envelopes committed through the PDK runset at the 0.10.0 pin (record `0025`): the extraction holds the design's 20 cards / 27 units and the item-5 suite was re-run on both legs over every grid. Four benches pass post-layout — the TC rows at 28–41 ppm/°C since the folded resistors were redrawn in the PDK's serpentine convention (record `0026`, #286) — and `psrr_dc` misses the Target at 24 of 45, the schematic's own miss (record `0015`). #32 |
 | 8 | Characterization report | unmet / `no_evidence` | Not started. #33 |
 | 9 | Testbenches shipped | **met** | `evidence/item9.json` (#34) |
 | 10 | Repo hygiene | **met** | `evidence/item10.json` (#35); `pnpm -s test` runs the `sim/tests/` suites (PR #76) |
@@ -85,9 +85,11 @@ Startable today. None of these carries `loom:issue` yet.
 - **Item 7, post-layout delta (#32).** Done: the extracted netlist holds all
   three `pnpMPA` cards, the five `klt pex` reports are committed under
   `sim/pex-bandgap-top/`, and the item-7 citation points at them (record
-  `0025`). What remains is the finding they carry (#286, the folded poly
-  resistors' PDK serpentine parameters): a layout change with its own decision
-  record, items 2/3 re-attested, and these deltas re-run.
+  `0025`). The finding they carried (#286, the folded poly resistors' PDK
+  serpentine parameters) is repaired on the committed stream — the layout
+  change, its decision record `0026`, items 2/3 re-attested — and the five
+  deltas were re-run on it (`20261208T010819Z-bffb6a1`): the TC rows pass at
+  every unit. What remains is `psrr_dc`, decision record `0015`'s finding.
 - **PSRR design response.** Unblocked by Now 2. Done when either a design
   change with its own decision record brings `psrr_dc` to 45/45 at Target, or
   the finding is filed on `sg13g2-bandgap` as the source of the circuit.

@@ -48,14 +48,14 @@ plus the `models_staged` hashes the fleet worker reported back.
 
 Item 7 (post-layout verification) accepts **only** a `klt pex` report. It is cited as a list of
 five delta envelopes, one per item-5 bench under `sim/pex-bandgap-top/envelopes/`
-(`20261207T225206Z-50b6cad.<bench>.json`), each naming the rows its bench's graded measurements
+(`20261208T010819Z-bffb6a1.<bench>.json`), each naming the rows its bench's graded measurements
 tag — the same row families item 5 cites:
 
 | Delta envelope (`.closed-loop-…`) | Rows | Post-layout |
 |---|---|---|
 | `vref-pvt` | `vref_nominal` | pass, 45/45 |
-| `vref-pvt-boxtc` | `tc_endpoint`, `tc_box` | **fail**, 15/15 units |
-| `psrr` | `psrr_dc` | **fail**, 23/45 |
+| `vref-pvt-boxtc` | `tc_endpoint`, `tc_box` | **pass**, 15/15 units (28–41 ppm/°C against < 50) |
+| `psrr` | `psrr_dc` | **fail**, 24/45 |
 | `iq` | `iq` | pass, 45/45 |
 | `startup` | `startup_self_starting`, `startup_time` | pass, 45/45 |
 
@@ -64,17 +64,22 @@ klayout-runset --deck sg13cmos5l --flatten-schematic` on the Spot batch fleet: t
 LVS runset recognises the `pnpMPA` the curated deck has no class for, the curated deck's
 parasitics are attached by geometric net correspondence, every measured device parameter is
 carried, and the schematic leg reproduces the item-5 envelopes bit for bit (1,485 of 1,485
-values). `klt signoff` grades each member (`citations_graded`: three `met`, two `unmet`) and the
-item **`unmet` / `check_failed`** — which is the finding, not an omission: post-layout the
-temperature-coefficient rows miss the ratified < 50 ppm/°C Target at every unit (117–130
-ppm/°C against 28–39 on the schematic leg) and `psrr_dc` still misses > 60 dB at 23 of 45.
-The TC miss is the folded poly resistors' PDK serpentine parameters (issue #286, decision
-record [`0025`](../spec/decision-records/0025-item7-pex-delta-via-pdk-runset.md)); no bound is
-edited and no extracted card is hand-edited to make a row pass.
+values). `klt signoff` grades each member (`failed_citations` names the `psrr` envelope
+alone) and the item **`unmet` / `check_failed`** — which is the finding, not an omission: post-layout
+`psrr_dc` still misses > 60 dB at 24 of 45, the same 24 as the schematic leg (decision record
+[`0015`](../spec/decision-records/0015-psrr-dc-attribution.md)'s finding, moved ≤ 0.11 dB).
+The temperature-coefficient rows, which the first delta run found at 117–130 ppm/°C on the
+superseded stream `sha256:7222dd7e542c…` (decision record
+[`0025`](../spec/decision-records/0025-item7-pex-delta-via-pdk-runset.md) §4), now pass at
+every unit: that miss was the folded poly resistors' serpentine convention (issue #286),
+repaired by decision record [`0026`](../spec/decision-records/0026-pdk-serpentine-fold-convention.md)
+with the stream regenerated and these deltas re-run; no bound is edited and no extracted card
+is hand-edited to make a row pass. The superseded stream's five deltas stay committed,
+append-only, beside it.
 
 Citing all five, the passing beside the failing, is deliberate: a single passing citation would
 render item 7 `met`, which is exactly the cherry-pick this manifest does not do. The extraction
-of record beside them (`sim/pex-run.sh`, `20261207T225049Z-50b6cad`) is the proof the delta
+of record beside them (`sim/pex-run.sh`, `20261208T004239Z-bffb6a1`) is the proof the delta
 compares like with like — the same 20 device cards / 27 units as the schematic DUT, `pnpMPA` 3
 cards / 10 units included — and is not itself cited: an `--extract-only` report renders item 7
 `nothing_checked` (klayout-tools#5479). The 0012-era extractions stay committed as the history
