@@ -7,15 +7,15 @@
     "left": -18.5,
     "bottom": -3.21,
     "right": 229.5,
-    "top": 132.304,
+    "top": 131.257,
     "width": 248.0,
-    "height": 135.514
+    "height": 134.467
   },
   "total": {
-    "area_um2": 21252.4658,
-    "density": 0.6323732353329046,
-    "merged_area_um2": 21153.0998,
-    "merged_density": 0.6294165714100721,
+    "area_um2": 21159.001800000002,
+    "density": 0.6344943788822632,
+    "merged_area_um2": 21059.6358,
+    "merged_density": 0.6315146934959699,
     "polygon_count": 2996,
     "vertex_count": 11984,
     "flattened_polygon_count": 2996,

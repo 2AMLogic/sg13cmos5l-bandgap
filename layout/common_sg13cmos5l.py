@@ -51,11 +51,10 @@ from __future__ import annotations
 import klayout.db as kdb
 from _klayout_builder_base import (  # noqa: F401
     BuilderBase,
-    fold_plan,
-    poly_res_core_geometry,
     route_h,
     route_v,
 )
+from serpentine import serpentine_core_geometry, serpentine_plan
 
 # --------------------------------------------------------------------------- #
 # SG13CMOS5L GDS layer numbers, read from
@@ -678,16 +677,17 @@ RES_HEAD_UM = 0.4
 RES_GATPOLY_Y_MARGIN_UM = 0.1
 RES_CONT_MARGIN_UM = 0.1
 
-#: Minimum drawn space between two adjacent serpentine legs (issue #173's
-#: fold), identical in value and in reasoning to ``layout/common.py``'s
-#: SG13G2 constant of the same name: the notch between two legs of one folded
-#: resistor is an ordinary ``GatPoly`` space, and this deck's
-#: ``gatpoly.space.1`` floor is the same 0.18 um -- 0.4 um clears it by
-#: 0.22 um and still leaves 0.3 um once a terminal head's
-#: ``RES_GATPOLY_Y_MARGIN_UM`` overhang eats into the gap beside its
-#: neighbouring leg. A floor, not the drawn value:
-#: :func:`~_klayout_builder_base.fold_plan` may widen it by a few nanometres
-#: to keep the folded conductor's length exactly the schematic's own ``l``.
+#: Minimum drawn space between two adjacent serpentine stripes (issue #173's
+#: fold), identical in value to ``layout/common.py``'s SG13G2 constant of the
+#: same name: the notch between two stripes of one folded resistor is an
+#: ordinary ``GatPoly`` space, and this deck's ``gatpoly.space.1`` floor is
+#: the same 0.18 um -- 0.4 um clears it by 0.22 um and still leaves 0.3 um
+#: once a terminal head's ``RES_GATPOLY_Y_MARGIN_UM`` overhang eats into the
+#: gap beside its neighbouring stripe. A floor, not the drawn value: since
+#: issue #286 the fold is the PDK's own serpentine convention
+#: (:mod:`layout.serpentine`), whose plan may widen the gap by a few
+#: nanometres -- by the same rule ``_klayout_builder_base.fold_plan`` applied
+#: -- so each resistor's pitch and terminal x stay where #173 put them.
 RES_FOLD_GAP_UM = 0.4
 
 
@@ -759,7 +759,8 @@ def _draw_poly_res(
     end_b_net: str,
     legs: int = 1,
 ) -> dict:
-    """Draw a folded (serpentine) ``rppd``/``rhigh`` poly resistor body.
+    """Draw a folded (serpentine) ``rppd``/``rhigh`` poly resistor body in
+    the PDK's own serpentine convention (issue #286).
 
     Layer stack read from CMOS5L's own ``rppd_code.py``: ``GatPoly`` (5/0)
     is the physical conductor (its ``contpolylayer``), ``PolyRes`` (128/0)
@@ -768,45 +769,47 @@ def _draw_poly_res(
     block/extraction markers over that body -- the same five layers, at the
     same GDS numbers, SG13G2's ``rppd`` uses.
 
-    **Folded (issue #173).** ``legs`` is how many parallel vertical bars the
-    ``l_um`` of conductor is bent into; ``legs=1`` is the degenerate straight
-    bar. Drawn straight, ``R1`` (``l=647u``) and ``RPU`` (``l=1411.3u``) are
-    0.65 mm / 1.4 mm bars that single-handedly set their cells' bounding
-    boxes -- ``measurements/2026-09-layout-area/`` measured
+    **Folded (issue #173).** ``legs`` is how many parallel vertical stripes
+    the ``l_um`` of conductor is bent into; ``legs=1`` is the degenerate
+    straight bar. Drawn straight, ``R1`` (``l=647u``) and ``RPU``
+    (``l=1411.3u``) are 0.65 mm / 1.4 mm bars that single-handedly set their
+    cells' bounding boxes -- ``measurements/2026-09-layout-area/`` measured
     ``sg13cmos5l_bandgap_startup`` at **145:1** and the assembled
     ``sg13cmos5l_bandgap_top`` as 77.5% aspect-ratio whitespace.
 
-    The fold conserves the drawn conductor length **exactly** (see
-    :func:`~_klayout_builder_base.fold_plan` for the derivation and for why
-    the gap it returns can exceed ``RES_FOLD_GAP_UM`` by a few nanometres),
-    so it does not re-size the device: it changes the resistor's parasitics
-    and its matching (a compact block sees a far smaller across-die gradient
-    than a 1.4 mm bar) but not its nominal value. The leg/link box arithmetic
-    is the same construction ``layout/common.py``'s SG13G2 ``draw_poly_res``
-    uses -- literally so, both now calling the shared
-    :func:`~_klayout_builder_base.poly_res_core_geometry` (issue #211), which
-    keeps the two ports' resistor footprints comparable by construction
-    rather than by convention.
+    **In the PDK's convention (issue #286).** The fold does not re-size the
+    device: the parameters the PDK's LVS runset measures off it -- ``w``,
+    ``l``, ``b``, ``ps`` -- reproduce the schematic's straight-bar ``l``
+    under the PDK compact model's ``leff`` (``layout/serpentine.py`` for the
+    convention, the arithmetic and the measurement behind both). #173's
+    first fold conserved ``area / w`` instead, drawing full-height legs that
+    already contained the corner squares, and the runset-plus-model path
+    valued every bend twice: +5.0 % / +12.7 % / +2.4 % in ``leff`` for
+    R1 / R2 / RPU, and with R1/R2 the ``dVbe`` gain ratio, the post-layout
+    ``vref`` -2.66 % and TC 34 -> 124 ppm/degC (#32's delta). The x-footprint
+    is unchanged from #173's fold; only the stripes' y-geometry moved.
 
-    Geometry: ``legs`` vertical bars, leg ``i`` spanning
+    Geometry: ``legs`` vertical stripes, stripe ``i`` spanning
     ``x in [x0 + i*pitch, x0 + i*pitch + w_um]`` and
     ``y in [y0, y0 + leg_len]``, joined by ``w_um``-thick links alternating
-    top (even ``i``) / bottom (odd ``i``). ``(x0, y0)`` is the **lower-left
-    corner of the marked core**, not a bar centreline as in the pre-fold
-    signature. Both free ends come out on the block's bottom row for an even
+    beyond the top end (even ``i``) / beyond the bottom end (odd ``i``),
+    each spanning ``[x_i, x_{i+1} + w_um]`` -- ``rppd_code.py``'s own
+    "res bend". ``(x0, y0)`` is the **lower-left corner of the stripes' own
+    span**. Both free ends come out on the block's bottom row for an even
     ``legs``; an odd ``legs`` leaves end B on top.
 
-    The un-marked ``GatPoly`` "head" at each free end -- wider than the leg
-    by ``RES_GATPOLY_Y_MARGIN_UM``, ``RES_HEAD_UM`` long, carrying the
+    The un-marked ``GatPoly`` "head" at each free end -- wider than the
+    stripe by ``RES_GATPOLY_Y_MARGIN_UM``, ``RES_HEAD_UM`` long, carrying the
     contact array and the Metal1 pad -- is drawn for fidelity to
     ``rppd_code.py``'s own head/body split, not (as on the SG13G2 side) to
     satisfy an extractor's two-terminal-polygon requirement.
 
     Returns ``end_a_pad``/``end_b_pad`` (Metal1 boxes), ``length``, the
-    ``plan`` :func:`fold_plan` produced, and the drawn ``bbox``.
+    ``plan`` :func:`serpentine.serpentine_plan` produced, and the drawn
+    ``bbox``.
     """
-    plan = fold_plan(w_um, l_um, legs, RES_FOLD_GAP_UM)
-    geom = poly_res_core_geometry(x0, y0, w_um, legs, plan)
+    plan = serpentine_plan(w_um, l_um, legs, RES_FOLD_GAP_UM)
+    geom = serpentine_core_geometry(x0, y0, w_um, legs, plan)
     leg_x = geom["leg_x"]
     core = geom["core"]
     y_top = geom["y_top"]
@@ -842,16 +845,16 @@ def _draw_poly_res(
         b.net_label(net, (pad[0] + pad[2]) / 2, (pad[1] + pad[3]) / 2)
         return pad
 
-    # End A is always leg 0's bottom. End B is the last leg's *free* end:
-    # bottom for an even leg count (both terminals on the same row), top for
-    # an odd one -- the links alternate, so the parity fixes which it is.
+    # End A is always stripe 0's bottom. End B is the last stripe's *free*
+    # end: bottom for an even leg count (both terminals on the same row), top
+    # for an odd one -- the links alternate, so the parity fixes which it is.
     end_a_pad = _terminal(0, at_top=False, net=end_a_net)
     end_b_pad = _terminal(legs - 1, at_top=(legs % 2 == 1), net=end_b_net)
 
     b.annotate(
         f"{name}({flavor} w={w_um}u l={l_um}u x{legs})",
         x0 + plan["width_um"] / 2,
-        (y_top + RES_HEAD_UM + 0.6) if legs % 2 == 1 else (y_top + 0.6),
+        geom["y_ext_top"] + 0.6 if legs > 1 else y_top + RES_HEAD_UM + 0.6,
     )
     bbox = geom["bbox"](end_a_pad, end_b_pad)
     return {

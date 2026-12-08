@@ -9,9 +9,16 @@ parasitics, to the same 20 device cards / 27 units the schematic DUT instantiate
 3 cards / 10 units included), and each of the five item-5 benches has been re-run on both
 legs over its whole PVT grid on the Spot batch fleet. Item 7 grades **`unmet` /
 `check_failed`** on the result, and that is the finding, not an omission: post-layout, the
-temperature-coefficient rows miss their ratified Target at every point, and the PSRR row
-still misses it at 23 of 45. Every figure below is **SIMULATED**, with its corner and bench;
-the attribution is in "What the delta says" and in decision record
+PSRR row still misses its ratified Target at 24 of 45 — the schematic's own miss, decision
+record [`0015`](../../spec/decision-records/0015-psrr-dc-attribution.md)'s. The
+temperature-coefficient rows **pass at every unit** on the committed stream (`tc_box`
+28.07 … 40.67 ppm/°C against < 50): the first delta run, on the superseded stream, found
+them at 117–130 ppm/°C and attributed it to the folded poly resistors' serpentine
+convention, which decision record
+[`0026`](../../spec/decision-records/0026-pdk-serpentine-fold-convention.md) (issue #286)
+repaired. Every figure below is **SIMULATED**, with its corner and bench; the attribution is
+in "What the delta says", in [`0026`](../../spec/decision-records/0026-pdk-serpentine-fold-convention.md)
+and, for the superseded stream, in
 [`0025`](../../spec/decision-records/0025-item7-pex-delta-via-pdk-runset.md).
 
 | File | Role |
@@ -24,6 +31,7 @@ the attribution is in "What the delta says" and in decision record
 | `envelopes/<UTC>-<short sha>.<bench>.json` | One raw delta envelope per item-5 bench. **These five are what `manifests/sg13cmos5l-bandgap.json` cites for item 7** |
 | `extracted/<UTC>-<short sha>.spice` | The extracted netlist every envelope's `extraction.netlist_sha256` names (one file: all six extractions are byte-identical) |
 | `records/<UTC>-<short sha>[.<bench>].json` | The repo's own records: hashes of everything that ran, the extraction disclosures, the device inventory, and the per-row reduction of each `delta[]` |
+| `superseded/<sha12>-bandgap_top.gds` | Each superseded top stream a committed record measured, preserved byte for byte; the record's `layout.path` names it |
 
 Run them:
 
@@ -80,25 +88,41 @@ All at `klt` **0.10.0** (`uvx --from "klayout-tools==0.10.0"`), pip `klayout` 0.
 curated parasitic leg, standalone KLayout **0.30.12** for the runset, PDK pin `f7bca326…`,
 runset `sha256:0d91cb6e…`; simulated on the Spot batch fleet (`image_profile: sim`,
 ngspice-47, `c7i.4xlarge`), models staged from this host's pinned libraries on every leg
-(`options.stage_model_inputs`, the item-5 convention). Commit `50b6cad`, 2026-12-07.
+(`options.stage_model_inputs`, the item-5 convention).
 
-- **Extraction of record `20261207T225049Z-50b6cad`**: `sim/pex-run.sh` exits 0. 20 devices,
-  13 nets, `pnpMPA` 3 cards / 10 units, 27 parasitic cards.
-- **Deltas `20261207T225206Z-50b6cad.<bench>.json`**, five `klt pex` runs launched together:
+Extraction of record and deltas on the **committed stream `sha256:eeebb2819201…`** (the
+#286 redraw, decision record
+[`0026`](../../spec/decision-records/0026-pdk-serpentine-fold-convention.md)), commit
+`bffb6a1`, 2026-12-08:
+
+- **Extraction of record `20261208T004239Z-bffb6a1`**: `sim/pex-run.sh` exits 0. 20 devices,
+  13 nets, `pnpMPA` 3 cards / 10 units, 27 parasitic cards; the resistor cards are the
+  PDK-convention ones in the inventory table below.
+- **Deltas `20261208T010819Z-bffb6a1.<bench>.json`**, five `klt pex` runs launched together
+  (two earlier launch rounds the same day were refused by the fleet's shared vCPU budget,
+  `batch_no_capacity`; nothing of them is committed):
 
 | Bench (`sim/`) | Rows | Grid | Batch jobs (schematic, extracted) | Status |
 |---|---|---|---|---|
-| `closed-loop-vref-pvt` | `vref_nominal` | 45 corners × 7 measurements | `klt-sim-585a029e1f1e`, `klt-sim-73c45515ac0b` | **pass** 315/315 |
-| `closed-loop-vref-pvt-boxtc` | `tc_endpoint`, `tc_box` | 15 units × 166 temperatures × 9 | `klt-sim-496cd3dc4f2a`, `klt-sim-1a7dc6bdaf35` | **fail** 105/135 |
-| `closed-loop-psrr` | `psrr_dc` | 45 × 7 | `klt-sim-561bbe19a3c4`, `klt-sim-f6d7cd0bc44f` | **fail** 292/315 |
-| `closed-loop-iq` | `iq` | 45 × 4 | `klt-sim-dec038d8d509`, `klt-sim-697eb242dc1c` | **pass** 180/180 |
-| `closed-loop-startup` | `startup_self_starting`, `startup_time` | 45 × 12 | `klt-sim-31bdafa21e57`, `klt-sim-cc192bccb038` | **pass** 540/540 |
+| `closed-loop-vref-pvt` | `vref_nominal` | 45 corners × 7 measurements | `klt-sim-7cfa920a14f2`, `klt-sim-17c22a5c367c` | **pass** 315/315 |
+| `closed-loop-vref-pvt-boxtc` | `tc_endpoint`, `tc_box` | 15 units × 166 temperatures × 9 | `klt-sim-0e3f263656f7`, `klt-sim-ff888db2e4a4` | **pass** 135/135 |
+| `closed-loop-psrr` | `psrr_dc` | 45 × 7 | `klt-sim-8dc254192185`, `klt-sim-873de8ed8d2a` | **fail** 291/315 |
+| `closed-loop-iq` | `iq` | 45 × 4 | `klt-sim-b25ef3530349`, `klt-sim-94a2a7f11632` | **pass** 180/180 |
+| `closed-loop-startup` | `startup_self_starting`, `startup_time` | 45 × 12 | `klt-sim-e878b3cc9906`, `klt-sim-21e1f788b937` | **pass** 540/540 |
+
+The superseded stream's runs stay committed, append-only, on the stream preserved at
+[`superseded/7222dd7e542c-bandgap_top.gds`](superseded/7222dd7e542c-bandgap_top.gds):
+extraction of record `20261207T225049Z-50b6cad` (commit `50b6cad`, 2026-12-07, exit 0, 20
+devices) and the five deltas `20261207T225206Z-50b6cad.<bench>` of decision record
+[`0025`](../../spec/decision-records/0025-item7-pex-delta-via-pdk-runset.md) — on which
+`vref-pvt-boxtc` failed 105/135 and `psrr` 292/315. Their resistor cards are the #173-fold
+ones of Finding 1.
 
 The temperature-coefficient bench's row binds "all 5 corners × 3 supplies" with the
 temperature axis swept *inside* each unit (decision record 0011), so its grid is 15 units, not
 45 corners — the same 15 units its item-5 envelope has. Every delta envelope's five
-extractions reproduce the extraction of record byte for byte (`extraction.netlist_sha256`
-`388beabd…` on all six).
+extractions reproduce the extraction of record byte for byte (all six name
+`extracted/20261208T004239Z-bffb6a1.spice`).
 
 ## The device inventory
 
@@ -109,15 +133,18 @@ the schematic export's hierarchy per physical instance. Against the extraction o
 |---|---|---|---|
 | `sg13_hv_pmos` | 8 / 8 | 8 / 8 | `w=10u`/`20u`, `l=1u`, `as=ad=4p`/`8p`, `ps=pd=20.8u`/`40.8u` |
 | `sg13_hv_nmos` | 6 / 6 | 6 / 6 | `w=10u`/`2u`, `l=1u`/`0.5u` |
-| `rppd` | 2 / 2 | 2 / 2 | R1 `w=2u l=40.055u b=15 ps=0.408u`, R2 `w=2u l=13.85u b=5 ps=0.4u` |
-| `rhigh` | 1 / 1 | 1 / 1 | RPU `w=1u l=43.704u b=31 ps=0.412u` |
+| `rppd` | 2 / 2 | 2 / 2 | R1 `w=2u l=38.028u b=15 ps=0.408u`, R2 `w=2u l=12.048u b=5 ps=0.4u` |
+| `rhigh` | 1 / 1 | 1 / 1 | RPU `w=1u l=42.657u b=31 ps=0.412u` |
 | `pnpMPA` | 3 / 10 | 3 / 10 | `a=2p p=6u`, `m=1`/`1`/`8` |
 | **total** | **20 / 27** | **20 / 27** | |
 
 `difference.status: "match"`. The MOS and bipolar parameters equal the schematic cards' own;
-the resistor parameters do not — see the first finding below. `sim/tests/test-pex-device-inventory.sh`
-re-derives the inventory from the two committed netlists and the per-row reduction of every
-delta record from its envelope on every CI run.
+the resistor cards carry the fold's PDK serpentine parameters, which the model values at the
+schematic's `l` within 0.002 % (decision record
+[`0026`](../../spec/decision-records/0026-pdk-serpentine-fold-convention.md) §3).
+`sim/tests/test-pex-device-inventory.sh` re-derives the inventory from the two committed
+netlists and the per-row reduction of every delta record from its envelope on every CI run;
+`sim/tests/test-layout-serpentine.sh` re-checks the resistor cards against the model.
 
 ## What the delta says
 
@@ -128,20 +155,31 @@ are quoted in the records but mean nothing; their absolute values do.
 
 | Row | Post-layout verdict | Worst case, **SIMULATED**, extracted leg | Schematic leg, same grid |
 |---|---|---|---|
-| `vref_nominal` | **pass** 45/45 | settle residual 27 nV at `wcs`/2.97 V/−40 °C (< 1 mV), `closed-loop-vref-pvt` | 7.4 nV |
-| `tc_endpoint` | **FAIL** 15/15 | **129.03 ppm/°C** at `bcs`/3.63 V (> 50), `closed-loop-vref-pvt-boxtc` | 38.76 ppm/°C, 15/15 pass |
-| `tc_box` | **FAIL** 15/15 | **129.52 ppm/°C** at `bcs`/3.63 V (> 50), `closed-loop-vref-pvt-boxtc` | 39.19 ppm/°C, 15/15 pass |
-| `psrr_dc` | **fail** 23/45 | **56.06 dB** at `wcs`/2.97 V/125 °C (> 60), `closed-loop-psrr` | 55.25 dB, 24/45 fail |
-| `iq` | **pass** 45/45 | **36.73 µA** at `bcs`/3.63 V/125 °C (< 50 µA), `closed-loop-iq` | 41.09 µA |
-| `startup_self_starting` | **pass** 45/45 | `v(det)/v(vdd)` 0.00938 at `wcs`/3.63 V/125 °C (≤ 0.2); \|sns1−sns2\| 0.439 mV at `bcs`/2.97 V/125 °C (≤ 20 mV); fb headroom 0.684 V at `bcs`/3.63 V/125 °C (≥ 0.05 V), `closed-loop-startup` | 0.00890, 0.494 mV, 0.701 V |
+| `vref_nominal` | **pass** 45/45 | settle residual 9.6 nV at `sf`/3.63 V/−40 °C (< 1 mV), `closed-loop-vref-pvt` | 10.7 nV |
+| `tc_endpoint` | **pass** 15/15 | **40.35 ppm/°C** at `bcs`/3.63 V (< 50), 26.72 … 40.35, `closed-loop-vref-pvt-boxtc` | 38.76 ppm/°C, 15/15 pass |
+| `tc_box` | **pass** 15/15 | **40.67 ppm/°C** at `bcs`/3.63 V (< 50), 28.07 … 40.67, `closed-loop-vref-pvt-boxtc` | 39.19 ppm/°C, 15/15 pass |
+| `psrr_dc` | **fail** 24/45 | **55.21 dB** at `wcs`/2.97 V/125 °C (> 60), `closed-loop-psrr` | 55.25 dB, 24/45 fail |
+| `iq` | **pass** 45/45 | **41.02 µA** at `bcs`/3.63 V/125 °C (< 50 µA), `closed-loop-iq` | 41.09 µA |
+| `startup_self_starting` | **pass** 45/45 | `v(det)/v(vdd)` 0.008897 at `wcs`/3.63 V/125 °C (≤ 0.2); \|sns1−sns2\| 0.494 mV at `bcs`/2.97 V/125 °C (≤ 20 mV); fb headroom 0.701 V at `bcs`/3.63 V/125 °C (≥ 0.05 V), `closed-loop-startup` | 0.008897, 0.494 mV, 0.701 V |
 | `startup_time` | **pass** 45/45 | **102 µs** at `wcs`/2.97 V/−40 °C (< 1 ms), `closed-loop-startup` | 100 µs |
 
-Behind them, the closed-loop `vref` itself (ungraded; `closed-loop-vref-pvt`, typ / 3.30 V /
-27 °C): **1.16518 V** on the extracted leg against 1.19696 V on the schematic leg, **−2.66 %**;
-over the 45-point grid the shift runs −2.05 % to −3.55 %, and the extracted span is
-1.1474 V … 1.1752 V against the schematic's 1.18874 V … 1.20039 V. `iq` moves −10.2 % to −10.7 %.
+Behind them, the closed-loop `vref` itself (ungraded; `closed-loop-vref-pvt`, typ / 3.30 V
+/ 27 °C): **1.19695 V** on the extracted leg against 1.19696 V on the schematic leg,
+**−0.001 %**; over the 45-point grid the shift runs −0.06 % to +0.06 %, and the extracted
+span is 1.18941 V … 1.19998 V against the schematic's 1.18874 V … 1.20039 V. `iq` moves
+−0.2 % to +0.2 %; the TC rows −4.6 % to +4.3 % against the schematic leg — parasitics,
+inside the ratified bound at every unit.
 
 ### Finding 1 — the folded poly resistors, as the PDK model values them
+
+**Resolved on the committed stream by decision record
+[`0026`](../../spec/decision-records/0026-pdk-serpentine-fold-convention.md) (issue #286):
+the resistors are now drawn in the PDK's own serpentine convention and extract to cards the
+model values at the schematic's `l` within 0.002 %, and the TC rows pass post-layout
+(table above).** The cards and figures in this subsection were measured before that
+redraw, on the stream preserved at
+[`superseded/7222dd7e542c-bandgap_top.gds`](superseded/7222dd7e542c-bandgap_top.gds); the
+finding is kept as it was measured.
 
 The three resistors are serpentine-folded (`layout/common_sg13cmos5l.py`, issue #173: "the fold
 conserves the drawn conductor length exactly"). The runset measures the fold as `l` (leg
@@ -168,10 +206,12 @@ touched to make any row pass.
 
 ### Finding 2 — PSRR @ DC, attributed
 
-The extracted leg fails 23 of 45 (the schematic leg 24): every point at 2.97 V, and 8 of the 15
-at 3.30 V (`sf`/3.30 V/27 °C passes post-layout). Post-layout PSRR moves by −0.6 … +2.1 dB from
-corner to corner (best 69.60 dB at `wcs`/3.63 V/125 °C, worst 56.06 dB), so the miss is the
-schematic's own — what limits it is decision record 0015's, not parasitics.
+The extracted leg fails 24 of 45, the same 24 as the schematic leg: every point at 2.97 V,
+and 9 of the 15 at 3.30 V (6 pass post-layout, all at 27 °C or 125 °C). Post-layout PSRR
+moves by −0.10 … +0.11 dB from corner to corner (best 68.23 dB at `bcs`/3.63 V/27 °C, worst
+55.21 dB), so the miss is the schematic's own — what limits it is decision record
+[`0015`](../../spec/decision-records/0015-psrr-dc-attribution.md)'s, not parasitics, and
+not the resistor convention: on the superseded stream it was the same 23-of-45 shape.
 
 ## What the extraction discloses, and what it does not establish
 
@@ -201,11 +241,10 @@ schematic's own — what limits it is decision record 0015's, not parasitics.
 cards / 27 units; that the item-5 suite has been re-run against that netlist over every grid
 point on both legs, with the schematic leg reproducing the item-5 evidence bit for bit; and
 the per-row post-layout verdicts above. **Not established**: any MoM-capacitor spread (no row
-here depends on it), and anything about a layout that does not carry the resistor convention
-finding.
+here depends on it).
 
 `klt signoff` grades item 7 from the five delta envelopes, **`unmet` / `check_failed`**
-(`citations_graded`: three `met`, two `unmet`), which is what the committed
+(`failed_citations` names the `psrr` envelope alone), which is what the committed
 `manifests/sg13cmos5l-bandgap.signoff.json` carries.
 
 ## The superseded runs and their preserved streams
@@ -213,9 +252,13 @@ finding.
 `20261123T211655Z-3e72491`, `20261123T113843Z-2e66606` and `20261113T123950Z-8422e4d`
 (envelope, netlist and record each, all retained) are the 0012-era `--extract-only` runs on the
 curated deck alone, at `klt` 0.8.0: 17 devices, no `pnpMPA`, `parasitic_integrity` clean,
-`body_bias: "biased"`. They measured the streams `sha256:7222dd7e542c…` (current),
-`sha256:7f6e35d5fa145…` (issue #177 / PR #183) and `sha256:4e4e4f85fa08…` (pre-0022); the two
-older streams are preserved unchanged at
+`body_bias: "biased"`. They measured the streams `sha256:7222dd7e542c…` (issue #177 / #32),
+`sha256:7f6e35d5fa145…` (issue #170 / PR #175) and `sha256:4e4e4f85fa08…` (pre-0022). The
+runset-era extraction `20261207T225049Z-50b6cad` and the five deltas
+`20261207T225206Z-50b6cad.<bench>` (decision record
+[`0025`](../../spec/decision-records/0025-item7-pex-delta-via-pdk-runset.md)) measured the
+same `7222dd7e…` stream. All three superseded streams are preserved unchanged at
+[`superseded/7222dd7e542c-bandgap_top.gds`](superseded/7222dd7e542c-bandgap_top.gds),
 [`superseded/7f6e35d5fa14-bandgap_top.gds`](superseded/7f6e35d5fa14-bandgap_top.gds) and
 [`superseded/4e4e4f85fa08-bandgap_top.gds`](superseded/4e4e4f85fa08-bandgap_top.gds), and
 their records' `layout.path` points there (`layout.relocated_by`), so every hash the records
