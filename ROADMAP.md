@@ -108,7 +108,7 @@ Startable today. None of these carries `loom:issue` yet.
   the untrimmed result show a trimmable offset? The spec makes the Trim row
   fall back to "none" if it does not.
 - **Area budget.** The spec sets it "after the first assembled floorplan";
-  that floorplan exists (`layout/area.json`, 248.0 × 135.514 µm bounding box).
+  that floorplan exists (`layout/area.json`, 248.0 × 134.467 µm bounding box).
   First question: what budget is ratified. A spec decision, not agent work.
 - **1.2 V LV-device supply stretch.** First question: does an LV-flavour
   re-derivation of the core and amplifier belong here or in `sg13g2-bandgap`.

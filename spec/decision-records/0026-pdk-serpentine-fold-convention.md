@@ -166,7 +166,7 @@ gives +5.0 / +12.7 / +2.4 %, as #286 stated.
   counts and one check each for R1, R2 and RPU. Both reject an RPU width of
   2 µm. The two-stripe case also checks the bounds of the single top link.
 - **Area** (`klt stats`, `layout/area.json`): top bbox 248.0 × 134.467 µm =
-  33 351.8 µm² (was 135.514 µm, 33 607.5 µm²); drawn area 21 159.00 µm² raw /
+  33 347.8 µm² (was 135.514 µm, 33 607.5 µm²); drawn area 21 159.00 µm² raw /
   21 059.64 µm² merged (was 21 252.47 / 21 153.10). The Area row stays
   `target-only`.
 

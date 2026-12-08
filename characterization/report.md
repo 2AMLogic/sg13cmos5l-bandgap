@@ -83,7 +83,7 @@ marked Fallback or Stretch.
 | Iq | `iq` | **41.086 µA** worst | `bcs`/3.63 V/125 °C | **met** (< 50 µA) | pass, 45/45 |
 | Startup | `startup_self_starting` | 45/45 pass on three criteria | every point | **met** | pass, 45/45 |
 | Startup | `startup_time` | **0.0001 s** (100 µs) | `wcs`/2.97 V/−40 °C | **met** (< 1 ms) | pass, 102 µs worst |
-| Area | — (no Row id) | 33 607.5 µm² footprint; **no budget ratified** | `bandgap_top` | `target-only` | — |
+| Area | — (no Row id) | 33 347.8 µm² footprint; **no budget ratified** | `bandgap_top` | `target-only` | — |
 | Signoff | — (no Row id) | DRC clean; **no LVS report of record** | `bandgap_top` | `target-only` | — |
 
 ## Rows in detail
@@ -317,8 +317,8 @@ target. T1 item 2 (Layout) grades the cell, not corner verification.
 
 | Quantity | Value | Source |
 |---|---|---|
-| bounding box | 248.0 × 135.514 µm | `layout/area.json` |
-| footprint | 33 607.5 µm² | `layout/README.md`, decision record 0007 |
+| bounding box | 248.0 × 134.467 µm | `layout/area.json` |
+| footprint | 33 347.8 µm² | `layout/README.md`, decision record 0026 |
 
 **Evidence:** `evidence/item2.json` (T1 item 2 `met`: the committed
 `layout/sg13cmos5l-bandgap_top/sg13cmos5l-bandgap_top.gds`, reproducibly generated).

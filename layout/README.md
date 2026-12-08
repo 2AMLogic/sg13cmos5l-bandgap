@@ -116,7 +116,7 @@ refreshed in the same change, and the `7222dd7e…` stream is preserved at
 From `klt stats` on `sg13cmos5l-bandgap_top.gds`, top cell
 `sg13cmos5l_bandgap_top` (`area.json`):
 
-- Bounding box: 248.0 × 134.467 µm = **33 351.8 µm²** (the cell footprint; the
+- Bounding box: 248.0 × 134.467 µm = **33 347.8 µm²** (the cell footprint; the
   Area row of `spec/target-spec.md` is "whole `bandgap_top` cell"). 248.0 ×
   135.514 µm = 33 607.5 µm² through #177; #286's redraw of the folded resistors
   brought `startup`'s top down 1.05 µm (RPU's core is 43.657 µm tall against
