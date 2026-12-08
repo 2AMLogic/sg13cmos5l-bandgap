@@ -132,9 +132,11 @@ Y_MOS = 0.0
 #: sqrt(1411.3 / 1.4) = 31.7. 32 rounds that to an **even** count, which is
 #: what keeps both terminals on the block's bottom row (odd counts leave end
 #: B on top -- see ``_draw_poly_res``) and therefore keeps this cell's
-#: `vdd`/`det` escape topology unchanged in kind. Measured: 44.772 x 43.704
-#: um, aspect 1.02. Identical count, and identical resulting geometry, to
-#: the SG13G2 port's own ``RPU`` -- the two cells draw the same device.
+#: `vdd`/`det` escape topology unchanged in kind. Measured: 44.772 x 43.657
+#: um, aspect 1.03. Same count as the SG13G2 port's own ``RPU``; since
+#: issue #286 the geometry is the PDK's own serpentine convention
+#: (``layout/serpentine.py``), not that port's length-conserving fold, which
+#: the PDK runset-plus-model over-values by 2.4 %.
 RPU_LEGS = 32
 
 # Device sizes, read from design/sg13cmos5l/netlist/bandgap_startup.spice.
