@@ -35,9 +35,9 @@ measurement closes, is in
 
 The four freshness commands are `local_only`, so CI lists them `[SKIP]` with
 their committed outcome and re-hashes every inventoried file instead. At the
-0.8.0 pin that re-hash is what catches a schematic edit: item-1 input-set binding
-ships after 0.8.0, so the manifest `content_hash` is the inventory's own sha256
-and does not move when a `.sch` does.
+0.10.0 pin item-1 input-set binding is in force: the manifest `content_hash` is
+the envelope's `provenance.input.content_hash` (the digest over the inventory's
+members), so a schematic edit moves it directly as well as drifting that CI step.
 
 ## Item 5: five envelopes and a declared row set
 
@@ -200,12 +200,13 @@ On a host with xschem 3.4.7 and the pinned PDK:
 
 ```
 source sim/env.sh
-uvx --from "klayout-tools==0.8.0" klt signoff --attest 1 \
+uvx --from "klayout-tools==0.10.0" klt signoff --attest 1 \
     --inventory attest/item1.json -o evidence/item1.json
 ```
 
-Update the item-1 `content_hash` in the manifest to the inventory sha256 it
-prints as `inventory:`, then regenerate the signoff record above. CI runs the
+Update the item-1 `content_hash` in the manifest to the envelope's
+`provenance.input.content_hash` (the input-set digest, not the inventory file's
+own sha256), then regenerate the signoff record above. CI runs the
 same command with `--check`.
 
 ## Item 10 attestation

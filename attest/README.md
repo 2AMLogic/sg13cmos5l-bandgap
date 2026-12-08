@@ -101,12 +101,12 @@ refuses any other revision):
 
 ```
 source sim/env.sh
-uvx --from "klayout-tools==0.8.0" klt signoff --attest 1 \
+uvx --from "klayout-tools==0.10.0" klt signoff --attest 1 \
     --inventory attest/item1.json -o evidence/item1.json
 ```
 
-Then re-pin the item-1 `content_hash` in the manifest to the inventory sha256 it
-prints as `inventory:`, and regenerate the signoff record
+Then re-pin the item-1 `content_hash` in the manifest to the envelope's
+`provenance.input.content_hash` (the input-set digest), and regenerate the signoff record
 (`../manifests/README.md`).
 
 ### What CI skips

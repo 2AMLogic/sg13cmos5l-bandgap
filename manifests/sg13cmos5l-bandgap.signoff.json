@@ -288,12 +288,11 @@
   "tier": null,
   "t1_item_count": 11,
   "build_t1_item_count": 11,
-  "t1_met_count": 4,
+  "t1_met_count": 5,
   "unmet_reason_counts": {
     "check_failed": 2,
     "no_evidence": 3,
-    "partial_coverage": 1,
-    "stale_evidence": 1
+    "partial_coverage": 1
   },
   "source_doc": "docs/design-evidence-tiers.md",
   "source_doc_content_hash": "sha256:6df22f04827861ce3f33e4a8753e1bcee7c78c79fdd806e2d04802efab2f05ca",
@@ -314,36 +313,154 @@
       "partition": null,
       "text": "committed schematic sources (or generator) plus the netlist derived from them, regenerated on design change.",
       "notes": [],
-      "status": "unmet",
-      "reason": "stale_evidence",
+      "status": "met",
+      "reason": null,
       "graded_by_build": true,
-      "citation": null,
-      "detail": {
-        "content_hash_pin": "stale",
-        "hash_check": {
-          "field": "provenance.input.content_hash",
-          "expected": "sha256:473d5ee4e4bec075ecc63831cb93421df6ed43f39a8947b18a7813d7193ce636",
-          "actual": "sha256:cefba562fbf06013a8b9bf68f0603747d382cd78352d05f11b475b96a7015930",
-          "match": false
-        },
-        "compared_against": [
-          "attest/item1.json",
-          "design/check-netlist-freshness.sh",
-          "design/sg13cmos5l/bandgap_amp.sch",
-          "design/sg13cmos5l/bandgap_amp.sym",
-          "design/sg13cmos5l/bandgap_core.sch",
-          "design/sg13cmos5l/bandgap_core.sym",
-          "design/sg13cmos5l/bandgap_startup.sch",
-          "design/sg13cmos5l/bandgap_startup.sym",
-          "design/sg13cmos5l/bandgap_top.sch",
-          "design/sg13cmos5l/netlist/bandgap_amp.spice",
-          "design/sg13cmos5l/netlist/bandgap_core.spice",
-          "design/sg13cmos5l/netlist/bandgap_startup.spice",
-          "design/sg13cmos5l/netlist/bandgap_top.spice",
-          "design/tools/netlist_pin_delta.py",
-          "design/xschemrc"
-        ],
-        "hint": "content_hash must be the input-set digest over the files in compared_against (provenance.input.content_hash), not the hash of the evidence envelope file"
+      "citation": {
+        "file": "evidence/item1.json",
+        "command": null,
+        "kind": "generic",
+        "check_status": "pass",
+        "content_hash": "sha256:cefba562fbf06013a8b9bf68f0603747d382cd78352d05f11b475b96a7015930",
+        "input_verified": true,
+        "exit_status": 0,
+        "artifact_binding": {
+          "t1_item": 1,
+          "path": null,
+          "content_hash": "sha256:cefba562fbf06013a8b9bf68f0603747d382cd78352d05f11b475b96a7015930",
+          "input_verified": true,
+          "members": [
+            {
+              "path": {
+                "path": "attest/item1.json",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:473d5ee4e4bec075ecc63831cb93421df6ed43f39a8947b18a7813d7193ce636",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/check-netlist-freshness.sh",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:7772d0ae919c2d99ef0d0f976a1af1df339aa55f61162d9a8e093e3dbfa32cc2",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/sg13cmos5l/bandgap_amp.sch",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:db2a7050ebe355e377b8c11bc458265d5a7ea185e8978bcc0b70dd838ce70abb",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/sg13cmos5l/bandgap_amp.sym",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:b5af19a92554164cae49cf5b8c65baae21d807188a752608b2348c99454e31fe",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/sg13cmos5l/bandgap_core.sch",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:66a996151b8f55b90c288753c1cfc47edb377eabe4bd28ab2e7fc4aca1721e96",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/sg13cmos5l/bandgap_core.sym",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:c7916c2f07bd6ff281edf1e1f61902b168fa3dc2181ad2f1009bc7f570713512",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/sg13cmos5l/bandgap_startup.sch",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:8c3d6a723dc6da0b9e473abd203e2f9a4d896a8090ab9a07260e0894735074c1",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/sg13cmos5l/bandgap_startup.sym",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:b028d72edc621393132dd024869400f6a113746e67150997f1a01f5048ecf81c",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/sg13cmos5l/bandgap_top.sch",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:423b9d5c4451478a9890f7fb555cbcb0e9621b9cc6c527f23cc7bbf9e4db0e4f",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/sg13cmos5l/netlist/bandgap_amp.spice",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:5b5013faa0353b10105e7aa5dec1dbe7e1d313ceebdc103db0ec06e1f1355ba2",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/sg13cmos5l/netlist/bandgap_core.spice",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:548b7683c74486dbeb844e75beab8e5b3117694471bb9b3f677e82b22424b0f2",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/sg13cmos5l/netlist/bandgap_startup.spice",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:69ad3209df7f02d2829050cbb5df6a7f379165de229e9c202447b97248ee8727",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/sg13cmos5l/netlist/bandgap_top.spice",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:a29624d3bbcc89e2f7132ecfb278dd793b248c84b9f74ab51685f8ecde929ad5",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/tools/netlist_pin_delta.py",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:e954c1339026c0079aa736638a9dfd5afd2ef6bb04c964e48c776847ebdb312d",
+              "status": "verified"
+            },
+            {
+              "path": {
+                "path": "design/xschemrc",
+                "scope": "repo"
+              },
+              "content_hash": "sha256:2db904d04cc8900b6e6c06aec8ceedb4384ff155557d67460576e7afac5d6359",
+              "status": "verified"
+            }
+          ],
+          "summary": "T1 item 1 (Design sources): 18/18 attestation checks passed (klt signoff --attest)",
+          "source": "attest/item1.json",
+          "attestation": {
+            "producer": "klt signoff --attest",
+            "inventory_schema_version": 1,
+            "check_count": 18,
+            "passed_count": 18,
+            "description": "T1 item 1 (design sources) for the SG13CMOS5L cells migrated from sg13g2-bandgap@52535387 by decision record 0006. Each netlist's freshness check re-exports its schematic with `klt netlist` and compares the result under the classified normalization of design/tools/netlist_pin_delta.py -- NOT a raw `klt netlist --check` byte compare, which cannot pass here because xschem's absolute-path provenance comments differ on every checkout and the PDK revision this repo pins emits an extra `mm_ok=1` instance parameter that the archived pin the committed bytes were exported at did not. Decision record 0024 states the predicate, the two tolerated differences, the evidence that nothing else is tolerated, and why regenerating the committed netlists is sg13g2-bandgap's call (its #322) and not available here. The gate needs xschem 3.4.7, klt and the PDK revision sim/pdk.json pins, so it is local_only. design/check-netlist-freshness.sh and design/tools/netlist_pin_delta.py are listed as sources ON PURPOSE: item 1 binds every source by hash, so the predicate the attestation rests on cannot be widened without re-attesting and re-pinning the manifest."
+          }
+        }
       }
     },
     {

@@ -55,10 +55,10 @@ jobs:
       # The four per-cell freshness commands are local_only (each re-exports a schematic with
       # `klt netlist`, needing xschem 3.4.7 and the pinned PDK), so they are listed under
       # skipped_checks with their committed outcome. What this step does prove is that every
-      # inventoried file still hashes to what the envelope recorded -- which, at the 0.8.0 pin,
-      # is the only thing that catches a schematic edit: item-1 input-set binding ships after
-      # 0.8.0, so the manifest content_hash is the inventory's own sha256 and does not move
-      # when a .sch does. Same division of labour as the item-9 step below.
+      # inventoried file still hashes to what the envelope recorded -- which, at the 0.10.0 pin,
+      # complements item-1 input-set binding: the manifest content_hash is the envelope's
+      # input-set digest, so a schematic edit also moves it and the signoff step below grades
+      # item 1 unmet until re-attested. Same division of labour as the item-9 step below.
       - name: Check the item-1 attestation envelope has not drifted
         run: klt signoff --attest 1 --inventory attest/item1.json --check evidence/item1.json --format text
 

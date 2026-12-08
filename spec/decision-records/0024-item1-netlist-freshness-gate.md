@@ -170,13 +170,16 @@ spec row changes.
   resistor, and silently report a spread that is bipolar-only. That is a bench
   precondition, not a freshness question, and it is recorded here because this is
   where the fact was measured.
-- **At the klt 0.8.0 pin the manifest `content_hash` is the inventory's own
-  sha256**, not an item-1 input-set digest (set binding ships after 0.8.0), so a
-  schematic edit does not by itself change the manifest pin. The CI
+- **At the klt 0.10.0 pin the manifest `content_hash` is the item-1 input-set
+  digest** (`provenance.input.content_hash`), so a schematic edit moves the
+  manifest pin directly: the item-1 citation stops matching and the grader
+  reports item 1 `unmet` until the envelope is re-attested. (This record was
+  first written against the 0.8.0 pin, where set binding did not yet ship and the
+  manifest hash was the inventory's own sha256; `0025`'s pin bump strengthened
+  the binding.) The CI
   `klt signoff --attest 1 --inventory attest/item1.json --check evidence/item1.json`
-  step is what catches it — verified: appending one byte to
+  step still catches drift independently — verified at 0.8.0: appending one byte to
   `design/sg13cmos5l/bandgap_amp.sch` makes that step report `drifted` and exit 3.
-  This is the same division of labour item 9 already relies on.
 - **CI gains two steps** in `.github/workflows/signoff.yml`: the PDK-free
   negative-control suite, and the item-1 attestation drift check. The four
   freshness commands are `local_only` and are listed as `[SKIP]` with their
