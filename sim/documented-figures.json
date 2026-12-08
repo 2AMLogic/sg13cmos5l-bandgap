@@ -18,6 +18,9 @@
     },
     {
       "path": "sim/closed-loop-vref-pvt-boxtc/README.md"
+    },
+    {
+      "path": "characterization/report.md"
     }
   ]
 }
