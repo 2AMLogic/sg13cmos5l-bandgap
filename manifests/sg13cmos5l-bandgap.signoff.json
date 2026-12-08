@@ -293,7 +293,7 @@
     "check_failed": 2,
     "no_evidence": 3,
     "partial_coverage": 1,
-    "provenance_narrower_than_attested": 1
+    "stale_evidence": 1
   },
   "source_doc": "docs/design-evidence-tiers.md",
   "source_doc_content_hash": "sha256:6df22f04827861ce3f33e4a8753e1bcee7c78c79fdd806e2d04802efab2f05ca",
@@ -315,15 +315,35 @@
       "text": "committed schematic sources (or generator) plus the netlist derived from them, regenerated on design change.",
       "notes": [],
       "status": "unmet",
-      "reason": "provenance_narrower_than_attested",
+      "reason": "stale_evidence",
       "graded_by_build": true,
       "citation": null,
       "detail": {
-        "missing": [
-          "provenance.input.paths"
+        "content_hash_pin": "stale",
+        "hash_check": {
+          "field": "provenance.input.content_hash",
+          "expected": "sha256:473d5ee4e4bec075ecc63831cb93421df6ed43f39a8947b18a7813d7193ce636",
+          "actual": "sha256:cefba562fbf06013a8b9bf68f0603747d382cd78352d05f11b475b96a7015930",
+          "match": false
+        },
+        "compared_against": [
+          "attest/item1.json",
+          "design/check-netlist-freshness.sh",
+          "design/sg13cmos5l/bandgap_amp.sch",
+          "design/sg13cmos5l/bandgap_amp.sym",
+          "design/sg13cmos5l/bandgap_core.sch",
+          "design/sg13cmos5l/bandgap_core.sym",
+          "design/sg13cmos5l/bandgap_startup.sch",
+          "design/sg13cmos5l/bandgap_startup.sym",
+          "design/sg13cmos5l/bandgap_top.sch",
+          "design/sg13cmos5l/netlist/bandgap_amp.spice",
+          "design/sg13cmos5l/netlist/bandgap_core.spice",
+          "design/sg13cmos5l/netlist/bandgap_startup.spice",
+          "design/sg13cmos5l/netlist/bandgap_top.spice",
+          "design/tools/netlist_pin_delta.py",
+          "design/xschemrc"
         ],
-        "attested_members": 14,
-        "bound_paths": 0
+        "hint": "content_hash must be the input-set digest over the files in compared_against (provenance.input.content_hash), not the hash of the evidence envelope file"
       }
     },
     {
