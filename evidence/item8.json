@@ -1,0 +1,426 @@
+{
+  "schema_version": 1,
+  "kind": "generic",
+  "status": "pass",
+  "t1_item": 8,
+  "summary": "T1 item 8 (Characterization report): 45/45 attestation checks passed (klt signoff --attest)",
+  "source": "attest/item8.json",
+  "attestation": {
+    "producer": "klt signoff --attest",
+    "inventory_schema_version": 1,
+    "hash_algorithm": "sha256-raw-bytes",
+    "check_count": 45,
+    "passed_count": 45,
+    "checks": [
+      {
+        "check": "present",
+        "role": "report",
+        "path": "characterization/report.md",
+        "passed": true,
+        "content_hash": "sha256:5e74c85df07b23f878901048678ee615e5a3a3c00d1caadbfdcae739fec46935"
+      },
+      {
+        "check": "present",
+        "role": "evidence",
+        "path": "sim/closed-loop-iq/envelopes/20261113T142946Z-a7d8d30.json",
+        "passed": true,
+        "content_hash": "sha256:d7029f1cf4e51682b77bd9de999b9d7c6d94a403d6e2b4fb57a9e7ec7052978b"
+      },
+      {
+        "check": "present",
+        "role": "evidence",
+        "path": "sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json",
+        "passed": true,
+        "content_hash": "sha256:c8c1c8bda5160daa866aff070fc281267f66191cf518b70443105fed57a32e74"
+      },
+      {
+        "check": "present",
+        "role": "evidence",
+        "path": "sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json",
+        "passed": true,
+        "content_hash": "sha256:593d0eb8587ea33b08207e74dd1b456955c099d46765e3a825d2edac2ef3a95b"
+      },
+      {
+        "check": "present",
+        "role": "evidence",
+        "path": "sim/closed-loop-vref-mc/yield/20261115T101609Z-4197d88.line.yield.json",
+        "passed": true,
+        "content_hash": "sha256:d88387ba41be683d1ea5470b8505f41ad30a64aa8751d6911f467fc79297e250"
+      },
+      {
+        "check": "present",
+        "role": "evidence",
+        "path": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json",
+        "passed": true,
+        "content_hash": "sha256:6c00f505a77b3c8f62d9eb2fc532cb6009be21c789028f60730940a66e4e5978"
+      },
+      {
+        "check": "present",
+        "role": "evidence",
+        "path": "sim/closed-loop-vref-pvt/envelopes/20261113T143258Z-a7d8d30.json",
+        "passed": true,
+        "content_hash": "sha256:43685095b16986aa93f9f2d8cda2be0163e5bd10049220d0bab8c06975873f9d"
+      },
+      {
+        "check": "present",
+        "role": "evidence",
+        "path": "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-iq.json",
+        "passed": true,
+        "content_hash": "sha256:66a89899e753ae7b08fa32bcbc168307436960d5f542421649b2cde45b9fb289"
+      },
+      {
+        "check": "present",
+        "role": "evidence",
+        "path": "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-psrr.json",
+        "passed": true,
+        "content_hash": "sha256:fef507062ae5fcf6add7edd16e6616d96c6779ed2b34ce6bc3287d347722328f"
+      },
+      {
+        "check": "present",
+        "role": "evidence",
+        "path": "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-startup.json",
+        "passed": true,
+        "content_hash": "sha256:bcde6dbe81aa5168713b446380e6cd8d28b8daa3d6e580477842fc76e6955014"
+      },
+      {
+        "check": "present",
+        "role": "evidence",
+        "path": "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-vref-pvt-boxtc.json",
+        "passed": true,
+        "content_hash": "sha256:de755f0ba656a1bc43761a86032e3e31d3cc3c719a851bf27b5849cb5e4edf3c"
+      },
+      {
+        "check": "present",
+        "role": "evidence",
+        "path": "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-vref-pvt.json",
+        "passed": true,
+        "content_hash": "sha256:1c938b7da1c84c482065784ad76499b667058b84360a1e8e3a2c14b2a90e8036"
+      },
+      {
+        "check": "envelope",
+        "role": "evidence",
+        "path": "sim/closed-loop-iq/envelopes/20261113T142946Z-a7d8d30.json",
+        "kind": "sim",
+        "passed": true
+      },
+      {
+        "check": "envelope",
+        "role": "evidence",
+        "path": "sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json",
+        "kind": "sim",
+        "passed": true
+      },
+      {
+        "check": "envelope",
+        "role": "evidence",
+        "path": "sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json",
+        "kind": "sim",
+        "passed": true
+      },
+      {
+        "check": "envelope",
+        "role": "evidence",
+        "path": "sim/closed-loop-vref-mc/yield/20261115T101609Z-4197d88.line.yield.json",
+        "kind": "yield",
+        "passed": true
+      },
+      {
+        "check": "envelope",
+        "role": "evidence",
+        "path": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json",
+        "kind": "sim",
+        "passed": true
+      },
+      {
+        "check": "envelope",
+        "role": "evidence",
+        "path": "sim/closed-loop-vref-pvt/envelopes/20261113T143258Z-a7d8d30.json",
+        "kind": "sim",
+        "passed": true
+      },
+      {
+        "check": "envelope",
+        "role": "evidence",
+        "path": "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-iq.json",
+        "kind": "pex",
+        "passed": true
+      },
+      {
+        "check": "envelope",
+        "role": "evidence",
+        "path": "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-psrr.json",
+        "kind": "pex",
+        "passed": true
+      },
+      {
+        "check": "envelope",
+        "role": "evidence",
+        "path": "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-startup.json",
+        "kind": "pex",
+        "passed": true
+      },
+      {
+        "check": "envelope",
+        "role": "evidence",
+        "path": "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-vref-pvt-boxtc.json",
+        "kind": "pex",
+        "passed": true
+      },
+      {
+        "check": "envelope",
+        "role": "evidence",
+        "path": "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-vref-pvt.json",
+        "kind": "pex",
+        "passed": true
+      },
+      {
+        "check": "citation",
+        "role": "spec_row",
+        "row": "iq",
+        "envelopes": [
+          "sim/closed-loop-iq/envelopes/20261113T142946Z-a7d8d30.json",
+          "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-iq.json"
+        ],
+        "passed": true
+      },
+      {
+        "check": "citation",
+        "role": "spec_row",
+        "row": "psrr_dc",
+        "envelopes": [
+          "sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json",
+          "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-psrr.json"
+        ],
+        "passed": true
+      },
+      {
+        "check": "citation",
+        "role": "spec_row",
+        "row": "startup_self_starting",
+        "envelopes": [
+          "sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json",
+          "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-startup.json"
+        ],
+        "passed": true
+      },
+      {
+        "check": "citation",
+        "role": "spec_row",
+        "row": "startup_time",
+        "envelopes": [
+          "sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json",
+          "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-startup.json"
+        ],
+        "passed": true
+      },
+      {
+        "check": "uncited_row",
+        "role": "row",
+        "row": "supply",
+        "issue": 5,
+        "passed": true
+      },
+      {
+        "check": "citation",
+        "role": "spec_row",
+        "row": "tc_box",
+        "envelopes": [
+          "sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json",
+          "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-vref-pvt-boxtc.json"
+        ],
+        "passed": true
+      },
+      {
+        "check": "citation",
+        "role": "spec_row",
+        "row": "tc_endpoint",
+        "envelopes": [
+          "sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json",
+          "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-vref-pvt-boxtc.json"
+        ],
+        "passed": true
+      },
+      {
+        "check": "uncited_row",
+        "role": "row",
+        "row": "trim",
+        "issue": 5,
+        "passed": true
+      },
+      {
+        "check": "citation",
+        "role": "spec_row",
+        "row": "vref_nominal",
+        "envelopes": [
+          "sim/closed-loop-vref-pvt/envelopes/20261113T143258Z-a7d8d30.json",
+          "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-vref-pvt.json"
+        ],
+        "passed": true
+      },
+      {
+        "check": "uncited_row",
+        "role": "row",
+        "row": "vref_trimmed_line",
+        "issue": 5,
+        "passed": true
+      },
+      {
+        "check": "citation",
+        "role": "spec_row",
+        "row": "vref_untrimmed_line_3sigma",
+        "envelopes": [
+          "sim/closed-loop-vref-mc/yield/20261115T101609Z-4197d88.line.yield.json"
+        ],
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "sim/closed-loop-iq/envelopes/20261113T142946Z-a7d8d30.json",
+        "argv": [
+          "bash",
+          "sim/tests/test-grid-benches.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json",
+        "argv": [
+          "bash",
+          "sim/tests/test-grid-benches.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json",
+        "argv": [
+          "bash",
+          "sim/tests/test-grid-benches.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "sim/closed-loop-vref-mc/yield/20261115T101609Z-4197d88.line.yield.json",
+        "argv": [
+          "bash",
+          "sim/tests/test-mc-bench.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json",
+        "argv": [
+          "bash",
+          "sim/tests/test-grid-benches.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "sim/closed-loop-vref-pvt/envelopes/20261113T143258Z-a7d8d30.json",
+        "argv": [
+          "bash",
+          "sim/tests/test-grid-benches.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-iq.json",
+        "argv": [
+          "bash",
+          "sim/tests/test-pex-device-inventory.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-psrr.json",
+        "argv": [
+          "bash",
+          "sim/tests/test-pex-device-inventory.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-startup.json",
+        "argv": [
+          "bash",
+          "sim/tests/test-pex-device-inventory.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-vref-pvt-boxtc.json",
+        "argv": [
+          "bash",
+          "sim/tests/test-pex-device-inventory.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "sim/pex-bandgap-top/envelopes/20261207T225206Z-50b6cad.closed-loop-vref-pvt.json",
+        "argv": [
+          "bash",
+          "sim/tests/test-pex-device-inventory.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      }
+    ],
+    "description": "T1 item 8 (Characterization report). characterization/report.md aggregates, per spec/target-spec.md row, the SIMULATED value, binding corner, verdict and evidence link; it adds no measurement and quotes every figure from the envelope or record it cites. The row set is the eleven Row ids the manifest declares under spec_rows.5. The Area and Signoff rows have no Row id and are deliberately not in this row set: they are reported in the report and graded by T1 items 2, 3 and 4 in the same signoff record. Each cited row rests on the envelope(s) the manifest already cites for items 5, 6 and 7 -- nothing else is cited -- and the item-7 delta envelope is cited beside the item-5 one so a row's post-layout verdict is in the report next to its schematic one. Verdicts are not softened: psrr_dc misses its ratified Target at 24 of 45 points (55.249 dB worst; Fallback met at all 45) and still at 23 of 45 post-layout; tc_box and tc_endpoint miss their Target at all 15 units post-layout while meeting it on the schematic leg; vref_untrimmed_line_3sigma is measured, partial mechanism and not a ratified number (item 6 grades partial_coverage). Three rows are uncited and declared as gaps, each owned by the T1 tracker #5 because no dedicated work issue exists for it: vref_trimmed_line and trim need a trim network the design does not contain; supply is met by construction and asserting it from a supply value the request itself set would be circular. No row's evidence depends on MoM or MOS capacitor value or spread, so none is insufficient-evidence on that ground: the first accuracy budget uses no compensation or filter capacitor. Freshness of each cited envelope is proven by the offline suite that re-derives it from committed files, since neither klt pex nor klt yield has a --check and klt sim --check needs the per-corner decks sim/grid-run.sh generates under sim/build/ (gitignored): sim/tests/test-grid-benches.sh for the five klt sim envelopes (cited envelope status as declared, every expanded point returned, record pairing), sim/tests/test-pex-device-inventory.sh for the five klt pex deltas (every item-7 record re-derived from the files it names), sim/tests/test-mc-bench.sh for the klt yield report (check 8: the report is consistent with its bench, sample set and yield-step record). The item-5 figures the report prints are additionally re-derived per CI run by sim/tools/check-documented-figures.py, which reads klt sim envelopes only; item-6 and item-7 figures are quoted, not machine-checked. See attest/README.md."
+  },
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "path": {
+        "path": "attest/item8.json",
+        "scope": "repo"
+      },
+      "content_hash": "sha256:2c0f245846692ce63434d57f9d370bf6a398f9cc87423255bc104d0c7a0002cf"
+    }
+  }
+}

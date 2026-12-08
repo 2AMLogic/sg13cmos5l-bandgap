@@ -53,6 +53,13 @@
       ]
     },
     {
+      "name": "item8-report-consistency-test",
+      "argv": [
+        "bash",
+        "sim/tests/test-item8-report.sh"
+      ]
+    },
+    {
       "name": "smoke-request-test",
       "argv": [
         "bash",
