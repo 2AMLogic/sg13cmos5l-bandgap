@@ -117,21 +117,31 @@ PY
 # deck template, request file and record shape (decision record 0008); what is shared
 # is reading the pin, staging the DUT, and the one way a grid reaches the batch fleet.
 
-# cm5_pinned_source <tag> <repo_dir>: sets SRC_REPO and SRC_COMMIT from the first
-# non-block `pin` source of reuse.lock.json. Exit 6 if the pin is unreadable or the
-# commit is not a 40-hex sha.
+# cm5_pinned_source <tag> <repo_dir>: sets SRC_REPO and SRC_COMMIT for the DUT netlist
+# design/sg13cmos5l/netlist/bandgap_top.spice, from the reuse.lock.json entry that owns that
+# file: the first entry without a `block`, `pin` or `migrate`, whose `paths` list the file by
+# its exact name. A record's `source_commit` is then the commit at which `source_path` reads
+# `source_file_sha256`, which a reader can check with `git show`. The file moved from the 0006
+# entry to a `migrate` entry of its own at another commit (decision record 0027), so a
+# directory path, a path with a qualifier, and a blocked entry do not own it. When no entry
+# names the file, the first non-block `pin` source is read, as before. Exit 6 if the lock is
+# unreadable, no entry qualifies, or the commit is not a 40-hex sha.
 cm5_pinned_source() {
   local tag="$1" repo_dir="$2"
   # shellcheck disable=SC2034  # set for the caller, like cm5_gate's NGSPICE_VERSION
   read -r SRC_REPO SRC_COMMIT < <(python3 -I - "${repo_dir}/reuse.lock.json" <<'PY'
 import json, re, sys
-for s in json.load(open(sys.argv[1]))["sources"]:
-    if s.get("mode") == "pin" and "block" not in s:
-        if not re.fullmatch(r"[0-9a-f]{40}", s["commit"]):
-            sys.exit("reuse.lock.json commit is not a 40-hex sha: %r" % s["commit"])
-        print(s["repo"], s["commit"]); break
-else:
-    sys.exit("reuse.lock.json has no pinned design source")
+DUT = "design/sg13cmos5l/netlist/bandgap_top.spice"
+sources = json.load(open(sys.argv[1]))["sources"]
+open_entries = [s for s in sources if s.get("mode") in ("pin", "migrate") and "block" not in s]
+owner = next((s for s in open_entries if DUT in s.get("paths", [])), None)
+if owner is None:
+    owner = next((s for s in open_entries if s.get("mode") == "pin"), None)
+if owner is None:
+    sys.exit("reuse.lock.json has no entry that owns %s and no pinned design source" % DUT)
+if not re.fullmatch(r"[0-9a-f]{40}", owner["commit"]):
+    sys.exit("reuse.lock.json commit is not a 40-hex sha: %r" % owner["commit"])
+print(owner["repo"], owner["commit"])
 PY
   ) || { echo "${tag}: cannot read the pinned source from reuse.lock.json." >&2; exit 6; }
 }
