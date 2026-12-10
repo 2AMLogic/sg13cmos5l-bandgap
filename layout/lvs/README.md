@@ -56,6 +56,7 @@ request names, and `layout/lvs/run-lvs.sh` runs it before every check and
 every run:
 
 ```
+mkdir -p sim/build/lvs
 python3 -I layout/lvs/tools/lvs_derive.py reference \
     --source design/sg13cmos5l/netlist/bandgap_top.spice \
     --out sim/build/lvs/bandgap_top.reference.spice
@@ -85,8 +86,10 @@ nothing else, and that the request, the runner and the reports agree. The
 derivation refuses any netlist that is not the shape the tie was decided on —
 a body already elsewhere, another card on `sub!`, a leaf or a top without
 `vss`, a top that passes another net, a renamed card, a changed model, a
-fourth node, a live top block — and writes nothing; nine such refusals are
-that suite's negative controls.
+fourth node, or a live top block. The generator requires single-line cards.
+It checks the pin count and ground connection of every call to the core and
+startup, including calls with trailing SPICE comments. Calls to either leaf
+outside the top wrapper are refused.
 
 What cannot state the tie instead, measured with the #9437 fix: the runset's
 `implicit_nets` switch joins same-named **layout** nets (`SUB!`, `sub!` and

@@ -90,7 +90,9 @@ nodes and its body on `sub!`; `vss` a port of that subcircuit and of the top;
 every top-level call of the subcircuit passing the top's `vss` to its `vss`
 pin; exactly one commented-out top block; and no other card naming `sub!`. A
 migrated netlist that moves any of those is a new decision, not a derivation.
-`sim/tests/test-lvs-substrate-tie.sh` holds nine such refusals.
+The generator accepts single-line cards and checks every call to either tied
+leaf. Each must appear directly in the top wrapper and supply the leaf's full
+pin list. `sim/tests/test-lvs-substrate-tie.sh` exercises these refusals.
 
 **7. The provenance is mechanical, not a comment.** A `klt lvs` report records
 the path and SHA-256 of the file it compared, which is the staged copy.
@@ -125,10 +127,11 @@ the #9437 fix), through `layout/lvs/requests/top.json` as
 | Item-1 netlist, untied (control, `diagnostics/top-9437.json`) | 16 / 20 / 20 | 9 / 13 / 15 | 14: 4 `device.connectivity` (the m=8 `pnpMPA`, R1, R2, RPU), 7 `net.unmatched` (`X1.SUB!`, `X3.SUB!` and `X1.E2` with no counterpart), 3 `pin.unmatched` |
 | **Item-1 netlist with R1, R2 and RPU's body on `vss`** (this record, `diagnostics/top-9437-tied.json`) | **20 / 20 / 20** | **13 / 13 / 13** | **6**: 3 `port.name_mismatch` errors (`$1` vs `VSS`, `$18` vs `VREF`, `$19` vs `VDD`) and 3 `pin.unmatched` warnings — klayout-tools#9438, and nothing else |
 
-No net named `SUB!` survives on the reference and no finding names it. All
-three reports are on the same GDS, runset and `klt` commit: the tied report's
-`klt_git_commit`, `klt_reinstall_spec`, `reference_conversion` and deck hash
-equal the control's. Its `provenance.klt_version` reads
+No net named `SUB!` survives on the tied reference and no finding names it.
+All three reports use the same GDS and runset. The cited `layout/lvs/top.json`
+uses the 0.10.0 release at `9152898a2cde`. The tied and untied diagnostics
+both use `c506347f762c` and record the same `klt_reinstall_spec` and
+`reference_conversion`. The tied diagnostic's `provenance.klt_version` reads
 `0.10.1.dev1212+gc506347f762c` where the control's reads
 `0.10.0.dev1+gc506347f762c`: the same commit, a different dev counter from the
 build clone. The final status stays `mismatch` on the three strict-port

@@ -3,6 +3,7 @@
 record 0028). Stdlib only. Nothing here touches design/: it reads the committed item-1 netlist
 and writes a derived copy under sim/build/ (gitignored).
 
+    mkdir -p sim/build/lvs
     python3 -I layout/lvs/tools/lvs_derive.py reference \
         --source design/sg13cmos5l/netlist/bandgap_top.spice \
         --out sim/build/lvs/bandgap_top.reference.spice
@@ -57,6 +58,8 @@ TOP_FOOT_RE = re.compile(r"^\*+\.ends\b", re.IGNORECASE)
 SUBCKT_RE = re.compile(r"^\.subckt\s+(\S+)\s*(.*?)\s*$", re.IGNORECASE)
 ENDS_RE = re.compile(r"^\.ends\b", re.IGNORECASE)
 KV_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*\s*=")
+# The converter treats a semicolon or a standalone dollar sign as an inline comment.
+INLINE_COMMENT_RE = re.compile(r";|(?<!\S)\$(?!\S)")
 
 
 def _fail(reason, detail):
@@ -106,14 +109,17 @@ def _ports(header_tail):
 
 def _parse(lines):
     """The netlist as the tie needs it: `circuits` keyed by lower-cased name, `top` (the
-    commented-out wrapper xschem leaves, its name, ports and cards) and `cards`, every card of
-    the file in file order as (line index, stripped card)."""
+    commented-out wrapper xschem leaves, its name, ports and card lines) and `cards`, every
+    active card in file order as (line index, uncommented text)."""
     circuits, stack, cards = {}, [], []
-    top = {"name": None, "ports": None, "cards": [], "head": None, "foot": None, "inside": False}
+    top = {"name": None, "ports": None, "card_lines": set(), "head": None, "foot": None, "inside": False}
     for i, raw in enumerate(lines):
-        card = raw.strip()
+        # Parse the active prefix. The edit offsets still address the original line.
+        card = INLINE_COMMENT_RE.split(raw, maxsplit=1)[0].strip()
         if not card:
             continue
+        if card.startswith("+"):
+            _fail("CONTINUATION_UNSUPPORTED", "line %d continues a card; expected single-line cards" % (i + 1))
         m = TOP_HEAD_RE.match(card)
         if m:
             if top["head"] is not None:
@@ -146,13 +152,40 @@ def _parse(lines):
         if stack:
             circuits[stack[-1]]["cards"].append((i, card))
         elif top["inside"]:
-            top["cards"].append((i, card))
+            top["card_lines"].add(i)
     if stack:
         _fail("SUBCKT_UNBALANCED", ", ".join(circuits[k]["name"] for k in stack))
     if top["head"] is None or top["foot"] is None or top["foot"] < top["head"]:
         _fail("TOP_BLOCK_UNEXPECTED",
               "want exactly one commented-out top block, a `**.subckt` line closed by one `**.ends`")
     return circuits, top, cards
+
+
+def _top_calls(name, pins, port, top, cards):
+    """Verify the path from each instance of the tied leaf to the top's ground."""
+    calls = []
+    for i, card in cards:
+        if not card.lower().startswith("x"):
+            continue
+        positional, _ = _split(card)
+        words = _fold(positional)
+        if name.lower() not in words[1:]:
+            continue
+        if words[-1] != name.lower():
+            _fail("CALL_UNEXPECTED", "cannot identify the model of the call naming %s on line %d" % (name, i + 1))
+        if i not in top["card_lines"]:
+            _fail("CALL_OUTSIDE_TOP", "line %d calls %s outside the top block" % (i + 1, name))
+        actuals = words[1:-1]
+        instance = positional[0][0]
+        if len(actuals) != len(pins):
+            _fail("CALL_PIN_COUNT", "%s passes %d pins to %s, expected %d" % (instance, len(actuals), name, len(pins)))
+        passed = actuals[pins.index(port)]
+        if passed != port:
+            _fail("TIE_NOT_PASSED", "%s passes %s to the %s pin of %s" % (instance, passed, port, name))
+        calls.append(instance)
+    if not calls:
+        _fail("SUBCKT_NOT_INSTANTIATED", "the top block does not call %s" % name)
+    return calls
 
 
 def reference(args):
@@ -196,22 +229,11 @@ def reference(args):
         # Tied to the port as the subcircuit's own header spells it, not as the table does.
         tied = circuit["ports"][pins.index(port.lower())]
         edits[i] = (body[1], body[2], tied)
-        # The body reaches the top-level net only because the top passes its own `vss` to this
-        # subcircuit's `vss` pin; a call wired to anything else would put it on another net.
-        pin = pins.index(port.lower())
-        calls = [_words(_split(call)[0]) for _, call in top["cards"]]
-        calls = [w for w in calls if [w[-1].lower()] == [name.lower()]]
-        if not calls:
-            _fail("SUBCKT_NOT_INSTANTIATED", "the top block does not call %s" % circuit["name"])
-        for w in calls:
-            passed = w[1 + pin] if len(w) - 2 > pin else None
-            if passed is None or passed.lower() != port.lower():
-                _fail("TIE_NOT_PASSED", "%s calls %s with %s on its %s pin, expected the top's %s"
-                      % (w[0], circuit["name"], passed, port, port))
+        calls = _top_calls(name, pins, port, top, cards)
         if port.lower() not in (p.lower() for p in top["ports"]):
             _fail("TIE_PORT_MISSING", "the top block does not declare %s as a port" % port)
         ties.append({"circuit": circuit["name"], "instance": instance, "model": model, "line": i + 1,
-                     "from": body[0], "to": tied, "through": [w[0] for w in calls]})
+                     "from": body[0], "to": tied, "through": calls})
 
     def after(i, card):  # the card as the copy will carry it
         start, end, tied = edits.get(i, (None, None, None))

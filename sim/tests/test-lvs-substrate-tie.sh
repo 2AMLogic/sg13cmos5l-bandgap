@@ -20,10 +20,8 @@
 # Negative controls, all on scratch copies under a temp dir:
 #   - the report validators refuse the untied control read as tied, a tied report with the
 #     substrate row put back, and a cited report re-pointed at the bare item-1 netlist;
-#   - the derivation refuses nine netlists that are not the shape the tie is defined on (already
-#     tied, another card on `sub!`, the top passing another net, the port gone from the leaf or
-#     the top, the card renamed, the model changed, a fourth node, a live top block), each with
-#     its named reason and nothing written.
+#   - the derivation refuses changes to the three resistors or their path to the top's vss,
+#     including continued cards and extra or nested calls, with a named reason and nothing written.
 #
 # Run: bash sim/tests/test-lvs-substrate-tie.sh
 set -eu
@@ -104,6 +102,29 @@ else:
     if (summary["top"], summary["top_pins"]) != ("bandgap_top", ["vdd", "vss", "vref"]):
         problems.append("summary top %r %r" % (summary["top"], summary["top_pins"]))
 emit("derive", problems)
+
+# An inline comment can mention a net or model without changing the card. Preserve
+# its bytes and report every real top-level instance that supplies the leaf's vss.
+startup = "Xx3 vdd vss sns1 fb bandgap_startup"
+def commented_calls(data):
+    return data.replace(startup, startup + " ; first\n" + startup.replace("Xx3", "Xsecond") + " $ second").replace(
+        "b=31\n", "b=31 ; sub! in a comment\n")
+
+commented_src = os.path.join(tmp, "commented.spice")
+commented_out = os.path.join(tmp, "commented.out")
+with open(commented_src, "w") as fh:
+    fh.write(commented_calls(source.decode()))
+rc_c, summary_c, err_c = derive(commented_src, commented_out)
+problems = []
+if rc_c != 0 or summary_c is None:
+    problems.append("exit %d: %s" % (rc_c, err_c))
+else:
+    through = [t["through"] for t in summary_c["ties"] if t["instance"] == "XRPU"]
+    if through != [["Xx3", "Xsecond"]]:
+        problems.append("XRPU reached through %r" % through)
+    if open(commented_out, "rb").read() != commented_calls(staged.decode()).encode():
+        problems.append("the derived copy changed more than the three body terminals")
+emit("commented", problems)
 
 # ---- 2. what the committed reports bind their reference to -----------------------------------------
 cited, untied, tied = load(CITED), load(UNTIED), load(TIED)
@@ -256,6 +277,7 @@ emit("validators", problems)
 
 # ---- negative controls: the derivation refuses what the tie is not defined on ----------------------
 text = source.decode()
+extra = "Xextra vdd fb sns1 fb bandgap_startup"
 cases = [
     ("already-tied", lambda s: staged.decode(), "BODY_NOT_ON_SOURCE_NET"),
     ("another-card-on-sub", lambda s: s.replace("XMSENSE det sns1 vss vss", "XRX det det sub! rppd ps=0.4u w=2u l=12.048u m=1 b=5\nXMSENSE det sns1 vss vss"), "SOURCE_NET_REMAINS"),
@@ -266,6 +288,13 @@ cases = [
     ("model-changed", lambda s: s.replace("XRPU vdd det sub! rhigh", "XRPU vdd det sub! rppd"), "MODEL_UNEXPECTED"),
     ("fourth-node", lambda s: s.replace("XRPU vdd det sub! rhigh", "XRPU vdd det det sub! rhigh"), "CARD_UNEXPECTED"),
     ("live-top", lambda s: s.replace("**.subckt bandgap_top vdd vss vref", ".subckt bandgap_top vdd vss vref").replace("**.ends\n", ".ends\n"), "TOP_BLOCK_UNEXPECTED"),
+    ("continued-startup", lambda s: s.replace(startup, "Xx3 vdd fb\n+ sns1 vss bandgap_startup"), "CONTINUATION_UNSUPPORTED"),
+    ("continued-core", lambda s: s.replace("Xx1 vdd vss fb sns1", "Xx1 vdd fb\n  + sns1 vss"), "CONTINUATION_UNSUPPORTED"),
+    ("extra-commented-call", lambda s: s.replace(startup, startup + "\n" + extra + " ; extra load"), "TIE_NOT_PASSED"),
+    ("nested-call", lambda s: s.replace("XMTAIL ", "Xextra vdd out in_p in_n bandgap_startup\nXMTAIL "), "CALL_OUTSIDE_TOP"),
+    ("after-top", lambda s: s.replace("**.ends\n", "**.ends\n" + extra + "\n"), "CALL_OUTSIDE_TOP"),
+    ("wrong-pin-count", lambda s: s.replace(startup, "Xx3 vdd vss fb bandgap_startup"), "CALL_PIN_COUNT"),
+    ("non-instance", lambda s: s.replace(startup, startup.replace("Xx3", "Rx3")), "SUBCKT_NOT_INSTANTIATED"),
 ]
 for name, mutate, reason in cases:
     problems = []
@@ -287,12 +316,15 @@ PY
   exit 1
 fi
 
-expected=(derive binding surface control tied cited validators \
+expected=(derive commented binding surface control tied cited validators \
   refuse:already-tied refuse:another-card-on-sub refuse:top-passes-another-net refuse:leaf-port-gone \
-  refuse:top-port-gone refuse:card-renamed refuse:model-changed refuse:fourth-node refuse:live-top)
+  refuse:top-port-gone refuse:card-renamed refuse:model-changed refuse:fourth-node refuse:live-top \
+  refuse:continued-startup refuse:continued-core refuse:extra-commented-call refuse:nested-call \
+  refuse:after-top refuse:wrong-pin-count refuse:non-instance)
 mapfile -t results <<< "${out}"
 mapfile -t labels <<'LABELS'
 the derivation turns the item-1 netlist into a copy that differs in the three resistor body terminals and nothing else, and reports both hashes
+every grounded top call is reported and inline comments survive byte for byte
 the cited top.json and top-9437-tied.json bind to the staged copy by path and SHA-256, and the untied control to the item-1 netlist
 requests/top.json names the staged path, run-lvs.sh stages it from the item-1 netlist under gitignored sim/build/, and the leaves name their netlists directly
 negative control: the untied top-9437.json leaves X1.SUB! and X3.SUB! with no counterpart, 16 of 20 devices and 9 of 13 nets matched
@@ -308,6 +340,13 @@ negative control: a renamed resistor card is refused
 negative control: a resistor card with another model is refused
 negative control: a four-node resistor card is refused
 negative control: a netlist without the commented-out top block is refused
+negative control: a continued startup call that passes fb on its vss pin is refused
+negative control: a continued core call that passes fb on its vss pin is refused
+negative control: an extra startup call with a trailing SPICE comment is refused
+negative control: a startup call inside the amplifier is refused
+negative control: a startup call after the top wrapper is refused
+negative control: a startup call with the wrong number of pins is refused
+negative control: a non-X card cannot stand in for the startup call
 LABELS
 
 if (( ${#results[@]} != ${#expected[@]} )); then

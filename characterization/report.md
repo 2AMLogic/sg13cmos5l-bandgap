@@ -94,7 +94,7 @@ marked Fallback or Stretch.
 | Startup | `startup_self_starting` | 45/45 pass on three criteria | every point | **met** | pass, 45/45 |
 | Startup | `startup_time` | **0.0001 s** (100 µs) | `wcs`/2.97 V/−40 °C | **met** (< 1 ms) | pass, 102 µs worst |
 | Area | — (no Row id) | 33 347.8 µm² footprint; **no budget ratified** | `bandgap_top` | `target-only` | — |
-| Signoff | — (no Row id) | DRC clean; **LVS `mismatch`** (14 of 20 devices paired on the cited route; R1, R2 and RPU pair with equal parameters in the diagnostic with the #9437 fix; attributed, none waived) | `bandgap_top` | `target-only` | — |
+| Signoff | — (no Row id) | DRC clean; **LVS `mismatch`** (15 of 20 devices paired on the cited route; R1, R2 and RPU pair with equal parameters in the diagnostic with the #9437 fix; attributed, none waived) | `bandgap_top` | `target-only` | — |
 
 ## Rows in detail
 
