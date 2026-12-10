@@ -94,11 +94,11 @@
     },
     "6": [
       {
-        "file": "sim/closed-loop-vref-mc/yield/20261115T101609Z-4197d88.line.yield.json",
+        "file": "sim/closed-loop-vref-mc/yield/20261210T171731Z-6733e7a.line.yield.json",
         "rows": [
           "vref_untrimmed_line_3sigma"
         ],
-        "content_hash": "sha256:aeb86d95af52bb4b89ee19e28cf9ebcbd20255fe501c4c704f1f79f0e070e8ce"
+        "content_hash": "sha256:d91779b080bcac79b42094f7f64490db42a0a61011011605c5cfc03efa112037"
       }
     ]
   },

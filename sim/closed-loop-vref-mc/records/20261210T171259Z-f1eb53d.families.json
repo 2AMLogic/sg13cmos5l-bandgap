@@ -1,0 +1,323 @@
+{
+  "bench": "closed-loop-vref-mc",
+  "campaign": "families",
+  "campaign_role": "attribution",
+  "criteria": "Reported at every point and every draw: vref_v, the closed-loop reference, with a plausible_range of [0.5 V, 2.0 V] so a converged-but-degenerate solution is graded inconclusive instead of entering the statistics. Graded at every draw: vref_settle_v = max |vref(t) - vref(2 ms)| over t in (1.5 ms, 2 ms] < 1 mV, the settle criterion decision record 0009 ratified for the closed-loop vref testbench, so a draw whose loop did not settle fails rather than contributing a number. The statistical claim itself -- mean, sigma, the 3-sigma window, the quantiles, the yield against the evidence-reporting window, its confidence interval and the sample-size verdict -- is not graded here: it is the committed klt yield report's, and decision record 0012 records what it may and may not be read as.",
+  "deck_sha256": "f122bf372c8078a756e7429ef14d8da938169834bac20e5b52d3d8c8a55e723c",
+  "envelope": "sim/closed-loop-vref-mc/envelopes/20261210T171259Z-f1eb53d.families.json",
+  "expectation": {
+    "detail": "every point reports a non-zero stddev",
+    "expect": "spread",
+    "met": true,
+    "offending_points": []
+  },
+  "fleet_jobs": [
+    {
+      "elapsed_seconds": 15,
+      "exit_code": "0",
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-917db33efef0",
+      "lifecycle": "spot",
+      "runner_compatibility": "match",
+      "runner_klt_version": "0.10.0",
+      "runner_model_input_count": 15,
+      "staged_models_hashes_match": true,
+      "state": "done"
+    },
+    {
+      "elapsed_seconds": 15,
+      "exit_code": "0",
+      "instance_type": "c7i.4xlarge",
+      "job_id": "klt-sim-e98db17fcf49",
+      "lifecycle": "spot",
+      "runner_compatibility": "match",
+      "runner_klt_version": "0.10.0",
+      "runner_model_input_count": 15,
+      "staged_models_hashes_match": true,
+      "state": "done"
+    },
+    {
+      "elapsed_seconds": 16,
+      "exit_code": "0",
+      "instance_type": "m7i.4xlarge",
+      "job_id": "klt-sim-80fcbbe55e7e",
+      "lifecycle": "spot",
+      "runner_compatibility": "match",
+      "runner_klt_version": "0.10.0",
+      "runner_model_input_count": 15,
+      "staged_models_hashes_match": true,
+      "state": "done"
+    }
+  ],
+  "kind": "closed-loop-vref-statistical-mc",
+  "label": "SIMULATED",
+  "models_staged": {
+    "count": 15,
+    "files": [
+      {
+        "kind": "library",
+        "name": "cornerPNP.lib",
+        "sha256": "65986abd36f61498fd859b66ab1e199e897fd58174c5b6ff789498350d8a0a64"
+      },
+      {
+        "kind": "library",
+        "name": "cornerMOShv.lib",
+        "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+      },
+      {
+        "kind": "library",
+        "name": "cornerRES.lib",
+        "sha256": "bd2fdd7cf19ec817c23c1539c7ab013612e959b8b0698e0a482a7af5ca91d0f9"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13cmos5l_pnpMPA_mod.lib",
+        "sha256": "0283ad85c094dd1e1be635c5b405c4d4c96ac053423781f25e702bdfbcadaeaa"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13cmos5l_pnpMPA_stat.lib",
+        "sha256": "f8ec3f58c793d065028823248f2fee95cec2d69aceca1fb7dae0203bdc0680ad"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_moshv_mod.lib",
+        "sha256": "bf75d51ba73ab6c40bdb76306c9df74f80229db42ee63e3f4cc30a1911645af2"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_svaricaphv_mod.lib",
+        "sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_moshv_mismatch.lib",
+        "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_moshv_mod_mismatch.lib",
+        "sha256": "97eba3d2d47596488e0e128f950dc30742d1da80cdeec1f7385a9e13cb460936"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+        "sha256": "064e1c751508149f2674914c1791c418195c55fff7d82236d20c2c79f49030fe"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_moshv_stat.lib",
+        "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+      },
+      {
+        "kind": "dependency",
+        "name": "resistors_mod.lib",
+        "sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43"
+      },
+      {
+        "kind": "dependency",
+        "name": "resistors_mod_mismatch.lib",
+        "sha256": "ce5ea8559df174fbdad8192e45e5d65772ae3af90af61ba295419b2cb5154b29"
+      },
+      {
+        "kind": "dependency",
+        "name": "resistors_stat.lib",
+        "sha256": "9e34411ed09a569323adec8181e4bdd6832af279c9e05b181f00cb2e5d696db6"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_moshv_parm.lib",
+        "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+      }
+    ],
+    "hashes_match": true,
+    "jobs_reporting": 3
+  },
+  "monte_carlo": {
+    "family_mismatch": [
+      {
+        "active": null,
+        "family": "other",
+        "note": "mismatch activity for the 'other' family is not independently verified for PDK family 'sg13cmos5l'; treat any sampled spread for it as unconfirmed."
+      },
+      {
+        "active": null,
+        "family": "mosfet",
+        "note": "mismatch activity for the 'mosfet' family is not independently verified for PDK family 'sg13cmos5l'; treat any sampled spread for it as unconfirmed."
+      },
+      {
+        "active": null,
+        "family": "bipolar",
+        "note": "mismatch activity for the 'bipolar' family is not independently verified for PDK family 'sg13cmos5l'; treat any sampled spread for it as unconfirmed."
+      }
+    ],
+    "k_sigma": 3.0,
+    "n": 100,
+    "points": 4,
+    "quantiles": [
+      0.135,
+      5.0,
+      50.0,
+      95.0,
+      99.865
+    ],
+    "seed": 20261113,
+    "seed_scope": "point",
+    "units": 400,
+    "unseeded_sources": null,
+    "vary": "both"
+  },
+  "osdi_preload": [
+    "psp103",
+    "r3_cmc"
+  ],
+  "pdk": {
+    "name": "ihp-sg13cmos5l",
+    "pin_file": "sim/pdk.json"
+  },
+  "pdk_revision": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+  "repo_git_sha": "f1eb53d",
+  "request_sha256": "bdfad9837b5d4dd60ba31cb69e7db144f4fdaf235a37f9dc46193b255b100952",
+  "schema_version": 1,
+  "simulator": {
+    "backend": "batch",
+    "klt": "klt 0.10.1.dev1673+gd4fef3d8e143",
+    "ngspice": "ngspice-47"
+  },
+  "source_commit": "0917a242564312ac8eaaed695c4e0466031914fb",
+  "source_file_sha256": "10fb13281939846214a6754e51939f5fa30710187ed321b7acc2d123cc8cfe5e",
+  "source_path": "design/sg13cmos5l/netlist/bandgap_top.spice",
+  "source_repo": "2AMLogic/sg13g2-bandgap",
+  "spec_rows": [],
+  "stat_scale": 1.0,
+  "stat_scale_block": "",
+  "statistics": {
+    "by_point": [
+      {
+        "corner_id": "stat_pnp/3.300V/27C",
+        "errored": 0,
+        "inconclusive": 0,
+        "max": 1.20004,
+        "mean": 1.1968963,
+        "min": 1.19328,
+        "n": 100,
+        "quantiles": {
+          "p0.135": 1.1933989485,
+          "p5": 1.1947085,
+          "p50": 1.1968100000000002,
+          "p95": 1.1993844999999999,
+          "p99.865": 1.2000359905
+        },
+        "sigma_window": {
+          "high": 1.2012234398384867,
+          "k": 3.0,
+          "low": 1.1925691601615132,
+          "margin": null,
+          "status": "pass"
+        },
+        "stddev": 0.0014423799461622242
+      },
+      {
+        "corner_id": "stat_mos/3.300V/27C",
+        "errored": 0,
+        "inconclusive": 0,
+        "max": 1.19704,
+        "mean": 1.1969626,
+        "min": 1.1969,
+        "n": 100,
+        "quantiles": {
+          "p0.135": 1.1969,
+          "p5": 1.19692,
+          "p50": 1.196965,
+          "p95": 1.19702,
+          "p99.865": 1.1970386635
+        },
+        "sigma_window": {
+          "high": 1.1970573359968064,
+          "k": 3.0,
+          "low": 1.1968678640031936,
+          "margin": null,
+          "status": "pass"
+        },
+        "stddev": 3.1578665602148764e-05
+      },
+      {
+        "corner_id": "stat_res/3.300V/27C",
+        "errored": 0,
+        "inconclusive": 0,
+        "max": 1.23998,
+        "mean": 1.1987013,
+        "min": 1.14794,
+        "n": 100,
+        "quantiles": {
+          "p0.135": 1.1491441864999998,
+          "p5": 1.1695565,
+          "p50": 1.1996600000000002,
+          "p95": 1.230485,
+          "p99.865": 1.2398516960000001
+        },
+        "sigma_window": {
+          "high": 1.2549790628706692,
+          "k": 3.0,
+          "low": 1.1424235371293308,
+          "margin": null,
+          "status": "pass"
+        },
+        "stddev": 0.018759254290223064
+      },
+      {
+        "corner_id": "stat_all/3.300V/27C",
+        "errored": 0,
+        "inconclusive": 0,
+        "max": 1.24988,
+        "mean": 1.1988037,
+        "min": 1.13117,
+        "n": 100,
+        "quantiles": {
+          "p0.135": 1.1341891535,
+          "p5": 1.1640365000000001,
+          "p50": 1.1991049999999999,
+          "p95": 1.237278,
+          "p99.865": 1.2492959495
+        },
+        "sigma_window": {
+          "high": 1.2663695069326086,
+          "k": 3.0,
+          "low": 1.1312378930673914,
+          "margin": null,
+          "status": "pass"
+        },
+        "stddev": 0.022521935644202882
+      }
+    ],
+    "measurement": "vref_v",
+    "pooled": {
+      "errored": 0,
+      "inconclusive": 0,
+      "max": 1.24988,
+      "mean": 1.197840975,
+      "min": 1.13117,
+      "n": 400,
+      "quantiles": {
+        "p0.135": 1.1402031605,
+        "p5": 1.173275,
+        "p50": 1.19697,
+        "p95": 1.2236854999999998,
+        "p99.865": 1.2475260995
+      },
+      "sigma_window": {
+        "high": 1.2417808004587767,
+        "k": 3.0,
+        "low": 1.1539011495412235,
+        "margin": null,
+        "status": "pass"
+      },
+      "stddev": 0.014646608486258837
+    },
+    "unit": "V"
+  },
+  "status": "ok",
+  "template_sha256": "350ac818ddb8a17d9e2ef6f81f34cd6dee6ea3f43c5c977aee24c6161f7a80e6",
+  "testbench": "sim/closed-loop-vref-mc/vref-mc.cir.tmpl",
+  "timestamp_utc": "20261210T171259Z"
+}

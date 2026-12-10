@@ -23,7 +23,7 @@
       "sim/pex-bandgap-top/envelopes/20261210T162539Z-c7eaba5.closed-loop-vref-pvt.json"
     ],
     "vref_untrimmed_line_3sigma": [
-      "sim/closed-loop-vref-mc/yield/20261115T101609Z-4197d88.line.yield.json"
+      "sim/closed-loop-vref-mc/yield/20261210T171731Z-6733e7a.line.yield.json"
     ],
     "tc_endpoint": [
       "sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json",
@@ -125,7 +125,7 @@
         "sim/tests/test-pex-device-inventory.sh"
       ]
     },
-    "sim/closed-loop-vref-mc/yield/20261115T101609Z-4197d88.line.yield.json": {
+    "sim/closed-loop-vref-mc/yield/20261210T171731Z-6733e7a.line.yield.json": {
       "argv": [
         "bash",
         "sim/tests/test-mc-bench.sh"

@@ -133,8 +133,8 @@ statistical sections exist only at typ.
 | draws | 2700 (9 points × 300), seed 20261113 | sample size sufficient |
 | mean `vref` | **1.19485 V** | `measured, partial mechanism` |
 | σ | **22.272 mV** | |
-| mean ± 3σ | **[1.12803 V, 1.26166 V]**, i.e. **±5.59 %** | about 11× the 11.65 mV deterministic corner envelope |
-| empirical 0.135 / 99.865 percentiles | 1.12260 V / 1.27082 V | normality **rejected** (Anderson–Darling A² = 3.05 vs 0.787), so these are quoted beside the parametric window |
+| mean ± 3σ | **[1.12804 V, 1.26167 V]**, i.e. **±5.59 %** | about 13× the 10.53 mV deterministic corner envelope |
+| empirical 0.135 / 99.865 percentiles | 1.12261 V / 1.27083 V | normality **rejected** (Anderson–Darling A² = 3.05 vs 0.787), so these are quoted beside the parametric window |
 | controls | zero-spread: σ exactly 0.0 at all nine points; known-bad 3× σ: `detected` | |
 
 **This is NOT the full device-mismatch Monte Carlo the Target names, and the figure
@@ -142,17 +142,17 @@ is NOT a ratified number.** `pnpMPA` has no per-instance mismatch model in this
 PDK, so the Q1/Q2/Q3 matching term — the dominant untrimmed-offset term of any
 bandgap — is not sampled; the MOS `*_mismatch` sections are gated on an instance
 parameter no `klt sim` request can set. The spread is resistor-mismatch dominated
-(σ 18.76 mV from `cornerRES.lib res_stat` alone, against 1.443 mV global `pnpMPA`
-and 0.031 mV global HV MOS; `sim/closed-loop-vref-mc/envelopes/20261115T101048Z-4197d88.families.json`).
+(σ 18.76 mV from `cornerRES.lib res_stat` alone, against 1.442 mV global `pnpMPA`
+and 0.032 mV global HV MOS; `sim/closed-loop-vref-mc/envelopes/20261210T171259Z-f1eb53d.families.json`).
 The min/max the `klt yield` report is computed against is an evidence-reporting
 window quoted from the item-5 envelope, not a bound the spec ratifies; the report
 declares no `target_yield`, so its status is `reported` and it makes no yield
 claim. The row is declared `ratified: false` under `spec_rows."6"` and `klt signoff`
 grades item 6 **`unmet` / `partial_coverage`**, never `met`.
 
-**Evidence:** `sim/closed-loop-vref-mc/yield/20261115T101609Z-4197d88.line.yield.json`
-(`klt yield`, status `reported`; sample set `…4197d88.line.samples.json`; campaign
-record `sim/closed-loop-vref-mc/records/20261115T101609Z-4197d88.line.json`).
+**Evidence:** `sim/closed-loop-vref-mc/yield/20261210T171731Z-6733e7a.line.yield.json`
+(`klt yield`, status `reported`; sample set `…6733e7a.line.samples.json`; campaign
+record `sim/closed-loop-vref-mc/records/20261210T171731Z-6733e7a.line.json`).
 **Post-layout:** not run; the item-7 deltas are deterministic grids.
 
 ### Output reference, trimmed line — `vref_trimmed_line`
@@ -389,7 +389,7 @@ point at.
 | `sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json` | `klt sim` (status `fail`) | 5 | `psrr_dc` |
 | `sim/closed-loop-iq/envelopes/20261210T162150Z-c7eaba5.json` | `klt sim` | 5 | `iq` |
 | `sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json` | `klt sim` | 5 | `startup_self_starting`, `startup_time` |
-| `sim/closed-loop-vref-mc/yield/20261115T101609Z-4197d88.line.yield.json` | `klt yield` (status `reported`) | 6 | `vref_untrimmed_line_3sigma` |
+| `sim/closed-loop-vref-mc/yield/20261210T171731Z-6733e7a.line.yield.json` | `klt yield` (status `reported`) | 6 | `vref_untrimmed_line_3sigma` |
 | `sim/pex-bandgap-top/envelopes/20261210T162539Z-c7eaba5.closed-loop-vref-pvt.json` | `klt pex` | 7 | `vref_nominal` |
 | `sim/pex-bandgap-top/envelopes/20261210T162741Z-c7eaba5.closed-loop-vref-pvt-boxtc.json` | `klt pex` | 7 | `tc_endpoint`, `tc_box` |
 | `sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json` | `klt pex` (status `fail`) | 7 | `psrr_dc` |
