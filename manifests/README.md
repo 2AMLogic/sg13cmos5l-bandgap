@@ -79,7 +79,7 @@ plus the `models_staged` hashes the fleet worker reported back.
 
 Item 7 (post-layout verification) accepts **only** a `klt pex` report. It is cited as a list of
 five delta envelopes, one per item-5 bench under `sim/pex-bandgap-top/envelopes/`
-(`20261208T010819Z-bffb6a1.<bench>.json`), each naming the rows its bench's graded measurements
+(`20261210T<time>Z-c7eaba5.<bench>.json`), each naming the rows its bench's graded measurements
 tag — the same row families item 5 cites:
 
 | Delta envelope (`.closed-loop-…`) | Rows | Post-layout |
@@ -98,19 +98,21 @@ carried, and the schematic leg reproduces the item-5 envelopes bit for bit (1,48
 values). `klt signoff` grades each member (`failed_citations` names the `psrr` envelope
 alone) and the item **`unmet` / `check_failed`** — which is the finding, not an omission: post-layout
 `psrr_dc` still misses > 60 dB at 24 of 45, the same 24 as the schematic leg (decision record
-[`0015`](../spec/decision-records/0015-psrr-dc-attribution.md)'s finding, moved ≤ 0.11 dB).
+[`0015`](../spec/decision-records/0015-psrr-dc-attribution.md)'s finding, moved ≤ 0.13 dB).
 The temperature-coefficient rows, which the first delta run found at 117–130 ppm/°C on the
 superseded stream `sha256:7222dd7e542c…` (decision record
 [`0025`](../spec/decision-records/0025-item7-pex-delta-via-pdk-runset.md) §4), now pass at
 every unit: that miss was the folded poly resistors' serpentine convention (issue #286),
 repaired by decision record [`0026`](../spec/decision-records/0026-pdk-serpentine-fold-convention.md)
-with the stream regenerated and these deltas re-run; no bound is edited and no extracted card
-is hand-edited to make a row pass. The superseded stream's five deltas stay committed,
-append-only, beside it.
+with the stream regenerated and the deltas re-run, and the five cited here are that run taken
+again on the restated resistor cards of decision record
+[`0027`](../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md); no
+bound is edited and no extracted card is hand-edited to make a row pass. The superseded
+stream's five deltas, and `0026`'s, stay committed, append-only, beside them.
 
 Citing all five, the passing beside the failing, is deliberate: a single passing citation would
 render item 7 `met`, which is exactly the cherry-pick this manifest does not do. The extraction
-of record beside them (`sim/pex-run.sh`, `20261208T004239Z-bffb6a1`) is the proof the delta
+of record beside them (`sim/pex-run.sh`, `20261210T162502Z-c7eaba5`) is the proof the delta
 compares like with like — the same 20 device cards / 27 units as the schematic DUT, `pnpMPA` 3
 cards / 10 units included — and is not itself cited: an `--extract-only` report renders item 7
 `nothing_checked` (klayout-tools#5479). The 0012-era extractions stay committed as the history

@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 17/17 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 18/18 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 17,
-    "passed_count": 17,
+    "check_count": 18,
+    "passed_count": 18,
     "checks": [
       {
         "check": "present",
@@ -31,21 +31,21 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:f80a1eb66e499a26ba71d71ba7f8ed1de515485936d892d58efc2af7e8a95e8b"
+        "content_hash": "sha256:7cddec3b187497e1b43a080d7017cdfddd7c24b2e44f36d28cf86cd442711aea"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "manifests/README.md",
         "passed": true,
-        "content_hash": "sha256:f37e46a4a32999433a1578d72f3a0f0fe3b591aa2d8089153f68c0347a0c94e3"
+        "content_hash": "sha256:23c3655b88f2ddda48cde47872d90d3492077e075b41eab18982def98c81e420"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "spec/target-spec.md",
         "passed": true,
-        "content_hash": "sha256:b96a9b1adeccb669dae3fd09e6f23768e7caaa0ae76169627e7130f66f1b21ca"
+        "content_hash": "sha256:82230a8f5e3d92454357714ddb7a3b1b50a8dc0c786c6c2f8bcb12db70273818"
       },
       {
         "check": "command",
@@ -158,6 +158,18 @@
       {
         "check": "command",
         "role": "audit",
+        "name": "lvs-resistor-pairing-test",
+        "argv": [
+          "bash",
+          "sim/tests/test-lvs-resistor-pairing.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
         "name": "decision-record-numbers-test",
         "argv": [
           "bash",
@@ -205,7 +217,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:96085dc189fa3c9fe8d5c5ff8a7b04aa22cce350e0c026ba09b5678570394735"
+      "content_hash": "sha256:ec76a0598bcf99dd29e8e74627750bdfeec1ae9e992291a4593e830d7235d6a6"
     }
   }
 }

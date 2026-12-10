@@ -148,6 +148,16 @@ import hashlib, json, os, re, sys
 
 root, libdir = sys.argv[1], sys.argv[2]
 sys.path.insert(0, libdir)
+
+
+def file_sha256(path):
+    """sha256 of a file, or None when it is not there: a fake tree has no DUT to read."""
+    if not os.path.isfile(path):
+        return None
+    with open(path, "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()
+
+
 from bench_checks import (BASE_BENCH_KEYS, CheckRunner, check_deck_path_agreement,
                           check_deck_placeholders, check_deck_template,
                           check_envelope_coverage, check_manifest_spec_rows,
@@ -500,9 +510,9 @@ for name in envelopes:
         # bench_checks.item5_on_bytes): a record on the live netlist's bytes is held to the
         # manifest's cited envelope, a record kept from superseded bytes to any committed
         # envelope measured on those bytes. A grid measured on other bytes is another circuit.
-        live_sha = hashlib.sha256(open(os.path.join(root, LIVE_DUT), "rb").read()).hexdigest()
+        live_sha = file_sha256(os.path.join(root, LIVE_DUT))
         grids = item5_on_bytes(root, ITEM5_BENCH, rec.get("source_file_sha256"))
-        if len(src) == 1 and rec.get("source_file_sha256") == live_sha:
+        if live_sha and len(src) == 1 and rec.get("source_file_sha256") == live_sha:
             check("zero record on the live netlist is held to the cited item-5 envelope", src[0] in grids, str(grids))
             grids = [src[0]] if src[0] in grids else grids
         reproduced = []

@@ -102,10 +102,10 @@ the cited envelope of each):
 
 | Row | Fallback | Target | Worst measured | Target verdict |
 |---|---|---|---|---|
-| Temp coefficient, box | < 100 ppm/°C | < 50 ppm/°C | 39.186 ppm/°C | met |
-| Temp coefficient, endpoint | < 100 ppm/°C | < 50 ppm/°C | 38.759 ppm/°C | met |
-| PSRR @ DC | > 50 dB | > 60 dB | 55.248 dB | **not met** (fallback met) |
-| Iq | < 100 µA | < 50 µA | 41.086 µA | met |
+| Temp coefficient, box | < 100 ppm/°C | < 50 ppm/°C | 40.519 ppm/°C | met |
+| Temp coefficient, endpoint | < 100 ppm/°C | < 50 ppm/°C | 40.185 ppm/°C | met |
+| PSRR @ DC | > 50 dB | > 60 dB | 55.234 dB | **not met** (fallback met) |
+| Iq | < 100 µA | < 50 µA | 41.012 µA | met |
 | Startup | self-starting | self-starting, < 1 ms | 100 µs, 45/45 self-starting | met |
 
 The untrimmed-line (3σ) row is now measured too, by the statistical Monte Carlo
@@ -116,7 +116,7 @@ the corner grid exactly, and a known-bad control the statistics detect.
 
 | Row | Target | Measured (SIMULATED) |
 |---|---|---|
-| Output reference, untrimmed line | untrimmed line (3σ) from the device-mismatch Monte Carlo | mean 1.19485 V, σ 22.27 mV → **mean ± 3σ = ±5.59 %**, about 11× the 11.65 mV corner envelope |
+| Output reference, untrimmed line | untrimmed line (3σ) from the device-mismatch Monte Carlo | mean 1.19485 V, σ 22.27 mV → **mean ± 3σ = ±5.59 %**, about 13× the 10.53 mV corner envelope |
 
 It is **not** a ratified number and **not** the full device-mismatch Monte Carlo
 the Target names: `pnpMPA` has no per-instance mismatch model in this PDK, so the
@@ -227,7 +227,7 @@ included, through the PDK's own LVS runset at the `klt` 0.10.0 pin — and each
 bench was re-run on both legs over its whole grid, the schematic leg reproducing
 the item-5 envelopes bit for bit. Post-layout, `vref_nominal`, `iq`,
 `startup_self_starting`, `startup_time`, `tc_box` and `tc_endpoint` pass at
-every point — the TC rows at 28–41 ppm/°C against 27–39 on the schematic leg —
+every point — the TC rows at 28–41 ppm/°C against 27–41 on the schematic leg —
 and `psrr_dc` still misses its Target at 24 of 45, the schematic leg's own 24.
 The first delta run found the TC rows at 117–130 ppm/°C and attributed it to the
 folded poly resistors' PDK serpentine parameters
@@ -236,7 +236,10 @@ drew the corner squares inside the legs, so the PDK runset-plus-model path
 counted every bend twice. The resistors are now drawn in the PDK's own
 serpentine convention (decision record
 [`0026`](spec/decision-records/0026-pdk-serpentine-fold-convention.md)), and
-their extracted cards value at the schematic's `l` within 0.002 %. No bound is
+their extracted cards value at the schematic's `l` within 0.002 %. The item-1
+cards say the same since decision record
+[`0027`](spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md),
+which restated them as drawn and re-ran this evidence on them. No bound is
 edited and no extracted card is hand-edited to make a row pass. The earlier
 extraction-only state is recorded in
 [`0012`](spec/decision-records/0012-post-layout-pex-extraction-gap.md).

@@ -14,15 +14,15 @@
       "unit": "V",
       "worst": {
         "corner_id": "wcs/3.630V/-40C",
-        "margin": 0.00099998396279,
-        "value": 1.603721e-08,
-        "relative_margin": 0.9999839627899999
+        "margin": 0.00099998404008,
+        "value": 1.595992e-08,
+        "relative_margin": 0.9999840400800001
       },
       "verdict": "pass",
       "yield": null,
       "sources": [
         {
-          "file": "sim/closed-loop-vref-pvt/envelopes/20261113T143258Z-a7d8d30.json",
+          "file": "sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json",
           "measurement": "vref_settle_v"
         }
       ]
@@ -74,15 +74,15 @@
       "unit": "ppm/C",
       "worst": {
         "corner_id": "bcs/3.630V/27C",
-        "margin": 11.241712401080001,
-        "value": 38.75828759892,
-        "relative_margin": 0.22483424802160001
+        "margin": 9.815478609860001,
+        "value": 40.18452139014,
+        "relative_margin": 0.19630957219720002
       },
       "verdict": "pass",
       "yield": null,
       "sources": [
         {
-          "file": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json",
+          "file": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json",
           "measurement": "tc_endpoint_ppm_per_c"
         }
       ]
@@ -98,15 +98,15 @@
       "unit": "ppm/C",
       "worst": {
         "corner_id": "bcs/3.630V/27C",
-        "margin": 10.814382287960001,
-        "value": 39.18561771204,
-        "relative_margin": 0.2162876457592
+        "margin": 9.481772522379998,
+        "value": 40.51822747762,
+        "relative_margin": 0.18963545044759997
       },
       "verdict": "pass",
       "yield": null,
       "sources": [
         {
-          "file": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json",
+          "file": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json",
           "measurement": "tc_box_ppm_per_c"
         }
       ]
@@ -122,15 +122,15 @@
       "unit": "dB",
       "worst": {
         "corner_id": "wcs/2.970V/125C",
-        "margin": -4.75125299786,
-        "value": 55.24874700214,
-        "relative_margin": -0.07918754996433333
+        "margin": -4.765919939249997,
+        "value": 55.23408006075,
+        "relative_margin": -0.07943199898749995
       },
       "verdict": "fail",
       "yield": null,
       "sources": [
         {
-          "file": "sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json",
+          "file": "sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json",
           "measurement": "psrr_db"
         }
       ]
@@ -158,15 +158,15 @@
       "unit": "A",
       "worst": {
         "corner_id": "bcs/3.630V/125C",
-        "margin": 8.91459665469e-06,
-        "value": 4.108540334531e-05,
-        "relative_margin": 0.17829193309379998
+        "margin": 8.988203509710002e-06,
+        "value": 4.101179649029e-05,
+        "relative_margin": 0.17976407019420004
       },
       "verdict": "pass",
       "yield": null,
       "sources": [
         {
-          "file": "sim/closed-loop-iq/envelopes/20261113T142946Z-a7d8d30.json",
+          "file": "sim/closed-loop-iq/envelopes/20261210T162150Z-c7eaba5.json",
           "measurement": "iq_a"
         }
       ]
@@ -182,36 +182,36 @@
       "unit": null,
       "worst": {
         "corner_id": "wcs/3.630V/125C",
-        "margin": 0.191102771467898,
-        "value": 0.008897228532102,
-        "relative_margin": 0.95551385733949
+        "margin": 0.19110301535921,
+        "value": 0.00889698464079,
+        "relative_margin": 0.95551507679605
       },
       "verdict": "pass",
       "yield": null,
       "sources": [
         {
-          "file": "sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json",
+          "file": "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
           "measurement": "dvsns_v"
         },
         {
-          "file": "sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json",
+          "file": "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
           "measurement": "det_release_ratio"
         },
         {
-          "file": "sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json",
+          "file": "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
           "measurement": "fb_headroom_v"
         }
       ],
       "limit_disagreement": [
         {
-          "file": "sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json",
+          "file": "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
           "measurement": "dvsns_v",
           "limits": {
             "max": 0.02
           }
         },
         {
-          "file": "sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json",
+          "file": "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
           "measurement": "fb_headroom_v",
           "limits": {
             "min": 0.05
@@ -238,7 +238,7 @@
       "yield": null,
       "sources": [
         {
-          "file": "sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json",
+          "file": "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
           "measurement": "t_settle_s"
         }
       ]
@@ -249,25 +249,25 @@
       "state": "graded",
       "gap": null,
       "limits": {
-        "min": 1.18874,
-        "max": 1.20039
+        "min": 1.18945,
+        "max": 1.19998
       },
       "unit": "V",
       "worst": null,
       "verdict": "reported",
       "yield": {
         "method": "clopper-pearson",
-        "estimate": 0.23666666666666666,
+        "estimate": 0.21814814814814815,
         "confidence": 0.95,
         "confidence_interval": {
-          "low": 0.22074166406414752,
-          "high": 0.25316453116260573
+          "low": 0.2026973758159878,
+          "high": 0.2342123343507822
         },
         "n": 2700
       },
       "sources": [
         {
-          "file": "sim/closed-loop-vref-mc/yield/20261115T101609Z-4197d88.line.yield.json",
+          "file": "sim/closed-loop-vref-mc/yield/20261210T171731Z-6733e7a.line.yield.json",
           "measurement": "vref_v"
         }
       ]
@@ -321,13 +321,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:cefba562fbf06013a8b9bf68f0603747d382cd78352d05f11b475b96a7015930",
+        "content_hash": "sha256:2e39db9a51805740924a23bf14366f1e321a7f2598c1b14b7fa8a0d76b636e7f",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:cefba562fbf06013a8b9bf68f0603747d382cd78352d05f11b475b96a7015930",
+          "content_hash": "sha256:2e39db9a51805740924a23bf14366f1e321a7f2598c1b14b7fa8a0d76b636e7f",
           "input_verified": true,
           "members": [
             {
@@ -335,7 +335,7 @@
                 "path": "attest/item1.json",
                 "scope": "repo"
               },
-              "content_hash": "sha256:473d5ee4e4bec075ecc63831cb93421df6ed43f39a8947b18a7813d7193ce636",
+              "content_hash": "sha256:c67c43650e1d27b7e9c516859cbee39a6f7e3c0ed233bab1a652c694ee8faeb6",
               "status": "verified"
             },
             {
@@ -367,7 +367,7 @@
                 "path": "design/sg13cmos5l/bandgap_core.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:66a996151b8f55b90c288753c1cfc47edb377eabe4bd28ab2e7fc4aca1721e96",
+              "content_hash": "sha256:e84a7dce9b3f65c7ce53b97afef58838db3a05e4f999568b17bc9fa0995bf292",
               "status": "verified"
             },
             {
@@ -383,7 +383,7 @@
                 "path": "design/sg13cmos5l/bandgap_startup.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:8c3d6a723dc6da0b9e473abd203e2f9a4d896a8090ab9a07260e0894735074c1",
+              "content_hash": "sha256:0ccfd404424f9b21f2232e7b0b9e56cac43a2e3fe8b7fa10fb115629bceb80f2",
               "status": "verified"
             },
             {
@@ -415,7 +415,7 @@
                 "path": "design/sg13cmos5l/netlist/bandgap_core.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:548b7683c74486dbeb844e75beab8e5b3117694471bb9b3f677e82b22424b0f2",
+              "content_hash": "sha256:e6883e923d645c8947bf3ceae49126874d029fe54c6dc2e78dfda2a186446e31",
               "status": "verified"
             },
             {
@@ -423,7 +423,7 @@
                 "path": "design/sg13cmos5l/netlist/bandgap_startup.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:69ad3209df7f02d2829050cbb5df6a7f379165de229e9c202447b97248ee8727",
+              "content_hash": "sha256:98720e19ac5c6dc7e5214e99efbee85d985f6c931b07724b7f87bedd42555d73",
               "status": "verified"
             },
             {
@@ -431,7 +431,7 @@
                 "path": "design/sg13cmos5l/netlist/bandgap_top.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:a29624d3bbcc89e2f7132ecfb278dd793b248c84b9f74ab51685f8ecde929ad5",
+              "content_hash": "sha256:10fb13281939846214a6754e51939f5fa30710187ed321b7acc2d123cc8cfe5e",
               "status": "verified"
             },
             {
@@ -458,7 +458,7 @@
             "inventory_schema_version": 1,
             "check_count": 18,
             "passed_count": 18,
-            "description": "T1 item 1 (design sources) for the SG13CMOS5L cells migrated from sg13g2-bandgap@52535387 by decision record 0006. Each netlist's freshness check re-exports its schematic with `klt netlist` and compares the result under the classified normalization of design/tools/netlist_pin_delta.py -- NOT a raw `klt netlist --check` byte compare, which cannot pass here because xschem's absolute-path provenance comments differ on every checkout and the PDK revision this repo pins emits an extra `mm_ok=1` instance parameter that the archived pin the committed bytes were exported at did not. Decision record 0024 states the predicate, the two tolerated differences, the evidence that nothing else is tolerated, and why regenerating the committed netlists is sg13g2-bandgap's call (its #322) and not available here. The gate needs xschem 3.4.7, klt and the PDK revision sim/pdk.json pins, so it is local_only. design/check-netlist-freshness.sh and design/tools/netlist_pin_delta.py are listed as sources ON PURPOSE: item 1 binds every source by hash, so the predicate the attestation rests on cannot be widened without re-attesting and re-pinning the manifest."
+            "description": "T1 item 1 (design sources) for the SG13CMOS5L cells migrated from sg13g2-bandgap@52535387 by decision record 0006; the two schematics and three netlists that carry the R1/R2/RPU cards were re-migrated from 0917a242 by decision record 0027. Each netlist's freshness check re-exports its schematic with `klt netlist` and compares the result under the classified normalization of design/tools/netlist_pin_delta.py -- NOT a raw `klt netlist --check` byte compare, which cannot pass here because xschem's absolute-path provenance comments differ on every checkout and the PDK revision this repo pins emits an extra `mm_ok=1` instance parameter that the archived pin the committed bytes were exported at did not. Decision record 0024 states the predicate, the two tolerated differences, the evidence that nothing else is tolerated, and why regenerating the committed netlists is sg13g2-bandgap's call (its #322) and not available here. The gate needs xschem 3.4.7, klt and the PDK revision sim/pdk.json pins, so it is local_only. design/check-netlist-freshness.sh and design/tools/netlist_pin_delta.py are listed as sources ON PURPOSE: item 1 binds every source by hash, so the predicate the attestation rests on cannot be widened without re-attesting and re-pinning the manifest."
           }
         }
       }
@@ -708,55 +708,55 @@
       "citation": null,
       "citations_graded": [
         {
-          "citation": "sim/closed-loop-vref-pvt/envelopes/20261113T143258Z-a7d8d30.json",
+          "citation": "sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json",
           "rows": [
             "vref_nominal"
           ],
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:fd7eb880fd94820c8a59ab11bd2c34b395f0ca0533e3f2187b8355f323ba49ec",
+          "content_hash": "sha256:c8c5ac80882e2b496f911f4c9772113e54dc5849b1e5ecc766e72e7279ceacb1",
           "input_verified": null
         },
         {
-          "citation": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json",
+          "citation": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json",
           "rows": [
             "tc_endpoint",
             "tc_box"
           ],
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:f3dbe3470217e444736333894b7189f3fa2561a628b269e154addc99920898c2",
+          "content_hash": "sha256:7cde273da9f6e67413fee5e7f972294aca2d01839e4aeadacd56456b45908aab",
           "input_verified": null
         },
         {
-          "citation": "sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json",
+          "citation": "sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json",
           "rows": [
             "psrr_dc"
           ],
           "status": "unmet",
           "reason": "check_failed",
-          "content_hash": "sha256:0aef734b7ef46391fa47aaa990dbe5ec770f8507206b719dcb87988a56687b76",
+          "content_hash": "sha256:ac4e75e955e7b417081f8d89ca881b0c237bbc7c273b11b9d4c132f0f3db135e",
           "input_verified": null
         },
         {
-          "citation": "sim/closed-loop-iq/envelopes/20261113T142946Z-a7d8d30.json",
+          "citation": "sim/closed-loop-iq/envelopes/20261210T162150Z-c7eaba5.json",
           "rows": [
             "iq"
           ],
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:885790e63e8b7b8392bf86816c7ad0f9953dd3a1cc8f7bca4ee9f1873a09c1bc",
+          "content_hash": "sha256:f4fdc17a4a39d12b64aa8c7d93b24ceab86e00cc8812e19fa035001e26bf1fe5",
           "input_verified": null
         },
         {
-          "citation": "sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json",
+          "citation": "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
           "rows": [
             "startup_self_starting",
             "startup_time"
           ],
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:8c59f7809bcb793b47e2f1c0e17a9c18e66cd9d941b7e7394bae5952e7eee28f",
+          "content_hash": "sha256:1596d79218863bc3edad407f065860dc42ab06706a677874fbf34bf8d75e8b5c",
           "input_verified": null
         }
       ],
@@ -769,11 +769,11 @@
           }
         ],
         "cited_evidence": {
-          "file": "sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json",
+          "file": "sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json",
           "command": null,
           "kind": "sim",
           "check_status": "fail",
-          "content_hash": "sha256:0aef734b7ef46391fa47aaa990dbe5ec770f8507206b719dcb87988a56687b76",
+          "content_hash": "sha256:ac4e75e955e7b417081f8d89ca881b0c237bbc7c273b11b9d4c132f0f3db135e",
           "input_verified": null,
           "exit_status": 0,
           "sim_closure": {
@@ -782,14 +782,14 @@
             "stale": [],
             "unverifiable": [
               {
-                "path": "sim/build/closed-loop-psrr/bandgap_top.spice",
-                "reason": "not_found"
+                "path": null,
+                "reason": "unresolvable_scope"
               }
             ]
           }
         },
         "failed_citations": [
-          "sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json"
+          "sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json"
         ],
         "failed_rows": [
           "psrr_dc"
@@ -840,13 +840,13 @@
       "citation": null,
       "citations_graded": [
         {
-          "citation": "sim/closed-loop-vref-mc/yield/20261115T101609Z-4197d88.line.yield.json",
+          "citation": "sim/closed-loop-vref-mc/yield/20261210T171731Z-6733e7a.line.yield.json",
           "rows": [
             "vref_untrimmed_line_3sigma"
           ],
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:aeb86d95af52bb4b89ee19e28cf9ebcbd20255fe501c4c704f1f79f0e070e8ce",
+          "content_hash": "sha256:d91779b080bcac79b42094f7f64490db42a0a61011011605c5cfc03efa112037",
           "input_verified": true,
           "yield_campaign": {
             "sample_size": "sufficient",
@@ -890,7 +890,7 @@
       "citation": null,
       "citations_graded": [
         {
-          "citation": "sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-vref-pvt.json",
+          "citation": "sim/pex-bandgap-top/envelopes/20261210T162539Z-c7eaba5.closed-loop-vref-pvt.json",
           "rows": [
             "vref_nominal"
           ],
@@ -900,7 +900,7 @@
           "input_verified": null
         },
         {
-          "citation": "sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-vref-pvt-boxtc.json",
+          "citation": "sim/pex-bandgap-top/envelopes/20261210T162741Z-c7eaba5.closed-loop-vref-pvt-boxtc.json",
           "rows": [
             "tc_endpoint",
             "tc_box"
@@ -911,7 +911,7 @@
           "input_verified": null
         },
         {
-          "citation": "sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-psrr.json",
+          "citation": "sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json",
           "rows": [
             "psrr_dc"
           ],
@@ -921,7 +921,7 @@
           "input_verified": null
         },
         {
-          "citation": "sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-iq.json",
+          "citation": "sim/pex-bandgap-top/envelopes/20261210T164421Z-c7eaba5.closed-loop-iq.json",
           "rows": [
             "iq"
           ],
@@ -931,7 +931,7 @@
           "input_verified": null
         },
         {
-          "citation": "sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-startup.json",
+          "citation": "sim/pex-bandgap-top/envelopes/20261210T165425Z-c7eaba5.closed-loop-startup.json",
           "rows": [
             "startup_self_starting",
             "startup_time"
@@ -944,7 +944,7 @@
       ],
       "detail": {
         "cited_evidence": {
-          "file": "sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-psrr.json",
+          "file": "sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json",
           "command": null,
           "kind": "pex",
           "check_status": "fail",
@@ -955,25 +955,25 @@
             {
               "role": "testbenches[0].request",
               "path": "sim/build/pex-delta/closed-loop-psrr/request.json",
-              "sha256": "sha256:625d3964e80991ee1cf6ed05ea5b3dde993b80414feaaa172c8a76e33cb81352",
+              "sha256": "sha256:6c97925e6252884e6562f0b43bd4b6a7bc611fd859114c7507c2a8ad4d163b4d",
               "status": "unverifiable"
             },
             {
               "role": "testbenches[0].netlist",
               "path": "sim/build/pex-delta/closed-loop-psrr/deck.cir",
-              "sha256": "sha256:e278ae6bb90c0f8d33f110cac948381925ce54c169931e3503c59d22a4020a0e",
+              "sha256": "sha256:303eca6d75fdfa75035f4a5ab41bb7171584ca6fd44f7b074a76f21ac09de609",
               "status": "unverifiable"
             },
             {
               "role": "testbenches[0].schematic_netlist",
               "path": "sim/build/pex-delta/closed-loop-psrr/pex/bandgap_top.spice",
-              "sha256": "sha256:e0886b4188ebc1cc5f1bda7889c9c275c64762e0550252896be5d670df1b9f3a",
+              "sha256": "sha256:521a7a96b825c0bd00564e364dedb668b9593a36bd9d542a5658ef3f521e6cd9",
               "status": "unverifiable"
             },
             {
               "role": "reference_netlist",
               "path": "sim/build/pex-delta/closed-loop-psrr/pex/bandgap_top.spice",
-              "sha256": "sha256:e0886b4188ebc1cc5f1bda7889c9c275c64762e0550252896be5d670df1b9f3a",
+              "sha256": "sha256:521a7a96b825c0bd00564e364dedb668b9593a36bd9d542a5658ef3f521e6cd9",
               "status": "unverifiable"
             }
           ],
@@ -995,7 +995,7 @@
           }
         },
         "failed_citations": [
-          "sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-psrr.json"
+          "sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json"
         ]
       }
     },
@@ -1014,7 +1014,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:60effa572482f6b9d857b5c1d6fb528b9bf95b9869ed028d08d4733f4d765a15",
+        "content_hash": "sha256:42a9b959c093983e90de1283c26718ed267b2899c227c2db903116a2e28e7128",
         "input_verified": true,
         "exit_status": 0,
         "attestation": {
@@ -1079,7 +1079,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:96085dc189fa3c9fe8d5c5ff8a7b04aa22cce350e0c026ba09b5678570394735",
+        "content_hash": "sha256:ec76a0598bcf99dd29e8e74627750bdfeec1ae9e992291a4593e830d7235d6a6",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -1088,15 +1088,15 @@
             "path": "attest/item10.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:96085dc189fa3c9fe8d5c5ff8a7b04aa22cce350e0c026ba09b5678570394735",
+          "content_hash": "sha256:ec76a0598bcf99dd29e8e74627750bdfeec1ae9e992291a4593e830d7235d6a6",
           "input_verified": true,
-          "summary": "T1 item 10 (Repo hygiene): 17/17 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 10 (Repo hygiene): 18/18 attestation checks passed (klt signoff --attest)",
           "source": "attest/item10.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 17,
-            "passed_count": 17
+            "check_count": 18,
+            "passed_count": 18
           }
         }
       }

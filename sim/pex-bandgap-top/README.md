@@ -16,8 +16,11 @@ temperature-coefficient rows **pass at every unit** on the committed stream (`tc
 them at 117–130 ppm/°C and attributed it to the folded poly resistors' serpentine
 convention, which decision record
 [`0026`](../../spec/decision-records/0026-pdk-serpentine-fold-convention.md) (issue #286)
-repaired. Every figure below is **SIMULATED**, with its corner and bench; the attribution is
-in "What the delta says", in [`0026`](../../spec/decision-records/0026-pdk-serpentine-fold-convention.md)
+repaired. The runs of record are the re-run of decision record
+[`0027`](../../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md)
+(issue #291), on the same stream with the schematic leg's resistor cards restated as the
+layout draws them. Every figure below is **SIMULATED**, with its corner and bench; the
+attribution is in "What the delta says", in [`0026`](../../spec/decision-records/0026-pdk-serpentine-fold-convention.md)
 and, for the superseded stream, in
 [`0025`](../../spec/decision-records/0025-item7-pex-delta-via-pdk-runset.md).
 
@@ -32,6 +35,7 @@ and, for the superseded stream, in
 | `extracted/<UTC>-<short sha>.spice` | The extracted netlist every envelope's `extraction.netlist_sha256` names (one file: all six extractions are byte-identical) |
 | `records/<UTC>-<short sha>[.<bench>].json` | The repo's own records: hashes of everything that ran, the extraction disclosures, the device inventory, and the per-row reduction of each `delta[]` |
 | `superseded/<sha12>-bandgap_top.gds` | Each superseded top stream a committed record measured, preserved byte for byte; the record's `layout.path` names it |
+| `superseded/<sha12>-bandgap_top.spice` | Each superseded schematic DUT a committed record measured (the straight-bar netlist before 0027), preserved byte for byte; the record's `schematic_dut.path` or `source_path` names it |
 
 Run them:
 
@@ -93,22 +97,34 @@ ngspice-47, `c7i.4xlarge`), models staged from this host's pinned libraries on e
 Extraction of record and deltas on the **committed stream `sha256:eeebb2819201…`** (the
 #286 redraw, decision record
 [`0026`](../../spec/decision-records/0026-pdk-serpentine-fold-convention.md)), commit
-`bffb6a1`, 2026-12-08:
+`c7eaba5`, 2026-12-10, with the schematic DUT of decision record
+[`0027`](../../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md)
+(`10fb1328…`):
 
-- **Extraction of record `20261208T004239Z-bffb6a1`**: `sim/pex-run.sh` exits 0. 20 devices,
-  13 nets, `pnpMPA` 3 cards / 10 units, 27 parasitic cards; the resistor cards are the
-  PDK-convention ones in the inventory table below.
-- **Deltas `20261208T010819Z-bffb6a1.<bench>.json`**, five `klt pex` runs launched together
-  (two earlier launch rounds the same day were refused by the fleet's shared vCPU budget,
-  `batch_no_capacity`; nothing of them is committed):
+- **Extraction of record `20261210T162502Z-c7eaba5`**: `sim/pex-run.sh` exits 0. 20 devices,
+  13 nets, `pnpMPA` 3 cards / 10 units, 27 parasitic cards; the extracted netlist is
+  byte-identical to the one the stream has extracted to since
+  [`0026`](../../spec/decision-records/0026-pdk-serpentine-fold-convention.md)
+  (`sha256:22268b89…`), so the layout side of every figure below is that record's.
+- **Deltas `20261210T<time>Z-c7eaba5.<bench>.json`**, five `klt pex` runs launched one after
+  another:
 
 | Bench (`sim/`) | Rows | Grid | Batch jobs (schematic, extracted) | Status |
 |---|---|---|---|---|
-| `closed-loop-vref-pvt` | `vref_nominal` | 45 corners × 7 measurements | `klt-sim-7cfa920a14f2`, `klt-sim-17c22a5c367c` | **pass** 315/315 |
-| `closed-loop-vref-pvt-boxtc` | `tc_endpoint`, `tc_box` | 15 units × 166 temperatures × 9 | `klt-sim-0e3f263656f7`, `klt-sim-ff888db2e4a4` | **pass** 135/135 |
-| `closed-loop-psrr` | `psrr_dc` | 45 × 7 | `klt-sim-8dc254192185`, `klt-sim-873de8ed8d2a` | **fail** 291/315 |
-| `closed-loop-iq` | `iq` | 45 × 4 | `klt-sim-b25ef3530349`, `klt-sim-94a2a7f11632` | **pass** 180/180 |
-| `closed-loop-startup` | `startup_self_starting`, `startup_time` | 45 × 12 | `klt-sim-e878b3cc9906`, `klt-sim-21e1f788b937` | **pass** 540/540 |
+| `closed-loop-vref-pvt` | `vref_nominal` | 45 corners × 7 measurements | `klt-sim-82e539af268d`, `klt-sim-6d0340250666` | **pass** 315/315 |
+| `closed-loop-vref-pvt-boxtc` | `tc_endpoint`, `tc_box` | 15 units × 166 temperatures × 9 | `klt-sim-8c77547bf1f4`, `klt-sim-01ca326a6ab2` | **pass** 135/135 |
+| `closed-loop-psrr` | `psrr_dc` | 45 × 7 | `klt-sim-18a93a2db761`, `klt-sim-8c066c700466` | **fail** 291/315 |
+| `closed-loop-iq` | `iq` | 45 × 4 | `klt-sim-cba673521f66`, `klt-sim-31369040b554` | **pass** 180/180 |
+| `closed-loop-startup` | `startup_self_starting`, `startup_time` | 45 × 12 | `klt-sim-fdef6f83f864`, `klt-sim-9a52aa7d93bf` | **pass** 540/540 |
+
+The runs decision record
+[`0026`](../../spec/decision-records/0026-pdk-serpentine-fold-convention.md) made on this
+same stream stay committed, append-only: extraction of record `20261208T004239Z-bffb6a1`
+(commit `bffb6a1`, 2026-12-08) and the five deltas `20261208T010819Z-bffb6a1.<bench>`. Their
+schematic leg ran the straight-bar cards, on the netlist preserved at
+[`superseded/a29624d3bbcc-bandgap_top.spice`](superseded/a29624d3bbcc-bandgap_top.spice), and
+their extracted leg is the present one value for value (all 1,485). What the restated cards
+changed is therefore read straight off the two sets: only the schematic leg moved.
 
 The superseded stream's runs stay committed, append-only, on the stream preserved at
 [`superseded/7222dd7e542c-bandgap_top.gds`](superseded/7222dd7e542c-bandgap_top.gds):
@@ -121,8 +137,10 @@ ones of Finding 1.
 The temperature-coefficient bench's row binds "all 5 corners × 3 supplies" with the
 temperature axis swept *inside* each unit (decision record 0011), so its grid is 15 units, not
 45 corners — the same 15 units its item-5 envelope has. Every delta envelope's five
-extractions reproduce the extraction of record byte for byte (all six name
-`extracted/20261208T004239Z-bffb6a1.spice`).
+extractions reproduce the extraction of record byte for byte (all five name
+`extracted/20261208T004239Z-bffb6a1.spice`, the first committed copy of those bytes; the
+extraction of record wrote its own, `extracted/20261210T162502Z-c7eaba5.spice`, which is the
+same file content).
 
 ## The device inventory
 
@@ -138,13 +156,16 @@ the schematic export's hierarchy per physical instance. Against the extraction o
 | `pnpMPA` | 3 / 10 | 3 / 10 | `a=2p p=6u`, `m=1`/`1`/`8` |
 | **total** | **20 / 27** | **20 / 27** | |
 
-`difference.status: "match"`. The MOS and bipolar parameters equal the schematic cards' own;
-the resistor cards carry the fold's PDK serpentine parameters, which the model values at the
-schematic's `l` within 0.002 % (decision record
+`difference.status: "match"`. Every extracted parameter equals the schematic card's own,
+resistors included since decision record
+[`0027`](../../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md)
+restated the cards as drawn (before it, the straight-bar cards differed in `l`, `b` and `ps`
+while the model valued both at the schematic's `l` within 0.002 %, decision record
 [`0026`](../../spec/decision-records/0026-pdk-serpentine-fold-convention.md) §3).
 `sim/tests/test-pex-device-inventory.sh` re-derives the inventory from the two committed
 netlists and the per-row reduction of every delta record from its envelope on every CI run;
-`sim/tests/test-layout-serpentine.sh` re-checks the resistor cards against the model.
+`sim/tests/test-layout-serpentine.sh` re-checks the resistor cards, card against card, and
+their model length against the nominal.
 
 ## What the delta says
 
@@ -155,20 +176,36 @@ are quoted in the records but mean nothing; their absolute values do.
 
 | Row | Post-layout verdict | Worst case, **SIMULATED**, extracted leg | Schematic leg, same grid |
 |---|---|---|---|
-| `vref_nominal` | **pass** 45/45 | settle residual 9.6 nV at `sf`/3.63 V/−40 °C (< 1 mV), `closed-loop-vref-pvt` | 10.7 nV |
-| `tc_endpoint` | **pass** 15/15 | **40.35 ppm/°C** at `bcs`/3.63 V (< 50), 26.72 … 40.35, `closed-loop-vref-pvt-boxtc` | 38.76 ppm/°C, 15/15 pass |
-| `tc_box` | **pass** 15/15 | **40.67 ppm/°C** at `bcs`/3.63 V (< 50), 28.07 … 40.67, `closed-loop-vref-pvt-boxtc` | 39.19 ppm/°C, 15/15 pass |
-| `psrr_dc` | **fail** 24/45 | **55.21 dB** at `wcs`/2.97 V/125 °C (> 60), `closed-loop-psrr` | 55.25 dB, 24/45 fail |
-| `iq` | **pass** 45/45 | **41.02 µA** at `bcs`/3.63 V/125 °C (< 50 µA), `closed-loop-iq` | 41.09 µA |
-| `startup_self_starting` | **pass** 45/45 | `v(det)/v(vdd)` 0.008897 at `wcs`/3.63 V/125 °C (≤ 0.2); \|sns1−sns2\| 0.494 mV at `bcs`/2.97 V/125 °C (≤ 20 mV); fb headroom 0.701 V at `bcs`/3.63 V/125 °C (≥ 0.05 V), `closed-loop-startup` | 0.008897, 0.494 mV, 0.701 V |
+| `vref_nominal` | **pass** 45/45 | settle residual 9.6 nV at `sf`/3.63 V/−40 °C (< 1 mV), `closed-loop-vref-pvt` | 16.0 nV |
+| `tc_endpoint` | **pass** 15/15 | **40.35 ppm/°C** at `bcs`/3.63 V (< 50), 26.72 … 40.35, `closed-loop-vref-pvt-boxtc` | 40.18 ppm/°C, 15/15 pass |
+| `tc_box` | **pass** 15/15 | **40.67 ppm/°C** at `bcs`/3.63 V (< 50), 28.07 … 40.67, `closed-loop-vref-pvt-boxtc` | 40.52 ppm/°C, 15/15 pass |
+| `psrr_dc` | **fail** 24/45 | **55.21 dB** at `wcs`/2.97 V/125 °C (> 60), `closed-loop-psrr` | 55.23 dB, 24/45 fail |
+| `iq` | **pass** 45/45 | **41.02 µA** at `bcs`/3.63 V/125 °C (< 50 µA), `closed-loop-iq` | 41.01 µA |
+| `startup_self_starting` | **pass** 45/45 | `v(det)/v(vdd)` 0.008897 at `wcs`/3.63 V/125 °C (≤ 0.2); \|sns1−sns2\| 0.494 mV at `bcs`/2.97 V/125 °C (≤ 20 mV); fb headroom 0.701 V at `bcs`/3.63 V/125 °C (≥ 0.05 V), `closed-loop-startup` | 0.008897, 0.493 mV, 0.701 V |
 | `startup_time` | **pass** 45/45 | **102 µs** at `wcs`/2.97 V/−40 °C (< 1 ms), `closed-loop-startup` | 100 µs |
 
 Behind them, the closed-loop `vref` itself (ungraded; `closed-loop-vref-pvt`, typ / 3.30 V
-/ 27 °C): **1.19695 V** on the extracted leg against 1.19696 V on the schematic leg,
-**−0.001 %**; over the 45-point grid the shift runs −0.06 % to +0.06 %, and the extracted
-span is 1.18941 V … 1.19998 V against the schematic's 1.18874 V … 1.20039 V. `iq` moves
-−0.2 % to +0.2 %; the TC rows −4.6 % to +4.3 % against the schematic leg — parasitics,
+/ 27 °C): **1.19695 V** on the extracted leg against 1.19697 V on the schematic leg,
+**−0.001 %**; over the 45-point grid the shift runs −0.004 % to +0.000 %, and the extracted
+span is 1.18941 V … 1.19998 V against the schematic's 1.18945 V … 1.19998 V. `iq` moves
++0.02 % to +0.05 %; the TC rows +0.37 % to +0.77 % against the schematic leg — parasitics,
 inside the ratified bound at every unit.
+
+**What the restated cards changed, and one attribution they revise.** The extracted leg is
+the same as it was in decision record
+[`0026`](../../spec/decision-records/0026-pdk-serpentine-fold-convention.md)'s deltas, value
+for value, because the layout and the extracted netlist did not move; the schematic leg did.
+On the straight-bar cards the two legs differed by −0.06 % to +0.06 % in `vref` and by −4.6 %
+to +4.3 % in the TC rows, and 0026 §5 read that as parasitics. It was the cards: the
+extracted leg has carried the serpentine cards since the redraw, and with both legs on them
+the difference is the −0.004 % to +0.000 % and +0.37 % to +0.77 % above. The cause is in the
+compact model, which values each bend with the corner's effective width:
+`leff = (b+1)·l + (2/κ·w_eff + ps)·b` with `w_eff = w + dw_*_par` (`resistors_mod.lib` at
+the pin), and `cornerRES.lib` sets `dw_rppd_par` to +0.03 µm at `bcs` and −0.03 µm at `wcs`
+(`dw_rhigh_par` ±0.04 µm). A straight-bar card has no bend term; at `bcs` the serpentine's
+adds 752 ppm to R1, 1906 ppm to R2 and 950 ppm to RPU in `leff` (and subtracts them at
+`wcs`), so R1/R2, the ΔV_BE gain, falls 0.115 % at `bcs`: `vref` sits lower there and the
+PTAT term that tracks temperature is smaller, which is the TC rows' 39.19 → 40.52 ppm/°C.
 
 ### Finding 1 — the folded poly resistors, as the PDK model values them
 
@@ -207,8 +244,8 @@ touched to make any row pass.
 ### Finding 2 — PSRR @ DC, attributed
 
 The extracted leg fails 24 of 45, the same 24 as the schematic leg: every point at 2.97 V,
-and 9 of the 15 at 3.30 V (6 pass post-layout, all at 27 °C or 125 °C). Post-layout PSRR
-moves by −0.10 … +0.11 dB from corner to corner (best 68.23 dB at `bcs`/3.63 V/27 °C, worst
+and 9 of the 15 at 3.30 V (6 pass post-layout, all at 125 °C). Post-layout PSRR
+moves by −0.09 … +0.13 dB from corner to corner (best 68.23 dB at `bcs`/3.63 V/27 °C, worst
 55.21 dB), so the miss is the schematic's own — what limits it is decision record
 [`0015`](../../spec/decision-records/0015-psrr-dc-attribution.md)'s, not parasitics, and
 not the resistor convention: on the superseded stream it was the same 23-of-45 shape.
@@ -265,6 +302,15 @@ their records' `layout.path` points there (`layout.relocated_by`), so every hash
 name still resolves. Any future stream regeneration that supersedes a committed record's
 layout pin follows the same rule: preserve the measured bytes, repoint the record, disclose it
 in the superseding decision record.
+
+The same rule covers the schematic side. Every record before decision record
+[`0027`](../../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md)
+measured the straight-bar netlist `sha256:a29624d3…`, preserved byte for byte at
+[`superseded/a29624d3bbcc-bandgap_top.spice`](superseded/a29624d3bbcc-bandgap_top.spice);
+the fifteen records that named the live path under `design/` now name that copy
+(`schematic_dut.relocated_by` on an extraction record, `source_path_relocated_by` on a delta
+record), and the offline suites compare each of them with item-5 evidence measured on the
+same bytes.
 
 Their records' inventory checks still run (`sim/tests/test-pex-device-inventory.sh` re-derives
 every record's inventory, mismatching or not), and their extracted netlists' three-pin headers

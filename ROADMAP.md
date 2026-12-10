@@ -32,11 +32,12 @@ on 2026-10-17 and predates everything below).
 | 11 | Power delivery | unmet / `no_evidence` | No `klt erc` supply spec or report. #36 |
 
 Simulated results at the ratified Target column (`spec/target-spec.md`, all
-closed loop, schematic netlist): TC worst 39.186 ppm/°C box at `bcs` / 3.63 V
-(< 50, met); Iq worst 41.086 µA at `bcs` / 3.63 V / 125 °C (< 50, met);
+closed loop, schematic netlist): TC worst 40.519 ppm/°C box at `bcs` / 3.63 V
+(< 50, met); Iq worst 41.012 µA at `bcs` / 3.63 V / 125 °C (< 50, met);
 startup settles in 100 µs worst case at `wcs` / 2.97 V / −40 °C (< 1 ms,
-met); `vref` 1.19696 V at typ / 27 °C / 3.30 V. **PSRR @ DC misses**: worst
-55.248 dB at `wcs` / 2.97 V / 125 °C against > 60 dB, failing at every 2.97 V
+met); `vref` 1.19697 V at typ / 27 °C / 3.30 V, on the restated resistor cards
+of decision record `0027`. **PSRR @ DC misses**: worst
+55.234 dB at `wcs` / 2.97 V / 125 °C against > 60 dB, failing at every 2.97 V
 point and 9 of 15 at 3.30 V. Nothing is measured in silicon.
 
 ## Now
@@ -88,8 +89,9 @@ Startable today. None of these carries `loom:issue` yet.
   `0025`). The finding they carried (#286, the folded poly resistors' PDK
   serpentine parameters) is repaired on the committed stream — the layout
   change, its decision record `0026`, items 2/3 re-attested — and the five
-  deltas were re-run on it (`20261208T010819Z-bffb6a1`): the TC rows pass at
-  every unit. What remains is `psrr_dc`, decision record `0015`'s finding.
+  deltas were re-run on it (`20261208T010819Z-bffb6a1`), and again on the
+  restated resistor cards of decision record `0027` (the `c7eaba5` deltas):
+  the TC rows pass at every unit. What remains is `psrr_dc`, decision record `0015`'s finding.
 - **PSRR design response.** Unblocked by Now 2. Done when either a design
   change with its own decision record brings `psrr_dc` to 45/45 at Target, or
   the finding is filed on `sg13g2-bandgap` as the source of the circuit.
