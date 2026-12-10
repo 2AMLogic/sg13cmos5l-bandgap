@@ -38,7 +38,10 @@
 #  7. Every committed envelope is paired with a record of the same name that carries
 #     schema_version 1, names its own envelope, names the fleet job(s) it ran as, binds
 #     the staged models by hash on every one of them, and reports its expectation as met -- and the zero control's record shows
-#     stddev exactly 0.0 at EVERY point, which is the whole of its evidential value.
+#     stddev exactly 0.0 at EVERY point, which is the whole of its evidential value. A zero record
+#     is compared with the item-5 grid measured on its own DUT bytes (decision record 0027, the
+#     same-bytes rule): the manifest's cited envelope for the live netlist, any committed
+#     envelope of those bytes for a record kept from superseded bytes.
 #  8. The committed `klt yield` report is internally consistent with the bench: it grades
 #     the bench's measurement, its sample-set document is committed beside it, that
 #     document's `derivation` names the two committed envelopes, the yield-step record
@@ -141,7 +144,7 @@
 set -u
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 python3 -I - "${root}" "${root}/sim/tests" <<'PY'
-import json, os, re, sys
+import hashlib, json, os, re, sys
 
 root, libdir = sys.argv[1], sys.argv[2]
 sys.path.insert(0, libdir)
@@ -149,11 +152,13 @@ from bench_checks import (BASE_BENCH_KEYS, CheckRunner, check_deck_path_agreemen
                           check_deck_placeholders, check_deck_template,
                           check_envelope_coverage, check_manifest_spec_rows,
                           check_paired_record, check_request_portability,
-                          iter_process_sections, load_bench_json, read_runner_dut_contract,
-                          require_list, require_mapping, require_objects)
+                          iter_process_sections, item5_on_bytes, load_bench_json,
+                          read_runner_dut_contract, require_list, require_mapping, require_objects)
 
 BENCH = "closed-loop-vref-mc"
 BD = "sim/%s" % BENCH
+ITEM5_BENCH = "closed-loop-vref-pvt"           # the grid the zero control is compared with
+LIVE_DUT = "design/sg13cmos5l/netlist/bandgap_top.spice"
 checks = CheckRunner(root)
 check, load, exists = checks.check, checks.load, checks.exists
 
@@ -491,13 +496,24 @@ for name in envelopes:
         # already recorded at the same point. Any difference means the two benches are
         # not solving the same circuit, which would invalidate every spread measured
         # against the item-5 envelope's window.
-        if len(src) == 1 and exists(src[0]):
-            grid = {c["corner_id"]: m["value"] for c in load(src[0])["corners"]
+        # Which grid is the record's own follows the same-bytes rule (decision record 0027,
+        # bench_checks.item5_on_bytes): a record on the live netlist's bytes is held to the
+        # manifest's cited envelope, a record kept from superseded bytes to any committed
+        # envelope measured on those bytes. A grid measured on other bytes is another circuit.
+        live_sha = hashlib.sha256(open(os.path.join(root, LIVE_DUT), "rb").read()).hexdigest()
+        grids = item5_on_bytes(root, ITEM5_BENCH, rec.get("source_file_sha256"))
+        if len(src) == 1 and rec.get("source_file_sha256") == live_sha:
+            check("zero record on the live netlist is held to the cited item-5 envelope", src[0] in grids, str(grids))
+            grids = [src[0]] if src[0] in grids else grids
+        reproduced = []
+        for g in grids:
+            grid = {c["corner_id"]: m["value"] for c in load(g)["corners"]
                     for m in c["measurements"] if m["name"] == MEAS}
-            off = [(p["corner_id"], p.get("mean"), grid.get(p["corner_id"]))
-                   for p in pts if grid.get(p["corner_id"]) != p.get("mean")]
-            check("zero control reproduces the item-5 grid exactly at all %d shared points"
-                  % len(pts), bool(pts) and not off, str(off[:4]))
+            reproduced.append((g, [(p["corner_id"], p.get("mean"), grid.get(p["corner_id"]))
+                                   for p in pts if grid.get(p["corner_id"]) != p.get("mean")]))
+        check("zero control reproduces an item-5 grid measured on its own bytes exactly at all %d shared points (%s)"
+              % (len(pts), ", ".join(grids)), bool(pts) and any(not off for _, off in reproduced),
+              json.dumps(reproduced[0][1][:4]) if reproduced else "no candidate envelope")
 for required in ("line", "zero", "inflated"):
     check("campaign %r has a committed envelope" % required, required in seen_campaigns,
           str(sorted(c for c in seen_campaigns if c)))

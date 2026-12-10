@@ -220,8 +220,9 @@
   "repo_git_sha": "bffb6a1",
   "schema_version": 2,
   "schematic_dut": {
-    "path": "design/sg13cmos5l/netlist/bandgap_top.spice",
-    "sha256": "a29624d3bbcc89e2f7132ecfb278dd793b248c84b9f74ab51685f8ecde929ad5"
+    "path": "sim/pex-bandgap-top/superseded/a29624d3bbcc-bandgap_top.spice",
+    "sha256": "a29624d3bbcc89e2f7132ecfb278dd793b248c84b9f74ab51685f8ecde929ad5",
+    "relocated_by": "Issue #291: the live path this record originally named now holds the netlist with the R1, R2 and RPU cards restated as the serpentines the layout draws (decision record 0027); the superseded bytes it measured are preserved at this path unchanged (sha256 above)"
   },
   "source_commit": "52535387e6ccf0a89f6490901a9abb2b78144176",
   "source_repo": "2AMLogic/sg13g2-bandgap",
