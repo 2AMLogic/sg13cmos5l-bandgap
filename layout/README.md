@@ -258,12 +258,15 @@ curated deck declares no `pnpMPA` class — on each committed cell against its
 item-1 netlist; requests, reports and their attribution are in
 [`lvs/`](lvs/README.md). Every report is `mismatch` and T1 item 4 grades
 `unmet` / `check_failed` on the top report: the layout side recognises all 20
-cards (`pnpMPA` and both poly-resistor flavours included), and the findings
-split between two klayout-tools gaps (klayout-tools#9437, the reference
-conversion for `sg13cmos5l.lvs`; #9438, the port-label layer the runset
-reads) and two the design owned: #290 (the poly-resistor body net `sub!` is untied
-in the item-1 netlist), still open, and #291, closed by decision record
+cards (`pnpMPA` and both poly-resistor flavours included), and what remains
+splits between two klayout-tools gaps: #9437, the reference conversion for
+`sg13cmos5l.lvs`, and #9438, the port-label layer the runset reads. The two
+causes the design owned are closed: #291 by decision record
 [`0027`](../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md),
-whose restated resistor cards pair with equal parameters in the diagnostic
-[`lvs/diagnostics/top-9437.json`](lvs/diagnostics/top-9437.json).
-`layout/lvs/run-lvs.sh` checks the four routine reports.
+whose restated resistor cards pair with equal parameters, and #290 by decision
+record [`0028`](../spec/decision-records/0028-lvs-reference-substrate-tie.md):
+the top's reference is staged from its item-1 netlist with the three resistor
+bodies tied to `vss`, which pairs all 20 devices and 13 nets in the
+[diagnostic](lvs/diagnostics/top-9437-tied.json) made with the #9437 fix.
+`layout/lvs/run-lvs.sh` stages that reference and checks the four routine
+reports.

@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # Offline validation of the LVS measurement in decision record 0027 (issue #291).
 # The frozen diagnostic uses the item-1 netlist directly with the klayout-tools
-# #9437 fix. The cited top report was run with the released 0.10.0 pin.
+# #9437 fix. The cited top report was run with the released 0.10.0 pin against
+# the reference layout/lvs/run-lvs.sh stages from that netlist, R1, R2 and RPU's
+# body terminal tied to vss (decision record 0028, issue #290). At that pin RPU
+# pairs and R1 and R2 stay unmatched: the reference has lost the pnpMPA their
+# emitter nets touch (#9437). sim/tests/test-lvs-substrate-tie.sh owns the tie.
 #
 # The straight-bar and 1 nm perturbation controls are device rows from scratch
 # runs on the same stream and runset, using klt 0.10.0 and native SPICE cards.
@@ -9,6 +13,11 @@ set -eu
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "${tmp}"' EXIT
+
+# The cited report's reference, staged the way the runner stages it.
+python3 -I "${root}/layout/lvs/tools/lvs_derive.py" reference \
+    --source "${root}/design/sg13cmos5l/netlist/bandgap_top.spice" \
+    --out "${tmp}/bandgap_top.reference.spice" > "${tmp}/staged.json"
 
 # ---- the committed reports ---------------------------------------------------------------------
 cat > "${tmp}/straight.json" <<'JSON'
@@ -82,8 +91,13 @@ print("stream" if (diagnostic["layout"]["path"] == gds and diagnostic["environme
                   and diagnostic["provenance"]["input"]["content_hash"] == "sha256:" + sha256(gds)
                   and cited["environment"]["layout_sha256"] == sha256(gds)) else "stream off")
 netlist_sha = sha256(nl)
-print("binding" if all(report["reference"] == nl and report["environment"]["reference_sha256"] == netlist_sha
-                       for report in (diagnostic, cited)) else "binding off")
+staged = json.load(open(os.path.join(tmp, "staged.json")))
+STAGED = "sim/build/lvs/bandgap_top.reference.spice"  # what layout/lvs/run-lvs.sh stages and the top request names
+print("binding" if (diagnostic["reference"] == nl and diagnostic["environment"]["reference_sha256"] == netlist_sha
+                    and staged["source_sha256"] == netlist_sha
+                    and cited["reference"] == STAGED
+                    and cited["environment"]["reference_sha256"] == staged["reference_sha256"])
+      else "binding off")
 print("pin" if (diagnostic["provenance"]["klt_git_commit"] == CONVERSION_FIX
                and diagnostic["reference_conversion"]["form"] == "subckt-call"
                and diagnostic["reference_conversion"]["native_cards"] is True
@@ -91,7 +105,10 @@ print("pin" if (diagnostic["provenance"]["klt_git_commit"] == CONVERSION_FIX
                and diagnostic["provenance"]["deck"]["content_hash"] == RUNSET == cited["provenance"]["deck"]["content_hash"]) else "pin off")
 six = pairing(cited)
 unmatched = lambda problems: sorted(p for p in problems if p.startswith("device.unmatched"))
-print("cited" if len(unmatched(six)) == 6 else "cited off: %r" % six)
+want_cited = ["layout 18 / reference None (rppd)", "layout 19 / reference None (rppd)",
+              "layout None / reference X1.1 (RPPD)", "layout None / reference X1.2 (RPPD)"]
+rows = sorted(p[len("device.unmatched "):] for p in unmatched(six))
+print("cited" if rows == sorted(want_cited) else "cited off: %r" % six)
 
 for name, want_rows in (("straight", ["layout 18 / reference None (rppd)", "layout 19 / reference None (rppd)",
                                       "layout 20 / reference None (rhigh)", "layout None / reference X1.1 (RPPD)",
@@ -124,9 +141,9 @@ top-9437.json: R1, R2 and RPU are paired, each with identical w l ps b m on both
   ... the four paired-but-differing devices are the m=8 pnpMPA and the three resistors: 16 of 20 matched, 20 on the reference
   ... 14 findings under the klayout-runset engine: 4 device.connectivity, 7 net.unmatched, 3 pin.unmatched, nothing else
 both reports are on the committed stream: the path, the environment hash and the input hash are the top GDS's sha256
-both reports bind to the committed item-1 netlist by path and SHA-256
+the diagnostic binds to the committed item-1 netlist and the cited report to the reference staged from it, by path and SHA-256
 the diagnostic uses the #9437 conversion fix, and the cited report uses klt 0.10.0 under the same pinned runset
-the cited top.json still carries the six resistor device.unmatched rows the diagnostic exists for (klayout-tools#9437)
+the cited top.json still carries the four resistor device.unmatched rows on R1 and R2 that the diagnostic exists for (klayout-tools#9437)
 negative control: the straight-bar reference leaves all three resistors unmatched on both sides
 negative control: R1 moved 1 nm in l leaves 18 / X1.1 unmatched, and takes RPU with it
 negative control: a paired R1 whose reference l differs is reported as a parameter difference

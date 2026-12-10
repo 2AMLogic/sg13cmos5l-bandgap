@@ -277,6 +277,18 @@ which uses the item-1 netlist with the #9437 conversion fix. The four routine
 reports use the pinned `klt` 0.10.0, and item 4 stays **`unmet` /
 `check_failed`** on #9437, #9438 and #290.
 
+**LVS, as of 2026-12-10 (decision record
+[`0028`](decision-records/0028-lvs-reference-substrate-tie.md)).** #290 is
+closed: the top's LVS reference is a copy of the item-1 netlist, derived at
+run time with R1, R2 and RPU's body terminal on the `vss` port of its
+subcircuit — the tie the layout draws; `design/` is unchanged. In the [tied
+diagnostic report](../layout/lvs/diagnostics/top-9437-tied.json), the same
+#9437-fix compare as the control above, all 20 devices and 13 nets pair and
+only the three strict-port findings of klayout-tools#9438 remain. The cited
+top report was regenerated at the `klt` 0.10.0 pin against that reference,
+and item 4 stays **`unmet` / `check_failed`** on #9437 at the release pin and
+on #9438.
+
 **Post-layout verification (T1 item 7), as of 2026-12-07.** The spec suite has
 been re-run against the netlist extracted from the committed top stream.
 `sim/pex-run.sh` is the extraction of record (`20261207T225049Z-50b6cad`): `klt

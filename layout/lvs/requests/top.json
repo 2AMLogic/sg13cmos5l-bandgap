@@ -1,11 +1,12 @@
 {
+  "_comment": "The top's reference is staged, never committed: layout/lvs/run-lvs.sh derives it from design/sg13cmos5l/netlist/bandgap_top.spice (the item-1 netlist) with R1, R2 and RPU's body terminal tied to the vss port of its subcircuit, every other byte unchanged -- layout/lvs/tools/lvs_derive.py reference, decision record 0028 (issue #290). A hand run stages it first; the three leaf requests name their item-1 netlists directly.",
   "engine": "klayout-runset",
   "layout": {
     "file": "layout/sg13cmos5l-bandgap_top/sg13cmos5l-bandgap_top.gds",
     "top": "sg13cmos5l_bandgap_top"
   },
   "reference": {
-    "netlist": "design/sg13cmos5l/netlist/bandgap_top.spice",
+    "netlist": "sim/build/lvs/bandgap_top.reference.spice",
     "top": "bandgap_top",
     "form": "subckt-call",
     "deck": "sg13cmos5l",

@@ -81,6 +81,13 @@
       ]
     },
     {
+      "name": "lvs-substrate-tie-test",
+      "argv": [
+        "bash",
+        "sim/tests/test-lvs-substrate-tie.sh"
+      ]
+    },
+    {
       "name": "decision-record-numbers-test",
       "argv": [
         "bash",

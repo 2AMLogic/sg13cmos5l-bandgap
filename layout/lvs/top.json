@@ -15,7 +15,7 @@
     "path": "layout/sg13cmos5l-bandgap_top/sg13cmos5l-bandgap_top.gds",
     "scope": "repo"
   },
-  "reference": "design/sg13cmos5l/netlist/bandgap_top.spice",
+  "reference": "sim/build/lvs/bandgap_top.reference.spice",
   "top": "sg13cmos5l_bandgap_top",
   "reference_top": "bandgap_top",
   "deck_file": "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/klayout/tech/lvs/sg13cmos5l.lvs",
@@ -364,27 +364,27 @@
     },
     "reference_source_subcircuits": {}
   },
-  "mismatch_count": 24,
-  "error_count": 21,
+  "mismatch_count": 20,
+  "error_count": 17,
   "category_counts": {
-    "device.unmatched": 9,
-    "net.unmatched": 12,
+    "device.unmatched": 7,
+    "net.unmatched": 10,
     "pin.unmatched": 3
   },
   "category_error_counts": {
-    "device.unmatched": 9,
-    "net.unmatched": 12
+    "device.unmatched": 7,
+    "net.unmatched": 10
   },
   "counts": {
     "nets": {
       "layout": 13,
-      "reference": 15,
+      "reference": 13,
       "matched": 5
     },
     "devices": {
       "layout": 20,
       "reference": 17,
-      "matched": 14
+      "matched": 15
     },
     "pins": {
       "layout": 0,
@@ -447,7 +447,7 @@
     "klayout_binary": "klayout",
     "netgen_binary": null,
     "layout_sha256": "eeebb281920105093b170cc4f01de58464ff6a557c3eeaf8d6b486a229c85ba9",
-    "reference_sha256": "10fb13281939846214a6754e51939f5fa30710187ed321b7acc2d123cc8cfe5e",
+    "reference_sha256": "fd6cba37a927bd53e0f8e4619c9811229db05c7986999123678a81c3d4864603",
     "extracted_netlist": null
   },
   "provenance": {
@@ -614,26 +614,6 @@
     {
       "category": "device.unmatched",
       "severity": "error",
-      "description": "layout device '20' (class 'rhigh') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "20",
-        "reference": null,
-        "class": "rhigh"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_top",
-        "reference": "SG13CMOS5L_BANDGAP_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
       "description": "reference device 'X1.1' (class 'RPPD') has no counterpart",
       "side": "reference",
       "net": null,
@@ -661,26 +641,6 @@
         "layout": null,
         "reference": "X1.2",
         "class": "RPPD"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_top",
-        "reference": "SG13CMOS5L_BANDGAP_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device 'X3.PU' (class 'RHIGH') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "X3.PU",
-        "class": "RHIGH"
       },
       "property": null,
       "details": null,
@@ -870,44 +830,6 @@
       "net": {
         "layout": null,
         "reference": "X1.E3"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_top",
-        "reference": "SG13CMOS5L_BANDGAP_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'X1.SUB!' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "X1.SUB!"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_top",
-        "reference": "SG13CMOS5L_BANDGAP_TOP"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'X3.SUB!' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "X3.SUB!"
       },
       "device": null,
       "property": null,

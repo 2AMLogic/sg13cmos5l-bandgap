@@ -94,7 +94,7 @@ marked Fallback or Stretch.
 | Startup | `startup_self_starting` | 45/45 pass on three criteria | every point | **met** | pass, 45/45 |
 | Startup | `startup_time` | **0.0001 s** (100 µs) | `wcs`/2.97 V/−40 °C | **met** (< 1 ms) | pass, 102 µs worst |
 | Area | — (no Row id) | 33 347.8 µm² footprint; **no budget ratified** | `bandgap_top` | `target-only` | — |
-| Signoff | — (no Row id) | DRC clean; **LVS `mismatch`** (14 of 20 devices paired on the cited route; R1, R2 and RPU pair with equal parameters in the diagnostic with the #9437 fix; attributed, none waived) | `bandgap_top` | `target-only` | — |
+| Signoff | — (no Row id) | DRC clean; **LVS `mismatch`** (15 of 20 devices paired on the cited route; R1, R2 and RPU pair with equal parameters in the diagnostic with the #9437 fix; attributed, none waived) | `bandgap_top` | `target-only` | — |
 
 ## Rows in detail
 
@@ -342,19 +342,23 @@ verification.
 
 | Column | Requirement | State | T1 item |
 |---|---|---|---|
-| Fallback | DRC clean, every LVS gap attributed to a filed klayout-tools issue | DRC **clean**. LVS has run on the top and all three leaves against the item-1 netlists (`layout/lvs/`): every report `mismatch`. The layout side recognises all 20 cards (`pnpMPA` included); the two tool gaps are filed (klayout-tools#9437, #9438); of the two causes the design owned, #291 is closed by decision record 0027 (the resistor cards now pair with equal parameters in `layout/lvs/diagnostics/top-9437.json` using the #9437 fix) and #290 is open — attributed in `layout/lvs/README.md`, none waived | 3 `met`, 4 `unmet` / `check_failed` |
+| Fallback | DRC clean, every LVS gap attributed to a filed klayout-tools issue | DRC **clean**. LVS has run on the top and all three leaves against the item-1 netlists (`layout/lvs/`): every report `mismatch`. The layout side recognises all 20 cards (`pnpMPA` included); the two tool gaps are filed (klayout-tools#9437, #9438); both causes the design owned are closed: #291 by decision record 0027 (the resistor cards pair with equal parameters in `layout/lvs/diagnostics/top-9437.json` using the #9437 fix) and #290 by decision record 0028 (the top's reference is staged from the item-1 netlist with the three resistor bodies tied to `vss`; `layout/lvs/diagnostics/top-9437-tied.json` pairs all 20 devices and 13 nets with the same fix) — attributed in `layout/lvs/README.md`, none waived | 3 `met`, 4 `unmet` / `check_failed` |
 | Target | DRC + LVS clean | DRC half evidenced; **LVS half fails**: `layout/lvs/top.json` is `mismatch` | |
 
 **Evidence:** `layout/sg13cmos5l-bandgap_top/drc.json` (`klt drc`, status `clean`,
 0 violations, with its deck coverage disclosed: 6 layers in the stream without
 rules and 24 rules skipped under the `sg13cmos5l` deck).
 `layout/lvs/top.json` (`klt lvs`, `"engine": "klayout-runset"`, the PDK's own
-runset at the pinned revision, status `mismatch`, 14 of 20 devices and 5 of 13
-nets matched, `power_connectivity` `unchecked`). The
-[diagnostic report](../layout/lvs/diagnostics/top-9437.json) uses the same
-stream, runset and item-1 netlist with the #9437 conversion fix. It records
-16 of 20 devices matched and R1, R2 and RPU paired with identical `w l ps b m`
-on both sides. Their body nets still differ, and the Target remains unmet.
+runset at the pinned revision, status `mismatch`, 15 of 20 devices and 5 of 13
+nets matched, `power_connectivity` `unchecked`). Two
+[diagnostic](../layout/lvs/diagnostics/top-9437.json) reports
+([tied](../layout/lvs/diagnostics/top-9437-tied.json)) use the same stream
+and runset with the #9437 conversion fix. The untied one takes the item-1
+netlist: 16 of 20 devices matched, R1, R2 and RPU paired with identical
+`w l ps b m` on both sides and their body nets differing. The tied one takes
+the reference decision record 0028 stages from that netlist: 20 of 20 devices
+and 13 of 13 nets matched, leaving only the three strict-port findings of
+klayout-tools#9438. The Target remains unmet.
 
 ## Declared gaps and misses
 
@@ -369,7 +373,7 @@ the gap is visible to the grader rather than removed from the row set.
 | `vref_trimmed_line`, `trim` | declared gap, no bench | needs a trim network the design does not contain | #5 (tracker); `ROADMAP.md` *Later* |
 | `supply` | declared gap, no result | Target met by construction; asserting it from the request's own supply would be circular | #5 (tracker); the LV stretch is `ROADMAP.md` *Later* |
 | Area | no ratified budget | footprint derived; budget is a spec decision | #5 (tracker) |
-| Signoff | **LVS half fails** | DRC clean; LVS `mismatch` on the top and on all three leaves, each finding attributed | klayout-tools#9437, #9438 (tool); #290 (design); #291 closed by decision record 0027 |
+| Signoff | **LVS half fails** | DRC clean; LVS `mismatch` on the top and on all three leaves, each finding attributed | klayout-tools#9437, #9438 (tool); #290 closed by decision record 0028; #291 closed by decision record 0027 |
 
 The three `uncited_rows` entries name the T1 tracker #5: no dedicated work issue
 exists for any of them as of this report, and `ROADMAP.md` files the trim network
