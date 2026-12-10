@@ -7,10 +7,12 @@ on. It is the deliverable of T1 item 8 (klayout-tools
 `docs/design-evidence-tiers.md`) and is graded by `klt signoff --attest 8` from
 the inventory `attest/item8.json` (`attest/README.md`).
 
-- **Evidence as committed on `main` at `41ed4a5` (2026-12-08).** This report
-  aggregates evidence that already exists; it adds no measurement, simulation or
-  layout change. Every figure below is quoted from the envelope or record it
-  cites, never re-derived here.
+- **Evidence as committed on `main` at `41ed4a5` (2026-12-08), re-run at
+  `c7eaba5` (2026-12-10) on the migrated netlist of decision record
+  [`0027`](../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md).**
+  This report aggregates evidence that already exists; it adds no measurement,
+  simulation or layout change of its own. Every figure below is quoted from the
+  envelope or record it cites, never re-derived here.
 - **Every value is SIMULATED** (ngspice on the batch fleet, PDK
   `ihp-sg13cmos5l` at `f7bca32`, `psp103` + `r3_cmc` OSDI). None is silicon.
 - **Nothing is softened.** `psrr_dc` **misses its ratified Target** at more than
@@ -31,11 +33,19 @@ PDK only partly provides, so the figure is evidence, not coverage.
 `sim/tools/check-documented-figures.py` re-derives from the cited envelope on
 every CI run (`sim/documented-figures.json`). That checker prints an extremum as
 a conservative bound — a minimum floored, a maximum ceilinged at the printed
-precision — so a worst case here can differ from the nearest-rounded figure in
-`spec/target-spec.md` by one printed digit (PSRR worst 55.248 dB here, 55.249 dB
-there; `tc_endpoint` 38.759 ppm/°C here, 38.758 there). Item-6 and item-7
-figures are quoted from the `klt yield` report and the `klt pex` delta envelopes;
-that checker reads `klt sim` envelopes only, so those are not machine-checked.
+precision — so a worst case here can differ from a nearest-rounded figure stated
+elsewhere by one printed digit. Item-6 and item-7 figures are quoted from the
+`klt yield` report and the `klt pex` delta envelopes; that checker reads
+`klt sim` envelopes only, so those are not machine-checked.
+
+**The evidence here is the re-run on the migrated netlist** (decision record
+[`0027`](../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md)).
+With the R1, R2 and RPU cards restated as the serpentines the layout draws, the
+schematic-leg `tc_endpoint` is 40.185 ppm/°C, `tc_box` 40.519 and the PSRR worst
+case 55.234 dB, where the straight-bar cards gave 38.759, 39.186 and 55.249 dB;
+no verdict moved and no bound is edited. `spec/target-spec.md`'s preamble and
+row table keep the figures they carry from the straight-bar evidence and are not
+rewritten here; what moved, and why, is recorded in 0027.
 
 **Capacitor-dependent rows.** The first accuracy budget uses no compensation or
 filter capacitor, so no row's evidence depends on MoM or MOS capacitor value or
@@ -61,30 +71,30 @@ Schematic leg is the item-5 evidence; post-layout is the item-7 delta on the
 extracted `bandgap_top`. Verdicts are against the ratified Target column unless
 marked Fallback or Stretch.
 
-<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt/envelopes/20261113T143258Z-a7d8d30.json","kind":"cell","measurement":"vref_v","corner":"typ/3.300V/27C","anchor":"`vref_nominal`","printed":{"value":"1.19696","unit":"V"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json","kind":"extremum","measurement":"tc_endpoint_ppm_per_c","extremum":"max","subset":{},"anchor":"`tc_endpoint`","printed":{"value":"38.759"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json","kind":"extremum","measurement":"tc_box_ppm_per_c","extremum":"max","subset":{},"anchor":"`tc_box`","printed":{"value":"39.186"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json","kind":"count","subset":{},"status":"fail","anchor":"`psrr_dc`","printed":{"value":"24/45"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json","kind":"extremum","measurement":"psrr_db","extremum":"min","subset":{},"anchor":"`psrr_dc`","printed":{"value":"55.248","unit":"dB"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-iq/envelopes/20261113T142946Z-a7d8d30.json","kind":"extremum","measurement":"iq_a","extremum":"max","subset":{},"anchor":"`iq`","printed":{"value":"41.086","unit":"uA"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json","kind":"count","subset":{},"status":"pass","anchor":"`startup_self_starting`","printed":{"value":"45/45"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json","kind":"extremum","measurement":"t_settle_s","extremum":"max","subset":{},"anchor":"`startup_time`","printed":{"value":"0.0001"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json","kind":"cell","measurement":"vref_v","corner":"typ/3.300V/27C","anchor":"`vref_nominal`","printed":{"value":"1.19697","unit":"V"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json","kind":"extremum","measurement":"tc_endpoint_ppm_per_c","extremum":"max","subset":{},"anchor":"`tc_endpoint`","printed":{"value":"40.185"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json","kind":"extremum","measurement":"tc_box_ppm_per_c","extremum":"max","subset":{},"anchor":"`tc_box`","printed":{"value":"40.519"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json","kind":"count","subset":{},"status":"fail","anchor":"`psrr_dc`","printed":{"value":"24/45"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json","kind":"extremum","measurement":"psrr_db","extremum":"min","subset":{},"anchor":"`psrr_dc`","printed":{"value":"55.234","unit":"dB"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-iq/envelopes/20261210T162150Z-c7eaba5.json","kind":"extremum","measurement":"iq_a","extremum":"max","subset":{},"anchor":"`iq`","printed":{"value":"41.012","unit":"uA"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json","kind":"count","subset":{},"status":"pass","anchor":"`startup_self_starting`","printed":{"value":"45/45"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json","kind":"extremum","measurement":"t_settle_s","extremum":"max","subset":{},"anchor":"`startup_time`","printed":{"value":"0.0001"}} -->
 
 | Row | Row id | SIMULATED (schematic leg) | Binding corner | Schematic verdict | Post-layout |
 |---|---|---|---|---|---|
-| Output reference, nominal | `vref_nominal` | **1.19696 V** | `typ`/3.30 V/27 °C | recorded; no numeric Target | pass, 45/45 |
+| Output reference, nominal | `vref_nominal` | **1.19697 V** | `typ`/3.30 V/27 °C | recorded; no numeric Target | pass, 45/45 |
 | Output reference, untrimmed line (3σ) | `vref_untrimmed_line_3sigma` | mean 1.19485 V, σ 22.272 mV; mean ± 3σ = [1.12803 V, 1.26166 V] (±5.59 %) | pooled, 2700 draws | `measured, partial mechanism`; **not a ratified number** | not run post-layout |
 | Output reference, trimmed line | `vref_trimmed_line` | none | — | `target-only`; declared gap | — |
 | Trim | `trim` | none | — | `target-only`; declared gap | — |
-| Temp coefficient | `tc_endpoint` | **38.759 ppm/°C** | `bcs`/3.63 V, 27 °C unit | **met** (< 50) | pass, 15/15 units |
-| Temp coefficient | `tc_box` | **39.186 ppm/°C** | `bcs`/3.63 V, 27 °C unit | **met** (< 50) | pass, 15/15 units |
-| PSRR @ DC | `psrr_dc` | **24/45 points FAIL**; worst 55.248 dB | `wcs`/2.97 V/125 °C | **Target NOT met**; Fallback met | **FAIL**, 24/45 |
+| Temp coefficient | `tc_endpoint` | **40.185 ppm/°C** | `bcs`/3.63 V, 27 °C unit | **met** (< 50) | pass, 15/15 units |
+| Temp coefficient | `tc_box` | **40.519 ppm/°C** | `bcs`/3.63 V, 27 °C unit | **met** (< 50) | pass, 15/15 units |
+| PSRR @ DC | `psrr_dc` | **24/45 points FAIL**; worst 55.234 dB | `wcs`/2.97 V/125 °C | **Target NOT met**; Fallback met | **FAIL**, 24/45 |
 | Supply | `supply` | none (met by construction) | — | declared gap | — |
-| Iq | `iq` | **41.086 µA** worst | `bcs`/3.63 V/125 °C | **met** (< 50 µA) | pass, 45/45 |
+| Iq | `iq` | **41.012 µA** worst | `bcs`/3.63 V/125 °C | **met** (< 50 µA) | pass, 45/45 |
 | Startup | `startup_self_starting` | 45/45 pass on three criteria | every point | **met** | pass, 45/45 |
 | Startup | `startup_time` | **0.0001 s** (100 µs) | `wcs`/2.97 V/−40 °C | **met** (< 1 ms) | pass, 102 µs worst |
 | Area | — (no Row id) | 33 347.8 µm² footprint; **no budget ratified** | `bandgap_top` | `target-only` | — |
-| Signoff | — (no Row id) | DRC clean; **LVS `mismatch`** (14 of 20 devices paired; attributed, none waived) | `bandgap_top` | `target-only` | — |
+| Signoff | — (no Row id) | DRC clean; **LVS `mismatch`** (14 of 20 devices paired on the cited route; R1, R2 and RPU pair with equal parameters in the diagnostic with the #9437 fix; attributed, none waived) | `bandgap_top` | `target-only` | — |
 
 ## Rows in detail
 
@@ -94,21 +104,21 @@ marked Fallback or Stretch.
 amplifier. The row's Target is the TC-null point, a method, so no numeric accuracy
 bound exists; what is recorded is the row's own quantity, settled.
 
-<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt/envelopes/20261113T143258Z-a7d8d30.json","kind":"cell","measurement":"vref_v","corner":"typ/3.300V/27C","printed":{"value":"1.19696","unit":"V"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt/envelopes/20261113T143258Z-a7d8d30.json","kind":"range","measurement":"vref_v","subset":{},"printed":{"min":"1.18874","max":"1.20039","unit":"V"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt/envelopes/20261113T143258Z-a7d8d30.json","kind":"count","measurement":"vref_settle_v","subset":{},"predicate":{"op":"<","value":0.001,"unit":"V"},"printed":{"value":"45/45"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json","kind":"cell","measurement":"vref_v","corner":"typ/3.300V/27C","printed":{"value":"1.19697","unit":"V"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json","kind":"range","measurement":"vref_v","subset":{},"printed":{"min":"1.18945","max":"1.19998","unit":"V"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json","kind":"count","measurement":"vref_settle_v","subset":{},"predicate":{"op":"<","value":0.001,"unit":"V"},"printed":{"value":"45/45"}} -->
 
 | Quantity | SIMULATED | Corner or set | Verdict |
 |---|---|---|---|
-| `vref` at the binding point | **1.19696 V** | `typ/3.300V/27C` | recorded; settled |
-| `vref` over the 45-point grid | 1.18874 V … 1.20039 V | `wcs/2.970V/125C` … `bcs/3.630V/-40C` | the grid span (11.65 mV wide); **not** the untrimmed line, which is the 3σ row below |
+| `vref` at the binding point | **1.19697 V** | `typ/3.300V/27C` | recorded; settled |
+| `vref` over the 45-point grid | 1.18945 V … 1.19998 V | `wcs/2.970V/125C` … `bcs/3.630V/-40C` | the grid span (10.53 mV wide); **not** the untrimmed line, which is the 3σ row below |
 | settle criterion `vref_settle_v` < 1 mV | 45/45 | every point | pass |
 
-**Evidence:** `sim/closed-loop-vref-pvt/envelopes/20261113T143258Z-a7d8d30.json`
-(`klt sim`, 45/45 pass; record `sim/closed-loop-vref-pvt/records/20261113T143258Z-a7d8d30.json`).
-**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-vref-pvt.json`,
+**Evidence:** `sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json`
+(`klt sim`, 45/45 pass; record `sim/closed-loop-vref-pvt/records/20261210T161702Z-c7eaba5.json`).
+**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261210T162539Z-c7eaba5.closed-loop-vref-pvt.json`,
 pass 45/45; the extracted-leg `vref` is 1.19695 V at the binding point against the
-schematic leg's 1.19696 V (−0.001 %), and sits −0.061 % to +0.056 % from the
+schematic leg's 1.19697 V (−0.001 %), and sits −0.004 % to +0.000 % from the
 schematic leg over the grid. `klt signoff` grades item 5 `unmet` / `check_failed`
 on `psrr_dc` only; this row is covered.
 
@@ -123,8 +133,8 @@ statistical sections exist only at typ.
 | draws | 2700 (9 points × 300), seed 20261113 | sample size sufficient |
 | mean `vref` | **1.19485 V** | `measured, partial mechanism` |
 | σ | **22.272 mV** | |
-| mean ± 3σ | **[1.12803 V, 1.26166 V]**, i.e. **±5.59 %** | about 11× the 11.65 mV deterministic corner envelope |
-| empirical 0.135 / 99.865 percentiles | 1.12260 V / 1.27082 V | normality **rejected** (Anderson–Darling A² = 3.05 vs 0.787), so these are quoted beside the parametric window |
+| mean ± 3σ | **[1.12804 V, 1.26167 V]**, i.e. **±5.59 %** | about 13× the 10.53 mV deterministic corner envelope |
+| empirical 0.135 / 99.865 percentiles | 1.12261 V / 1.27083 V | normality **rejected** (Anderson–Darling A² = 3.05 vs 0.787), so these are quoted beside the parametric window |
 | controls | zero-spread: σ exactly 0.0 at all nine points; known-bad 3× σ: `detected` | |
 
 **This is NOT the full device-mismatch Monte Carlo the Target names, and the figure
@@ -132,17 +142,17 @@ is NOT a ratified number.** `pnpMPA` has no per-instance mismatch model in this
 PDK, so the Q1/Q2/Q3 matching term — the dominant untrimmed-offset term of any
 bandgap — is not sampled; the MOS `*_mismatch` sections are gated on an instance
 parameter no `klt sim` request can set. The spread is resistor-mismatch dominated
-(σ 18.76 mV from `cornerRES.lib res_stat` alone, against 1.443 mV global `pnpMPA`
-and 0.031 mV global HV MOS; `sim/closed-loop-vref-mc/envelopes/20261115T101048Z-4197d88.families.json`).
+(σ 18.76 mV from `cornerRES.lib res_stat` alone, against 1.442 mV global `pnpMPA`
+and 0.032 mV global HV MOS; `sim/closed-loop-vref-mc/envelopes/20261210T171259Z-f1eb53d.families.json`).
 The min/max the `klt yield` report is computed against is an evidence-reporting
 window quoted from the item-5 envelope, not a bound the spec ratifies; the report
 declares no `target_yield`, so its status is `reported` and it makes no yield
 claim. The row is declared `ratified: false` under `spec_rows."6"` and `klt signoff`
 grades item 6 **`unmet` / `partial_coverage`**, never `met`.
 
-**Evidence:** `sim/closed-loop-vref-mc/yield/20261115T101609Z-4197d88.line.yield.json`
-(`klt yield`, status `reported`; sample set `…4197d88.line.samples.json`; campaign
-record `sim/closed-loop-vref-mc/records/20261115T101609Z-4197d88.line.json`).
+**Evidence:** `sim/closed-loop-vref-mc/yield/20261210T171731Z-6733e7a.line.yield.json`
+(`klt yield`, status `reported`; sample set `…6733e7a.line.samples.json`; campaign
+record `sim/closed-loop-vref-mc/records/20261210T171731Z-6733e7a.line.json`).
 **Post-layout:** not run; the item-7 deltas are deterministic grids.
 
 ### Output reference, trimmed line — `vref_trimmed_line`
@@ -168,26 +178,26 @@ demonstrated* (`README.md`).
 **Binding conditions:** endpoint method **and** box method both reported; all 5
 corners × 3 supplies; closed loop. Each unit is a 166-point DC sweep of `TEMP`.
 
-<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json","kind":"extremum","measurement":"tc_box_ppm_per_c","extremum":"max","subset":{},"anchor":"`tc_box`","printed":{"value":"39.186","corner":"bcs/3.630V/27C"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json","kind":"count","measurement":"tc_box_ppm_per_c","subset":{},"predicate":{"op":"<","value":20},"anchor":"`tc_box`","printed":{"value":"0/15"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json","kind":"extremum","measurement":"tc_endpoint_ppm_per_c","extremum":"max","subset":{},"anchor":"`tc_endpoint`","printed":{"value":"38.759","corner":"bcs/3.630V/27C"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json","kind":"count","measurement":"tc_endpoint_ppm_per_c","subset":{},"predicate":{"op":"<","value":20},"anchor":"`tc_endpoint`","printed":{"value":"0/15"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json","kind":"count","subset":{},"status":"pass","anchor":"15/15","printed":{"value":"15/15"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json","kind":"extremum","measurement":"tc_box_ppm_per_c","extremum":"max","subset":{},"anchor":"`tc_box`","printed":{"value":"40.519","corner":"bcs/3.630V/27C"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json","kind":"count","measurement":"tc_box_ppm_per_c","subset":{},"predicate":{"op":"<","value":20},"anchor":"`tc_box`","printed":{"value":"0/15"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json","kind":"extremum","measurement":"tc_endpoint_ppm_per_c","extremum":"max","subset":{},"anchor":"`tc_endpoint`","printed":{"value":"40.185","corner":"bcs/3.630V/27C"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json","kind":"count","measurement":"tc_endpoint_ppm_per_c","subset":{},"predicate":{"op":"<","value":20},"anchor":"`tc_endpoint`","printed":{"value":"0/15"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json","kind":"count","subset":{},"status":"pass","anchor":"15/15","printed":{"value":"15/15"}} -->
 
 | Row | SIMULATED worst | Binding corner | Target < 50 ppm/°C | Fallback < 100 | Stretch < 20 |
 |---|---|---|---|---|---|
-| `tc_box` | **39.186 ppm/°C** | `bcs/3.630V/27C` | **met** | met | met at 0/15 |
-| `tc_endpoint` | **38.759 ppm/°C** | `bcs/3.630V/27C` | **met** | met | met at 0/15 |
+| `tc_box` | **40.519 ppm/°C** | `bcs/3.630V/27C` | **met** | met | met at 0/15 |
+| `tc_endpoint` | **40.185 ppm/°C** | `bcs/3.630V/27C` | **met** | met | met at 0/15 |
 | both methods | 15/15 units pass | 5 corners × 3 supplies | pass | | |
 
 The base-current error term of `pnpMPA` (`bf ≈ 1.10`) is a named line item and is
 inside both figures.
 
-**Evidence:** `sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json`
+**Evidence:** `sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json`
 (`klt sim`, 15/15 pass against the ratified Target bound).
-**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-vref-pvt-boxtc.json`
+**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261210T162741Z-c7eaba5.closed-loop-vref-pvt-boxtc.json`
 — pass 15/15 units: `tc_box` 28.07–40.67 ppm/°C and `tc_endpoint` 26.72–40.35 ppm/°C
-on the extracted leg, against the schematic leg's 29.14–39.19 / 28.00–38.76, so both
+on the extracted leg, against the schematic leg's 27.90–40.52 / 26.51–40.18, so both
 rows are inside the ratified Target (< 50) post-layout. The earlier extracted-leg
 miss (116.97–129.52 / 116.57–129.03 ppm/°C at every unit, issue #286, decision record
 0025) was the folded poly resistors' serpentine convention; the layout was redrawn in
@@ -200,18 +210,18 @@ The superseded stream's deltas stay committed beside these.
 loop. Two DC operating points per corner and a 0.1 V supply secant. **This row
 fails its ratified Target.**
 
-<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json","kind":"count","subset":{},"status":"pass","printed":{"value":"21/45"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json","kind":"count","subset":{},"status":"fail","printed":{"value":"24/45"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json","kind":"extremum","measurement":"psrr_db","extremum":"min","subset":{},"printed":{"value":"55.248","unit":"dB","corner":"wcs/2.970V/125C"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json","kind":"extremum","measurement":"psrr_db","extremum":"max","subset":{},"printed":{"value":"68.330","unit":"dB","corner":"bcs/3.630V/27C"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json","kind":"count","subset":{},"status":"pass","printed":{"value":"21/45"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json","kind":"count","subset":{},"status":"fail","printed":{"value":"24/45"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json","kind":"extremum","measurement":"psrr_db","extremum":"min","subset":{},"printed":{"value":"55.234","unit":"dB","corner":"wcs/2.970V/125C"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json","kind":"extremum","measurement":"psrr_db","extremum":"max","subset":{},"printed":{"value":"68.321","unit":"dB","corner":"bcs/3.630V/27C"}} -->
 
 **SIMULATED: 21/45 points pass, 24/45 FAIL the ratified Target bound > 60 dB.** Worst
-case **55.248 dB** at `wcs/2.970V/125C`; best 68.330 dB at `bcs/3.630V/27C`. The
+case **55.234 dB** at `wcs/2.970V/125C`; best 68.321 dB at `bcs/3.630V/27C`. The
 failing points are every one at 2.97 V and most of those at 3.30 V; none at 3.63 V:
 
-<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json","kind":"count","measurement":"psrr_db","subset":{"supply_v":2.97},"predicate":{"op":"<=","value":60,"unit":"dB"},"anchor":"2.97","printed":{"value":"15"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json","kind":"count","measurement":"psrr_db","subset":{"supply_v":3.3},"predicate":{"op":"<=","value":60,"unit":"dB"},"anchor":"3.30","printed":{"value":"9"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json","kind":"count","measurement":"psrr_db","subset":{"supply_v":3.63},"predicate":{"op":"<=","value":60,"unit":"dB"},"anchor":"3.63","printed":{"value":"0"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json","kind":"count","measurement":"psrr_db","subset":{"supply_v":2.97},"predicate":{"op":"<=","value":60,"unit":"dB"},"anchor":"2.97","printed":{"value":"15"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json","kind":"count","measurement":"psrr_db","subset":{"supply_v":3.3},"predicate":{"op":"<=","value":60,"unit":"dB"},"anchor":"3.30","printed":{"value":"9"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json","kind":"count","measurement":"psrr_db","subset":{"supply_v":3.63},"predicate":{"op":"<=","value":60,"unit":"dB"},"anchor":"3.63","printed":{"value":"0"}} -->
 
 | Supply | Points at or below 60 dB | Of |
 |---|---|---|
@@ -219,9 +229,9 @@ failing points are every one at 2.97 V and most of those at 3.30 V; none at 3.63
 | 3.30 V | 9 | 15 |
 | 3.63 V | 0 | 15 |
 
-<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json","kind":"count","measurement":"psrr_db","subset":{},"predicate":{"op":">","value":50,"unit":"dB"},"anchor":"Fallback","printed":{"value":"45/45"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json","kind":"count","subset":{},"status":"fail","anchor":"Target","printed":{"value":"24/45"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json","kind":"count","measurement":"psrr_db","subset":{},"predicate":{"op":">","value":70,"unit":"dB"},"anchor":"Stretch","printed":{"value":"0/45"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json","kind":"count","measurement":"psrr_db","subset":{},"predicate":{"op":">","value":50,"unit":"dB"},"anchor":"Fallback","printed":{"value":"45/45"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json","kind":"count","subset":{},"status":"fail","anchor":"Target","printed":{"value":"24/45"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json","kind":"count","measurement":"psrr_db","subset":{},"predicate":{"op":">","value":70,"unit":"dB"},"anchor":"Stretch","printed":{"value":"0/45"}} -->
 
 | Column | Bound | SIMULATED | Verdict |
 |---|---|---|---|
@@ -236,11 +246,11 @@ tracking); the design response is issue #265. DC only — no frequency point is
 specified or simulated, and any future one would depend on capacitor values and be
 `insufficient-evidence` until a sensitivity sweep exists.
 
-**Evidence:** `sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json`
+**Evidence:** `sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json`
 (`klt sim`, status `fail`, 24 failing).
-**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-psrr.json`
+**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json`
 — still **failing, 24/45** points at or below 60 dB; worst 55.209 dB at
-`wcs/2.970V/125C` (the schematic leg also misses 24, worst 55.249 dB).
+`wcs/2.970V/125C` (the schematic leg also misses 24, worst 55.234 dB).
 
 ### Supply — `supply`
 
@@ -260,21 +270,21 @@ the same reason it is a gap under `spec_rows.5`.
 **Binding conditions:** assembled, self-biased block; all 5 corners × 3
 temperatures × 3 supplies; settled.
 
-<!-- figure: {"envelope":"../sim/closed-loop-iq/envelopes/20261113T142946Z-a7d8d30.json","kind":"extremum","measurement":"iq_a","extremum":"max","subset":{},"anchor":"worst","printed":{"value":"41.086","unit":"uA","corner":"bcs/3.630V/125C"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-iq/envelopes/20261113T142946Z-a7d8d30.json","kind":"extremum","measurement":"iq_a","extremum":"min","subset":{},"anchor":"best","printed":{"value":"19.548","unit":"uA","corner":"wcs/2.970V/-40C"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-iq/envelopes/20261113T142946Z-a7d8d30.json","kind":"count","subset":{},"status":"pass","anchor":"Target","printed":{"value":"45/45"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-iq/envelopes/20261113T142946Z-a7d8d30.json","kind":"count","measurement":"iq_a","subset":{},"predicate":{"op":"<","value":20,"unit":"uA"},"anchor":"Stretch","printed":{"value":"2/45"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-iq/envelopes/20261210T162150Z-c7eaba5.json","kind":"extremum","measurement":"iq_a","extremum":"max","subset":{},"anchor":"worst","printed":{"value":"41.012","unit":"uA","corner":"bcs/3.630V/125C"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-iq/envelopes/20261210T162150Z-c7eaba5.json","kind":"extremum","measurement":"iq_a","extremum":"min","subset":{},"anchor":"best","printed":{"value":"19.584","unit":"uA","corner":"wcs/2.970V/-40C"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-iq/envelopes/20261210T162150Z-c7eaba5.json","kind":"count","subset":{},"status":"pass","anchor":"Target","printed":{"value":"45/45"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-iq/envelopes/20261210T162150Z-c7eaba5.json","kind":"count","measurement":"iq_a","subset":{},"predicate":{"op":"<","value":20,"unit":"uA"},"anchor":"Stretch","printed":{"value":"2/45"}} -->
 
 | Quantity | SIMULATED | Corner or set | Verdict |
 |---|---|---|---|
-| `iq_a` worst | **41.086 µA** | `bcs/3.630V/125C` | Target < 50 µA **met**; Fallback < 100 µA met |
-| `iq_a` best | 19.548 µA | `wcs/2.970V/-40C` | — |
+| `iq_a` worst | **41.012 µA** | `bcs/3.630V/125C` | Target < 50 µA **met**; Fallback < 100 µA met |
+| `iq_a` best | 19.584 µA | `wcs/2.970V/-40C` | — |
 | settled | 45/45 pass (drift of \|i(Vvdd)\| over the last 0.5 ms below 1 pA at every point) | every point | Target |
 | Stretch | met at 2/45 points | | < 20 µA not met at the worst corner |
 
-**Evidence:** `sim/closed-loop-iq/envelopes/20261113T142946Z-a7d8d30.json` (`klt sim`,
+**Evidence:** `sim/closed-loop-iq/envelopes/20261210T162150Z-c7eaba5.json` (`klt sim`,
 45/45 pass against the ratified Target bound).
-**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-iq.json`,
+**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261210T164421Z-c7eaba5.closed-loop-iq.json`,
 pass 45/45, 41.02 µA worst at `bcs/3.630V/125C`.
 
 ### Startup — `startup_self_starting`, `startup_time`
@@ -283,19 +293,19 @@ pass 45/45, 41.02 µA worst at `bcs/3.630V/125C`.
 supplies; time to settle inside the band. `t_settle_s` is measured from the release
 at `vdd` = 0 (so it includes the 200 µs ramp) to a ±1 % band on the settled `vref`.
 
-<!-- figure: {"envelope":"../sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json","kind":"extremum","measurement":"t_settle_s","extremum":"max","subset":{},"anchor":"worst","printed":{"value":"0.0001","corner":"wcs/2.970V/-40C"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json","kind":"extremum","measurement":"t_settle_s","extremum":"min","subset":{},"anchor":"best","printed":{"value":"0.00007","corner":"bcs/3.630V/-40C"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json","kind":"extremum","measurement":"det_release_ratio","extremum":"max","subset":{},"anchor":"det_release_ratio","printed":{"value":"0.0089","corner":"wcs/3.630V/125C"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json","kind":"extremum","measurement":"dvsns_v","extremum":"max","subset":{},"anchor":"dvsns_v","printed":{"value":"0.494","unit":"mV","corner":"bcs/2.970V/125C"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json","kind":"extremum","measurement":"fb_headroom_v","extremum":"min","subset":{},"anchor":"fb_headroom_v","printed":{"value":"0.700","unit":"V","corner":"bcs/3.630V/125C"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json","kind":"count","subset":{},"status":"pass","anchor":"45/45","printed":{"value":"45/45"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json","kind":"extremum","measurement":"t_settle_s","extremum":"max","subset":{},"anchor":"worst","printed":{"value":"0.0001","corner":"wcs/2.970V/-40C"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json","kind":"extremum","measurement":"t_settle_s","extremum":"min","subset":{},"anchor":"best","printed":{"value":"0.00007","corner":"bcs/3.630V/-40C"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json","kind":"extremum","measurement":"det_release_ratio","extremum":"max","subset":{},"anchor":"det_release_ratio","printed":{"value":"0.0089","corner":"wcs/3.630V/125C"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json","kind":"extremum","measurement":"dvsns_v","extremum":"max","subset":{},"anchor":"dvsns_v","printed":{"value":"0.493","unit":"mV","corner":"bcs/2.970V/125C"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json","kind":"extremum","measurement":"fb_headroom_v","extremum":"min","subset":{},"anchor":"fb_headroom_v","printed":{"value":"0.700","unit":"V","corner":"bcs/3.630V/125C"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json","kind":"count","subset":{},"status":"pass","anchor":"45/45","printed":{"value":"45/45"}} -->
 
 | Quantity | SIMULATED worst | Corner | Criterion | Verdict |
 |---|---|---|---|---|
 | `t_settle_s` worst | **0.0001 s** (100 µs) | `wcs/2.970V/-40C` | Target < 1 ms | **met** |
 | `t_settle_s` best | 0.00007 s (74 µs) | `bcs/3.630V/-40C` | — | — |
 | `det_release_ratio` | 0.0089 | `wcs/3.630V/125C` | ≤ 0.2 (startup released) | pass |
-| `dvsns_v` | 0.494 mV | `bcs/2.970V/125C` | ≤ 20 mV (loop closed) | pass |
+| `dvsns_v` | 0.493 mV | `bcs/2.970V/125C` | ≤ 20 mV (loop closed) | pass |
 | `fb_headroom_v` | 0.700 V | `bcs/3.630V/125C` | ≥ 0.05 V (`fb` not railed) | pass |
 | all 45 points | 45/45 pass | every point | Target | pass |
 
@@ -303,9 +313,9 @@ The Fallback column carries no time, so `< 1 ms` is the only numeric bound grade
 The qualitative "self-starting" both columns share is graded on the three criteria
 above, from the inherited source bench.
 
-**Evidence:** `sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json`
+**Evidence:** `sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json`
 (`klt sim`, 45/45 pass).
-**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-startup.json`,
+**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261210T165425Z-c7eaba5.closed-loop-startup.json`,
 pass 45/45, `t_settle_s` 102 µs worst at `wcs/2.970V/-40C`.
 
 ### Area — no Row id
@@ -332,7 +342,7 @@ verification.
 
 | Column | Requirement | State | T1 item |
 |---|---|---|---|
-| Fallback | DRC clean, every LVS gap attributed to a filed klayout-tools issue | DRC **clean**. LVS has run on the top and all three leaves against the item-1 netlists (`layout/lvs/`): every report `mismatch`. The layout side recognises all 20 cards (`pnpMPA` included); the two tool gaps are filed (klayout-tools#9437, #9438) and the other two causes are the design's own (#291, #290) — attributed in `layout/lvs/README.md`, none waived | 3 `met`, 4 `unmet` / `check_failed` |
+| Fallback | DRC clean, every LVS gap attributed to a filed klayout-tools issue | DRC **clean**. LVS has run on the top and all three leaves against the item-1 netlists (`layout/lvs/`): every report `mismatch`. The layout side recognises all 20 cards (`pnpMPA` included); the two tool gaps are filed (klayout-tools#9437, #9438); of the two causes the design owned, #291 is closed by decision record 0027 (the resistor cards now pair with equal parameters in `layout/lvs/diagnostics/top-9437.json` using the #9437 fix) and #290 is open — attributed in `layout/lvs/README.md`, none waived | 3 `met`, 4 `unmet` / `check_failed` |
 | Target | DRC + LVS clean | DRC half evidenced; **LVS half fails**: `layout/lvs/top.json` is `mismatch` | |
 
 **Evidence:** `layout/sg13cmos5l-bandgap_top/drc.json` (`klt drc`, status `clean`,
@@ -340,8 +350,11 @@ verification.
 rules and 24 rules skipped under the `sg13cmos5l` deck).
 `layout/lvs/top.json` (`klt lvs`, `"engine": "klayout-runset"`, the PDK's own
 runset at the pinned revision, status `mismatch`, 14 of 20 devices and 5 of 13
-nets matched, `power_connectivity` `unchecked`). This report does not claim
-the Target.
+nets matched, `power_connectivity` `unchecked`). The
+[diagnostic report](../layout/lvs/diagnostics/top-9437.json) uses the same
+stream, runset and item-1 netlist with the #9437 conversion fix. It records
+16 of 20 devices matched and R1, R2 and RPU paired with identical `w l ps b m`
+on both sides. Their body nets still differ, and the Target remains unmet.
 
 ## Declared gaps and misses
 
@@ -351,12 +364,12 @@ the gap is visible to the grader rather than removed from the row set.
 
 | Row | Kind | State | Owner |
 |---|---|---|---|
-| `psrr_dc` | **Target miss** | 24/45 grid points below > 60 dB, worst 55.248 dB; Fallback met at all 45; still 24/45 post-layout | #265 (design response); attribution in decision record 0015 |
+| `psrr_dc` | **Target miss** | 24/45 grid points below > 60 dB, worst 55.234 dB; Fallback met at all 45; still 24/45 post-layout | #265 (design response); attribution in decision record 0015 |
 | `vref_untrimmed_line_3sigma` | unratified figure | measured by a partial mechanism; `ratified: false`; item 6 `partial_coverage` | bipolar and MOS mismatch sampling, `ROADMAP.md` *Later* |
 | `vref_trimmed_line`, `trim` | declared gap, no bench | needs a trim network the design does not contain | #5 (tracker); `ROADMAP.md` *Later* |
 | `supply` | declared gap, no result | Target met by construction; asserting it from the request's own supply would be circular | #5 (tracker); the LV stretch is `ROADMAP.md` *Later* |
 | Area | no ratified budget | footprint derived; budget is a spec decision | #5 (tracker) |
-| Signoff | **LVS half fails** | DRC clean; LVS `mismatch` on the top and on all three leaves, each finding attributed | klayout-tools#9437, #9438 (tool); #291, #290 (design) |
+| Signoff | **LVS half fails** | DRC clean; LVS `mismatch` on the top and on all three leaves, each finding attributed | klayout-tools#9437, #9438 (tool); #290 (design); #291 closed by decision record 0027 |
 
 The three `uncited_rows` entries name the T1 tracker #5: no dedicated work issue
 exists for any of them as of this report, and `ROADMAP.md` files the trim network
@@ -371,17 +384,17 @@ point at.
 
 | Evidence | Produced by | Item | Rows |
 |---|---|---|---|
-| `sim/closed-loop-vref-pvt/envelopes/20261113T143258Z-a7d8d30.json` | `klt sim` | 5 | `vref_nominal` |
-| `sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json` | `klt sim` | 5 | `tc_endpoint`, `tc_box` |
-| `sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json` | `klt sim` (status `fail`) | 5 | `psrr_dc` |
-| `sim/closed-loop-iq/envelopes/20261113T142946Z-a7d8d30.json` | `klt sim` | 5 | `iq` |
-| `sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json` | `klt sim` | 5 | `startup_self_starting`, `startup_time` |
-| `sim/closed-loop-vref-mc/yield/20261115T101609Z-4197d88.line.yield.json` | `klt yield` (status `reported`) | 6 | `vref_untrimmed_line_3sigma` |
-| `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-vref-pvt.json` | `klt pex` | 7 | `vref_nominal` |
-| `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-vref-pvt-boxtc.json` | `klt pex` | 7 | `tc_endpoint`, `tc_box` |
-| `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-psrr.json` | `klt pex` (status `fail`) | 7 | `psrr_dc` |
-| `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-iq.json` | `klt pex` | 7 | `iq` |
-| `sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-startup.json` | `klt pex` | 7 | `startup_self_starting`, `startup_time` |
+| `sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json` | `klt sim` | 5 | `vref_nominal` |
+| `sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json` | `klt sim` | 5 | `tc_endpoint`, `tc_box` |
+| `sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json` | `klt sim` (status `fail`) | 5 | `psrr_dc` |
+| `sim/closed-loop-iq/envelopes/20261210T162150Z-c7eaba5.json` | `klt sim` | 5 | `iq` |
+| `sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json` | `klt sim` | 5 | `startup_self_starting`, `startup_time` |
+| `sim/closed-loop-vref-mc/yield/20261210T171731Z-6733e7a.line.yield.json` | `klt yield` (status `reported`) | 6 | `vref_untrimmed_line_3sigma` |
+| `sim/pex-bandgap-top/envelopes/20261210T162539Z-c7eaba5.closed-loop-vref-pvt.json` | `klt pex` | 7 | `vref_nominal` |
+| `sim/pex-bandgap-top/envelopes/20261210T162741Z-c7eaba5.closed-loop-vref-pvt-boxtc.json` | `klt pex` | 7 | `tc_endpoint`, `tc_box` |
+| `sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json` | `klt pex` (status `fail`) | 7 | `psrr_dc` |
+| `sim/pex-bandgap-top/envelopes/20261210T164421Z-c7eaba5.closed-loop-iq.json` | `klt pex` | 7 | `iq` |
+| `sim/pex-bandgap-top/envelopes/20261210T165425Z-c7eaba5.closed-loop-startup.json` | `klt pex` | 7 | `startup_self_starting`, `startup_time` |
 | `evidence/item2.json` | `attest/make-item2-envelope.py` | 2 | Area |
 | `layout/sg13cmos5l-bandgap_top/drc.json` | `klt drc` | 3 | Signoff |
 | `layout/lvs/top.json` | `klt lvs` (status `mismatch`) | 4 | Signoff |

@@ -261,4 +261,9 @@ item-1 netlist; requests, reports and their attribution are in
 cards (`pnpMPA` and both poly-resistor flavours included), and the findings
 split between two klayout-tools gaps (klayout-tools#9437, the reference
 conversion for `sg13cmos5l.lvs`; #9438, the port-label layer the runset
-reads) and two the design owns (#291, #290). Freshness: `layout/lvs/run-lvs.sh`.
+reads) and two the design owned: #290 (the poly-resistor body net `sub!` is untied
+in the item-1 netlist), still open, and #291, closed by decision record
+[`0027`](../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md),
+whose restated resistor cards pair with equal parameters in the diagnostic
+[`lvs/diagnostics/top-9437.json`](lvs/diagnostics/top-9437.json).
+`layout/lvs/run-lvs.sh` checks the four routine reports.

@@ -6,11 +6,13 @@ and the runner that regenerates and freshness-checks them. **Every report is
 `mismatch`**, and T1 item 4 grades **`unmet` / `check_failed`** on the top
 report (`manifests/sg13cmos5l-bandgap.signoff.json`). Nothing was edited to
 change that: each failure is attributed below to a filed issue — two in
-`2AMLogic/klayout-tools` (#9437, #9438) and two in this repo (#291, #290;
-#291 is the LVS half decision record
-[`0026`](../../spec/decision-records/0026-pdk-serpentine-fold-convention.md)
-left open when it repaired the fold). The reports are against the committed
-stream of `eeebb281…` (top), the one item 2 cites.
+`2AMLogic/klayout-tools` (#9437, #9438) and one in this repo (#290). #291,
+the fourth, is closed by decision record
+[`0027`](../../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md):
+the item-1 cards now describe the serpentines the layout draws, and on the
+diagnostic run below R1, R2 and RPU pair with equal parameters. The
+reports are against the committed stream of `eeebb281…` (top), the one item
+2 cites, re-run 2026-12-10 on the migrated netlist.
 
 ## The route
 
@@ -34,7 +36,12 @@ each MOS flavour's runset class (`sg13_hv_pmos`, `sg13_hv_nmos`). Without it
 the conversion writes the generic `pfet`/`nfet`, nothing pairs, and the
 census disagrees — klayout-tools#9437 below.
 
-## Results (committed reports, 2026-12-08)
+## Results (committed reports, 2026-12-10)
+
+The four cited reports compare the migrated netlist; their counts are those
+of 2026-12-08 to the device, because at the klt 0.10.0 pin the resistor cards
+do not reach the compare on this route whichever way they are spelled
+(#9437 below).
 
 | Report | `status` | devices matched / layout / reference | nets matched / layout / reference | `power_connectivity` |
 |---|---|---|---|---|
@@ -92,17 +99,14 @@ outright, one `port.name_mismatch` per port (measured: `Port mismatch '$19'
 vs. 'VDD'`, …). Under this engine the stream can therefore never `match`
 as labelled.
 
-**#291 — the resistor cards, behind #9437's `0`.** With the reference in
-the runset's dialect the resistors are read but still do not pair: the
-layout extracts `R1 rppd w=2u l=38.028u b=15 ps=0.408u` against a card that
-says `l=647.0u b=0`, and the runset compares `w`, `l`, `ps`, `b`, `m`
-exactly. Decision record [`0026`](../../spec/decision-records/0026-pdk-serpentine-fold-convention.md)
-redrew the fold in the PDK's convention so the compact model values each
-resistor at its nominal, and measured this same LVS result on both streams
-(its §4: 15/20 devices, the three resistors unpaired, "the clean LVS
-criterion remains open under #29"). The layout is now right; the card and
-the layout describe one device two ways, and #291 owns the decision on which
-side changes.
+**#291 — the resistor cards, migrated (decision record
+[`0027`](../../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md)).**
+Until 0027 the cards said `l=647.0u b=0` against a layout that extracts
+`R1 rppd w=2u l=38.028u b=15 ps=0.408u`, and the runset compares `w`, `l`,
+`ps`, `b`, `m` exactly, so the resistors could not pair however they were
+read. The cards now carry the extracted `(l, b, ps)`, and the diagnostic
+below shows the three pairs. On this route they still read `device.unmatched`
+×6, for #9437's `0` alone: the card is right, the conversion is not.
 
 **#290 — `sub!` is untied in the item-1 netlist.** The resistors' body
 terminals sit on `sub!`, which is xschem's global marker, not a SPICE
@@ -123,24 +127,58 @@ open, and it is why the leaf reports are **committed but not cited**: a
 standalone leaf compare cannot match, and a list citation is `met` only if
 every member is. `core` fails for the four reasons above, not this one.
 
+### Direct item-1 diagnostic with the #9437 fix
+
+[`diagnostics/top-9437.json`](diagnostics/top-9437.json) records a run of
+`requests/top.json` at klayout-tools commit `c506347f762c` (the merged
+[fix for #9437](https://github.com/2AMLogic/klayout-tools/pull/9448)),
+using KLayout 0.30.12 and the pinned runset (`sha256:0d91cb6e…`). The
+request reads the committed item-1 netlist
+(`design/sg13cmos5l/netlist/bandgap_top.spice`, `sha256:10fb1328…`).
+The report records `reference_conversion.native_cards: true`.
+
+| Reference, all on the committed stream `eeebb281…` | Devices matched / layout / reference | Findings | Resistors |
+|---|---|---|---|
+| Migrated item-1 netlist, #9437 fix | 16 / 20 / 20 | 14 | **R1 `18`/`X1.XR1`, R2 `19`/`X1.XR2`, RPU `20`/`X3.XRPU` paired, `w l ps b m` identical on both sides** |
+| Straight-bar cards (`a29624d3…`), scratch native cards | 15 / 20 / 20 | 22 | 6 × `device.unmatched` |
+| Migrated cards with R1's `l` moved 1 nm (38.029 µm), scratch native cards | 15 / 20 / 20 | 19 | R1 and RPU unmatched |
+
+The three paired resistors have `device.connectivity` findings because the
+terminal nets differ (#290). The scratch controls used `klt` 0.10.0.
+`sim/tests/test-lvs-resistor-pairing.sh` validates their recorded device
+rows and checks the diagnostic and cited reports against the committed GDS
+and netlist hashes. T1 item 4 stays `unmet` on #9437 at the release pin,
+#9438 and #290. The manifest cites `top.json`.
+
+To reproduce the diagnostic from the repo root with KLayout 0.30.12:
+
+```bash
+source sim/env.sh
+sed "s|\\\${PDK_ROOT}|${PDK_ROOT}|g" layout/lvs/requests/top.json \
+  | uvx --from 'git+https://github.com/2AMLogic/klayout-tools@c506347f762cd7c81e404d68ed021f5ec78d0458' klt \
+      lvs - --expect-deck-hash sha256:0d91cb6e4c4aba974ffb07175614c183faab1cb8c6b7fab483e38d3cfcb5df5c \
+      --format json -o /tmp/top-9437.json
+```
+
+The diagnostic exits 3 and writes the report with status `mismatch`.
+
 ### What a `match` needs, measured
 
 Each row adds one fix to the one above, on scratch copies of the committed
-stream, through `klt lvs` 0.10.0 (the hand-written native-dialect reference
-stands in for #9437; the resistor cards restated at the extracted
-`(l, b, ps)` for #291; the body terminal on `vss` for #290; the port texts
-copied to 8/25 for #9438):
+stream and with scratch native cards through `klt lvs` 0.10.0. The probes
+used the migrated resistor values, a body terminal on `vss` for #290, and
+port texts copied to 8/25 for #9438.
 
 | Reference / stream | Circuit pair | `klt lvs` |
 |---|---|---|
-| Committed netlist, native cards | 14 MOS + Q1 matched; resistors unpaired | `mismatch` |
-| + resistor cards restated at the extracted `(l, b, ps)` | every device paired, equal parameters | `mismatch`: `X1.SUB!`, `X3.SUB!` have no counterpart |
+| Straight-bar cards, native dialect | 14 MOS + Q1 matched; resistors unpaired | `mismatch` |
+| + resistor cards as migrated (0027) | every device paired, resistor parameters equal | `mismatch`: `X1.SUB!`, `X3.SUB!` have no counterpart |
 | + resistor body on `vss` | **`Match`**, 20/20 devices, 13/13 nets | `mismatch`: 3 × `port.name_mismatch` |
 | + port texts on 8/25 | `Match` | **`match`**, 3/3 pins |
 
-Four causes, each necessary, jointly sufficient. None of them is removed
-here; the table says what the issue's "once matching" criterion is waiting
-on.
+Four causes, each necessary, jointly sufficient. The second is removed by
+0027; the other three are not removed here, and the table says what the
+issue's "once matching" criterion is waiting on.
 
 ## Regenerate and check
 
@@ -154,14 +192,15 @@ layout/lvs/run-lvs.sh --run    # regenerate the four reports: 0 all match, 3 oth
 
 `--run` feeds each request under `requests/` to `klt lvs -` from the repo
 root with `--expect-deck-hash`, so every path a report echoes is
-repo-scoped and a runset bump fails the run instead of re-scoring it. The
-reports are the "latest LVS report" and are overwritten in place, like the
-`drc.json` beside each cell. The manifest cites `top.json` with the top GDS
-hash as `content_hash` — the stream items 2 and 3 cite — so a layout or
-netlist change re-hashes it stale under `klt signoff` and in
-`.github/workflows/signoff.yml` without the PDK; the `$PDK_ROOT/…` runset
-token is re-resolved wherever a PDK is installed and left alone where none
-is (the committed record is byte-identical either way, checked).
+repo-scoped and a runset bump fails the run instead of re-scoring it.
+The four reports are overwritten in place, like the `drc.json` beside
+each cell. The manifest
+cites `top.json` with the top GDS hash as `content_hash` — the stream items
+2 and 3 cite — so a layout or netlist change re-hashes it stale under `klt
+signoff` and in `.github/workflows/signoff.yml` without the PDK; the
+`$PDK_ROOT/…` runset token is re-resolved wherever a PDK is installed and
+left alone where none is (the committed record is byte-identical either
+way, checked).
 
 ## Not claimed
 

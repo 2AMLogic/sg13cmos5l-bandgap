@@ -1,5 +1,5 @@
 {
-  "_comment": "Pinned reuse of the SG13CMOS5L branch of 2AMLogic/sg13g2-bandgap (decision record 0002). Paths in a `pin` entry are read at the pinned commit; `migrate` entries (decision records 0006 and 0007) are byte-identical copies in this tree. Bump only with a decision record naming the old and new commit.",
+  "_comment": "Pinned reuse of the SG13CMOS5L branch of 2AMLogic/sg13g2-bandgap (decision record 0002). Paths in a `pin` entry are read at the pinned commit; `migrate` entries (decision records 0006, 0007, 0020 and 0027) are byte-identical copies in this tree. Bump only with a decision record naming the old and new commit.",
   "schema_version": 1,
   "sources": [
     {
@@ -51,17 +51,26 @@
         "design/xschemrc",
         "design/sg13cmos5l/bandgap_amp.sch",
         "design/sg13cmos5l/bandgap_amp.sym",
-        "design/sg13cmos5l/bandgap_core.sch",
         "design/sg13cmos5l/bandgap_core.sym",
-        "design/sg13cmos5l/bandgap_startup.sch",
         "design/sg13cmos5l/bandgap_startup.sym",
         "design/sg13cmos5l/bandgap_top.sch",
-        "design/sg13cmos5l/netlist/bandgap_amp.spice",
+        "design/sg13cmos5l/netlist/bandgap_amp.spice"
+      ],
+      "note": "Copied unedited; blob SHA-1 equals the source tree entry at this commit (see the record). Edits here diverge from the source and need their own record. The five paths this entry first migrated that carry the R1/R2/RPU cards moved to 0917a242 under decision record 0027."
+    },
+    {
+      "repo": "2AMLogic/sg13g2-bandgap",
+      "commit": "0917a242564312ac8eaaed695c4e0466031914fb",
+      "mode": "migrate",
+      "record": "spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md",
+      "paths": [
+        "design/sg13cmos5l/bandgap_core.sch",
+        "design/sg13cmos5l/bandgap_startup.sch",
         "design/sg13cmos5l/netlist/bandgap_core.spice",
         "design/sg13cmos5l/netlist/bandgap_startup.spice",
         "design/sg13cmos5l/netlist/bandgap_top.spice"
       ],
-      "note": "Copied unedited; blob SHA-1 equals the source tree entry at this commit (see the record). Edits here diverge from the source and need their own record."
+      "note": "Re-migrated byte for byte from 52535387 for the three restated serpentine cards and the comments quoting them (sg13g2-bandgap#914, its PR #915). Every other path of the 0006 entry is the same blob at both commits and stays there."
     },
     {
       "repo": "2AMLogic/sg13g2-bandgap",

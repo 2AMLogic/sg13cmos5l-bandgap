@@ -447,7 +447,7 @@
     "klayout_binary": "klayout",
     "netgen_binary": null,
     "layout_sha256": "eeebb281920105093b170cc4f01de58464ff6a557c3eeaf8d6b486a229c85ba9",
-    "reference_sha256": "a29624d3bbcc89e2f7132ecfb278dd793b248c84b9f74ab51685f8ecde929ad5",
+    "reference_sha256": "10fb13281939846214a6754e51939f5fa30710187ed321b7acc2d123cc8cfe5e",
     "extracted_netlist": null
   },
   "provenance": {

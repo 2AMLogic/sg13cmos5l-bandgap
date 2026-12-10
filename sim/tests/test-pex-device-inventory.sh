@@ -135,7 +135,9 @@ import glob, hashlib, json, os, subprocess, sys
 
 root, tool = sys.argv[1], sys.argv[2]
 sys.path.insert(0, os.path.join(root, "sim", "tools"))
+sys.path.insert(0, os.path.join(root, "sim", "tests"))
 from pex_delta_record import reduce_delta, _measurement_defs
+from bench_checks import item5_on_bytes
 
 fails = []
 
@@ -172,12 +174,21 @@ for rec_path in records:
           sha256(netlist) == rec["extraction"]["netlist_sha256"])
     # An extraction-of-record names the attested DUT as `schematic_dut`; a delta record follows
     # the grid records' `source_path`/`source_file_sha256` pair. Either way it is design/'s
-    # attested netlist, and the hash must still describe it.
+    # attested netlist as it was when the record was written, and the hash must still describe
+    # the file it names. When the netlist has moved on (decision record 0027 restated the
+    # resistor cards), the superseded bytes are preserved under sim/pex-bandgap-top/superseded/
+    # and the record is repointed there with a `relocated_by` note, by the rule decision record
+    # 0022 set for a superseded layout: preserve the measured bytes, repoint, disclose.
     dut_path, dut_sha = ((rec["schematic_dut"]["path"], rec["schematic_dut"]["sha256"]) if mode == "extract-only"
                          else (rec.get("source_path"), rec.get("source_file_sha256")))
-    check("%s schematic DUT matches its recorded sha256" % rel,
-          dut_path == json.load(open(os.path.join(root, "sim/pex-bandgap-top/pex.json")))["schematic_dut"]
-          and sha256(dut_path) == dut_sha, "%s %s" % (dut_path, dut_sha))
+    live_dut = json.load(open(os.path.join(root, "sim/pex-bandgap-top/pex.json")))["schematic_dut"]
+    relocated = ((rec["schematic_dut"].get("relocated_by") if mode == "extract-only" else rec.get("source_path_relocated_by"))
+                 if dut_path != live_dut else None)
+    check("%s schematic DUT is the live netlist, or a preserved copy it says it was relocated to" % rel,
+          dut_path == live_dut or (dut_path.startswith("sim/pex-bandgap-top/superseded/")
+                                   and isinstance(relocated, str) and "0027" in relocated),
+          "%s (relocated_by %r)" % (dut_path, relocated))
+    check("%s schematic DUT matches its recorded sha256" % rel, sha256(dut_path) == dut_sha, "%s %s" % (dut_path, dut_sha))
     check("%s layout matches its recorded sha256" % rel,
           sha256(rec["layout"]["path"]) == rec["layout"]["sha256"])
     check("%s quotes extraction.model and body_bias" % rel,
@@ -202,7 +213,13 @@ for rec_path in records:
         if proc.returncode not in (0, 1):
             continue
         fresh = json.loads(proc.stdout)
-        check("%s recorded inventory equals a fresh one" % rel, fresh == rec.get("device_inventory"),
+        # The tool echoes the schematic netlist's path, so a record that was relocated to the
+        # preserved copy is compared with that copy's path in the recorded echo and nothing else
+        # moved: same bytes, same inventory.
+        recorded = json.loads(json.dumps(rec.get("device_inventory")))
+        if isinstance(recorded, dict) and isinstance(recorded.get("schematic"), dict):
+            recorded["schematic"]["netlist"] = rec["schematic_dut"]["path"]
+        check("%s recorded inventory equals a fresh one" % rel, fresh == recorded,
               "recorded difference %r vs fresh %r" % ((rec.get("device_inventory") or {}).get("difference"),
                                                       fresh.get("difference")))
         # The record's status and the inventory verdict are one statement, not two.
@@ -243,13 +260,27 @@ for rec_path in records:
     sides = tb.get("sides") or {}
     # The grid is the one the item-5 bench runs: 45 corners for four benches, and for the
     # temperature-coefficient bench 15 units whose `dc temp` sweep carries the temperature axis
-    # (decision record 0011). Read the expected corner count off the item-5 envelope the manifest
-    # cites for this bench, so a delta that silently dropped points fails here.
+    # (decision record 0011). Read the expected corner count off an item-5 envelope measured on
+    # the same DUT bytes, so a delta that silently dropped points fails here.
+    #
+    # Which envelope the schematic leg is held to follows the same-bytes rule (decision record
+    # 0027): a record that ran on the live netlist is held to the manifest's cited envelope; a
+    # record kept from superseded bytes is held to any committed envelope of its own bench
+    # measured on those bytes. A grid measured on other bytes is not this leg's circuit, and
+    # comparing against it would report a netlist change as a staging drift.
     bench = rec["bench"]
     cited5 = [e["file"] for e in (manifest.get("evidence") or {}).get("5") or []
               if e["file"].split("/")[1] == bench]
     check("%s bench %s is cited under item 5 (the grid the delta re-runs)" % (rel, bench), len(cited5) == 1, str(cited5))
-    item5 = json.load(open(os.path.join(root, cited5[0]))) if len(cited5) == 1 else {}
+    own_bytes = item5_on_bytes(root, bench, rec.get("source_file_sha256"))
+    on_live = rec.get("source_file_sha256") == sha256(json.load(open(os.path.join(root, "sim/pex-bandgap-top/pex.json")))["schematic_dut"])
+    if on_live:
+        check("%s ran on the live netlist, so the cited envelope is one measured on its bytes" % rel,
+              len(cited5) == 1 and cited5[0] in own_bytes, "%s vs %s" % (cited5, own_bytes))
+    grids = [cited5[0]] if (on_live and len(cited5) == 1 and cited5[0] in own_bytes) else own_bytes
+    check("%s has an item-5 envelope measured on its own DUT bytes (%s…)" % (rel, (rec.get("source_file_sha256") or "")[:12]),
+          bool(grids), str(grids))
+    item5 = json.load(open(os.path.join(root, grids[0]))) if grids else {}
     want_corners = len(item5.get("corners") or [])
     check("%s envelope: both legs simulated every corner of the item-5 grid (%s)" % (rel, want_corners),
           want_corners > 0
@@ -265,19 +296,26 @@ for rec_path in records:
               env.get("corner_count"), len(env.get("delta") or []), len(tb.get("measurement_names") or []),
               (env.get("coverage") or {}).get("corners_compared")))
     # The schematic leg IS the item-5 bench's circuit (decision record 0025): every schematic-side
-    # value must reproduce the item-5 envelope's at the same corner and measurement, bit for bit.
+    # value must reproduce an item-5 envelope's at the same corner and measurement, bit for bit.
     # A change to the PEX staging, the flattener's global handling or the probe rewrite that
     # moved the schematic leg would show here as a delta that is not a post-layout effect.
-    item5_values = {(c["corner_id"], m["name"]): m.get("value")
-                    for c in item5.get("corners") or [] for m in c.get("measurements") or []}
-    drifted = [(r["corner_id"], r["measurement"], r.get("schematic_value"), item5_values.get((r["corner_id"], r["measurement"])))
-               for r in env.get("delta") or []
-               if r.get("schematic_value") != item5_values.get((r["corner_id"], r["measurement"]))]
-    check("%s schematic leg reproduces every item-5 value (%s rows)" % (rel, len(env.get("delta") or [])),
-          bool(item5_values) and not drifted, json.dumps(drifted[:3]))
+    reproduced = []
+    for grid in grids:
+        env5 = json.load(open(os.path.join(root, grid)))
+        item5_values = {(c["corner_id"], m["name"]): m.get("value")
+                        for c in env5.get("corners") or [] for m in c.get("measurements") or []}
+        reproduced.append((grid, env5, [(r["corner_id"], r["measurement"], r.get("schematic_value"), item5_values.get((r["corner_id"], r["measurement"])))
+                                        for r in env.get("delta") or []
+                                        if r.get("schematic_value") != item5_values.get((r["corner_id"], r["measurement"]))]))
+    matched = [grid for grid, env5, drifted in reproduced if env5.get("corners") and not drifted]
+    check("%s schematic leg reproduces every item-5 value of an envelope measured on its own bytes (%s rows; %s)"
+          % (rel, len(env.get("delta") or []), ", ".join(grids)), bool(matched),
+          json.dumps(reproduced[0][2][:3]) if reproduced else "no candidate envelope")
+    if matched:
+        item5 = next(env5 for grid, env5, _ in reproduced if grid == matched[0])
     # ... and both legs ran the pinned model bytes: what each fleet runner reports it received
-    # (`remote.runner_model_inputs`) is the item-5 envelope's staged set, hash for hash, under
-    # the PDK revision sim/pdk.json pins. A `klt pex` envelope carries the runner-reported list
+    # (`remote.runner_model_inputs`) is that envelope's staged set, hash for hash, under the
+    # PDK revision sim/pdk.json pins. A `klt pex` envelope carries the runner-reported list
     # but not the client's, so this is the binding available for a delta leg.
     staged5 = sorted((x["name"], x["sha256"]) for x in (item5.get("environment") or {}).get("staged_model_inputs") or [])
     pin_rev = json.load(open(os.path.join(root, "sim/pdk.json")))["revision"]

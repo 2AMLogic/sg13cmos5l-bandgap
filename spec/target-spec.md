@@ -267,6 +267,16 @@ layout ties the substrate to `vss`; decision record
 [`0014`](decision-records/0014-substrate-net-global.md) is the simulation
 half). The Signoff row's Target is not met.
 
+**LVS, as of 2026-12-10 (decision record
+[`0027`](decision-records/0027-migrate-restated-serpentine-resistor-cards.md)).**
+#291 is closed: the item-1 resistor cards now carry the `(l, b, ps)` the
+runset measures on the layout, migrated from `sg13g2-bandgap` at `0917a242`.
+On the committed stream R1, R2 and RPU pair with identical `w l ps b m` on
+both sides in the [diagnostic report](../layout/lvs/diagnostics/top-9437.json),
+which uses the item-1 netlist with the #9437 conversion fix. The four routine
+reports use the pinned `klt` 0.10.0, and item 4 stays **`unmet` /
+`check_failed`** on #9437, #9438 and #290.
+
 **Post-layout verification (T1 item 7), as of 2026-12-07.** The spec suite has
 been re-run against the netlist extracted from the committed top stream.
 `sim/pex-run.sh` is the extraction of record (`20261207T225049Z-50b6cad`): `klt
@@ -301,6 +311,22 @@ repaired stream is re-run. Full account and every disclosure the runset route
 makes: `sim/pex-bandgap-top/README.md`. The 0012-era extraction remains
 committed as the history of the earlier gap
 ([`0012`](decision-records/0012-post-layout-pex-extraction-gap.md)).
+
+**Post-layout verification, as of 2026-12-10.** The paragraph above is the
+first delta run's finding, kept as recorded. Since then the stream was redrawn
+in the PDK's serpentine convention (decision record
+[`0026`](decision-records/0026-pdk-serpentine-fold-convention.md): the TC rows
+pass at every unit, `tc_box` 28.07 … 40.67 and `tc_endpoint` 26.72 … 40.35
+ppm/°C on the extracted leg) and the item-1 cards were restated to match it
+(decision record
+[`0027`](decision-records/0027-migrate-restated-serpentine-resistor-cards.md)).
+The manifest's item-7 citations are the five deltas re-run on that netlist
+(`sim/pex-bandgap-top/envelopes/20261210T<time>Z-c7eaba5.<bench>.json`), and
+item 7 grades **`unmet` / `check_failed`** on `psrr_dc` alone: it still misses
+> 60 dB at 24 of 45, the schematic's own miss. The measured figures in the
+preamble and the row table above are those of the straight-bar cards this spec
+was ratified with and are not rewritten; the re-run's are in
+`characterization/report.md`.
 
 ## Open questions, status after this spec
 

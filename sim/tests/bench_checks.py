@@ -433,3 +433,31 @@ def check_paired_record(checks, label, env_rel, rec, want_status="ok", status_no
                  staged.get("hashes_match") is True, json.dumps(staged.get("hashes_match")))
     checks.check("%s record status is %s%s" % (label, want_status, status_note),
                  rec.get("status") == want_status, str(rec.get("status")))
+
+
+def item5_on_bytes(root, bench, source_sha256):
+    """Envelopes of the item-5 bench `bench` measured on the DUT bytes `source_sha256`.
+
+    The same-bytes rule of decision record 0027. A committed envelope is bound to the
+    netlist bytes it ran on (`source_file_sha256` in its record), and the netlist can move
+    on while the envelope stays, append-only. A delta's schematic leg or a zero control is
+    therefore held to a grid measured on its own bytes, never to one measured on other
+    bytes -- which, for the current netlist, is the envelope the manifest cites. Returns
+    repo-relative envelope paths, newest record first, skipping a record whose envelope is
+    missing or an `.image-models` cross-check (sim/README.md), and never raising on a
+    record it cannot read.
+    """
+    import glob
+    out = []
+    for rec_path in glob.glob(os.path.join(root, "sim", bench, "records", "*.json")):
+        try:
+            with open(rec_path, encoding="utf-8") as fh:
+                rec = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        env = rec.get("envelope")
+        if (rec.get("schema_version") == 1 and rec.get("source_file_sha256") == source_sha256
+                and isinstance(env, str) and not env.endswith(".image-models.json")
+                and os.path.exists(os.path.join(root, env))):
+            out.append(env)
+    return sorted(out, reverse=True)

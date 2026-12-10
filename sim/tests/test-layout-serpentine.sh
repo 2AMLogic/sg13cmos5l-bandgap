@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Layout test for the PDK-convention serpentine (issue #286, decision record 0026):
 # the folded poly resistors R1 / R2 / RPU must draw so that the (w, l, b, ps) the
-# PDK's LVS runset measures off them reproduce the schematic's straight-bar l under
-# the PDK compact model, leff = (b+1)*l + (2/kappa*w + ps)*b, kappa = 1.85. Needs only
-# bash and python3: no PDK, no klt, no klayout.
+# PDK's LVS runset measures off them reproduce each resistor's nominal l (647.0 /
+# 85.1 / 1411.3 um, the straight-bar l the schematic carried until decision record 0027)
+# under the PDK compact model, leff = (b+1)*l + (2/kappa*w + ps)*b, kappa = 1.85. Needs
+# only bash and python3: no PDK, no klt, no klayout.
 #
 #   bash sim/tests/test-layout-serpentine.sh
 #
@@ -20,9 +21,12 @@
 #      contain the corner squares -- fails the same check by the measured +5.0 % /
 #      +12.7 % / +2.4 %, so a plan that drifted back to it cannot pass quietly.
 #   3. The committed extraction of record (sim/pex-run.sh): the rppd/rhigh cards of
-#      the newest extract-only record's netlist satisfy the same bound against the
-#      schematic cards, card for card; and the superseded #173-fold extraction,
-#      which stays committed append-only, fails it by the same margins. This binds
+#      the newest extract-only record's netlist equal the schematic cards on w, l, b
+#      and ps -- the cards carry the serpentine parameters since decision record 0027,
+#      the equality the PDK LVS runset compares -- and each card's model length is the
+#      nominal within the same bound; and the superseded #173-fold extraction, which
+#      stays committed append-only, differs from the schematic cards and misses the
+#      nominal by the same margins. This binds
 #      the real artifact -- a generator edit that regressed the convention would
 #      move the extracted cards and fail here even if layers 1 and 2 were edited to
 #      match.
@@ -206,8 +210,11 @@ def resistor_cards(path):
     return cards
 
 
-# legs each resistor is folded into (generate.py's R1_LEGS / R2_LEGS / RPU_LEGS)
+# legs each resistor is folded into (generate.py's R1_LEGS / R2_LEGS / RPU_LEGS), and each
+# resistor's own (w, nominal l): the straight-bar card of records 0006..0026, which 0026's
+# drawing and 0027's restated card each reproduce under the compact model.
 LEGS = {"R1": 16, "R2": 6, "RPU": 32}
+NOMINAL = {"R1": (2.0, 647.0), "R2": (2.0, 85.1), "RPU": (1.0, 1411.3)}
 
 
 def group_by_model_and_width(cards):
@@ -251,17 +258,31 @@ def check_cards(label, cards, want_ok):
           complete, repr(paired_names))
     if not complete:
         return
+    # The schematic card is the reference since decision record 0027: it carries the serpentine
+    # (l, b, ps), so a right extraction equals it on w, l, b and ps -- the equality the PDK LVS
+    # runset compares -- and that one card's model length is the nominal.
     for c, sc in pairs:
         name = sc["name"]
         legs = LEGS[name]
-        rel = 100 * (model_leff_um(c["w"], c["l"], c["b"], c["ps"]) / sc["l"] - 1.0)
+        w_nom, l_nom = NOMINAL[name]
+        same = all(abs(c[k] - sc[k]) < 1e-9 for k in ("w", "l", "b", "ps"))
+        # Each card's own model length against the nominal: the extracted card's is what the
+        # post-layout simulation consumes, the schematic card's what the schematic leg does.
+        rel = 100 * (model_leff_um(c["w"], c["l"], c["b"], c["ps"]) / l_nom - 1.0)
+        rel_sc = 100 * (model_leff_um(sc["w"], sc["l"], sc["b"], sc["ps"]) / l_nom - 1.0)
         shape_ok = (c["b"] == legs - 1
                     and GAP_MIN - 1e-9 <= c["ps"] < GAP_MIN + legs / NM_PER_UM)
-        value_ok = abs(rel) <= 100 * TOL if want_ok else rel > 2.0
-        expectation = "within +-0.1 %" if want_ok else "misses nominal by the #173 margin"
-        check("%s %s: b = %d, ps at or above the floor, leff %s (%+.4f %%)"
-              % (label, name, legs - 1, expectation, rel),
-              shape_ok and value_ok, "card %r vs schematic l=%s -> %+.4f %%" % (c, sc["l"], rel))
+        card_ok = sc["w"] == w_nom and sc["b"] == legs - 1
+        if want_ok:
+            check("%s %s: card equals the schematic card on w l b ps, b = %d, ps at or above "
+                  "the floor, and the model length is the nominal within +-0.1 %% (%+.4f %%)"
+                  % (label, name, legs - 1, rel),
+                  same and shape_ok and card_ok and abs(rel) <= 100 * TOL and abs(rel_sc) <= 100 * TOL,
+                  "card %r vs schematic %r -> %+.4f %% / %+.4f %%" % (c, sc, rel, rel_sc))
+        else:
+            check("%s %s: card differs from the schematic card and misses the nominal by the "
+                  "#173 margin (%+.4f %%)" % (label, name, rel), not same and rel > 2.0,
+                  "card %r vs schematic %r -> %+.4f %%" % (c, sc, rel))
 
     mutated = [dict(c, w=2.0) if sc["name"] == "RPU" else c for c, sc in pairs]
     mutation_check = "%s: changing RPU's extracted width from 1u to 2u is rejected" % label

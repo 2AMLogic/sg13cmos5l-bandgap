@@ -8,8 +8,19 @@ bench was asked to make, and what it may and may not be read as, are recorded in
 
 Everything here is **SIMULATED**.
 
+**The cited evidence is the re-run of 2026-12-10** (decision record
+[`0027`](../../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md)):
+the four campaigns taken again on the item-1 netlist with R1, R2 and RPU's cards
+restated as the serpentines the layout draws, and `klt yield` re-read against the
+window quoted from that netlist's corner grid. The statistical sections exist only at
+typ, where the restated cards value within 0.002 % of the straight-bar ones, so it is
+the same population to every published digit but the yield; see "The 2026-12-10
+re-run" under Results. **The rest of this README is the 2026-11-15 campaign as
+recorded** — same seed, same deck, straight-bar cards — kept because `sim/` is
+append-only; where it and that subsection differ, the subsection is the cited evidence.
+
 **Provenance: the committed campaign matches the deck in tree, and the older one is
-kept as history.** The current campaign (`repo_git_sha` `4197d88`, 2026-11-15) ran on
+kept as history.** The 2026-11-15 campaign (`repo_git_sha` `4197d88`) ran on
 the current arrangement — the deck instantiates the wrapped staged DUT
 (`Xdut vdd vref vss sg13cmos5l_bandgap_top`), declares `.global sub!` (decision
 records [`0013`](../../spec/decision-records/0013-subckt-wrapped-staged-dut.md) and
@@ -28,7 +39,7 @@ zero-control per-point means bit-identical — but not byte-for-byte: 3 of the 1
 graded measurement values differ by one printed LSB (`vref_v` twice, `sns2_v` once),
 and `vref_settle_v`, a nanovolt settle residual graded against this bench's 1 mV
 criterion, differs throughout. The arrangement change demonstrably moved no published
-figure, and every filename cited below is a current artifact.
+figure, and every filename cited below is a committed artifact of that campaign.
 
 ```bash
 source sim/env.sh
@@ -187,11 +198,18 @@ ratifying one, which no agent may do.
 
 `yield-limits.json` therefore states a window with no free parameter in it: `min` and
 `max` are the smallest and largest `vref` the **deterministic 45-point PVT grid
-actually measured** — 1.18874 V at `wcs`/2.970 V/125 °C and 1.20039 V at
-`bcs`/3.630 V/−40 °C, read out of the committed envelope the manifest already cites
-for `vref_nominal`. Neither endpoint is chosen; both are quoted, and
+actually measured** — 1.18945 V at `wcs`/2.970 V/125 °C and 1.19998 V at
+`bcs`/3.630 V/−40 °C on the restated cards (1.18874 V and 1.20039 V on the
+straight-bar cards), read out of the committed envelope the manifest cites for
+`vref_nominal`. Neither endpoint is chosen; both are quoted, and
 `sim/tests/test-mc-bench.sh` re-derives them from that envelope on every run, so the
 window cannot drift from the measurement it came from.
+
+The November 13 and 15 yield records point to
+[`yield/b8bc5b423e11-limits.json`](yield/b8bc5b423e11-limits.json), which
+preserves the exact straight-bar window they used. Their raw reports still
+show the input path from run time. The offline suite checks each yield
+record's input digests against the files at its recorded paths.
 
 The question that window asks is a real one — *what fraction of the statistical
 population falls inside the deterministic corner envelope the block has already
@@ -209,6 +227,41 @@ the fleet time for a precision an unratified row cannot use.
 
 <!-- RESULTS:BEGIN -->
 ## Results
+
+### The 2026-12-10 re-run (cited)
+
+**SIMULATED**, same seed `20261113`, same deck, same request bodies, on the migrated
+netlist (`source_file_sha256` `10fb1328…`): `zero` `20261210T172442Z-6733e7a` (2
+jobs), `families` `20261210T171259Z-f1eb53d` (3), `inflated` `20261210T171427Z-f1eb53d`
+(6), `line` `20261210T171731Z-6733e7a` (16), then `klt yield` 0.10.0 as
+`yield/20261210T171731Z-6733e7a.line.yield.json`. 0 errored, 0 inconclusive. The
+2026-11-15 figures beside them are the campaign the subsections below describe.
+
+| | 2026-11-15 (straight-bar cards) | 2026-12-10 (restated cards) |
+|---|---|---|
+| pooled mean `vref`, `line` | 1.19485 V | 1.19485 V |
+| pooled σ | 22.272 mV | 22.272 mV |
+| mean ± 3σ | [1.12803 V, 1.26166 V], ±5.59 % | [1.12804 V, 1.26167 V], ±5.59 % |
+| empirical 0.135 / 99.865 percentiles | 1.12260 V / 1.27082 V | 1.12261 V / 1.27083 V |
+| Anderson–Darling A² | 3.053, `rejected` | 3.053, `rejected` |
+| σ by family: `pnpMPA` / HV MOS / resistors / all | 1.443 / 0.031 / 18.76 / 22.52 mV | 1.442 / 0.032 / 18.76 / 22.52 mV |
+| zero control | σ 0.0 at all 9 points | σ 0.0 at all 9 points, each equal to the re-run item-5 grid |
+| known-bad control, pooled σ | 68.93 mV | 68.93 mV |
+| evidence-reporting window | [1.18874 V, 1.20039 V], 11.65 mV | [1.18945 V, 1.19998 V], 10.53 mV |
+| yield in window (Clopper–Pearson) | 23.67 % [22.07 %, 25.32 %] | **21.81 % [20.27 %, 23.42 %]** |
+| known-bad yield, verdict | 7.67 % [6.01, 9.60], `detected` | 7.22 % [5.62, 9.11], `detected` |
+| Cpk / σ-to-spec | 0.0829 [0.0702, 0.0957] / 0.249 [0.211, 0.287] | 0.0767 [0.0640, 0.0894] / 0.230 [0.192, 0.268] |
+| sample size | sufficient, required 1735 of 2700 | sufficient, required 1638 of 2700, ±1.58 pp |
+
+The population did not move: the pooled σ is the same to four digits and the mean to
+the five it is printed at. What moved is the window — the deterministic corner
+envelope is 1.12 mV narrower on the restated cards, because at `bcs` and `wcs` the
+compact model values each bend with the corner's effective width and the straight-bar
+cards had no bend to value — and with it the in-window fraction, 23.67 % → 21.81 %.
+Every reading below that depends on the window rather than the population (the yield,
+Cpk, σ-to-spec) is superseded by this table; none that depends on the population is.
+
+### The 2026-11-15 campaign
 
 All **SIMULATED**, ngspice-47, PDK `f7bca32`, `psp103` + `r3_cmc` OSDI, closed loop
 with the real amplifier, settled (`vref_settle_v` < 1 mV graded at every one of the
@@ -296,7 +349,7 @@ draws. Graded by `klt yield` against the same window, its yield is **7.67 %
 [6.01, 9.60]** against the nominal's **23.67 % [22.07, 25.32]**: the intervals do not
 overlap, so the verdict is **`detected`**. The statistics do catch a degraded design.
 
-### The `klt yield` report (cited for T1 item 6)
+### The `klt yield` report of that campaign
 
 `yield/20261115T101609Z-4197d88.line.yield.json`, produced by **klt 0.9.2** with the
 `[yield]` extra (`yield/…line.yield-record.json` records the build, every input and

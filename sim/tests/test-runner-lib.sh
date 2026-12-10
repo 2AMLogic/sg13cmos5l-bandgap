@@ -66,6 +66,43 @@ for bad in no-osdi not-json osdi-string; do
     "2:t: ${tmp}/bench/${bad}.json has no readable 'osdi' list."
 done
 
+# ---- cm5_pinned_source: the lock entry that owns the DUT netlist (decision record 0027) ------
+# A record's source_commit has to be the commit at which source_path reads source_file_sha256.
+# The DUT netlist moved from the 0006 entry to a `migrate` entry of its own at another commit,
+# so the owner is the entry that lists the file by its exact name -- not the first `pin` entry,
+# which still sits at the old commit and no longer carries the file.
+A40=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; B40=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+C40=cccccccccccccccccccccccccccccccccccccccc; DUT=design/sg13cmos5l/netlist/bandgap_top.spice
+mkdir -p "${tmp}/lock"
+pinned() { # pinned <lock-dir>: SRC_REPO and SRC_COMMIT cm5_pinned_source sets for that tree
+  bash -c "source '${root}/sim/runner-lib.sh'; cm5_pinned_source t '$1'; echo \" \$SRC_REPO \$SRC_COMMIT\"" 2>&1
+}
+check "pinned_source: the real lock names the entry that owns the DUT netlist" "$(pinned "${root}")" \
+  " 2AMLogic/sg13g2-bandgap 0917a242564312ac8eaaed695c4e0466031914fb"
+check "  ... exactly one entry of the real lock lists the DUT by name, and it is a migrate entry with a record" \
+  "$(python3 -I -c '
+import json, sys
+owners = [s for s in json.load(open(sys.argv[1]))["sources"] if sys.argv[2] in s.get("paths", [])]
+print(len(owners), [s["mode"] for s in owners], [sorted(k for k in s if k in ("record", "decision_record")) for s in owners])' \
+    "${root}/reuse.lock.json" "${DUT}")" "1 ['migrate'] [['record']]"
+lock() { printf '{ "sources": [%s] }' "$1" > "${tmp}/lock/reuse.lock.json"; }
+pin_a="{\"repo\": \"r/p\", \"commit\": \"${A40}\", \"mode\": \"pin\", \"paths\": [\"spec/x.md\"]}"
+lock "${pin_a}, {\"repo\": \"r/p\", \"commit\": \"${B40}\", \"mode\": \"migrate\", \"paths\": [\"${DUT}\"]}"
+check "pinned_source: a later migrate entry that lists the DUT wins over the first pin entry" "$(pinned "${tmp}/lock")" " r/p ${B40}"
+lock "{\"repo\": \"r/p\", \"commit\": \"${C40}\", \"mode\": \"pin\", \"block\": \"osdi_build\", \"paths\": [\"${DUT}\"]}, ${pin_a}, {\"repo\": \"r/p\", \"commit\": \"${B40}\", \"mode\": \"migrate\", \"paths\": [\"${DUT}\"]}"
+check "pinned_source: a blocked pin entry that lists the DUT does not own it" "$(pinned "${tmp}/lock")" " r/p ${B40}"
+lock "${pin_a}, {\"repo\": \"r/p\", \"commit\": \"${B40}\", \"mode\": \"migrate\", \"paths\": [\"design/sg13cmos5l/netlist/\", \"${DUT} (netlists only)\", \"design/sg13cmos5l/netlist/bandgap_amp.spice\"]}"
+check "pinned_source: a directory and a qualified path are not the file; falls back to the first pin" "$(pinned "${tmp}/lock")" " r/p ${A40}"
+lock "${pin_a}"
+check "pinned_source: no entry naming the DUT reads the first non-block pin, as before" "$(pinned "${tmp}/lock")" " r/p ${A40}"
+lock "{\"repo\": \"r/p\", \"commit\": \"bbbbbbb\", \"mode\": \"migrate\", \"paths\": [\"${DUT}\"]}"
+out="$(pinned "${tmp}/lock")"; rc=$?
+check "pinned_source: refuses a commit that is not 40 hex (exit 6)" "${rc}:${out##*$'\n'}" "6:t: cannot read the pinned source from reuse.lock.json."
+check "  ... naming the offending commit" "$(printf '%s' "${out}" | grep -c 'not a 40-hex sha')" 1
+lock "{\"repo\": \"r/p\", \"commit\": \"${B40}\", \"mode\": \"migrate\", \"paths\": [\"design/x.spice\"]}"
+out="$(pinned "${tmp}/lock")"; rc=$?
+check "pinned_source: no owner and no pin is refused (exit 6)" "${rc}:${out##*$'\n'}" "6:t: cannot read the pinned source from reuse.lock.json."
+
 # ---- cm5_render_deck: deck template -> deck, for the grid and MC runners alike (issue #203)
 # The @@EXTRA@@ in the work path must survive even when the template also uses that key.
 deck_work="${tmp}/deck/work@@EXTRA@@pin/build/closed-loop-x"

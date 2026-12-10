@@ -19,35 +19,35 @@
   ],
   "citations": {
     "vref_nominal": [
-      "sim/closed-loop-vref-pvt/envelopes/20261113T143258Z-a7d8d30.json",
-      "sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-vref-pvt.json"
+      "sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json",
+      "sim/pex-bandgap-top/envelopes/20261210T162539Z-c7eaba5.closed-loop-vref-pvt.json"
     ],
     "vref_untrimmed_line_3sigma": [
-      "sim/closed-loop-vref-mc/yield/20261115T101609Z-4197d88.line.yield.json"
+      "sim/closed-loop-vref-mc/yield/20261210T171731Z-6733e7a.line.yield.json"
     ],
     "tc_endpoint": [
-      "sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json",
-      "sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-vref-pvt-boxtc.json"
+      "sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json",
+      "sim/pex-bandgap-top/envelopes/20261210T162741Z-c7eaba5.closed-loop-vref-pvt-boxtc.json"
     ],
     "tc_box": [
-      "sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json",
-      "sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-vref-pvt-boxtc.json"
+      "sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json",
+      "sim/pex-bandgap-top/envelopes/20261210T162741Z-c7eaba5.closed-loop-vref-pvt-boxtc.json"
     ],
     "psrr_dc": [
-      "sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json",
-      "sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-psrr.json"
+      "sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json",
+      "sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json"
     ],
     "iq": [
-      "sim/closed-loop-iq/envelopes/20261113T142946Z-a7d8d30.json",
-      "sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-iq.json"
+      "sim/closed-loop-iq/envelopes/20261210T162150Z-c7eaba5.json",
+      "sim/pex-bandgap-top/envelopes/20261210T164421Z-c7eaba5.closed-loop-iq.json"
     ],
     "startup_self_starting": [
-      "sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json",
-      "sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-startup.json"
+      "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
+      "sim/pex-bandgap-top/envelopes/20261210T165425Z-c7eaba5.closed-loop-startup.json"
     ],
     "startup_time": [
-      "sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json",
-      "sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-startup.json"
+      "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
+      "sim/pex-bandgap-top/envelopes/20261210T165425Z-c7eaba5.closed-loop-startup.json"
     ]
   },
   "uncited_rows": [
@@ -65,67 +65,67 @@
     }
   ],
   "envelope_checks": {
-    "sim/closed-loop-vref-pvt/envelopes/20261113T143258Z-a7d8d30.json": {
+    "sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json": {
       "argv": [
         "bash",
         "sim/tests/test-grid-benches.sh"
       ]
     },
-    "sim/closed-loop-vref-pvt-boxtc/envelopes/20261113T142724Z-a7d8d30.json": {
+    "sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json": {
       "argv": [
         "bash",
         "sim/tests/test-grid-benches.sh"
       ]
     },
-    "sim/closed-loop-psrr/envelopes/20261113T142833Z-a7d8d30.json": {
+    "sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json": {
       "argv": [
         "bash",
         "sim/tests/test-grid-benches.sh"
       ]
     },
-    "sim/closed-loop-iq/envelopes/20261113T142946Z-a7d8d30.json": {
+    "sim/closed-loop-iq/envelopes/20261210T162150Z-c7eaba5.json": {
       "argv": [
         "bash",
         "sim/tests/test-grid-benches.sh"
       ]
     },
-    "sim/closed-loop-startup/envelopes/20261113T143138Z-a7d8d30.json": {
+    "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json": {
       "argv": [
         "bash",
         "sim/tests/test-grid-benches.sh"
       ]
     },
-    "sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-vref-pvt.json": {
+    "sim/pex-bandgap-top/envelopes/20261210T162539Z-c7eaba5.closed-loop-vref-pvt.json": {
       "argv": [
         "bash",
         "sim/tests/test-pex-device-inventory.sh"
       ]
     },
-    "sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-vref-pvt-boxtc.json": {
+    "sim/pex-bandgap-top/envelopes/20261210T162741Z-c7eaba5.closed-loop-vref-pvt-boxtc.json": {
       "argv": [
         "bash",
         "sim/tests/test-pex-device-inventory.sh"
       ]
     },
-    "sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-psrr.json": {
+    "sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json": {
       "argv": [
         "bash",
         "sim/tests/test-pex-device-inventory.sh"
       ]
     },
-    "sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-iq.json": {
+    "sim/pex-bandgap-top/envelopes/20261210T164421Z-c7eaba5.closed-loop-iq.json": {
       "argv": [
         "bash",
         "sim/tests/test-pex-device-inventory.sh"
       ]
     },
-    "sim/pex-bandgap-top/envelopes/20261208T010819Z-bffb6a1.closed-loop-startup.json": {
+    "sim/pex-bandgap-top/envelopes/20261210T165425Z-c7eaba5.closed-loop-startup.json": {
       "argv": [
         "bash",
         "sim/tests/test-pex-device-inventory.sh"
       ]
     },
-    "sim/closed-loop-vref-mc/yield/20261115T101609Z-4197d88.line.yield.json": {
+    "sim/closed-loop-vref-mc/yield/20261210T171731Z-6733e7a.line.yield.json": {
       "argv": [
         "bash",
         "sim/tests/test-mc-bench.sh"
