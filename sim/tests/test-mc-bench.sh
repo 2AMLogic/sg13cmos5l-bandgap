@@ -718,7 +718,15 @@ def run_mc_runner(lost):
     the response, [envelope names, their text], [record names, their text]); a text is None
     unless exactly one file was written."""
     response = fleet_response(lost)
-    tree = tempfile.mkdtemp(prefix="mc-run-fleet-refusal-")
+    # The malformed-request suite can copy this entire checkout onto a noexec TMPDIR.
+    for parent in (tempfile.gettempdir(), root, os.getcwd()):
+        noexec = os.statvfs(parent).f_flag & getattr(os, "ST_NOEXEC", 0)
+        if noexec or not os.access(parent, os.W_OK | os.X_OK):
+            continue
+        tree = tempfile.mkdtemp(prefix="mc-run-fleet-refusal-", dir=parent)
+        break
+    else:
+        sys.exit("FAIL mc-run.sh fixture needs a writable, executable TMPDIR for its stubs")
     try:
         def put(rel, text):
             path = os.path.join(tree, rel)
@@ -729,8 +737,8 @@ def run_mc_runner(lost):
         for rel in ("sim/mc-run.sh", "sim/runner-lib.sh", "sim/tools/cm5_record.py",
                     "sim/pdk.json"):
             put(rel, open(os.path.join(root, rel)).read())
-        put("sim/env.sh", 'export CM5_PDK_REVISION=rev CM5_NGSPICE_MODELS="%s/sim/models" '
-                          'CM5_OSDI_DIR="%s/sim/osdi"\n' % (tree, tree))
+        put("sim/env.sh", 'export CM5_PDK_REVISION=rev CM5_NGSPICE_MODELS="$SIM_DIR/models" '
+                          'CM5_OSDI_DIR="$SIM_DIR/osdi"\n')
         put("sim/osdi/psp103.osdi", "")
         put("reuse.lock.json", json.dumps({"sources": [
             {"repo": "example/source", "commit": "0" * 40, "mode": "pin",
@@ -757,23 +765,31 @@ def run_mc_runner(lost):
 case "$1" in
   --version) echo "klt-stub" ;;
   sim)
-    printf '%%s\\n' "$@" > "%s/klt-sim-argv.txt"
-    cat "%s/klt-response.json"
+    printf '%%s\\n' "$@" > "$MC_TEST_ROOT/klt-sim-argv.txt"
+    cat "$MC_TEST_ROOT/klt-response.json"
     echo "klt sim: %d of %d shard(s) lost" >&2
     exit %d ;;
   *) echo "klt stub: unexpected arguments: $*" >&2; exit 9 ;;
 esac
-""" % (tree, tree, len(lost), len(POINTS), 1 if lost else 0))
+""" % (len(lost), len(POINTS), 1 if lost else 0))
         put("bin/ngspice", '#!/bin/sh\necho "** ngspice-46.1 : x"\n')
         put("bin/git", "#!/bin/sh\necho 0123abc\n")
+        # Give the runner a private PATH with just its stubs and the utilities it uses.
+        # Even if a stub stops working, there is no host klt to submit the campaign.
+        path = os.path.join(tree, "bin")
+        for tool in ("bash", "cat", "cp", "cut", "date", "dirname", "grep", "mkdir", "python3",
+                     "rm", "sha256sum", "tail"):
+            host_tool = shutil.which(tool)
+            if host_tool is None:
+                sys.exit("FAIL mc-run.sh fixture needs %s on PATH" % tool)
+            os.symlink(os.path.abspath(host_tool), os.path.join(path, tool))
         for tool in ("klt", "ngspice", "git"):
-            os.chmod(os.path.join(tree, "bin", tool), 0o755)
-        # The stubs first, the host's own PATH after them: only what the runner needs beyond
-        # its stubs (bash, python3, sha256sum) comes from the host, and no CM5_* or KLT_*
-        # variable of the host's environment reaches it.
-        path = os.pathsep.join([os.path.join(tree, "bin"), os.environ.get("PATH", os.defpath)])
+            stub = os.path.join(path, tool)
+            os.chmod(stub, 0o755)
+            if shutil.which(tool, path=path) != stub:
+                sys.exit("FAIL mc-run.sh fixture cannot execute its %s stub" % tool)
         proc = subprocess.run(["bash", os.path.join(tree, "sim/mc-run.sh"), "line"],
-                              capture_output=True, text=True, env={"PATH": path})
+                              capture_output=True, text=True, env={"PATH": path, "MC_TEST_ROOT": tree})
         bench = os.path.join(tree, "sim", BENCH)
 
         def written(sub):
