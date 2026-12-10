@@ -264,6 +264,6 @@ conversion for `sg13cmos5l.lvs`; #9438, the port-label layer the runset
 reads) and two the design owned: #290 (the poly-resistor body net `sub!` is untied
 in the item-1 netlist), still open, and #291, closed by decision record
 [`0027`](../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md),
-whose restated resistor cards pair with equal parameters on the uncited
-`lvs/top-native.json`. Freshness: `layout/lvs/run-lvs.sh`, five reports, the
-diagnostic included.
+whose restated resistor cards pair with equal parameters in the diagnostic
+[`lvs/diagnostics/top-9437.json`](lvs/diagnostics/top-9437.json).
+`layout/lvs/run-lvs.sh` checks the four routine reports.

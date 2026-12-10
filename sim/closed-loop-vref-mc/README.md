@@ -205,6 +205,12 @@ straight-bar cards), read out of the committed envelope the manifest cites for
 `sim/tests/test-mc-bench.sh` re-derives them from that envelope on every run, so the
 window cannot drift from the measurement it came from.
 
+The November 13 and 15 yield records point to
+[`yield/b8bc5b423e11-limits.json`](yield/b8bc5b423e11-limits.json), which
+preserves the exact straight-bar window they used. Their raw reports still
+show the input path from run time. The offline suite checks each yield
+record's input digests against the files at its recorded paths.
+
 The question that window asks is a real one — *what fraction of the statistical
 population falls inside the deterministic corner envelope the block has already
 demonstrated?* — and its answer is what tells the **Trim** row whether a trimmable

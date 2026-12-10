@@ -272,11 +272,10 @@ half). The Signoff row's Target is not met.
 #291 is closed: the item-1 resistor cards now carry the `(l, b, ps)` the
 runset measures on the layout, migrated from `sg13g2-bandgap` at `0917a242`.
 On the committed stream R1, R2 and RPU pair with identical `w l ps b m` on
-both sides (`layout/lvs/top-native.json`, the netlist in the runset's own card
-dialect, because klayout-tools#9437 still keeps a positional `0` on the
-converted cards at the pinned `klt` 0.10.0). The four cited reports keep their
-counts, and item 4 stays **`unmet` / `check_failed`** on #9437, #9438 and
-#290 alone.
+both sides in the [diagnostic report](../layout/lvs/diagnostics/top-9437.json),
+which uses the item-1 netlist with the #9437 conversion fix. The four routine
+reports use the pinned `klt` 0.10.0, and item 4 stays **`unmet` /
+`check_failed`** on #9437, #9438 and #290.
 
 **Post-layout verification (T1 item 7), as of 2026-12-07.** The spec suite has
 been re-run against the netlist extracted from the committed top stream.

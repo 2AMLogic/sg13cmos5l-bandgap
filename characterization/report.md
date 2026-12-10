@@ -94,7 +94,7 @@ marked Fallback or Stretch.
 | Startup | `startup_self_starting` | 45/45 pass on three criteria | every point | **met** | pass, 45/45 |
 | Startup | `startup_time` | **0.0001 s** (100 µs) | `wcs`/2.97 V/−40 °C | **met** (< 1 ms) | pass, 102 µs worst |
 | Area | — (no Row id) | 33 347.8 µm² footprint; **no budget ratified** | `bandgap_top` | `target-only` | — |
-| Signoff | — (no Row id) | DRC clean; **LVS `mismatch`** (14 of 20 devices paired on the cited route; R1, R2 and RPU pair with equal parameters on the native-card diagnostic; attributed, none waived) | `bandgap_top` | `target-only` | — |
+| Signoff | — (no Row id) | DRC clean; **LVS `mismatch`** (14 of 20 devices paired on the cited route; R1, R2 and RPU pair with equal parameters in the diagnostic with the #9437 fix; attributed, none waived) | `bandgap_top` | `target-only` | — |
 
 ## Rows in detail
 
@@ -342,7 +342,7 @@ verification.
 
 | Column | Requirement | State | T1 item |
 |---|---|---|---|
-| Fallback | DRC clean, every LVS gap attributed to a filed klayout-tools issue | DRC **clean**. LVS has run on the top and all three leaves against the item-1 netlists (`layout/lvs/`): every report `mismatch`. The layout side recognises all 20 cards (`pnpMPA` included); the two tool gaps are filed (klayout-tools#9437, #9438); of the two causes the design owned, #291 is closed by decision record 0027 (the resistor cards now pair with equal parameters on the native-card diagnostic `layout/lvs/top-native.json`) and #290 is open — attributed in `layout/lvs/README.md`, none waived | 3 `met`, 4 `unmet` / `check_failed` |
+| Fallback | DRC clean, every LVS gap attributed to a filed klayout-tools issue | DRC **clean**. LVS has run on the top and all three leaves against the item-1 netlists (`layout/lvs/`): every report `mismatch`. The layout side recognises all 20 cards (`pnpMPA` included); the two tool gaps are filed (klayout-tools#9437, #9438); of the two causes the design owned, #291 is closed by decision record 0027 (the resistor cards now pair with equal parameters in `layout/lvs/diagnostics/top-9437.json` using the #9437 fix) and #290 is open — attributed in `layout/lvs/README.md`, none waived | 3 `met`, 4 `unmet` / `check_failed` |
 | Target | DRC + LVS clean | DRC half evidenced; **LVS half fails**: `layout/lvs/top.json` is `mismatch` | |
 
 **Evidence:** `layout/sg13cmos5l-bandgap_top/drc.json` (`klt drc`, status `clean`,
@@ -350,11 +350,11 @@ verification.
 rules and 24 rules skipped under the `sg13cmos5l` deck).
 `layout/lvs/top.json` (`klt lvs`, `"engine": "klayout-runset"`, the PDK's own
 runset at the pinned revision, status `mismatch`, 14 of 20 devices and 5 of 13
-nets matched, `power_connectivity` `unchecked`), and `layout/lvs/top-native.json`
-(uncited; the same stream and runset with the item-1 netlist in the runset's own
-card dialect: 16 of 20 devices matched, R1, R2 and RPU paired with identical
-`w l ps b m` on both sides, their body nets still unequal). This report does not
-claim the Target.
+nets matched, `power_connectivity` `unchecked`). The
+[diagnostic report](../layout/lvs/diagnostics/top-9437.json) uses the same
+stream, runset and item-1 netlist with the #9437 conversion fix. It records
+16 of 20 devices matched and R1, R2 and RPU paired with identical `w l ps b m`
+on both sides. Their body nets still differ, and the Target remains unmet.
 
 ## Declared gaps and misses
 

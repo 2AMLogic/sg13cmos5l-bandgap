@@ -561,9 +561,12 @@ for name in reports:
               json.dumps(yr.get("tool")))
         for role in ("nominal_envelope", "negative_control_envelope", "limits", "sample_set"):
             src_ = (yr.get("inputs") or {}).get(role) or {}
-            check("%s yield record hashes its %s input" % (name, role),
-                  bool(src_.get("sha256")) and exists(src_.get("file", "")),
-                  json.dumps(src_))
+            recorded_path = src_.get("file")
+            recorded_sha = src_.get("sha256")
+            observed_sha = file_sha256(os.path.join(root, recorded_path)) if recorded_path else None
+            check("%s yield record's %s input matches its recorded SHA-256" % (name, role),
+                  observed_sha is not None and observed_sha == recorded_sha,
+                  "%s: recorded %s, observed %s" % (recorded_path, recorded_sha, observed_sha))
     nc = entry.get("negative_control") or {}
     check("%s negative control reached a verdict" % name,
           nc.get("verdict") in ("detected", "not_detected", "not_applicable"),

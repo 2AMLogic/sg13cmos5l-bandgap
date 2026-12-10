@@ -1,11 +1,22 @@
 {
   "schema_version": 3,
   "engine": "klayout-runset",
+  "reference_conversion": {
+    "form": "subckt-call",
+    "deck": "sg13cmos5l",
+    "device_map": {
+      "sg13_hv_pmos": "sg13_hv_pmos",
+      "sg13_hv_nmos": "sg13_hv_nmos"
+    },
+    "passthrough_callees": [],
+    "passthrough_cards": 0,
+    "native_cards": true
+  },
   "layout": {
     "path": "layout/sg13cmos5l-bandgap_top/sg13cmos5l-bandgap_top.gds",
     "scope": "repo"
   },
-  "reference": "layout/lvs/reference/bandgap_top.native.spice",
+  "reference": "design/sg13cmos5l/netlist/bandgap_top.spice",
   "top": "sg13cmos5l_bandgap_top",
   "reference_top": "bandgap_top",
   "deck_file": "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/klayout/tech/lvs/sg13cmos5l.lvs",
@@ -350,7 +361,14 @@
       "PNPMPA": 3,
       "RPPD": 2
     },
-    "reference_source": null
+    "reference_source": {
+      "PNPMPA": 3,
+      "RHIGH": 1,
+      "RPPD": 2,
+      "SG13_HV_NMOS": 6,
+      "SG13_HV_PMOS": 8
+    },
+    "reference_source_subcircuits": {}
   },
   "mismatch_count": 14,
   "error_count": 11,
@@ -435,13 +453,13 @@
     "klayout_binary": "klayout",
     "netgen_binary": null,
     "layout_sha256": "eeebb281920105093b170cc4f01de58464ff6a557c3eeaf8d6b486a229c85ba9",
-    "reference_sha256": "7a92b1a0ed0c2bc5369f2110c699a370439c0a7e0b750d62835d9449a252e887",
+    "reference_sha256": "10fb13281939846214a6754e51939f5fa30710187ed321b7acc2d123cc8cfe5e",
     "extracted_netlist": null
   },
   "provenance": {
-    "klt_version": "0.10.0",
-    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
-    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klt_version": "0.10.0.dev1+gc506347f762c",
+    "klt_git_commit": "c506347f762cd7c81e404d68ed021f5ec78d0458",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@c506347f762cd7c81e404d68ed021f5ec78d0458",
     "klayout_version": "0.30.14",
     "pdk": null,
     "deck": {
@@ -486,12 +504,12 @@
     {
       "category": "device.connectivity",
       "severity": "error",
-      "description": "devices '17' / 'X1.2' were paired but their terminal connectivity differs",
+      "description": "devices '17' / 'X1.XQ2' were paired but their terminal connectivity differs",
       "side": "both",
       "net": null,
       "device": {
         "layout": "17",
-        "reference": "X1.2",
+        "reference": "X1.XQ2",
         "class": "pnpMPA"
       },
       "property": null,
@@ -517,12 +535,12 @@
     {
       "category": "device.connectivity",
       "severity": "error",
-      "description": "devices '18' / 'X1.1' were paired but their terminal connectivity differs",
+      "description": "devices '18' / 'X1.XR1' were paired but their terminal connectivity differs",
       "side": "both",
       "net": null,
       "device": {
         "layout": "18",
-        "reference": "X1.1",
+        "reference": "X1.XR1",
         "class": "rppd"
       },
       "property": null,
@@ -552,12 +570,12 @@
     {
       "category": "device.connectivity",
       "severity": "error",
-      "description": "devices '19' / 'X1.2' were paired but their terminal connectivity differs",
+      "description": "devices '19' / 'X1.XR2' were paired but their terminal connectivity differs",
       "side": "both",
       "net": null,
       "device": {
         "layout": "19",
-        "reference": "X1.2",
+        "reference": "X1.XR2",
         "class": "rppd"
       },
       "property": null,
@@ -587,12 +605,12 @@
     {
       "category": "device.connectivity",
       "severity": "error",
-      "description": "devices '20' / 'X3.PU' were paired but their terminal connectivity differs",
+      "description": "devices '20' / 'X3.XRPU' were paired but their terminal connectivity differs",
       "side": "both",
       "net": null,
       "device": {
         "layout": "20",
-        "reference": "X3.PU",
+        "reference": "X3.XRPU",
         "class": "rhigh"
       },
       "property": null,

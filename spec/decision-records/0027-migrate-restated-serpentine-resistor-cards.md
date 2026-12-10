@@ -89,8 +89,10 @@ where they are, append-only.
 **SIMULATED** on the Spot batch fleet through `klt sim` and `klt pex`, each
 with `--wait-for-capacity 600`; PDK pin `f7bca326…`, models staged from the
 pinned libraries and hash-matched by the workers on every run; `klt` 0.10.0
-for every `klt pex` and `klt lvs`. Every record names the commit it ran at,
-`c7eaba5`, and the DUT bytes, `10fb1328…`.
+for `klt pex` and the cited `klt lvs` reports. The item-5 and item-7
+records ran at `c7eaba5`. The item-6 families and inflated records ran at
+`f1eb53d`, and the line and zero records ran at `6733e7a`. All name the
+same schematic DUT bytes, `10fb1328…`.
 
 ### 1. The migrated cards are the extracted cards
 
@@ -112,31 +114,27 @@ card and misses the nominal by +5.0 / +12.7 / +2.4 %.
 
 ### 2. LVS: the resistors pair
 
-Five `klt lvs` reports through `layout/lvs/run-lvs.sh`, all on the committed
-stream `eeebb281…` under the pinned runset (`sha256:0d91cb6e…`). The four
-cited per-cell reports keep their counts, because at the `klt` 0.10.0 pin
-klayout-tools#9437's conversion keeps a positional `0` on the converted
-poly-resistor cards however they are spelled. The fifth is new and uncited,
-`layout/lvs/top-native.json`: the same netlist in the runset's own card
-dialect, written by `layout/lvs/native-reference.py`, which computes nothing
-and refuses what it does not recognise.
+`layout/lvs/run-lvs.sh` produced four per-cell reports on the committed
+streams using the pinned runset (`sha256:0d91cb6e…`) and `klt` 0.10.0.
+The tool's conversion still keeps a positional `0` on the converted
+poly-resistor cards at that release (#9437).
+
+The [top-cell diagnostic](../../layout/lvs/diagnostics/top-9437.json) used
+the merged #9437 fix at klayout-tools commit `c506347f762c`, the same
+stream (`eeebb281…`) and runset, and the same `requests/top.json` pointing
+to the item-1 netlist. See [the LVS run instructions](../../layout/lvs/README.md#direct-item-1-diagnostic-with-the-9437-fix).
 
 | Reference, same stream and runset | Devices matched / layout / reference | Findings | Resistors |
 |---|---|---|---|
-| Migrated cards, native dialect — `top-native.json` | 16 / 20 / 20 | 14 | R1 `18`/`X1.1`, R2 `19`/`X1.2`, RPU `20`/`X3.PU` paired, `w l ps b m` identical on both sides |
-| Straight-bar cards (`a29624d3…`), native dialect | 15 / 20 / 20 | 22 | 6 × `device.unmatched` |
-| Migrated cards, R1's `l` moved 1 nm | 15 / 20 / 20 | 19 | R1 and RPU unmatched |
+| Migrated item-1 netlist, #9437 fix | 16 / 20 / 20 | 14 | R1 `18`/`X1.XR1`, R2 `19`/`X1.XR2`, RPU `20`/`X3.XRPU` paired, `w l ps b m` identical on both sides |
+| Straight-bar cards (`a29624d3…`), scratch native cards | 15 / 20 / 20 | 22 | 6 × `device.unmatched` |
+| Migrated cards, R1's `l` moved 1 nm, scratch native cards | 15 / 20 / 20 | 19 | R1 and RPU unmatched |
 
-Each paired resistor carries `device.connectivity`, not `device.unmatched`:
-the parameters are equal and the terminal nets differ, which is #290 (`sub!`
-on the reference against `vss` on the layout). The third row is what makes
-"equal parameters" a measurement rather than a reading of the first. With
-resistor bodies on `vss` and the port texts on 8/25 the same reference reaches
-`match`, 20/20 devices and 13/13 nets, 3/3 pins — the four causes remain
-each necessary and jointly sufficient, and #290, #9437 and #9438 are not
-removed here. Measured the same day: klt `0.10.1.dev1673`, which carries the
-unreleased fix for #9437, runs the cited `requests/top.json` to this report
-without any native reference.
+The diagnostic reports `device.connectivity` for the three paired
+resistors because their terminal nets differ (#290). The scratch controls
+used `klt` 0.10.0. Moving R1's length by 1 nm broke the pair. With the
+resistor bodies on `vss` and port texts on 8/25 the scratch reference
+reached `match` with 20/20 devices, 13/13 nets and 3/3 pins.
 
 ### 3. The item-5 grids
 
@@ -238,9 +236,7 @@ rewritten; the correction is recorded here.
   each is its nominal (§1).
 - **Under the PDK LVS runset R1, R2 and RPU pair with equal parameters** (§2).
   T1 item 4 stays `unmet` / `check_failed` on klayout-tools#9437, #9438 and
-  #290 alone; the manifest keeps citing `layout/lvs/top.json`, and
-  `layout/lvs/top-native.json` is uncited until a pinned `klt` pairs the
-  resistors there.
+  #290. The manifest cites the pinned `layout/lvs/top.json` report.
 - **No verdict moves and no bound is edited** (§3, §4). Item 5 stays `unmet` /
   `check_failed` on `psrr_dc`; item 7 stays `unmet` / `check_failed` on
   `psrr_dc` alone.
@@ -258,11 +254,10 @@ rewritten; the correction is recorded here.
   figures** they were ratified with (PSRR worst 55.249 dB, `tc_endpoint`
   38.758 ppm/°C); its dated LVS and post-layout status paragraphs are brought
   up to date. The re-run's figures are in `characterization/report.md`.
-- **A fifth LVS report, uncited.** `layout/lvs/top-native.json`, its request
-  and `layout/lvs/reference/` exist only while klayout-tools#9437 keeps the
-  cited route from pairing the resistors at the pinned release.
-  `sim/tests/test-lvs-resistor-pairing.sh` (inventoried under item 10) fails
-  the day a pinned `klt` pairs them on `top.json`, which is the signal to
-  retire all three together.
+- **The direct diagnostic is archived with the LVS reports.**
+  `layout/lvs/diagnostics/top-9437.json` records the pairings using the
+  #9437 fix. Routine LVS runs the four cells with the release pin.
+  `sim/tests/test-lvs-resistor-pairing.sh` validates the diagnostic and the
+  cited report under item 10.
 - Items 1, 8 and 10 are re-attested and the signoff record regenerated; 6 of
   11 T1 items are `met`, as before.
