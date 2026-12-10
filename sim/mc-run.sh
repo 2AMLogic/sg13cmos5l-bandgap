@@ -17,6 +17,14 @@
 #                                                         hashes, the seed, N, the per-point
 #                                                         statistics and the control verdict.
 #
+# The two are written as a pair whatever the fleet answered: a campaign that failed is
+# evidence that a campaign failed, so its envelope is committed beside a `status: "failed"`
+# record naming why (exit 5). That includes a split campaign the fleet only partly ran --
+# one shard's job and JSON null for a shard it refused (`batch_no_capacity`, once
+# --wait-for-capacity's budget is spent): `fleet_jobs` summarizes the jobs that reported
+# back, and `lost_shards` names each shard that never ran with its refusal and lost units
+# (issue #295).
+#
 # Why a second runner and not sim/grid-run.sh: a Monte Carlo campaign differs from a corner
 # grid in three ways that are not parameters of the grid runner. It is a SET of campaigns
 # (a population plus its controls) rather than one run; a campaign may have to render its
@@ -185,7 +193,7 @@ python3 -I - "${WORK}/envelope.json" "${ENVELOPE}" "${REC}" "${NAME}" "${BENCH_D
   "${SRC_REPO}" "${SRC_COMMIT}" "${CM5_KLT_RC}" "${CM5_BACKEND}" "${WORK}/klt.err" \
   "${BENCH}" "${SIM_DIR}/tools" "${CAMPAIGN}" "${ROLE}" "${EXPECT}" "${STAT_SCALE}" \
   "${SCALE_BLOCK}" <<'PY'
-import json, sys
+import json, re, sys
 (env_p, envelope_out, rec_p, envelope_name, bench_p, deck_p, tmpl_p, request_p, dut_p,
  dut_rel, ngspice, pdk_rev, sha, stamp, pin_p, src_repo, src_commit, klt_rc, backend,
  klt_err_p, bench, tools_dir, campaign, role, expect, stat_scale, block_p) = sys.argv[1:]
@@ -286,9 +294,18 @@ remote = ((envelope or {}).get("environment") or {}).get("remote") or {}
 # actually loaded to sim/pdk.json's pin, and a campaign that silently stopped reporting it
 # because it grew past one job would quietly lose that binding (sim/README.md "What the
 # fleet runner cannot prove").
-jobs = remote.get("fleet")
-if not isinstance(jobs, list):
-    jobs = [remote] if remote.get("job_id") else []
+#
+# A shard the fleet never ran is JSON null in that list (issue #295): a launch refused for
+# lack of capacity once the --wait-for-capacity budget is spent (batch_no_capacity), or any
+# other shard whose submit raised. Such a shard reported nothing, so it is left out of the
+# per-job summary and named under `lost_shards` below -- never a null the reader would take
+# for a job, and never a reason to die between the envelope and the record, which is what
+# left a dangling envelope behind (exit 1, a traceback, no record). When no shard reported
+# back klt publishes no `fleet` at all; the lost shards are then the units' own to say.
+fleet = remote.get("fleet")
+jobs = fleet if isinstance(fleet, list) else ([remote] if remote.get("job_id") else [])
+reported = [i for i, j in enumerate(jobs) if isinstance(j, dict)]
+lost_positions = [i for i in range(len(jobs)) if i not in reported]
 
 per_job = [{"job_id": j.get("job_id"),
             "state": j.get("state"),
@@ -302,14 +319,54 @@ per_job = [{"job_id": j.get("job_id"),
                                          else len(j["runner_model_inputs"])),
             "staged_models_hashes_match": staged_models_match(
                 staged, j.get("runner_model_inputs"))}
-           for j in jobs]
+           for j in jobs if isinstance(j, dict)]
 verdicts = [j["staged_models_hashes_match"] for j in per_job]
 # True only when EVERY job that ran reported back the hashes this host staged. One job
 # that did not report them leaves the whole campaign unbound, so the aggregate is null or
-# False rather than "mostly true".
+# False rather than "mostly true". A lost shard ran nothing, so it binds nothing: the
+# campaign is `failed` for it instead (see `lost_shards`).
 all_match = (True if (per_job and all(v is True for v in verdicts))
              else False if any(v is False for v in verdicts)
              else None)
+
+# The lost shards and the refusal each carries. klt publishes a lost shard on its own
+# units: `status: "error"` and one `lost_shard` diagnostic whose message is the shard's
+# exception text -- "shard lost: shard <index>: ... [<code>]" for a batch fleet, the
+# bracketed code being how the merger exposes the refusal. The units of one shard share
+# that message, so they are grouped by it. The shard is the index the message names unless
+# `fleet` shows that position reporting back, and null when nothing says -- never a guess.
+# A lost position no message names is still listed.
+refusals = {}
+for corner in (envelope or {}).get("corners") or []:
+    for d in corner.get("diagnostics") or []:
+        if d.get("code") == "lost_shard":
+            message = d.get("message")
+            refusals.setdefault(message if isinstance(message, str) else "",
+                                []).append(corner.get("corner_id"))
+lost_shards = []
+for message, unit_ids in refusals.items():
+    named = re.search(r"^shard lost: shard (\d+):", message)
+    coded = re.search(r"\[([a-z0-9_]+)\]$", message)
+    shard = int(named.group(1)) if named and int(named.group(1)) not in reported else None
+    lost_shards.append({"shard": shard,
+                        "code": coded.group(1) if coded else None,
+                        "message": message,
+                        "units": len(unit_ids),
+                        "unit_ids": unit_ids})
+lost_shards += [{"shard": i, "code": None, "message": None, "units": 0, "unit_ids": []}
+                for i in lost_positions if i not in {s["shard"] for s in lost_shards}]
+lost_shards.sort(key=lambda s: (s["shard"] is None, s["shard"]))
+if lost_shards:
+    # The refusal belongs on the one line a reader looks at first; klt's own stderr tail
+    # in `reason` need not carry it (the diagnostics travel in the envelope).
+    lost_note = "; ".join(
+        "shard %s%s: %s unit(s)" % ("?" if s["shard"] is None else s["shard"],
+                                    " [%s]" % s["code"] if s["code"] else "", s["units"])
+        for s in lost_shards)
+    known_lost = max(len(lost_positions), sum(1 for s in lost_shards if s["units"]))
+    reason = (reason + "; " if reason else "") + (
+        "%d of %d shard(s) lost: %s" % (known_lost, len(jobs), lost_note)
+        if isinstance(fleet, list) else "no fleet job reported back; %s" % lost_note)
 record = {
     "schema_version": 1,
     "kind": bench_meta["kind"],
@@ -363,8 +420,12 @@ record = {
         "files": [{"name": s["name"], "kind": s["kind"], "sha256": s["sha256"]} for s in staged],
     },
     # The fleet jobs this campaign actually ran as, by id -- the out-of-band handle for
-    # anyone re-reading a run against the fleet's own logs. A split campaign has several.
+    # anyone re-reading a run against the fleet's own logs. A split campaign has several;
+    # a shard that never ran is not among them and is under `lost_shards` instead.
     "fleet_jobs": per_job,
+    # The shards that never ran, each with the refusal its units carry (its code, the
+    # message klt published, the units lost): empty for a campaign that came back whole.
+    "lost_shards": lost_shards,
 }
 if reason:
     record["failure_reason"] = reason

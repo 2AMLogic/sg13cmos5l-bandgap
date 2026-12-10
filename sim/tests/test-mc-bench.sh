@@ -50,6 +50,13 @@
 #  9. The manifest's item-6 declaration agrees with all of it: every declared row appears
 #     in spec/target-spec.md's Row id column, every declared row is cited or a declared
 #     gap, no row is both, and every citation names a committed file.
+# 10. The RUNNER on a shard the fleet refused (issue #295). Sections 1-9 read committed
+#     evidence; this one runs sim/mc-run.sh in a throwaway bench tree against a stubbed
+#     `klt sim` answering a split campaign with one shard's job and JSON null for the
+#     shard it refused (`batch_no_capacity`). The envelope must come back paired with a
+#     same-name `failed` record that names the refusal, the shard it hit and the units it
+#     lost, the runner exiting 5 -- never the exit-1 traceback that left the envelope
+#     dangling with no record.
 #
 # Negative controls (each run while writing it): changing yield-limits.json's `max` by one
 # digit fails check 2 ("yield window max equals the item-5 envelope's measured max");
@@ -63,6 +70,25 @@
 # `_comment`) fail nothing: the committed files differ in exactly those, and pass.
 # Inventoried as a T1 item-10 hygiene check (attest/item10.json), so CI re-runs it through
 # `klt signoff --attest 10`.
+#
+# Refused-submit control (issue #295), run by section 10 rather than by hand: a split
+# campaign's `environment.remote.fleet` holds one job block per shard and JSON null for a
+# shard the fleet refused (`batch_no_capacity`, once --wait-for-capacity's budget is spent).
+# mc-run.sh published the envelope and then died on that null in its per-job summary: exit
+# 1, a Python traceback, one envelope and no record -- the state check 7 reports as
+# malformed, and the one only a hand cleanup recovers from. The real sim/mc-run.sh,
+# sim/runner-lib.sh and sim/tools/cm5_record.py are copied into a throwaway bench tree
+# (minimal bench.json, request, template, pin and DUT; `klt`, `ngspice` and `git` stubbed
+# on its PATH) and fed klt's envelope for that response from a stubbed submit. Pinned:
+# exit 5 and no traceback; the submit unchanged (--backend batch --wait-for-capacity 600);
+# the envelope and a record of the same name; the record `failed`, pointing at that
+# envelope and carrying the refusal's code, shard and lost unit ids; the job that did
+# report back still summarized. The same holds when the fleet refused every shard and the
+# response carries no fleet list at all (klt publishes one only once a shard reported
+# back), and the same campaign with both shards run is the control: exit 0, an `ok`
+# record and no lost shard. Nothing is submitted, simulated or committed, and nothing is
+# read from the tree under test but the runner, runner-lib.sh, cm5_record.py and pdk.json,
+# so the control behaves the same in a sim/tests/test-malformed-request.sh copy.
 #
 # Malformed-request controls (issue #194), run by sim/tests/test-malformed-request.sh rather
 # than by hand: a campaign request whose `corners` is missing or wrong-typed, whose
@@ -144,7 +170,7 @@
 set -u
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 python3 -I - "${root}" "${root}/sim/tests" <<'PY'
-import hashlib, json, os, re, sys
+import hashlib, json, os, re, shutil, subprocess, sys, tempfile
 
 root, libdir = sys.argv[1], sys.argv[2]
 sys.path.insert(0, libdir)
@@ -580,6 +606,254 @@ for name in reports:
 
 # ---- 9. the manifest's item-6 declaration ------------------------------------------------
 check_manifest_spec_rows(checks, manifest, "6", require_citations_exist=True)
+
+# ---- 10. a shard the fleet refused is a paired failed record, not a dangling envelope ------
+# The header's "Refused-submit control" paragraph says what is pinned and why. The stubs
+# answer only what the runner asks of them: `klt sim` prints the envelope it was given,
+# klt's own shape for a lost shard (those units `error`, one `lost_shard` diagnostic naming
+# the shard and carrying the refusal code), and exits as klt does; `klt --version`,
+# `ngspice --version` and `git rev-parse` answer one line each.
+JOBS = ("klt-sim-8c053b0c91f5", "klt-sim-6383dfd7f751")
+POINTS, DRAWS = ("typ/3.300V/27C", "wcs/3.630V/125C"), 4
+SUBMIT = ["sim", "--backend", "batch", "--wait-for-capacity", "600"]
+
+
+def refusal(shard):
+    """The `lost_shard` message klt publishes on every unit of batch shard `shard` whose
+    launch it gave up on: the shard's exception text, ending in the refusal code."""
+    return ("shard lost: shard %d: launch refused: no Spot capacity for profile sim "
+            "(capacity wait budget of 600s exhausted) [remote job %s: unknown] "
+            "(capacity wait budget of 600s exhausted) [batch_no_capacity]" % (shard, JOBS[shard]))
+
+
+def lost_entry(shard):
+    """What the record's `lost_shards` is to say about refused shard `shard`."""
+    return {"shard": shard, "code": "batch_no_capacity", "message": refusal(shard),
+            "units": DRAWS, "unit_ids": ["%s/mc%d" % (POINTS[shard], k) for k in range(DRAWS)]}
+
+
+def rollup(values, errored, n):
+    """A `monte_carlo` statistics block: `n` samples drawn, `errored` of them, and the
+    statistics of those that produced a number."""
+    return {"n": n, "errored": errored, "inconclusive": 0,
+            "mean": sum(values) / len(values) if values else None,
+            "stddev": (0.0 if len(values) == 1 else 0.001) if values else None,
+            "min": min(values) if values else None, "max": max(values) if values else None,
+            "quantiles": {}, "sigma_window": {}}
+
+
+def fleet_unit(shard, k, lost):
+    """Unit `k` of the point shard `shard` ran, as klt reports it. `lost` is a unit of a
+    shard that never ran: no numbers, and the one diagnostic that says why."""
+    process, supply, temperature = POINTS[shard].split("/")
+    unit = {"corner_id": "%s/mc%d" % (POINTS[shard], k), "process": process,
+            "supply_v": {"Vvdd": float(supply[:-1])}, "temperature_c": float(temperature[:-1]),
+            "artifacts": {"log": None, "raw": None, "waveform": None, "deck": None},
+            "monte_carlo": {"sample_index": k, "seed": 1000 + k, "process_seed": 2000 + k,
+                            "mismatch_seed": 3000 + k, "seed_scope": "point"}}
+    if lost:
+        unit.update(status="error", runtime_s=0.0, engine_exit_code=None,
+                    engine_killed_by_signal=None,
+                    measurements=[{"name": "vref_v", "value": None, "unit": "V",
+                                   "status": "error", "margin": None}],
+                    diagnostics=[{"severity": "error", "code": "lost_shard",
+                                  "message": refusal(shard)}])
+    else:
+        unit.update(status="pass", runtime_s=0.3, engine_exit_code=0, engine_killed_by_signal=None,
+                    measurements=[{"name": "vref_v", "value": 1.197 + 0.001 * k, "unit": "V",
+                                   "status": "pass", "margin": None}],
+                    diagnostics=[])
+    return unit
+
+
+def fleet_job(job_id):
+    """One `environment.remote.fleet` entry: a job that ran and reported the models it loaded."""
+    return {"job_id": job_id, "state": "done", "exit_code": "0", "instance_type": "m7i.4xlarge",
+            "lifecycle": "spot", "elapsed_seconds": 13, "runner_klt_version": "0.10.0",
+            "runner_compatibility": "match",
+            "runner_model_inputs": [{"name": "cornerPNP.lib", "sha256": "1" * 64}]}
+
+
+def fleet_response(lost):
+    """`klt sim --format json` for a two-point, DRAWS-draw campaign split over two shards,
+    one point each, the shards in `lost` refused for lack of capacity. klt publishes
+    `environment.remote.fleet` -- a job block per shard, null for a lost one -- only once
+    at least one shard reported back, and marks the run resumable either way."""
+    units = [fleet_unit(i, k, i in lost) for i in range(len(POINTS)) for k in range(DRAWS)]
+    unrun = sum(1 for u in units if u["status"] == "error")
+    remote = {"max_concurrent_jobs": 3, "runner_compatibility": "match"}
+    if len(lost) < len(POINTS):
+        # klt's own roll-ups of the list (sim_batch_features.attach_fleet_rollups): the
+        # non-null shards' ids in shard order, null left out.
+        remote.update(fleet=[None if i in lost else fleet_job(JOBS[i]) for i in range(len(POINTS))],
+                      job_ids=[JOBS[i] for i in range(len(POINTS)) if i not in lost])
+    if unrun:
+        remote.update(unrun_units=unrun, resumable=True)
+    by_corner = []
+    for i in range(len(POINTS)):
+        ran = [u["measurements"][0]["value"] for u in units[i * DRAWS:(i + 1) * DRAWS]
+               if u["status"] == "pass"]
+        by_corner.append(dict(rollup(ran, DRAWS if i in lost else 0, DRAWS), corner_id=POINTS[i]))
+    values = [u["measurements"][0]["value"] for u in units if u["status"] == "pass"]
+    return {"schema_version": 4, "netlist": {"path": None, "scope": "external"},
+            "status": "error" if unrun else "pass", "corner_count": len(units),
+            "passed": len(units) - unrun, "failed": 0, "errored": unrun, "inconclusive": 0,
+            "corners": units,
+            "measurements": [{"name": "vref_v", "unit": "V",
+                              "status": "pass" if not unrun else "error", "limits": None,
+                              "monte_carlo": dict(rollup(values, unrun, len(units)),
+                                                  by_corner=by_corner)}],
+            "environment": {
+                "backend": "batch",
+                "monte_carlo": {"n": DRAWS, "seed": 7, "vary": "both", "seed_scope": "point",
+                                "k_sigma": 3.0},
+                "staged_model_inputs": [{"name": "cornerPNP.lib", "kind": "library",
+                                         "sha256": "1" * 64}],
+                "remote": remote}}
+
+
+def run_mc_runner(lost):
+    """Run the real sim/mc-run.sh in a throwaway bench tree on fleet_response(lost), the
+    stubbed submit answering with it. Returns (exit code, whole output, `klt sim`'s argv,
+    the response, [envelope names, their text], [record names, their text]); a text is None
+    unless exactly one file was written."""
+    response = fleet_response(lost)
+    # The malformed-request suite can copy this entire checkout onto a noexec TMPDIR.
+    for parent in (tempfile.gettempdir(), root, os.getcwd()):
+        noexec = os.statvfs(parent).f_flag & getattr(os, "ST_NOEXEC", 0)
+        if noexec or not os.access(parent, os.W_OK | os.X_OK):
+            continue
+        tree = tempfile.mkdtemp(prefix="mc-run-fleet-refusal-", dir=parent)
+        break
+    else:
+        sys.exit("FAIL mc-run.sh fixture needs a writable, executable TMPDIR for its stubs")
+    try:
+        def put(rel, text):
+            path = os.path.join(tree, rel)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w") as fh:
+                fh.write(text)
+
+        for rel in ("sim/mc-run.sh", "sim/runner-lib.sh", "sim/tools/cm5_record.py",
+                    "sim/pdk.json"):
+            put(rel, open(os.path.join(root, rel)).read())
+        put("sim/env.sh", 'export CM5_PDK_REVISION=rev CM5_NGSPICE_MODELS="$SIM_DIR/models" '
+                          'CM5_OSDI_DIR="$SIM_DIR/osdi"\n')
+        put("sim/osdi/psp103.osdi", "")
+        put("reuse.lock.json", json.dumps({"sources": [
+            {"repo": "example/source", "commit": "0" * 40, "mode": "pin",
+             "paths": ["design/sg13cmos5l/netlist/bandgap_top.spice"]}]}))
+        # The DUT cm5_stage_dut accepts: its commented-out top block, one leaf, an .end card.
+        put("design/sg13cmos5l/netlist/bandgap_top.spice",
+            "**.subckt bandgap_top vdd vss vref\nXcore vdd vref vss bandgap_core\n**.ends\n"
+            ".subckt bandgap_core vdd vref vss\nR1 vdd vref 1k\n.ends bandgap_core\n.end\n")
+        put("sim/%s/deck.cir.tmpl" % BENCH,
+            "* the runner's deck contract, as small as it renders\n"
+            "Vvdd vdd 0 dc @@VDD@@\n@@STAT_SCALE_BLOCK@@\n"
+            '.include "@@WORK@@/bandgap_top.spice"\nXdut vdd vref vss sg13cmos5l_bandgap_top\n')
+        put("sim/%s/request.json" % BENCH, json.dumps({"netlist": "deck.cir"}))
+        put("sim/%s/bench.json" % BENCH, json.dumps({
+            "bench": BENCH, "kind": "closed-loop-vref-statistical-mc", "spec_rows": [],
+            "testbench": "sim/%s/deck.cir.tmpl" % BENCH, "deck_template": "deck.cir.tmpl",
+            "criteria": "c", "osdi": ["psp103"], "deck_substitutions": {"VDD": "3.3"},
+            "campaigns": [{"name": "line", "role": "population", "request": "request.json",
+                           "stat_scale": 1, "expect": "spread"}],
+            "stat_scale_params": {}, "yield": {"measurement": "vref_v"}}))
+        put("klt-response.json", json.dumps(response, indent=1) + "\n")
+        put("bin/klt", """#!/bin/sh
+# klt stub: `klt sim` answers with the fleet response it was given and exits as klt does
+case "$1" in
+  --version) echo "klt-stub" ;;
+  sim)
+    printf '%%s\\n' "$@" > "$MC_TEST_ROOT/klt-sim-argv.txt"
+    cat "$MC_TEST_ROOT/klt-response.json"
+    echo "klt sim: %d of %d shard(s) lost" >&2
+    exit %d ;;
+  *) echo "klt stub: unexpected arguments: $*" >&2; exit 9 ;;
+esac
+""" % (len(lost), len(POINTS), 1 if lost else 0))
+        put("bin/ngspice", '#!/bin/sh\necho "** ngspice-46.1 : x"\n')
+        put("bin/git", "#!/bin/sh\necho 0123abc\n")
+        # Give the runner a private PATH with just its stubs and the utilities it uses.
+        # Even if a stub stops working, there is no host klt to submit the campaign.
+        path = os.path.join(tree, "bin")
+        for tool in ("bash", "cat", "cp", "cut", "date", "dirname", "grep", "mkdir", "python3",
+                     "rm", "sha256sum", "tail"):
+            host_tool = shutil.which(tool)
+            if host_tool is None:
+                sys.exit("FAIL mc-run.sh fixture needs %s on PATH" % tool)
+            os.symlink(os.path.abspath(host_tool), os.path.join(path, tool))
+        for tool in ("klt", "ngspice", "git"):
+            stub = os.path.join(path, tool)
+            os.chmod(stub, 0o755)
+            if shutil.which(tool, path=path) != stub:
+                sys.exit("FAIL mc-run.sh fixture cannot execute its %s stub" % tool)
+        proc = subprocess.run(["bash", os.path.join(tree, "sim/mc-run.sh"), "line"],
+                              capture_output=True, text=True, env={"PATH": path, "MC_TEST_ROOT": tree})
+        bench = os.path.join(tree, "sim", BENCH)
+
+        def written(sub):
+            """The names under sim/<bench>/<sub>/ and the text of the file, when exactly one."""
+            names = sorted(os.listdir(os.path.join(bench, sub)))
+            text = None
+            if len(names) == 1:
+                with open(os.path.join(bench, sub, names[0])) as fh:
+                    text = fh.read()
+            return names, text
+
+        argv_file = os.path.join(tree, "klt-sim-argv.txt")
+        argv = open(argv_file).read().splitlines() if os.path.exists(argv_file) else None
+        return (proc.returncode, proc.stdout + proc.stderr, argv, response,
+                written("envelopes"), written("records"))
+    finally:
+        shutil.rmtree(tree, ignore_errors=True)
+
+
+# (what the fleet answered, the shards it refused, the runner's exit, the record's status,
+#  the record's `lost_shards`, the job ids its `fleet_jobs` summarizes, its
+#  `models_staged.hashes_match` -- None: nothing ran, so nothing to bind -- and what the
+#  NOT PASSED line says about the shards). The control is last: the same tree and the same
+#  stub, both shards run.
+CASES = (
+    ("a shard the fleet refused (batch_no_capacity)", (1,), 5, "failed", [lost_entry(1)],
+     [JOBS[0]], True, "1 of 2 shard(s) lost: shard 1 [batch_no_capacity]: 4 unit(s)"),
+    ("every shard refused, so the response carries no fleet list", (0, 1), 5, "failed",
+     [lost_entry(0), lost_entry(1)], [], None,
+     "no fleet job reported back; shard 0 [batch_no_capacity]: 4 unit(s); "
+     "shard 1 [batch_no_capacity]: 4 unit(s)"),
+    ("the control, both shards run", (), 0, "ok", [], list(JOBS), True, None),
+)
+for what, lost, want_code, want_status, want_lost, want_jobs, want_match, want_note in CASES:
+    code, out, argv, response, (envelopes, envelope), (records, record_text) = run_mc_runner(lost)
+    record = json.loads(record_text) if record_text else {}
+    last = (out.rstrip().splitlines() or [""])[-1]
+    check("mc-run.sh: %s exits %d" % (what, want_code), code == want_code,
+          "exit %s, last line %r" % (code, last))
+    check("  ... with no Python traceback", "Traceback" not in out, last)
+    check("  ... from the unchanged fleet submit (--backend batch --wait-for-capacity 600)",
+          argv is not None and argv[:len(SUBMIT)] == SUBMIT, json.dumps(argv))
+    check("  ... and writes the envelope with a record of the same name",
+          len(envelopes) == 1 and envelopes == records,
+          "envelopes %s, records %s" % (envelopes, records))
+    check("  ... the envelope being klt's response, whole",
+          envelope is not None and json.loads(envelope) == response,
+          "no envelope written" if envelope is None else "differs from the stubbed response")
+    check("  ... the record %s and pointing at that envelope" % want_status,
+          bool(envelopes) and record.get("status") == want_status
+          and record.get("envelope") == "%s/envelopes/%s" % (BD, envelopes[0] if envelopes else ""),
+          "status %r, envelope %r" % (record.get("status"), record.get("envelope")))
+    check("  ... carrying %s" % ("the lost shard(s) as the response published them: code, "
+                                 "shard and lost units" if want_lost else "no lost shard"),
+          record.get("lost_shards") == want_lost, json.dumps(record.get("lost_shards")))
+    check("  ... and the %d job(s) that reported back summarized, models %s"
+          % (len(want_jobs), "bound" if want_match else "unbound"),
+          [j.get("job_id") for j in record.get("fleet_jobs") or []] == want_jobs
+          and (record.get("models_staged") or {}).get("hashes_match") is want_match,
+          "fleet_jobs %s, models_staged %s" % (json.dumps(record.get("fleet_jobs")),
+                                               json.dumps(record.get("models_staged"))))
+    if want_note:
+        check("  ... the NOT PASSED line naming the lost shard(s) and the refusal",
+              "NOT PASSED" in last and want_note in last, repr(last))
 
 sys.exit(checks.finish("all Monte Carlo bench consistency checks passed"))
 PY
