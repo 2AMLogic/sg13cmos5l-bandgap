@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 18/18 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 19/19 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 18,
-    "passed_count": 18,
+    "check_count": 19,
+    "passed_count": 19,
     "checks": [
       {
         "check": "present",
@@ -45,7 +45,7 @@
         "role": "hygiene",
         "path": "spec/target-spec.md",
         "passed": true,
-        "content_hash": "sha256:1b1a1eb9b03549a4ad2afe75ee72f58fa7f575e5ba2f1f52aad2af63156f0f2e"
+        "content_hash": "sha256:83d485fead34cceaf30f333a5d1ff3d436a6cbb01d3e3a4bc7f2abbaf939e017"
       },
       {
         "check": "command",
@@ -170,6 +170,18 @@
       {
         "check": "command",
         "role": "audit",
+        "name": "lvs-substrate-tie-test",
+        "argv": [
+          "bash",
+          "sim/tests/test-lvs-substrate-tie.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
         "name": "decision-record-numbers-test",
         "argv": [
           "bash",
@@ -217,7 +229,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:ec76a0598bcf99dd29e8e74627750bdfeec1ae9e992291a4593e830d7235d6a6"
+      "content_hash": "sha256:b1d970ddfde10057fc55af2072b22f90bae9725ea9ee8de4e02b0cc86d60c56e"
     }
   }
 }

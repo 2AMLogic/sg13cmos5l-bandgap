@@ -17,7 +17,7 @@
         "role": "report",
         "path": "characterization/report.md",
         "passed": true,
-        "content_hash": "sha256:0d7bdf9a9679ea0356f895249954d5386ddfe766db5ab67c18696321404de390"
+        "content_hash": "sha256:329658fe6aae2dc9efaeadd33a462928a44f0bda9898adb21308a64627d8b353"
       },
       {
         "check": "present",

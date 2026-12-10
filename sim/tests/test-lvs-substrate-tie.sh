@@ -1,0 +1,326 @@
+#!/usr/bin/env bash
+# Offline validation of the top-cell LVS substrate tie (decision record 0028, issue #290).
+# Needs only bash and python3: no PDK, no klt.
+#
+# On the committed files:
+#   1. layout/lvs/tools/lvs_derive.py reference, run on the item-1 netlist, writes a copy that
+#      differs in exactly three tokens -- the body terminal of XR2, XR1 and XRPU, `sub!` -> `vss`
+#      -- and in nothing else, and reports the item-1 file's SHA-256 beside the copy's.
+#   2. Both top reports that carry the tie -- the cited layout/lvs/top.json (klt 0.10.0) and
+#      layout/lvs/diagnostics/top-9437-tied.json (the klayout-tools #9437 fix) -- name the staged
+#      path and record the derived copy's SHA-256; the untied control top-9437.json names the
+#      item-1 file and its SHA-256.
+#   3. The request surface: requests/top.json names the staged path, run-lvs.sh stages it from
+#      the item-1 netlist under the gitignored sim/build/, and the three leaf requests name their
+#      item-1 netlists directly.
+#   4. The measurement: the untied control has `X1.SUB!` and `X3.SUB!` with no counterpart; the
+#      tied reference pairs all 20 devices and 13 nets and leaves only the three strict-port
+#      findings klayout-tools#9438 owns.
+#
+# Negative controls, all on scratch copies under a temp dir:
+#   - the report validators refuse the untied control read as tied, a tied report with the
+#     substrate row put back, and a cited report re-pointed at the bare item-1 netlist;
+#   - the derivation refuses nine netlists that are not the shape the tie is defined on (already
+#     tied, another card on `sub!`, the top passing another net, the port gone from the leaf or
+#     the top, the card renamed, the model changed, a fourth node, a live top block), each with
+#     its named reason and nothing written.
+#
+# Run: bash sim/tests/test-lvs-substrate-tie.sh
+set -eu
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+tmp="$(mktemp -d)"
+trap 'rm -rf "${tmp}"' EXIT
+
+if ! out="$(python3 -I - "${root}" "${tmp}" <<'PY'
+import copy
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+from collections import Counter
+
+root, tmp = sys.argv[1:3]
+path = lambda rel: os.path.join(root, rel)
+load = lambda rel: json.load(open(path(rel)))
+NL = "design/sg13cmos5l/netlist/bandgap_top.spice"
+STAGED = "sim/build/lvs/bandgap_top.reference.spice"
+TOOL = path("layout/lvs/tools/lvs_derive.py")
+CITED, UNTIED, TIED = "layout/lvs/top.json", "layout/lvs/diagnostics/top-9437.json", "layout/lvs/diagnostics/top-9437-tied.json"
+GDS = "layout/sg13cmos5l-bandgap_top/sg13cmos5l-bandgap_top.gds"
+FIX = "c506347f762cd7c81e404d68ed021f5ec78d0458"
+RUNSET = "sha256:0d91cb6e4c4aba974ffb07175614c183faab1cb8c6b7fab483e38d3cfcb5df5c"
+TIES = [("bandgap_core", "XR2", "sub!", "vss", ["Xx1"]),
+        ("bandgap_core", "XR1", "sub!", "vss", ["Xx1"]),
+        ("bandgap_startup", "XRPU", "sub!", "vss", ["Xx3"])]
+
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+def derive(source, out):
+    """(exit, parsed stdout or None, stderr) of one derivation."""
+    r = subprocess.run([sys.executable, "-I", TOOL, "reference", "--source", source, "--out", out],
+                       capture_output=True, text=True)
+    try:
+        summary = json.loads(r.stdout)
+    except ValueError:
+        summary = None
+    return r.returncode, summary, r.stderr.strip()
+
+out = []
+def emit(name, problems):
+    out.append(name if not problems else "%s off: %s" % (name, "; ".join(problems)))
+
+# ---- 1. the derivation ---------------------------------------------------------------------------
+source = open(path(NL), "rb").read()
+staged_out = os.path.join(tmp, "reference.spice")
+rc, summary, err = derive(path(NL), staged_out)
+problems = []
+if rc != 0 or summary is None:
+    problems.append("exit %d: %s" % (rc, err))
+else:
+    staged = open(staged_out, "rb").read()
+    a, b = source.decode().split("\n"), staged.decode().split("\n")
+    if len(a) != len(b):
+        problems.append("%d lines become %d" % (len(a), len(b)))
+    changed = [(i + 1, x.split(), y.split()) for i, (x, y) in enumerate(zip(a, b)) if x != y]
+    if sorted(c[2][0] for c in changed) != sorted(t[1] for t in TIES):
+        problems.append("the changed cards are %r" % [c[2][0] for c in changed])
+    for line, x, y in changed:
+        if len(x) != len(y) or [p.lower() for p, q in zip(x, y) if p != q] != ["sub!"] or [q for p, q in zip(x, y) if p != q] != ["vss"]:
+            problems.append("line %d differs by more than its body terminal: %r -> %r" % (line, x, y))
+    if len(staged) != len(source) - len(TIES) * (len("sub!") - len("vss")):
+        problems.append("%d bytes become %d" % (len(source), len(staged)))
+    if re.search(r"(?im)^[^*].*(?<!\S)sub!(?!\S)", staged.decode()):
+        problems.append("`sub!` survives on a card")
+    got = [(t["circuit"], t["instance"], t["from"], t["to"], t["through"]) for t in summary["ties"]]
+    if got != list(TIES):
+        problems.append("summary ties %r" % got)
+    if sorted(t["line"] for t in summary["ties"]) != sorted(c[0] for c in changed):
+        problems.append("summary lines %r against the diff's %r" % (sorted(t["line"] for t in summary["ties"]), sorted(c[0] for c in changed)))
+    if (summary["source_sha256"], summary["reference_sha256"]) != (sha256(source), sha256(staged)):
+        problems.append("summary hashes are not the item-1 file's and the copy's")
+    if (summary["top"], summary["top_pins"]) != ("bandgap_top", ["vdd", "vss", "vref"]):
+        problems.append("summary top %r %r" % (summary["top"], summary["top_pins"]))
+emit("derive", problems)
+
+# ---- 2. what the committed reports bind their reference to -----------------------------------------
+cited, untied, tied = load(CITED), load(UNTIED), load(TIED)
+
+def binding_problems(reports, ref_sha, nl_sha):
+    """Which of `reports` (name, report) does not record the reference it should."""
+    p = []
+    for name, report, want_path, want_sha in (("cited", reports[0], STAGED, ref_sha),
+                                              ("tied", reports[1], STAGED, ref_sha),
+                                              ("untied", reports[2], NL, nl_sha)):
+        if (report["reference"], report["environment"]["reference_sha256"]) != (want_path, want_sha):
+            p.append("%s records %r %s" % (name, report["reference"], report["environment"]["reference_sha256"][:12]))
+    return p
+
+if rc == 0 and summary is not None:
+    emit("binding", binding_problems((cited, tied, untied), summary["reference_sha256"], summary["source_sha256"]))
+else:
+    emit("binding", ["no derivation to bind to"])
+
+# ---- 3. the request surface ---------------------------------------------------------------------------
+request = load("layout/lvs/requests/top.json")
+runner = open(path("layout/lvs/run-lvs.sh")).read()
+problems = []
+if request["reference"]["netlist"] != STAGED:
+    problems.append("requests/top.json names %r" % request["reference"]["netlist"])
+for needle in ('TOP_SOURCE="%s"' % NL, 'TOP_REFERENCE="%s"' % STAGED, '--source "${TOP_SOURCE}" --out "${TOP_REFERENCE}"',
+               "tools/lvs_derive.py\" reference"):
+    if needle not in runner:
+        problems.append("run-lvs.sh no longer carries %r" % needle)
+call, loop = runner.find("\nstage_top_reference\n"), runner.find("for cell in \"${CELLS[@]}\"")
+if not 0 <= call < loop:
+    problems.append("run-lvs.sh does not stage the reference before the cell loop")
+if "sim/build/" not in [line.strip() for line in open(path(".gitignore"))]:
+    problems.append(".gitignore no longer ignores sim/build/, so the staged reference could be committed")
+for cell in ("amp", "core", "startup"):
+    leaf = load("layout/lvs/requests/%s.json" % cell)
+    if leaf["reference"]["netlist"] != "design/sg13cmos5l/netlist/bandgap_%s.spice" % cell:
+        problems.append("requests/%s.json names %r" % (cell, leaf["reference"]["netlist"]))
+echoed = [(request["engine"], "klayout-runset"), (request["layout"]["file"], tied["layout"]["path"]),
+          (request["layout"]["top"], tied["top"]), (request["reference"]["top"], tied["reference_top"]),
+          (request["reference"]["form"], tied["reference_conversion"]["form"]),
+          (request["reference"]["deck"], tied["reference_conversion"]["deck"]),
+          (request["reference"]["device_map"], tied["reference_conversion"]["device_map"]),
+          (request["deck_file"].replace("${PDK_ROOT}", "$PDK_ROOT"), tied["deck_file"])]  # klt's own echo of the token
+bad = [a for a, b in echoed if a != b]
+if bad:
+    problems.append("requests/top.json and top-9437-tied.json disagree on %r" % bad)
+emit("surface", problems)
+
+# ---- 4. the measurement ------------------------------------------------------------------------------
+def uncounterparted(report):
+    """Reference nets the layout has no counterpart for."""
+    return sorted(m["net"]["reference"] for m in report["mismatches"]
+                  if m["category"] == "net.unmatched" and m.get("net") and m["net"].get("layout") is None)
+
+problems = []
+# `X1.E2` is R2's terminal net, left without a counterpart by the same cascade.
+if uncounterparted(untied) != ["X1.E2", "X1.SUB!", "X3.SUB!"]:
+    problems.append("the control's uncounterparted reference nets are %r" % uncounterparted(untied))
+if (untied["counts"]["devices"]["matched"], untied["counts"]["nets"]["matched"]) != (16, 9):
+    problems.append("the control matches %d devices and %d nets" % (untied["counts"]["devices"]["matched"], untied["counts"]["nets"]["matched"]))
+if sorted(m["device"]["layout"] for m in untied["mismatches"]
+          if m["category"] == "device.connectivity" and m["device"]["class"].lower() in ("rppd", "rhigh")) != ["18", "19", "20"]:
+    problems.append("the control does not report the three resistors paired with differing connectivity")
+emit("control", problems)
+
+def tied_problems(report):
+    """Why `report` is not a compare of the tied reference; empty when it is."""
+    p = []
+    if report["counts"]["devices"] != {"layout": 20, "reference": 20, "matched": 20}:
+        p.append("devices %d of %d / %d" % (report["counts"]["devices"]["matched"], report["counts"]["devices"]["layout"], report["counts"]["devices"]["reference"]))
+    if report["counts"]["nets"] != {"layout": 13, "reference": 13, "matched": 13}:
+        p.append("nets %d of %d / %d" % (report["counts"]["nets"]["matched"], report["counts"]["nets"]["layout"], report["counts"]["nets"]["reference"]))
+    cats = dict(Counter(m["category"] for m in report["mismatches"]))
+    if cats != {"pin.unmatched": 3, "port.name_mismatch": 3}:
+        p.append("findings %r" % cats)
+    if report["category_error_counts"] != {"port.name_mismatch": 3}:
+        p.append("errors %r" % report["category_error_counts"])
+    if (report["status"], report["engine"]) != ("mismatch", "klayout-runset"):
+        p.append("status %r under %r" % (report["status"], report["engine"]))
+    sub = [m["description"] for m in report["mismatches"] if "sub!" in json.dumps(m).lower()]
+    if sub:
+        p.append("a finding still names the substrate net: %r" % sub)
+    corr = report["net_correspondence"]
+    if len(corr) != 13 or len({c["layout"] for c in corr}) != 13 or len({c["reference"] for c in corr}) != 13:
+        p.append("%d net rows" % len(corr))
+    if any("sub!" in c["reference"].lower() for c in corr):
+        p.append("a net row still names the substrate net")
+    if [c for c in corr if c["reference"] == "VSS"] != [{"layout": "\\$1", "reference": "VSS", "pin": False}]:
+        p.append("no row pairs the layout's $1 with VSS")
+    if any(c["pin"] for c in corr):
+        p.append("a net row is a pin")
+    return p
+
+problems = tied_problems(tied)
+for key in ("klt_git_commit", "klt_reinstall_spec"):
+    if tied["provenance"][key] != untied["provenance"][key]:
+        problems.append("%s differs from the control's" % key)
+if tied["provenance"]["klt_git_commit"] != FIX:
+    problems.append("klt_git_commit %r" % tied["provenance"]["klt_git_commit"])
+if tied["reference_conversion"] != untied["reference_conversion"]:
+    problems.append("reference_conversion differs from the control's")
+if tied["reference_conversion"].get("native_cards") is not True:
+    problems.append("the native-card conversion did not run")
+gds_sha = sha256(open(path(GDS), "rb").read())
+for name, report in (("tied", tied), ("untied", untied), ("cited", cited)):
+    if report["environment"]["layout_sha256"] != gds_sha or report["provenance"]["input"]["content_hash"] != "sha256:" + gds_sha:
+        problems.append("%s is not on the committed stream" % name)
+    if report["provenance"]["deck"]["content_hash"] != RUNSET:
+        problems.append("%s is not on the pinned runset" % name)
+if tied["provenance"]["runset"]["strict_top_port_mode"] is not True:
+    problems.append("strict-port mode was off, so the port findings were not looked for")
+emit("tied", problems)
+
+problems = []
+if (cited["provenance"]["klt_version"], cited["counts"]["devices"]) != ("0.10.0", {"layout": 20, "reference": 17, "matched": 15}):
+    problems.append("cited: klt %r, devices %r" % (cited["provenance"]["klt_version"], cited["counts"]["devices"]))
+if (cited["counts"]["nets"], cited["category_counts"]) != ({"layout": 13, "reference": 13, "matched": 5}, {"device.unmatched": 7, "net.unmatched": 10, "pin.unmatched": 3}):
+    problems.append("cited: nets %r, findings %r" % (cited["counts"]["nets"], cited["category_counts"]))
+sub = [m["description"] for m in cited["mismatches"] if "sub!" in json.dumps(m).lower()]
+if sub:
+    problems.append("cited: a finding still names the substrate net: %r" % sub)
+emit("cited", problems)
+
+# ---- negative controls: the validators have teeth ---------------------------------------------------
+problems = []
+missed = tied_problems(untied)
+if not any("nets 9 of 13 / 15" in m for m in missed) or not any("X1.SUB!" in m or "substrate" in m for m in missed):
+    problems.append("the untied control read as tied: %r" % missed)
+back = copy.deepcopy(tied)
+back["mismatches"].append(next(m for m in untied["mismatches"] if (m.get("net") or {}).get("reference") == "X1.SUB!"))
+back["mismatch_count"] += 1
+if not any("substrate" in m for m in tied_problems(back)):
+    problems.append("the substrate row put back is not reported: %r" % tied_problems(back))
+short = copy.deepcopy(tied)
+short["counts"]["devices"]["matched"] = 19
+if not any("devices 19 of 20" in m for m in tied_problems(short)):
+    problems.append("19 of 20 devices is not reported")
+waived = copy.deepcopy(tied)
+waived["mismatches"] = [m for m in waived["mismatches"] if m["category"] != "port.name_mismatch"]
+waived["category_error_counts"] = {}
+if not any("findings" in m for m in tied_problems(waived)):
+    problems.append("a report without the three port findings is not reported")
+repointed = copy.deepcopy(cited)
+repointed["reference"], repointed["environment"]["reference_sha256"] = NL, summary["source_sha256"]
+missed = binding_problems((repointed, tied, untied), summary["reference_sha256"], summary["source_sha256"])
+if not any(m.startswith("cited records") for m in missed):
+    problems.append("a cited report on the bare item-1 netlist reads as staged: %r" % missed)
+emit("validators", problems)
+
+# ---- negative controls: the derivation refuses what the tie is not defined on ----------------------
+text = source.decode()
+cases = [
+    ("already-tied", lambda s: staged.decode(), "BODY_NOT_ON_SOURCE_NET"),
+    ("another-card-on-sub", lambda s: s.replace("XMSENSE det sns1 vss vss", "XRX det det sub! rppd ps=0.4u w=2u l=12.048u m=1 b=5\nXMSENSE det sns1 vss vss"), "SOURCE_NET_REMAINS"),
+    ("top-passes-another-net", lambda s: s.replace("Xx3 vdd vss sns1 fb bandgap_startup", "Xx3 vdd vssa sns1 fb bandgap_startup"), "TIE_NOT_PASSED"),
+    ("leaf-port-gone", lambda s: s.replace(".subckt bandgap_startup vdd vss sns1 fb", ".subckt bandgap_startup vdd sns1 fb"), "TIE_PORT_MISSING"),
+    ("top-port-gone", lambda s: s.replace("**.subckt bandgap_top vdd vss vref", "**.subckt bandgap_top vdd vref"), "TIE_PORT_MISSING"),
+    ("card-renamed", lambda s: s.replace("XRPU vdd det sub! rhigh", "XRPULL vdd det sub! rhigh"), "INSTANCE_MISSING"),
+    ("model-changed", lambda s: s.replace("XRPU vdd det sub! rhigh", "XRPU vdd det sub! rppd"), "MODEL_UNEXPECTED"),
+    ("fourth-node", lambda s: s.replace("XRPU vdd det sub! rhigh", "XRPU vdd det det sub! rhigh"), "CARD_UNEXPECTED"),
+    ("live-top", lambda s: s.replace("**.subckt bandgap_top vdd vss vref", ".subckt bandgap_top vdd vss vref").replace("**.ends\n", ".ends\n"), "TOP_BLOCK_UNEXPECTED"),
+]
+for name, mutate, reason in cases:
+    problems = []
+    variant = mutate(text)
+    if variant == text and name != "already-tied":
+        problems.append("the control did not change the netlist")
+    src, dst = os.path.join(tmp, name + ".spice"), os.path.join(tmp, name + ".out")
+    open(src, "w").write(variant)
+    rc_v, _, err_v = derive(src, dst)
+    if rc_v != 3 or reason not in err_v:
+        problems.append("exit %d, %r" % (rc_v, err_v[:160]))
+    if os.path.exists(dst):
+        problems.append("a copy was written")
+    emit("refuse:" + name, problems)
+print("\n".join(out))
+PY
+)"; then
+  echo "FAIL substrate-tie validation did not complete" >&2
+  exit 1
+fi
+
+expected=(derive binding surface control tied cited validators \
+  refuse:already-tied refuse:another-card-on-sub refuse:top-passes-another-net refuse:leaf-port-gone \
+  refuse:top-port-gone refuse:card-renamed refuse:model-changed refuse:fourth-node refuse:live-top)
+mapfile -t results <<< "${out}"
+mapfile -t labels <<'LABELS'
+the derivation turns the item-1 netlist into a copy that differs in the three resistor body terminals and nothing else, and reports both hashes
+the cited top.json and top-9437-tied.json bind to the staged copy by path and SHA-256, and the untied control to the item-1 netlist
+requests/top.json names the staged path, run-lvs.sh stages it from the item-1 netlist under gitignored sim/build/, and the leaves name their netlists directly
+negative control: the untied top-9437.json leaves X1.SUB! and X3.SUB! with no counterpart, 16 of 20 devices and 9 of 13 nets matched
+top-9437-tied.json: 20 of 20 devices and 13 of 13 nets matched, $1 paired with VSS, three port.name_mismatch errors and nothing else, same stream, runset and klt commit as the control
+the cited top.json at the release pin: no reference SUB! net or finding survives the tie, 15 of 20 devices and 5 of 13 nets matched on #9437
+negative controls: the validators refuse the untied report read as tied, the substrate row put back, 19 of 20 devices, a report without the port findings, and a cited report on the bare netlist
+negative control: a netlist whose resistor bodies are already on vss is refused, nothing written
+negative control: another card on sub! is refused
+negative control: a top that passes another net to the leaf's vss pin is refused
+negative control: a leaf without a vss port is refused
+negative control: a top without a vss port is refused
+negative control: a renamed resistor card is refused
+negative control: a resistor card with another model is refused
+negative control: a four-node resistor card is refused
+negative control: a netlist without the commented-out top block is refused
+LABELS
+
+if (( ${#results[@]} != ${#expected[@]} )); then
+  printf 'FAIL substrate-tie validation emitted %d results, expected %d\n' "${#results[@]}" "${#expected[@]}" >&2
+  exit 1
+fi
+status=0
+for i in "${!expected[@]}"; do
+  if [[ "${results[i]}" == "${expected[i]}" ]]; then
+    printf 'PASS %s\n' "${labels[i]}"
+  else
+    printf 'FAIL %s: %s\n' "${labels[i]}" "${results[i]}"
+    status=1
+  fi
+done
+exit "${status}"
