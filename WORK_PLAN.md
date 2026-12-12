@@ -4,26 +4,24 @@ Roadmap generated from GitHub label state by the Guide triage agent. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-06T12:45:56Z (snapshot; compare against live labels)_
+_Generated: 2026-12-12T01:29:28Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#95**: feat(design): attest T1 item 1 on a normalized netlist-freshness gate *(held)*
-- **#274**: chore(loom): resync installed Loom to v0.20.95 *(held: champion merge-risk hold)*
+- **#298**: chore(loom): resync installed Loom to v0.20.125 *(held: champion merge-risk hold)*
 
 ## Very Important
 
 `loom:very-important` (one counts per workspace); every stage takes these first.
 
-- **#26**: T1 item 1 (design sources): attest the pinned SG13CMOS5L core/amp/startup/top schematics and derived netlists (or migrate them under decision record 0002)
+_None._
 
 ## Important
 
 `loom:important`; taken before unlabelled work.
 
-- **#29**: T1 item 4 (LVS clean): klt lvs of bandgap_top against its schematic netlist, with rppd and pnpMPA gaps attributed *(held)*
-- **#32**: T1 item 7 (post-layout verification): klt pex re-run of the closed-loop row benches on the extracted bandgap_top
+- **#36**: T1 item 11 (power delivery): klt erc supply spec for bandgap_top (vdd, vss, substrate ties) plus LVS supply pairing
 
 ## Ready
 
@@ -35,7 +33,7 @@ _None._
 
 `loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
 
-- **#26**: T1 item 1 (design sources): attest the pinned SG13CMOS5L core/amp/startup/top schematics and derived netlists (or migrate them under decision record 0002) — open PR #95 (held)
+_None._
 
 ## In Progress
 
@@ -53,17 +51,14 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-- **#95**: feat(design): attest T1 item 1 on a normalized netlist-freshness gate — closes #26 *(held)*
-- **#274**: chore(loom): resync installed Loom to v0.20.95 *(held: champion merge-risk hold)*
+- **#298**: chore(loom): resync installed Loom to v0.20.125 *(held: champion merge-risk hold)*
 
 ## Proposed
 
 Issues carrying `loom:curated`.
 
-- **#26**: T1 item 1 (design sources): attest the pinned SG13CMOS5L core/amp/startup/top schematics and derived netlists (or migrate them under decision record 0002) *(curated)*
-- **#32**: T1 item 7 (post-layout verification): klt pex re-run of the closed-loop row benches on the extracted bandgap_top *(curated)*
+- **#36**: T1 item 11 (power delivery): klt erc supply spec for bandgap_top (vdd, vss, substrate ties) plus LVS supply pairing *(curated)*
 - **#99**: Share one deck fixture per distinct supply stimulus: the grid benches' five templates carry three distinct card bodies *(curated)* *(held)*
-- **#114**: docs: the closed-loop PSRR worst case is now printed two ways — 55.248 dB in the bench README, 55.249 dB in seven other documents *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
@@ -77,15 +72,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 2 |
-| Very important | 1 |
-| Important | 2 |
+| Operator merge-risk holds | 1 |
+| Very important | 0 |
+| Important | 1 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 0 |
-| Held, no other bucket | 5 |
+| Held, no other bucket | 2 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 2 |
-| Curated | 4 |
+| Approved PRs awaiting merge | 1 |
+| Curated | 2 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->

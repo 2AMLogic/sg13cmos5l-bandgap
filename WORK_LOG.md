@@ -5,8 +5,46 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-10
+
+- **PR #297**: feat(lvs): tie the top-cell LVS reference's poly-resistor bodies to vss, derived from the item-1 netlist at run time
+- **PR #296**: fix(sim): record a refused Monte Carlo shard beside its envelope
+- **PR #294**: feat(design): migrate the restated serpentine resistor cards so LVS can pair R1, R2 and RPU
+- **Issue #290** (closed): LVS: tie the top-cell reference poly-resistor bodies to VSS
+- **Issue #295** (closed): sim/mc-run.sh leaves a dangling envelope when the fleet refuses a shard (batch_no_capacity)
+- **Issue #291** (closed): LVS: the item-1 resistor cards describe straight bars (l, b=0) while the layout now draws PDK-convention serpentines the runset measures as (l, b, ps) — model-equivalent, never parameter-equal, so the resistors cannot pair under the PDK's exact compare (the LVS half 0026 §4 left to #29)
+
+### 2026-12-08
+
+- **PR #293**: chore(loom): resync installed Loom to v0.20.112
+- **PR #292**: feat(lvs): commit klt lvs reports for all four cells and cite the top for T1 item 4
+- **PR #288**: fix(layout): draw the folded poly resistors in the PDK's serpentine convention — post-layout TC passes again (issue #286)
+- **PR #95**: feat(design): attest T1 item 1 on a normalized netlist-freshness gate
+- **PR #289**: feat: aggregate the per-row bandgap characterization report and attest T1 item 8
+- **Issue #29** (closed): T1 item 4 (LVS clean): klt lvs of bandgap_top against its schematic netlist, with rppd and pnpMPA gaps attributed
+- **Issue #286** (closed): layout: the folded poly resistors double-count every bend under the PDK serpentine model — post-layout vref −2.7 %, TC 34 → 124 ppm/°C
+- **Issue #26** (closed): T1 item 1 (design sources): attest the pinned SG13CMOS5L core/amp/startup/top schematics and derived netlists (or migrate them under decision record 0002)
+- **Issue #33** (closed): T1 item 8 (characterization report): aggregated per-row bandgap characterization with evidence links
+
+### 2026-12-07
+
+- **PR #287**: feat(sim): run the T1 item-7 post-layout delta through the PDK runset and cite it (issue #32)
+- **PR #285**: chore(loom): resync installed Loom to v0.20.108
+- **PR #283**: docs(sim): annotate the four remaining envelope-citing bench READMEs
+- **PR #284**: test(sim): compare the full shared request body across the four MC campaigns
+- **PR #282**: chore(loom): resync installed Loom to v0.20.103
+- **PR #279**: chore(loom): resync installed Loom to v0.20.101
+- **PR #281**: refactor(sim): move the item-7 record writer out of the heredoc
+- **PR #277**: docs: restate psrr-op worst case to 55.248 dB, re-attest item 9
+- **Issue #32** (closed): T1 item 7 (post-layout verification): klt pex re-run of the closed-loop row benches on the extracted bandgap_top
+- **Issue #107** (closed): sim: annotate the other four envelope-citing bench READMEs for the documented-figure checker
+- **Issue #278** (closed): Collapse the four Monte Carlo campaign requests into one base request plus per-campaign deltas in bench.json
+- **Issue #280** (closed): Call the PEX record writer directly from the offline fixtures
+- **Issue #114** (closed): docs: the closed-loop PSRR worst case is now printed two ways — 55.248 dB in the bench README, 55.249 dB in seven other documents
+
 ### 2026-12-05
 
+- **PR #161**: docs: add decision record 0019 — the declared spec_rows.5 set is eleven, not nine
 - **PR #271**: chore(loom): resync installed Loom to v0.20.92
 - **PR #270**: docs: add decision record 0023 — item 9 narrows 13 to 10
 - **Issue #126** (closed): Decision record 0017 §1 states the drafted (pre-#98) inventory figures its own §3 supersedes
