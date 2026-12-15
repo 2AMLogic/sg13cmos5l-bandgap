@@ -5,6 +5,10 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-13
+
+- **PR #298**: chore(loom): resync installed Loom to v0.20.125
+
 ### 2026-12-10
 
 - **PR #297**: feat(lvs): tie the top-cell LVS reference's poly-resistor bodies to vss, derived from the item-1 netlist at run time
