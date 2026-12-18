@@ -3,7 +3,15 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage agent. Newest first.
 
+## Archives
+
+- [2026-10](work_log/WORK_LOG_2026-10.md)
+
 ## Entries
+
+### 2026-12-17
+
+- **PR #304**: Bump Repo Skills 0.26.1 -> 0.29.20
 
 ### 2026-12-16
 
@@ -298,11 +306,3 @@ triage agent. Newest first.
 
 - **PR #8**: ci: add klt signoff manifest, T1 checklist, verdict record and workflow
 - **Issue #3** (closed): Add the T1 signoff scaffolding: block manifest, vendored checklist and CI (item 10)
-
-### 2026-10-17
-
-- **PR #7**: feat: pin SG13CMOS5L PDK, add refusing env.sh and typ-corner smoke bench
-- **Issue #4** (closed): Pin the PDK and commit a smoke simulation (T1 item 9 bring-up)
-- **PR #6**: docs(spec): ratify SG13CMOS5L target spec and pin sg13g2-bandgap branch
-- **Issue #2** (closed): Draft and ratify the target spec
-- **PR #1**: chore(loom): Install Loom 0.19.1181
