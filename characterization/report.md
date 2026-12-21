@@ -98,7 +98,7 @@ marked Fallback or Stretch.
 | Startup | `startup_self_starting` | 45/45 pass on three criteria | every point | **met** | pass, 45/45 |
 | Startup | `startup_time` | **0.0001 s** (100 µs) | `wcs`/2.97 V/−40 °C | **met** (< 1 ms) | pass, 102 µs worst |
 | Area | — (no Row id) | 33 347.8 µm² footprint; **no budget ratified** | `bandgap_top` | `target-only` | — |
-| Signoff | — (no Row id) | DRC clean; **LVS `match`** on `bandgap_top` (20 of 20 devices, 13 of 13 nets, 3 of 3 pins at the 0.10.9 pin; the three leaf compares still `mismatch` on their documented hierarchy boundary) | `bandgap_top` | **met** (T1 items 3 and 4) | — |
+| Signoff | — (no Row id) | DRC clean on all four cells. On `bandgap_top`, LVS matches 20/20 devices, 13/13 nets and 3/3 pins, and supply ERC is clean. | Every leaf and the top | **Partially evidenced**. T1 items 3, 4 and 11 are met for the assembled block. | — |
 
 ## Rows in detail
 
@@ -341,12 +341,12 @@ What budget to ratify is a spec decision (`ROADMAP.md`, *Later*).
 ### Signoff — no Row id
 
 **Binding conditions:** `klt drc`, `klt lvs`, `klt erc` on every cell and on the
-top. The row is graded by T1 items 3, 4 and 11, not corner verification.
+top. The assembled block meets T1 items 3, 4 and 11.
 
 | Column | Requirement | State | T1 item |
 |---|---|---|---|
 | Fallback | DRC clean, every LVS gap attributed to a filed klayout-tools issue | DRC **clean**. LVS `match` on the top and on the block's two supplies (below); the three leaf compares are `mismatch` on their documented hierarchy boundary — a leaf carries no substrate tap, so its bulks and resistor bodies sit apart from `vss` — and name no port on the runset's text layer either; each finding is attributed in `layout/lvs/README.md`, none waived. The two klayout-tools gaps this row used to carry are closed on the top: #9437 by the native-card conversion fix in `klt` 0.10.9 and #9438 by naming the top's ports on the runset's text layer (decision record [`0029`](../spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)); both causes the design owned were closed earlier, #291 by decision record [`0027`](../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md) and #290 by decision record [`0028`](../spec/decision-records/0028-lvs-reference-substrate-tie.md) | 3 `met`, 4 `met` |
-| Target | DRC + LVS clean | **Met on the block**: DRC clean and `layout/lvs/top.json` is `match` | 4 `met` |
+| Target | DRC + LVS clean | **Partially evidenced**. All four DRC reports are clean. Top LVS matches and top ERC is clean. Standalone LVS reports `mismatch` for `amp`, `core` and `startup`. ERC evidence covers only the top. | 3, 4 and 11 `met` on the assembled block |
 
 **Evidence:** `layout/sg13cmos5l-bandgap_top/drc.json` (`klt drc`, status `clean`,
 0 violations, with its deck coverage disclosed: 7 layers in the stream without
@@ -389,8 +389,8 @@ and the LV supply stretch as spec questions before any bench could.
 Every envelope below is cited in `manifests/sg13cmos5l-bandgap.json` for the item
 named. The eleven `klt sim`, `klt yield` and `klt pex` envelopes are exactly what
 `attest/item8.json` cites; the last four are what the id-less Area and Signoff rows
-point at. The Signoff row is no longer a gap: its LVS half is `match` on the block
-since issue #36.
+point at. The Signoff citations establish DRC, LVS and supply ERC for the assembled
+block. The full row still lacks passing leaf LVS and leaf ERC reports.
 
 | Evidence | Produced by | Item | Rows |
 |---|---|---|---|
@@ -418,5 +418,5 @@ freshness command that re-derives it offline. `klt signoff --attest 8` writes
 `evidence/item8.json`, which `manifests/sg13cmos5l-bandgap.json` cites for item 8;
 CI re-runs it with `--check`, so an edit to this report or to any cited envelope
 without re-attesting fails the build. The Area and Signoff rows have no Row id and
-are not in the inventory's row set; they are reported here and graded by T1 items 2,
-3 and 4 in the same signoff record. Commands: `attest/README.md`.
+are outside the inventory's row set. Item 2 supplies the layout evidence for
+Area. Items 3, 4 and 11 supply the assembled block's Signoff evidence. Commands: `attest/README.md`.

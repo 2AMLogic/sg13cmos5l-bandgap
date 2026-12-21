@@ -65,7 +65,8 @@ Four of the eleven declared rows are **gaps** — the untrimmed-line (3σ),
 trimmed-line and Trim rows, and `supply` — and a fifth, `psrr_dc`, is cited by
 an envelope that **fails** its ratified Target at 24 of 45 points, so item 5
 grades `unmet` / `check_failed` by design (`failed_rows: ["psrr_dc"]`). The Area and Signoff rows of the spec table are
-deliberately not declared under item 5: T1 items 2, 3 and 4 grade them. The
+outside item 5. Item 2 supplies layout evidence for Area. Items 3, 4 and 11
+supply Signoff evidence for the assembled block. The
 reasoning, and why a narrower row set was rejected, is in
 [`0011`](../spec/decision-records/0011-corner-verification-pvt-grids.md) §5.
 
@@ -144,10 +145,9 @@ inventoried under item 10.
   so the pin alone selects it.
 - `sg13cmos5l-bandgap.signoff.json` is the verdict of record: the committed
   output of `klt signoff`, pinned to `klayout-tools==0.10.9` since issue #36 (decision
-  record [`0029`](../spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)):
-  the first release carrying the `sg13cmos5l.lvs` native-card conversion fix
-  (klayout-tools#9448) that T1 item 4's `match` and item 11's LVS half were
-  produced at. The same pin grades `klt lvs`, `klt erc` and `klt drc`
+  record [`0029`](../spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)).
+  That release includes the `sg13cmos5l.lvs` native-card conversion fix
+  (klayout-tools#9448) used for the top LVS report cited by items 4 and 11. The same pin grades `klt lvs`, `klt erc` and `klt drc`
   (`layout/lvs/run-lvs.sh`, `layout/README.md`); the item-7 `klt pex` envelopes
   keep the 0.10.0 build they were measured at (`--attest` since 0.8.0).
 

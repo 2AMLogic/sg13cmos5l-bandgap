@@ -23,7 +23,7 @@ the thing that owned it:
 |---|---|---|
 | #291 — the resistor cards described straight bars the serpentine layout does not draw | decision record [`0027`](../../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md): the cards carry the extracted `(l, b, ps)` | `design/sg13cmos5l/netlist/` |
 | #290 — the resistor body net `sub!` untied to `vss` in the item-1 netlist | decision record [`0028`](../../spec/decision-records/0028-lvs-reference-substrate-tie.md): the top's reference is staged with the tie stated | below, "The top's reference" |
-| klayout-tools#9437 — the `subckt-call` conversion for `sg13cmos5l.lvs` lost the `pnpMPA` and misread the resistors | klayout-tools#9448, first in the 0.10.9 release; `KLT_PIN` moved from 0.10.0 | `run-lvs.sh`, `.github/workflows/signoff.yml` |
+| klayout-tools#9437 — the `subckt-call` conversion for `sg13cmos5l.lvs` lost the `pnpMPA` and misread the resistors | klayout-tools#9448, verified at the project pin of 0.10.9 | `run-lvs.sh`, `.github/workflows/signoff.yml` |
 | klayout-tools#9438 — the runset reads port names from `Metal1.text` (8/25), the layout wrote them on `Metal1.pin` (8/2) | the top generator names its three ports on both layers | `../sg13cmos5l-bandgap_top/generate.py`, `../common_sg13cmos5l.py` |
 
 ## The route

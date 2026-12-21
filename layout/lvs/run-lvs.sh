@@ -46,9 +46,8 @@ CELLS=(amp core startup top)
 TOP_SOURCE="design/sg13cmos5l/netlist/bandgap_top.spice"
 TOP_REFERENCE="sim/build/lvs/bandgap_top.reference.spice"
 
-# The pin manifests/README.md grades `klt signoff` at: 0.10.9, the first PyPI
-# release carrying the native-card conversion fix for sg13cmos5l.lvs
-# (klayout-tools#9448) and #9456's port-label diagnostics (decision record
+# Use the same 0.10.9 pin as `klt signoff`. It includes the sg13cmos5l.lvs
+# native-card fix (#9448) and the port-label diagnostics (#9456) (decision record
 # 0029, issue #36). At the 0.10.0 pin this compare could not match however the
 # layout was labelled. `uvx --from` runs it without touching the host tool
 # install. $CM5_KLT_CMD overrides it for an operator who already has that

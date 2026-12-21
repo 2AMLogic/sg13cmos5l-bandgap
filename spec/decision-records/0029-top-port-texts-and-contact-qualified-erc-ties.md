@@ -94,10 +94,11 @@ item-7 records that measured it name that copy with a `relocated_by` note,
 by the rule 0022 set: preserve the measured bytes, repoint, disclose. §6
 measures that the extracted circuit is the same.
 
-**8. No spec row changes.** No row of `spec/target-spec.md` is touched and
-nothing is waived: the Signoff row's Target is `DRC + LVS clean`, and the
-top's report now meets it. The three leaf compares are not cited and are not
-claimed.
+**8. Scope of the Signoff evidence.** T1 items 3, 4 and 11 are met for the
+assembled block. The spec requires DRC, LVS and ERC on every cell and the top.
+All four DRC reports are clean, but the three standalone leaf LVS reports
+mismatch and the only supply ERC report covers the top. The full Signoff
+Target therefore remains partially evidenced.
 
 ## Measured
 
@@ -257,7 +258,7 @@ record and passes.
 
 ## Consequences
 
-- T1 items 4 and 11 grade `met`; 7 of 11 are `met`. Items 5, 6 and 7 stay
+- T1 items 4 and 11 now grade `met`, bringing the total to 8 of 11. Items 5, 6 and 7 stay
   `unmet` for the reasons their own records give.
 - Not claimed: that the leaves are LVS-clean (they are not cited); port
   accessibility (provisional, not cited); IR-drop/EM (`klt power`, outside

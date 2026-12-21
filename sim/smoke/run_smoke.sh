@@ -58,11 +58,19 @@ cm5_record_path run_smoke.sh "${REPO_DIR}" "${SMOKE_DIR}/records"
 
 python3 -I - "${WORK}/envelope.json" "${REC}" "${DECK}" "${SMOKE_DIR}/smoke.cir" "${NGSPICE_VERSION}" \
   "${CM5_PDK_REVISION}" "${SHA}" "${STAMP}" "${SIM_DIR}/pdk.json" "${SIM_DIR}/tools" <<'PY'
-import json, sys
+import json, os, sys
 env_p, rec_p, deck_p, src_p, ngspice, pdk_rev, sha, stamp, pin_p, tools_dir = sys.argv[1:]
 sys.path.insert(0, tools_dir)
 from cm5_record import collect, klt_version as get_klt_version, sha256, write_record
 envelope = json.load(open(env_p))
+# Only item-9 attestation requires an exact simulator version.
+if inventory := os.environ.get("CM5_ITEM9_INVENTORY"):
+    with open(inventory) as f:
+        expected = json.load(f)["pins"]["tools"]["ngspice"]
+    measured = envelope["environment"]["engine_version"]
+    if measured != expected or ngspice != f"ngspice-{expected}":
+        sys.exit(f"item 9 requires ngspice {expected}, klt ran {measured} and PATH reports {ngspice}")
+
 pin = json.load(open(pin_p))
 klt_version = get_klt_version()
 

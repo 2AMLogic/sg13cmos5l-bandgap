@@ -19,10 +19,11 @@ item 8 have their own sections at the end, item 10's regeneration command is in
 
 ### Cold-start invocation
 
-From the repo root, on a host with the pinned PDK, ngspice >= 43 and `psp103.osdi` (`sim/README.md`):
+Item 9 runs the smoke bench with the PDK and simulator pinned in `item9.json`
+and the built `psp103.osdi` model. From the repo root, use
 
 ```
-source sim/env.sh && sim/smoke/run_smoke.sh
+CM5_ITEM9_INVENTORY=attest/item9.json sim/smoke/run_smoke.sh
 ```
 
 This is one single-corner local `ngspice` run (typ / 27 C / 3.3 V). The 45-point closed-loop grid
@@ -45,12 +46,15 @@ Then update the `content_hash` for item 9 in the manifest to the inventory's sha
 `inventory:`), and regenerate the signoff record as in `manifests/README.md`.
 Any change to the inventory or to an inventoried bench byte changes the hashes.
 
-`pins.tools.klt` is compared with the running build, so a pin bump is a re-attestation
-with `--update-tool-pin` appended, which advances the literal and records the bump in the
-envelope's `provenance.tool_pin_bump`: 0.10.0 → 0.10.9 for issue #36, re-minted with the cold
-start run at the pinned build (record `sim/smoke/records/20261221T042642Z-2ac15f6.json`).
-`run_smoke.sh` drives whatever `klt` is first on `PATH`, so put the pinned build there for
-that run (`klt` 0.10.9 on this host through a one-line `uvx --from` wrapper).
+`--update-tool-pin` records a change to the klt pin. The 0.10.0 → 0.10.9
+update produced `sim/smoke/records/20261221T042642Z-2ac15f6.json`. That run
+measured ngspice 47 while the inventory still declared 46.
+
+The current envelope uses klt 0.10.9 and ngspice 47. Its cold-start record is
+[`20261221T050243Z-e2d1ab2.json`](../sim/smoke/records/20261221T050243Z-e2d1ab2.json).
+Put both pinned executables on `PATH` for re-attestation. The smoke runner
+checks the ngspice version reported by klt and by the executable on `PATH`
+against the inventory before writing the record.
 
 ### What CI skips
 

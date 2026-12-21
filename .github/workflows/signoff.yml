@@ -37,9 +37,9 @@ jobs:
       # version drift. 0.30.14 is measured to reproduce the committed
       # stream (issue #184) and is the klayout klayout-tools 0.10.9
       # resolves to, so the rerun sees the writer the evidence was made
-      # with. 0.10.9 is the first release carrying the sg13cmos5l.lvs
-      # native-card conversion fix (klayout-tools#9448) that T1 item 4's
-      # `match` and item 11's LVS half were produced at (issue #36).
+      # with. The 0.10.9 pin includes the sg13cmos5l.lvs native-card
+      # conversion fix (klayout-tools#9448) used for the passing top LVS
+      # report cited by items 4 and 11 (issue #36).
       - name: Install pinned klt
         run: pip install klayout-tools==0.10.9 klayout==0.30.14
 
