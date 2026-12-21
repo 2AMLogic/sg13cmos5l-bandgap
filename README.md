@@ -16,10 +16,19 @@ carries a seeded, controlled Monte Carlo (issue #31,
 measured at **±5.6 % (3σ)** by a mechanism this PDK only partly provides,
 while the trimmed line remains a declared gap. The layout is committed and DRC
 clean with the deck's coverage limits disclosed
-([`layout/README.md`](layout/README.md)), the post-layout extraction is
-committed but no schematic-vs-extracted delta is producible
-([`0012`](spec/decision-records/0012-post-layout-pex-extraction-gap.md)), and
-nothing is measured in silicon here.** The work
+([`layout/README.md`](layout/README.md)); the assembled top matches its
+schematic in LVS (20 / 20 devices, 13 / 13 nets, 3 / 3 pins) and its supply
+ERC is clean, while the three standalone leaf LVS compares still mismatch
+([`0029`](spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)).
+Five post-layout comparisons are committed, one per PVT bench, each the
+extracted netlist re-run against its own schematic leg over the whole grid:
+four pass at every point and PSRR @ DC misses its ratified Target at 24 of 45
+points, the schematic's own miss
+([`characterization/report.md`](characterization/report.md),
+[`manifests/sg13cmos5l-bandgap.signoff.json`](manifests/sg13cmos5l-bandgap.signoff.json)).
+They were measured on the preserved top GDS `eeebb2819201…`, which differs
+from the committed one by three port texts and extracts to the same circuit.
+Nothing is measured in silicon here.** The work
 starts from the SG13CMOS5L branch already carried in
 [sg13g2-bandgap](https://github.com/2AMLogic/sg13g2-bandgap), not from a
 blank page.
@@ -143,8 +152,23 @@ trimmed-line row and the Trim sweep itself.
 
 Maturity ladder: tooling resolved → spec ratified → schematic simulated
 across PVT → layout DRC/LVS-clean → post-layout re-verification → shuttle
-seat → measured silicon. **Current position: schematic simulated across PVT**,
-with the untrimmed accuracy row carrying statistical evidence as well.
+seat → measured silicon. **Current position: post-layout re-verification,
+reached and not cleared.** The layout rung is held by the assembled block
+only: all four cells are DRC clean, the top matches in LVS and its supply ERC
+is clean, and the three standalone leaf LVS compares still mismatch
+([`0029`](spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)).
+On the post-layout rung each of the five PVT benches has been re-run on the
+extracted netlist against its own schematic leg: `vref_nominal`, `iq`,
+`startup_self_starting`, `startup_time`, `tc_box` and `tc_endpoint` pass at
+every point, and `psrr_dc` misses its ratified Target at 24 of 45 points, the
+schematic leg's own 24. That is why T1 item 7 grades `unmet` /
+`check_failed` and the rung is not cleared
+([`characterization/report.md`](characterization/report.md),
+[`manifests/sg13cmos5l-bandgap.signoff.json`](manifests/sg13cmos5l-bandgap.signoff.json));
+the figures were measured on the preserved top GDS `eeebb2819201…` (see
+*Post-layout verification* under Reproduce). The untrimmed accuracy row's
+statistical evidence remains schematic-only, and nothing is measured in
+silicon.
 
 ## Tool flow
 
@@ -185,14 +209,27 @@ full cold start (PDK pin, ngspice, OSDI build) is in
   when the extracted netlist holds the design's 20 cards / 27 units (`pnpMPA`
   included). `source sim/env.sh && sim/pex-delta-run.sh <bench>` then re-runs one
   item-5 bench on both legs over its grid on the fleet and appends a `klt pex`
-  delta envelope and record. Five such deltas are committed on the committed
-  stream; item 7 grades **`unmet` / `check_failed`** on them — the TC rows
-  pass their Target at every unit post-layout since the folded resistors were
-  redrawn in the PDK's own serpentine convention
+  delta envelope and record. Five such deltas are committed, one per item-5
+  bench, and item 7 grades **`unmet` / `check_failed`** on them: four pass —
+  the TC rows at every unit, since the folded resistors were redrawn in the
+  PDK's own serpentine convention
   ([`0026`](spec/decision-records/0026-pdk-serpentine-fold-convention.md),
-  [#286](https://github.com/2AMLogic/sg13cmos5l-bandgap/issues/286)), and
-  `psrr_dc` still misses it at 24 of 45, the schematic's own miss. What that
-  does and does not establish:
+  [#286](https://github.com/2AMLogic/sg13cmos5l-bandgap/issues/286)) — and
+  `psrr_dc` still misses its Target at 24 of 45, the schematic's own miss.
+  **Which layout they measured:** all five ran on the top GDS
+  `sha256:eeebb2819201…`, not the stream committed today. That stream is
+  preserved byte for byte at
+  `sim/pex-bandgap-top/superseded/eeebb2819201-bandgap_top.gds`; the committed
+  one, `sha256:c5e5000437a3…`, differs from it by three port texts and nothing
+  else, and the two extract to the same circuit card for card, so the five
+  deltas were relocated onto the preserved copy rather than re-run
+  ([`0029`](spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md) §6).
+  Each cited delta, its verdict and the GDS hash it was measured on are listed
+  under item 7 (`citations_graded`) in
+  [`manifests/sg13cmos5l-bandgap.signoff.json`](manifests/sg13cmos5l-bandgap.signoff.json);
+  the per-row post-layout figures are in
+  [`characterization/report.md`](characterization/report.md). What that does
+  and does not establish:
   [`sim/pex-bandgap-top/README.md`](sim/pex-bandgap-top/README.md) and
   [`0025`](spec/decision-records/0025-item7-pex-delta-via-pdk-runset.md).
 - **Signoff record** (T1 grading): regenerate it as described in
