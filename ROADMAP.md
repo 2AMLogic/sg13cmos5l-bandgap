@@ -50,8 +50,8 @@ untrimmed line is simulated at mean 1.19485 V, σ 22.272 mV (±5.59 % at 3σ,
 2700 draws), by a mechanism the PDK only partly provides, so it is evidence and
 not a ratified number. Nothing is measured in silicon.
 
-The three unmet items share two causes, and neither is startable in this
-repository today:
+The three unmet items come down to three independent causes, and none is
+startable in this repository today:
 
 - **`psrr_dc`** fails items 5 and 7. Its mechanism is attributed (record
   [`0015`](spec/decision-records/0015-psrr-dc-attribution.md)) and a candidate
@@ -63,6 +63,14 @@ repository today:
   design contains no trim network, `pnpMPA` has no per-instance mismatch model
   in this PDK, and the MOS mismatch sections are gated behind an instance
   parameter no `klt sim` request can set (README, record `0016`).
+- **The `supply` row** keeps item 5 unmet on its own. Its Target is met by
+  construction (HV device rating, inherited), not by a result. Every item-5
+  bench sets the supply itself, so running the ratified 2.97 / 3.30 / 3.63 V
+  axis exercises that input and cannot verify the row (record
+  [`0011`](spec/decision-records/0011-corner-verification-pvt-grids.md) §2).
+  The gap stays with `psrr_dc` passing and the mismatch and trim rows closed.
+  It is owned by the tracker #5 and has no work issue
+  (`characterization/report.md`).
 
 The README's opening status paragraph and maturity-ladder line trail the signoff
 record: they still say no schematic-vs-extracted delta is producible and place
@@ -122,6 +130,11 @@ single item below is a seed with no issue yet.
   `psrr_dc` passes, which record `0011` §5 calls the intended outcome.
 - **Item 6 `met`** waits on mismatch models and a request route this PDK pin
   and `klt sim` do not provide, and on a trim network the design does not have.
+- **Item 7 `met`** waits on #265. `psrr_dc` is its only failing citation and
+  it declares no gap rows, so it grades `met` if the adopted revision passes
+  `psrr_dc` on the extracted netlist as well as the schematic and the other
+  four extracted benches still pass. A pass on the schematic alone leaves item
+  7 unmet.
 - **#74** is a standing digest issue, not work. **#5** is the tracker.
 
 ## Not planned
@@ -145,9 +158,14 @@ single item below is a seed with no issue yet.
 ## Open direction questions
 
 1. Item 5 cannot grade `met` while the untrimmed-line, trimmed-line, Trim and
-   `supply` rows are declared gaps, even after `psrr_dc` passes. Is T1 on all
-   eleven items still the goal for this canary, or is eight of eleven plus a
-   passing `psrr_dc` the accepted end state on this PDK?
+   `supply` rows are declared gaps, even after `psrr_dc` passes. Item 7 can:
+   `psrr_dc` is its only failing citation. If #265 makes `psrr_dc` pass on the
+   schematic and on the extracted netlist, and every other verdict holds, item
+   7 becomes the ninth item `met`. If it passes on the schematic only, item 7
+   stays unmet and the count stays at eight. Is T1 on all eleven items still
+   the goal for this canary? If not, is the accepted end state on this PDK
+   nine of eleven, with `psrr_dc` passing on both, or eight of eleven, with
+   `psrr_dc` passing on the schematic alone?
 2. Where is the trim network designed: at the source in `sg13g2-bandgap` and
    adopted here like #265, or in this repository with a decision record?
 3. What area budget is ratified, now that the assembled floorplan measures
