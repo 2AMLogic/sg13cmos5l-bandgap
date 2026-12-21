@@ -9,7 +9,8 @@
       "sg13_hv_nmos": "sg13_hv_nmos"
     },
     "passthrough_callees": [],
-    "passthrough_cards": 0
+    "passthrough_cards": 0,
+    "native_cards": true
   },
   "layout": {
     "path": "layout/sg13cmos5l-bandgap_core/sg13cmos5l-bandgap_core.gds",
@@ -43,6 +44,7 @@
     "schema_version": 1,
     "known": true,
     "checked": [
+      "PNPMPA",
       "RPPD",
       "pnpMPA",
       "rppd",
@@ -281,6 +283,7 @@
         "sg13_moscap_p"
       ],
       "reference": [
+        "PNPMPA",
         "RPPD",
         "sg13_hv_pmos"
       ]
@@ -292,6 +295,7 @@
         "sg13_hv_pmos"
       ],
       "reference": [
+        "PNPMPA",
         "RPPD",
         "sg13_hv_pmos"
       ]
@@ -351,44 +355,47 @@
     },
     "reference": {
       "sg13_hv_pmos": 3,
+      "PNPMPA": 3,
       "RPPD": 2
     },
     "reference_source": {
+      "PNPMPA": 3,
       "RPPD": 2,
       "SG13_HV_PMOS": 3
     },
     "reference_source_subcircuits": {}
   },
-  "mismatch_count": 27,
-  "error_count": 22,
+  "mismatch_count": 13,
+  "error_count": 7,
   "category_counts": {
     "device.connectivity": 3,
-    "device.unmatched": 7,
-    "net.unmatched": 12,
-    "pin.unmatched": 5
+    "net.unmatched": 4,
+    "pin.unmatched": 6
   },
   "category_error_counts": {
     "device.connectivity": 3,
-    "device.unmatched": 7,
-    "net.unmatched": 12
+    "net.unmatched": 4
   },
   "counts": {
     "nets": {
       "layout": 8,
-      "reference": 8,
-      "matched": 2
+      "reference": 9,
+      "matched": 5
     },
     "devices": {
       "layout": 8,
-      "reference": 5,
-      "matched": 0
+      "reference": 8,
+      "matched": 5
     },
     "pins": {
       "layout": 0,
-      "reference": 5,
+      "reference": 6,
       "matched": 0
     }
   },
+  "warnings": [
+    "the runset extracted 0 pins on layout top 'sg13cmos5l_bandgap_core' while the reference top declares 6; it takes net names only from its own text layers (17 text layers: 8/25 Metal1.text, 10/25 Metal2.text, 20/25 backmetal1_text, 27/25 IND.text, 30/25 Metal3.text, 31/25 nwell_text, 40/25 Substrate.text, 50/25 Metal4.text, 63/0 TEXT.drawing, 67/25 metal5_text, +7 more); the layout carries 45 label(s) on 8/2 Metal1.pin ('e2', 'e3', 'fb', 'sns1', 'sns2', 'vdd', 'vref', 'vss'), which the runset does not read (for layer 8 it reads 8/25 Metal1.text) -- those labels were not read, so no layout net was named and no pin was promoted. Each reference port is then a port.name_mismatch error when the rest of the compare is clean, or a pin.unmatched warning when it is not; this names the cause of those rows and leaves the verdict to the runset (issue #9438, docs/cli/lvs.md 'Zero layout pins under a runset')"
+  ],
   "device_classes": [
     "cap_cmim",
     "cap_cmomf",
@@ -445,13 +452,20 @@
     "netgen_binary": null,
     "layout_sha256": "fd430fcad6a9cea39599e7c75988c8f5dda2513a4543421bc3b3b67bf464e6f0",
     "reference_sha256": "e6883e923d645c8947bf3ceae49126874d029fe54c6dc2e78dfda2a186446e31",
+    "reference_netlist_closure": [
+      {
+        "path": "design/sg13cmos5l/netlist/bandgap_core.spice",
+        "scope": "repo",
+        "sha256": "e6883e923d645c8947bf3ceae49126874d029fe54c6dc2e78dfda2a186446e31"
+      }
+    ],
     "extracted_netlist": null
   },
   "provenance": {
-    "klt_version": "0.10.0",
-    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
-    "klt_reinstall_spec": "klayout-tools==0.10.0",
-    "klayout_version": "0.30.14",
+    "klt_version": "0.10.9",
+    "klt_git_commit": "af4268097dde4c1abbd3bc862dd3fa95b6c5e952",
+    "klt_reinstall_spec": "klayout-tools==0.10.9",
+    "klayout_version": "0.30.12",
     "pdk": null,
     "deck": {
       "name": "sg13cmos5l.lvs",
@@ -462,6 +476,7 @@
       "content_hash": "sha256:fd430fcad6a9cea39599e7c75988c8f5dda2513a4543421bc3b3b67bf464e6f0",
       "role": "layout"
     },
+    "klayout_module_version": "0.30.14",
     "runset": {
       "deck_file": "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/klayout/tech/lvs/sg13cmos5l.lvs",
       "deck_vars": {},
@@ -481,19 +496,11 @@
         },
         {
           "severity": "error",
-          "message": "Net $4 is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net $15 is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
-          "message": "Net $16 is not matching any net from reference netlist"
-        },
-        {
-          "severity": "error",
           "message": "Net $1 is not matching any net from reference netlist"
+        },
+        {
+          "severity": "info",
+          "message": "Net $1 may be shorting nets VSS and SUB! from reference netlist (fuzziness 0 nodes)"
         }
       ],
       "comparison_mode": "foundry_runset"
@@ -503,103 +510,27 @@
     {
       "category": "device.connectivity",
       "severity": "error",
-      "description": "devices '1' / '1' were paired but their terminal connectivity differs",
+      "description": "devices '4' / 'XQ3' were paired but their terminal connectivity differs",
       "side": "both",
-      "net": null,
-      "device": {
-        "layout": "1",
-        "reference": "1",
-        "class": "sg13_hv_pmos"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "L": 1.0,
-          "W": 10.0
-        },
-        "reference_parameters": {
-          "L": 1.0,
-          "W": 10.0
-        }
-      },
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_core",
-        "reference": "SG13CMOS5L_BANDGAP_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '2' / '2' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "2",
-        "reference": "2",
-        "class": "sg13_hv_pmos"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "L": 1.0,
-          "W": 10.0
-        },
-        "reference_parameters": {
-          "L": 1.0,
-          "W": 10.0
-        }
-      },
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_core",
-        "reference": "SG13CMOS5L_BANDGAP_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.connectivity",
-      "severity": "error",
-      "description": "devices '3' / '3' were paired but their terminal connectivity differs",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": "3",
-        "reference": "3",
-        "class": "sg13_hv_pmos"
-      },
-      "property": null,
-      "details": {
-        "layout_parameters": {
-          "L": 1.0,
-          "W": 10.0
-        },
-        "reference_parameters": {
-          "L": 1.0,
-          "W": 10.0
-        }
-      },
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_core",
-        "reference": "SG13CMOS5L_BANDGAP_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '4' (class 'pnpMPA') has no counterpart",
-      "side": "layout",
       "net": null,
       "device": {
         "layout": "4",
-        "reference": null,
+        "reference": "XQ3",
         "class": "pnpMPA"
       },
       "property": null,
-      "details": null,
+      "details": {
+        "layout_parameters": {
+          "A": 2.0,
+          "P": 6.0,
+          "m": 1.0
+        },
+        "reference_parameters": {
+          "A": 2.0,
+          "P": 6.0,
+          "m": 1.0
+        }
+      },
       "circuit": {
         "layout": "sg13cmos5l_bandgap_core",
         "reference": "SG13CMOS5L_BANDGAP_CORE"
@@ -608,18 +539,29 @@
       "subcircuit": null
     },
     {
-      "category": "device.unmatched",
+      "category": "device.connectivity",
       "severity": "error",
-      "description": "layout device '5' (class 'pnpMPA') has no counterpart",
-      "side": "layout",
+      "description": "devices '5' / 'XQ1' were paired but their terminal connectivity differs",
+      "side": "both",
       "net": null,
       "device": {
         "layout": "5",
-        "reference": null,
+        "reference": "XQ1",
         "class": "pnpMPA"
       },
       "property": null,
-      "details": null,
+      "details": {
+        "layout_parameters": {
+          "A": 2.0,
+          "P": 6.0,
+          "m": 1.0
+        },
+        "reference_parameters": {
+          "A": 2.0,
+          "P": 6.0,
+          "m": 1.0
+        }
+      },
       "circuit": {
         "layout": "sg13cmos5l_bandgap_core",
         "reference": "SG13CMOS5L_BANDGAP_CORE"
@@ -628,98 +570,29 @@
       "subcircuit": null
     },
     {
-      "category": "device.unmatched",
+      "category": "device.connectivity",
       "severity": "error",
-      "description": "layout device '6' (class 'pnpMPA') has no counterpart",
-      "side": "layout",
+      "description": "devices '6' / 'XQ2' were paired but their terminal connectivity differs",
+      "side": "both",
       "net": null,
       "device": {
         "layout": "6",
-        "reference": null,
+        "reference": "XQ2",
         "class": "pnpMPA"
       },
       "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_core",
-        "reference": "SG13CMOS5L_BANDGAP_CORE"
+      "details": {
+        "layout_parameters": {
+          "A": 2.0,
+          "P": 6.0,
+          "m": 8.0
+        },
+        "reference_parameters": {
+          "A": 2.0,
+          "P": 6.0,
+          "m": 8.0
+        }
       },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '7' (class 'rppd') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "7",
-        "reference": null,
-        "class": "rppd"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_core",
-        "reference": "SG13CMOS5L_BANDGAP_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "layout device '8' (class 'rppd') has no counterpart",
-      "side": "layout",
-      "net": null,
-      "device": {
-        "layout": "8",
-        "reference": null,
-        "class": "rppd"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_core",
-        "reference": "SG13CMOS5L_BANDGAP_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device '1' (class 'RPPD') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "1",
-        "class": "RPPD"
-      },
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_core",
-        "reference": "SG13CMOS5L_BANDGAP_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.unmatched",
-      "severity": "error",
-      "description": "reference device '2' (class 'RPPD') has no counterpart",
-      "side": "reference",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": "2",
-        "class": "RPPD"
-      },
-      "property": null,
-      "details": null,
       "circuit": {
         "layout": "sg13cmos5l_bandgap_core",
         "reference": "SG13CMOS5L_BANDGAP_CORE"
@@ -730,200 +603,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "layout net '$1' has no counterpart",
-      "side": "layout",
+      "description": "nets '$1' / 'SUB!' were paired but their connectivity differs",
+      "side": "both",
       "net": {
         "layout": "$1",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_core",
-        "reference": "SG13CMOS5L_BANDGAP_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$15' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$15",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_core",
-        "reference": "SG13CMOS5L_BANDGAP_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$16' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$16",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_core",
-        "reference": "SG13CMOS5L_BANDGAP_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$2' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$2",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_core",
-        "reference": "SG13CMOS5L_BANDGAP_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$4' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$4",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_core",
-        "reference": "SG13CMOS5L_BANDGAP_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "layout net '$5' has no counterpart",
-      "side": "layout",
-      "net": {
-        "layout": "$5",
-        "reference": null
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_core",
-        "reference": "SG13CMOS5L_BANDGAP_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'E2' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "E2"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_core",
-        "reference": "SG13CMOS5L_BANDGAP_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'E3' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "E3"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_core",
-        "reference": "SG13CMOS5L_BANDGAP_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'SNS1' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "SNS1"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_core",
-        "reference": "SG13CMOS5L_BANDGAP_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'SNS2' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
-        "reference": "SNS2"
-      },
-      "device": null,
-      "property": null,
-      "details": null,
-      "circuit": {
-        "layout": "sg13cmos5l_bandgap_core",
-        "reference": "SG13CMOS5L_BANDGAP_CORE"
-      },
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "net.unmatched",
-      "severity": "error",
-      "description": "reference net 'SUB!' has no counterpart",
-      "side": "reference",
-      "net": {
-        "layout": null,
         "reference": "SUB!"
       },
       "device": null,
@@ -939,11 +622,49 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "reference net 'VREF' has no counterpart",
+      "description": "nets '$2' / 'E3' were paired but their connectivity differs",
+      "side": "both",
+      "net": {
+        "layout": "$2",
+        "reference": "E3"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "sg13cmos5l_bandgap_core",
+        "reference": "SG13CMOS5L_BANDGAP_CORE"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "nets '$5' / 'E2' were paired but their connectivity differs",
+      "side": "both",
+      "net": {
+        "layout": "$5",
+        "reference": "E2"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "sg13cmos5l_bandgap_core",
+        "reference": "SG13CMOS5L_BANDGAP_CORE"
+      },
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "net.unmatched",
+      "severity": "error",
+      "description": "reference net 'VSS' has no counterpart",
       "side": "reference",
       "net": {
         "layout": null,
-        "reference": "VREF"
+        "reference": "VSS"
       },
       "device": null,
       "property": null,
@@ -1049,6 +770,25 @@
       },
       "instance": null,
       "subcircuit": null
+    },
+    {
+      "category": "pin.unmatched",
+      "severity": "warning",
+      "description": "pin 'VSS' of circuit 'sg13cmos5l_bandgap_core' is present only on the reference side, but the runset's own compare graded the pin pair matched (Match)",
+      "side": "reference",
+      "net": {
+        "layout": null,
+        "reference": "VSS"
+      },
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": {
+        "layout": "sg13cmos5l_bandgap_core",
+        "reference": "SG13CMOS5L_BANDGAP_CORE"
+      },
+      "instance": null,
+      "subcircuit": null
     }
   ],
   "net_correspondence": [
@@ -1058,8 +798,23 @@
       "pin": false
     },
     {
+      "layout": "\\$4",
+      "reference": "SNS1",
+      "pin": false
+    },
+    {
+      "layout": "\\$15",
+      "reference": "SNS2",
+      "pin": false
+    },
+    {
       "layout": "\\$20",
       "reference": "VDD",
+      "pin": false
+    },
+    {
+      "layout": "\\$16",
+      "reference": "VREF",
       "pin": false
     }
   ],

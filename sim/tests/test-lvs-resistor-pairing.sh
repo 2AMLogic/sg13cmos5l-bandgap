@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 # Offline validation of the LVS measurement in decision record 0027 (issue #291).
 # The frozen diagnostic uses the item-1 netlist directly with the klayout-tools
-# #9437 fix. The cited top report was run with the released 0.10.0 pin against
-# the reference layout/lvs/run-lvs.sh stages from that netlist, R1, R2 and RPU's
-# body terminal tied to vss (decision record 0028, issue #290). At that pin RPU
-# pairs and R1 and R2 stay unmatched: the reference has lost the pnpMPA their
-# emitter nets touch (#9437). sim/tests/test-lvs-substrate-tie.sh owns the tie.
+# #9437 fix. It was run on the pre-#36 top stream eeebb281..., whose bytes are
+# preserved under sim/pex-bandgap-top/superseded/ so the diagnostic's input
+# binding stays checkable; the cited top report is on the committed stream.
+# Since issue #36 (decision record 0029) the cited top report is `match` at the
+# 0.10.9 pin: the release carries the #9437 fix, and the top generator names its
+# ports on the runset's text layer, so all three resistors pair on the cited
+# route too. sim/tests/test-lvs-substrate-tie.sh owns the tie and the ports.
 #
 # The straight-bar and 1 nm perturbation controls are device rows from scratch
-# runs on the same stream and runset, using klt 0.10.0 and native SPICE cards.
+# runs on the diagnostic's stream and runset, using klt 0.10.0 and native SPICE
+# cards.
 set -eu
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 tmp="$(mktemp -d)"
@@ -39,6 +42,8 @@ CONVERSION_FIX = "c506347f762cd7c81e404d68ed021f5ec78d0458"
 PARAMS = ("b", "l", "m", "ps", "w")            # the runset's equal_parameters set for rppd / rhigh
 KNOWN = {"device.unmatched", "device.connectivity", "net.unmatched", "pin.unmatched"}
 RUNSET = "sha256:0d91cb6e4c4aba974ffb07175614c183faab1cb8c6b7fab483e38d3cfcb5df5c"
+SUPERSEDED = "sim/pex-bandgap-top/superseded/eeebb2819201-bandgap_top.gds"  # the diagnostic's stream, preserved (issue #36)
+PIN = "0.10.9"                                                              # the cited report's release, = run-lvs.sh KLT_PIN
 
 
 def sha256(rel):
@@ -87,9 +92,12 @@ print("paired4" if conn == ["17", "18", "19", "20"] and diagnostic["counts"]["de
 cats = dict(Counter(m["category"] for m in diagnostic["mismatches"]))
 print("findings" if (diagnostic["status"], diagnostic["engine"]) == ("mismatch", "klayout-runset") and cats == {
     "device.connectivity": 4, "net.unmatched": 7, "pin.unmatched": 3} else "findings off: %r %r" % (diagnostic["status"], cats))
-print("stream" if (diagnostic["layout"]["path"] == gds and diagnostic["environment"]["layout_sha256"] == sha256(gds)
-                  and diagnostic["provenance"]["input"]["content_hash"] == "sha256:" + sha256(gds)
-                  and cited["environment"]["layout_sha256"] == sha256(gds)) else "stream off")
+superseded_sha = sha256(SUPERSEDED)
+print("stream" if (diagnostic["layout"]["path"] == gds and diagnostic["environment"]["layout_sha256"] == superseded_sha
+                  and diagnostic["provenance"]["input"]["content_hash"] == "sha256:" + superseded_sha
+                  and cited["layout"]["path"] == gds
+                  and cited["environment"]["layout_sha256"] == sha256(gds)
+                  and cited["provenance"]["input"]["content_hash"] == "sha256:" + sha256(gds)) else "stream off")
 netlist_sha = sha256(nl)
 staged = json.load(open(os.path.join(tmp, "staged.json")))
 STAGED = "sim/build/lvs/bandgap_top.reference.spice"  # what layout/lvs/run-lvs.sh stages and the top request names
@@ -98,17 +106,40 @@ print("binding" if (diagnostic["reference"] == nl and diagnostic["environment"][
                     and cited["reference"] == STAGED
                     and cited["environment"]["reference_sha256"] == staged["reference_sha256"])
       else "binding off")
+runner = open(os.path.join(root, "layout/lvs/run-lvs.sh")).read()
 print("pin" if (diagnostic["provenance"]["klt_git_commit"] == CONVERSION_FIX
                and diagnostic["reference_conversion"]["form"] == "subckt-call"
                and diagnostic["reference_conversion"]["native_cards"] is True
-               and cited["provenance"]["klt_version"] == "0.10.0"
+               and cited["provenance"]["klt_version"] == PIN
+               and cited["reference_conversion"].get("native_cards") is True
+               and 'KLT_PIN="%s"' % PIN in runner
                and diagnostic["provenance"]["deck"]["content_hash"] == RUNSET == cited["provenance"]["deck"]["content_hash"]) else "pin off")
-six = pairing(cited)
+
+
+def cited_problems(report):
+    """Why `report` is not the cited route's `match` of the committed stream, resistors included; empty when it is."""
+    p = []
+    for m in report["mismatches"]:
+        dev = m.get("device") or {}
+        if m["category"] == "device.unmatched" and (dev.get("class") or "").lower() in ("rppd", "rhigh"):
+            p.append("device.unmatched layout %s / reference %s (%s)" % (dev.get("layout"), dev.get("reference"), dev["class"]))
+    if (report["status"], report["engine"]) != ("match", "klayout-runset"):
+        p.append("status %r under %r" % (report["status"], report["engine"]))
+    if report["mismatches"] != [] or report["mismatch_count"] != 0:
+        p.append("%d findings" % len(report["mismatches"]))
+    if report["counts"]["devices"] != {"layout": 20, "reference": 20, "matched": 20}:
+        p.append("devices %r" % (report["counts"]["devices"],))
+    # A `match` report lists no per-device rows; the census is where the three resistors show on this route.
+    census = report["device_census"]
+    for cls_layout, cls_ref, n in (("rppd", "RPPD", 2), ("rhigh", "RHIGH", 1)):
+        if census["layout"].get(cls_layout) != n or census["reference"].get(cls_ref) != n:
+            p.append("census %s %r against %s %r, expected %d each" % (cls_layout, census["layout"].get(cls_layout), cls_ref, census["reference"].get(cls_ref), n))
+    return p
+
+
 unmatched = lambda problems: sorted(p for p in problems if p.startswith("device.unmatched"))
-want_cited = ["layout 18 / reference None (rppd)", "layout 19 / reference None (rppd)",
-              "layout None / reference X1.1 (RPPD)", "layout None / reference X1.2 (RPPD)"]
-rows = sorted(p[len("device.unmatched "):] for p in unmatched(six))
-print("cited" if rows == sorted(want_cited) else "cited off: %r" % six)
+six = cited_problems(cited)
+print("cited" if not six else "cited off: %r" % six)
 
 for name, want_rows in (("straight", ["layout 18 / reference None (rppd)", "layout 19 / reference None (rppd)",
                                       "layout 20 / reference None (rhigh)", "layout None / reference X1.1 (RPPD)",
@@ -128,26 +159,40 @@ print("moved" if pairing(moved) == ["device 18 parameters differ: %s against %s"
 dropped = copy.deepcopy(diagnostic)
 dropped["mismatches"] = [m for m in dropped["mismatches"] if not (m["category"] == "device.connectivity" and m["device"]["layout"] == "20")]
 print("dropped" if pairing(dropped) == ["layout device 20 (rhigh) is not paired"] else "dropped off: %r" % pairing(dropped))
+# The cited validator has teeth: a resistor row put back, a `match` withdrawn, a census that loses a resistor.
+again = copy.deepcopy(cited)
+again["mismatches"].append({"category": "device.unmatched", "details": None, "device": {"class": "rppd", "layout": "18", "reference": None}})
+again["mismatch_count"] = 1
+print("again" if cited_problems(again) == ["device.unmatched layout 18 / reference None (rppd)", "1 findings"] else "again off: %r" % cited_problems(again))
+unmatched_cited = copy.deepcopy(cited)
+unmatched_cited["status"] = "mismatch"
+print("withdrawn" if cited_problems(unmatched_cited) == ["status 'mismatch' under 'klayout-runset'"] else "withdrawn off: %r" % cited_problems(unmatched_cited))
+lost = copy.deepcopy(cited)
+lost["device_census"]["reference"]["RPPD"] = 1
+print("lost" if cited_problems(lost) == ["census rppd 2 against RPPD 1, expected 2 each"] else "lost off: %r" % cited_problems(lost))
 PY
 )"; then
   echo "FAIL LVS report validation did not complete" >&2
   exit 1
 fi
 
-expected=(pairing paired4 findings stream binding pin cited straight perturbed moved dropped)
+expected=(pairing paired4 findings stream binding pin cited straight perturbed moved dropped again withdrawn lost)
 mapfile -t results <<< "${out}"
 mapfile -t labels <<'LABELS'
 top-9437.json: R1, R2 and RPU are paired, each with identical w l ps b m on both sides, and no resistor is unmatched
   ... the four paired-but-differing devices are the m=8 pnpMPA and the three resistors: 16 of 20 matched, 20 on the reference
   ... 14 findings under the klayout-runset engine: 4 device.connectivity, 7 net.unmatched, 3 pin.unmatched, nothing else
-both reports are on the committed stream: the path, the environment hash and the input hash are the top GDS's sha256
+the diagnostic binds by hash to its preserved pre-#36 stream, and the cited report by path, environment hash and input hash to the committed top GDS
 the diagnostic binds to the committed item-1 netlist and the cited report to the reference staged from it, by path and SHA-256
-the diagnostic uses the #9437 conversion fix, and the cited report uses klt 0.10.0 under the same pinned runset
-the cited top.json still carries the four resistor device.unmatched rows on R1 and R2 that the diagnostic exists for (klayout-tools#9437)
+the diagnostic uses the #9437 conversion fix, and the cited report uses klt 0.10.9 -- run-lvs.sh's own pin -- with native cards under the same pinned runset
+the cited top.json is `match` on the committed stream: 20 of 20 devices, no finding, and both rppd and the rhigh present on each side of the census
 negative control: the straight-bar reference leaves all three resistors unmatched on both sides
 negative control: R1 moved 1 nm in l leaves 18 / X1.1 unmatched, and takes RPU with it
 negative control: a paired R1 whose reference l differs is reported as a parameter difference
 negative control: a report that no longer pairs RPU is reported as not paired
+negative control: an unmatched R1 put back into the cited report is reported
+negative control: a cited report whose `match` is withdrawn is reported
+negative control: a cited census that loses a reference resistor is reported
 LABELS
 
 if (( ${#results[@]} != ${#expected[@]} )); then

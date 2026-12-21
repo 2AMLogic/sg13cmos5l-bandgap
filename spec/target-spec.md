@@ -238,12 +238,18 @@ on 2026-10-17 and re-read on 2026-11-13:
   native-card conversion #7836/#7855 gave `sg13g2.lvs` (it is keyed on that
   file name), so MOS `X` cards land under `nfet`/`pfet`, poly-resistor cards
   keep a positional `0` the IHP reader misreads, and `pnpMPA` `X` cards
-  vanish with no finding. Filed while running item 4 — **open**.
+  vanish with no finding. Filed while running item 4 — **closed on the top by
+  klayout-tools#9448**, first in a PyPI release at `klt` 0.10.9 (decision record
+  [`0029`](decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)); the
+  leaf reports below are that release's.
 - #9438: under the same engine a layout whose ports are labelled on the
   curated deck's `.pin` layer (8/2) extracts with zero pins, because the
   runset reads its own text layer (8/25); strict-port mode then fails an
   otherwise-correct compare with `port.name_mismatch` on every port. Filed
-  while running item 4 — **open**.
+  while running item 4 — **closed on the top**: the top generator now names its
+  three ports on 8/25 beside the curated deck's 8/2 (decision record
+  [`0029`](decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)); the
+  issue stands for any layout labelled on 8/2 alone, the three leaves here included.
 
 Not claimed: that this list is complete.
 
@@ -288,6 +294,31 @@ only the three strict-port findings of klayout-tools#9438 remain. The cited
 top report was regenerated at the `klt` 0.10.0 pin against that reference,
 and item 4 stays **`unmet` / `check_failed`** on #9437 at the release pin and
 on #9438.
+
+**LVS, as of 2026-12-21 (decision record
+[`0029`](decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)).**
+Both remaining gaps are closed on the top: the `klt` pin is 0.10.9, the first
+release carrying the #9448 conversion fix, and the top generator names `vdd`,
+`vss` and `vref` on `Metal1.text` (8/25) beside `Metal1.pin` (8/2), the layer
+the PDK's own runset reads. `layout/lvs/top.json` is **`match`**: 20 of 20
+devices, 13 of 13 nets and 3 of 3 pins, each port paired by name, zero
+findings, `power_connectivity` `unchecked` (a flat extraction declares no
+instance-level power pin — does not apply, not `mismatch`). Item 4 grades
+**`met`**, and so the Signoff row's Target, `DRC + LVS clean`, is met on the
+block. Nothing was edited to make it so: the request surface, 0028's staged
+reference and three port texts are the only things between the committed
+netlists and the runset. The three leaf compares stay `mismatch` on their
+hierarchy boundary (a leaf draws no substrate tap, and names no port on the
+runset's text layer either) and stay
+uncited. **Power delivery (T1 item 11)** grades **`met`** on the same stream:
+the `klt erc` supply spec (`layout/sg13cmos5l-bandgap_top/`) declares `vdd`
+and `vss` and the three tie populations the stream draws, every tap joined to
+`Metal1` only through a drawn `Cont`, and its report at 0.10.9 with
+`--deck sg13cmos5l` is clean with the substrate path between the two supplies
+evaluated; item 4's report pairs both supplies by name. The top stream is
+`sha256:c5e50004…`, the same geometry as `eeebb281…` plus the three texts; the
+item-7 evidence stays measured on the preserved earlier stream, which extracts
+to the same circuit.
 
 **Post-layout verification (T1 item 7), as of 2026-12-07.** The spec suite has
 been re-run against the netlist extracted from the committed top stream.

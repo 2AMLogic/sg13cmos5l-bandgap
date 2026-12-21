@@ -168,6 +168,22 @@ single-terminal net; the ``vdd``/``vss`` ports likewise no longer extend
 their own buses leftward to ``x=-40``/``-45`` but are labelled on a real,
 physically-connected point of the bus they already have.
 
+Port names, on two layers (issue #36)
+-------------------------------------
+
+The three external ports are named by :meth:`Builder.port_label`, which
+writes the same text at the same point on ``Metal1.pin`` (8/2) -- what every
+other net name in this layout sits on, the layer ``klt``'s curated
+``sg13cmos5l`` deck reads -- and on ``Metal1.text`` (8/25), the layer the
+PDK's own KLayout LVS runset reads (``metal1_text = labels(8, 25)``,
+``connect(metal1_con, metal1_text)``) and the one its strict-port compare
+needs a top cell's ports on. With 8/2 alone the runset extracted this top
+with zero pins and failed an otherwise-correct compare with
+``port.name_mismatch`` on every port (klayout-tools#9438); with both, the
+three ports pair by name and the compare reaches ``match``
+(``layout/lvs/top.json``). No geometry moves: the 8/25 entries are three
+texts on Metal1 the assembly already draws.
+
 Verified, not just laid out (see ``layout/README.md`` "Cell:
 ``sg13cmos5l-bandgap_top``" for the full account): ``klt extract``'s own
 net list confirms each of the six shared nets above merges into exactly
@@ -450,7 +466,9 @@ def _route_bus_net(
 ) -> None:
     """Draw one net's Metal1 bus plus every one of its risers' landing
     columns, and (if ``port_x`` is given) label it there -- bandgap_top's own
-    external port for this net.
+    external port for this net, named on both net-name layers the layout is
+    read through (``Metal1.pin`` 8/2 for the curated deck, ``Metal1.text``
+    8/25 for the PDK's own LVS runset; :meth:`Builder.port_label`).
 
     ``port_x`` still widens the bus if it falls outside every riser's own
     column, but since issue #177 both callers that pass one pass a column the
@@ -467,7 +485,7 @@ def _route_bus_net(
     for x, y_near, bridge in risers:
         _riser(b, x, y_near, y_bus, bridge=bridge)
     if port_x is not None:
-        b.net_label(net, port_x + 0.25, y_bus)
+        b.port_label(net, port_x + 0.25, y_bus)
 
 
 def _row_b_drop(b: Builder, x: float, y_pad_edge: float) -> float:
@@ -689,7 +707,7 @@ def _route_vref(b: Builder, columns: list[tuple[str, float]]) -> None:
     route_h(b, L_METAL1, y_pad, core_pad[2], x_drop, width=TRUNK_W)
     columns.append(("vref", x_drop))
     _riser(b, x_drop, y_pad, Y_PORT_VREF)
-    b.net_label("vref", x_drop, Y_PORT_VREF)
+    b.port_label("vref", x_drop, Y_PORT_VREF)
 
 
 def _route(b: Builder) -> None:

@@ -3,21 +3,21 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 19/19 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 20/20 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 19,
-    "passed_count": 19,
+    "check_count": 20,
+    "passed_count": 20,
     "checks": [
       {
         "check": "present",
         "role": "hygiene",
         "path": ".github/workflows/signoff.yml",
         "passed": true,
-        "content_hash": "sha256:fe587c4f65179e759d973ac0b8f92a50c2e1dce8c71f00113b9ef6aa92b53d37"
+        "content_hash": "sha256:00f431d5e5d9fa6f6d6f5be416a915b78f2302aba9eb9e559c86f609dd6ffe98"
       },
       {
         "check": "present",
@@ -38,14 +38,14 @@
         "role": "hygiene",
         "path": "manifests/README.md",
         "passed": true,
-        "content_hash": "sha256:23c3655b88f2ddda48cde47872d90d3492077e075b41eab18982def98c81e420"
+        "content_hash": "sha256:11e2caa5b480b1a33c6b5745a488c427e8dfb74def82578c24de8e1d9d99e776"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "spec/target-spec.md",
         "passed": true,
-        "content_hash": "sha256:83d485fead34cceaf30f333a5d1ff3d436a6cbb01d3e3a4bc7f2abbaf939e017"
+        "content_hash": "sha256:ad8f40545d4e64e8a9937621ae656500c1443fd438678baff617cf47ebebb182"
       },
       {
         "check": "command",
@@ -182,6 +182,18 @@
       {
         "check": "command",
         "role": "audit",
+        "name": "erc-supply-spec-test",
+        "argv": [
+          "bash",
+          "sim/tests/test-erc-supply-spec.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
         "name": "decision-record-numbers-test",
         "argv": [
           "bash",
@@ -218,9 +230,9 @@
     ]
   },
   "provenance": {
-    "klt_version": "0.10.0",
-    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
-    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klt_version": "0.10.9",
+    "klt_git_commit": "af4268097dde4c1abbd3bc862dd3fa95b6c5e952",
+    "klt_reinstall_spec": "klayout-tools==0.10.9",
     "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
@@ -229,7 +241,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:b1d970ddfde10057fc55af2072b22f90bae9725ea9ee8de4e02b0cc86d60c56e"
+      "content_hash": "sha256:1e0bc49386d464de501af2ae7db48306d1a908f0c70cd55486744125c89547cf"
     }
   }
 }

@@ -9,7 +9,8 @@ written by `attest/make-item2-envelope.py`, see `layout/README.md`; item 5: a
 **list** of five `klt pex` delta envelopes, see below; item 8:
 `evidence/item8.json`, produced from `attest/item8.json`, see below; item 9:
 `evidence/item9.json`, see `attest/README.md`; item 10: `evidence/item10.json`,
-produced from `attest/item10.json`).
+produced from `attest/item10.json`; item 11: a **list** of two parts, the `klt erc`
+supply report and item 4's `klt lvs` report, see below).
 
 ## Item 1: met on a normalized freshness gate
 
@@ -35,8 +36,8 @@ measurement closes, is in
 [`0024`](../spec/decision-records/0024-item1-netlist-freshness-gate.md).
 
 The four freshness commands are `local_only`, so CI lists them `[SKIP]` with
-their committed outcome and re-hashes every inventoried file instead. At the
-0.10.0 pin item-1 input-set binding is in force: the manifest `content_hash` is
+their committed outcome and re-hashes every inventoried file instead. Since
+the 0.10.0 pin item-1 input-set binding is in force: the manifest `content_hash` is
 the envelope's `provenance.input.content_hash` (the digest over the inventory's
 members), so a schematic edit moves it directly as well as drifting that CI step.
 
@@ -90,7 +91,8 @@ tag — the same row families item 5 cites:
 | `iq` | `iq` | pass, 45/45 |
 | `startup` | `startup_self_starting`, `startup_time` | pass, 45/45 |
 
-Every one was produced by `sim/pex-delta-run.sh` at the 0.10.0 pin with `klt pex --engine
+Every one was produced by `sim/pex-delta-run.sh` at the 0.10.0 pin (`sim/pex-bandgap-top/pex.json`'s
+`klt_pin`, the build the item-7 runners keep) with `klt pex --engine
 klayout-runset --deck sg13cmos5l --flatten-schematic` on the Spot batch fleet: the PDK's own
 LVS runset recognises the `pnpMPA` the curated deck has no class for, the curated deck's
 parasitics are attached by geometric net correspondence, every measured device parameter is
@@ -108,7 +110,13 @@ with the stream regenerated and the deltas re-run, and the five cited here are t
 again on the restated resistor cards of decision record
 [`0027`](../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md); no
 bound is edited and no extracted card is hand-edited to make a row pass. The superseded
-stream's five deltas, and `0026`'s, stay committed, append-only, beside them.
+stream's five deltas, and `0026`'s, stay committed, append-only, beside them. They
+were all measured on the top stream `sha256:eeebb2819201…`, preserved at
+`sim/pex-bandgap-top/superseded/` since issue #36 added three port texts to the
+committed stream (`sha256:c5e5000437a3…`) and nothing else: the extracted netlist
+is the same circuit, measured card for card (decision record
+[`0029`](../spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md) §6),
+and each record names that copy.
 
 Citing all five, the passing beside the failing, is deliberate: a single passing citation would
 render item 7 `met`, which is exactly the cherry-pick this manifest does not do. The extraction
@@ -132,11 +140,39 @@ inventoried under item 10.
 - The T1 checklist is not vendored here: it is the
   `docs/design-evidence-tiers.md` bundled in the pinned `klayout-tools`
   wheel ([2AMLogic/klayout-tools at the
-  v0.10.0 tag](https://github.com/2AMLogic/klayout-tools/blob/v0.10.0/docs/design-evidence-tiers.md)),
+  v0.10.9 tag](https://github.com/2AMLogic/klayout-tools/blob/v0.10.9/docs/design-evidence-tiers.md)),
   so the pin alone selects it.
 - `sg13cmos5l-bandgap.signoff.json` is the verdict of record: the committed
-  output of `klt signoff`, pinned to `klayout-tools==0.10.0` (the first PyPI release with
-  the `klt pex --engine klayout-runset` route item 7 runs on; `--attest` since 0.8.0).
+  output of `klt signoff`, pinned to `klayout-tools==0.10.9` since issue #36 (decision
+  record [`0029`](../spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)):
+  the first release carrying the `sg13cmos5l.lvs` native-card conversion fix
+  (klayout-tools#9448) that T1 item 4's `match` and item 11's LVS half were
+  produced at. The same pin grades `klt lvs`, `klt erc` and `klt drc`
+  (`layout/lvs/run-lvs.sh`, `layout/README.md`); the item-7 `klt pex` envelopes
+  keep the 0.10.0 build they were measured at (`--attest` since 0.8.0).
+
+## Item 11: the ERC supply report and item 4's LVS report, on one stream
+
+Item 11 (power delivery, structural) is cited as a list of two parts, both with
+the top GDS hash as `content_hash`, so neither half can drift from the layout
+the other was measured on (issue #36, decision record
+[`0029`](../spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)):
+
+| Part | Evidence | What it proves |
+|---|---|---|
+| `erc` | `layout/sg13cmos5l-bandgap_top/erc_report.json` | the supply spec beside it declares `vdd` and `vss` and the three tie populations the stream draws, every tap joined to `Metal1` only through a drawn `Cont`; the run at 0.10.9 with `--deck sg13cmos5l` is clean with the substrate path between the two supplies evaluated |
+| `lvs` | `layout/lvs/top.json` — item 4's own report | `match`, with `vdd`/`VDD` and `vss`/`VSS` paired by name in `net_correspondence`, so the supplies took part in the compare |
+
+The LVS half is a participation test that cannot exceed item 4: a SPICE
+reference declares its supplies by construction, so "every declared supply
+appears paired" is implied by any `match` and destroyed by any `mismatch`.
+That is why both items cite one report on one stream, and why no leaf report
+is cited here. `klt signoff` reads the ERC spec document off disk and checks
+it against the report's `provenance.spec.content_hash`, so a spec edited after
+the run grades `stale_evidence`; `layout/README.md` §ERC carries the negative
+controls and the coverage disclosure (`layers_in_stream_without_declaration`,
+`provenance.deck`). The provisional port-accessibility clause is not opted
+into and IR-drop/EM (`klt power`) is outside the item: neither is cited.
 
 ## Item 6: one `klt yield` report, a pinned sample set, and an honest `ratified: false`
 
@@ -192,7 +228,7 @@ byte-identity check). Exit 3
 means "grader ran, items unmet" and is expected until T1 is reached.
 
 ```
-uvx --from "klayout-tools==0.10.0" klt signoff \
+uvx --from "klayout-tools==0.10.9" klt signoff \
     --manifest manifests/sg13cmos5l-bandgap.json \
     --format json > manifests/sg13cmos5l-bandgap.signoff.json
 ```
@@ -200,7 +236,7 @@ uvx --from "klayout-tools==0.10.0" klt signoff \
 Any change to the manifest, the pinned klayout-tools release (whose bundled
 checklist this grades against) or cited evidence must regenerate
 the record in the same PR. `.github/workflows/signoff.yml` re-runs the
-command with the same pin (0.10.0), accepts exit 0 and 3 only, and byte-compares.
+command with the same pin (0.10.9), accepts exit 0 and 3 only, and byte-compares.
 
 ## Item 1 attestation
 
@@ -208,7 +244,7 @@ On a host with xschem 3.4.7 and the pinned PDK:
 
 ```
 source sim/env.sh
-uvx --from "klayout-tools==0.10.0" klt signoff --attest 1 \
+uvx --from "klayout-tools==0.10.9" klt signoff --attest 1 \
     --inventory attest/item1.json -o evidence/item1.json
 ```
 
@@ -227,7 +263,7 @@ how PR #289's first CI run failed.
 ## Item 10 attestation
 
 ```
-uvx --from "klayout-tools==0.10.0" klt signoff --attest 10 \
+uvx --from "klayout-tools==0.10.9" klt signoff --attest 10 \
     --inventory attest/item10.json -o evidence/item10.json
 ```
 

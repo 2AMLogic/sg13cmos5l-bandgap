@@ -42,6 +42,7 @@
     ],
     "layers_in_stream_without_rules": [
       "8/2",
+      "8/25",
       "28/0",
       "44/0",
       "63/0",
@@ -249,16 +250,18 @@
     "nothing_checked_reasons": []
   },
   "provenance": {
-    "klt_version": "0.8.0",
-    "klayout_version": "0.30.12",
+    "klt_version": "0.10.9",
+    "klt_git_commit": "af4268097dde4c1abbd3bc862dd3fa95b6c5e952",
+    "klt_reinstall_spec": "klayout-tools==0.10.9",
+    "klayout_version": "0.30.14",
     "pdk": null,
     "deck": {
       "name": "sg13cmos5l",
-      "content_hash": "sha256:5a43b8eb0e1a4c228169cd33d820bf75ca5640812587f68c07f24f4aa2a1738f",
+      "content_hash": "sha256:fabcfa5293acf50dcf62c6212dc74ad5af1a0830143e93a93615b0a19a63690d",
       "released": true
     },
     "input": {
-      "content_hash": "sha256:eeebb281920105093b170cc4f01de58464ff6a557c3eeaf8d6b486a229c85ba9",
+      "content_hash": "sha256:c5e5000437a39be11c0af04e286b5dbcd05394273aabee028edd5fbd863a2134",
       "role": "layout"
     },
     "klayout_version_mismatch": false

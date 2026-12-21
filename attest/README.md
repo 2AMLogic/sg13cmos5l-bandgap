@@ -38,12 +38,19 @@ edit or delete an existing one. The envelope does not hash the records, so they 
 ### Regenerating
 
 ```
-uvx --from "klayout-tools==0.10.0" klt signoff --attest 9 --inventory attest/item9.json -o evidence/item9.json
+uvx --from "klayout-tools==0.10.9" klt signoff --attest 9 --inventory attest/item9.json -o evidence/item9.json
 ```
 
 Then update the `content_hash` for item 9 in the manifest to the inventory's sha256 (printed as
 `inventory:`), and regenerate the signoff record as in `manifests/README.md`.
 Any change to the inventory or to an inventoried bench byte changes the hashes.
+
+`pins.tools.klt` is compared with the running build, so a pin bump is a re-attestation
+with `--update-tool-pin` appended, which advances the literal and records the bump in the
+envelope's `provenance.tool_pin_bump`: 0.10.0 → 0.10.9 for issue #36, re-minted with the cold
+start run at the pinned build (record `sim/smoke/records/20261221T042642Z-2ac15f6.json`).
+`run_smoke.sh` drives whatever `klt` is first on `PATH`, so put the pinned build there for
+that run (`klt` 0.10.9 on this host through a one-line `uvx --from` wrapper).
 
 ### What CI skips
 
@@ -101,7 +108,7 @@ refuses any other revision):
 
 ```
 source sim/env.sh
-uvx --from "klayout-tools==0.10.0" klt signoff --attest 1 \
+uvx --from "klayout-tools==0.10.9" klt signoff --attest 1 \
     --inventory attest/item1.json -o evidence/item1.json
 ```
 
@@ -150,7 +157,7 @@ cited envelope, which is the half no suite covers.
 ### Regenerating
 
 ```
-uvx --from "klayout-tools==0.10.0" klt signoff --attest 8 --inventory attest/item8.json -o evidence/item8.json
+uvx --from "klayout-tools==0.10.9" klt signoff --attest 8 --inventory attest/item8.json -o evidence/item8.json
 ```
 
 Commit the inventory, the envelope, the manifest `content_hash` (the inventory's sha256,

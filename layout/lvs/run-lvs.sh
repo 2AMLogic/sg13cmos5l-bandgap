@@ -46,10 +46,14 @@ CELLS=(amp core startup top)
 TOP_SOURCE="design/sg13cmos5l/netlist/bandgap_top.spice"
 TOP_REFERENCE="sim/build/lvs/bandgap_top.reference.spice"
 
-# The pin manifests/README.md grades `klt signoff` at and sim/pex-bandgap-top/pex.json's
-# `klt_pin`; `uvx --from` runs it without touching the host tool install. $CM5_KLT_CMD overrides
-# it for an operator who already has that version resolved.
-KLT_PIN="0.10.0"
+# The pin manifests/README.md grades `klt signoff` at: 0.10.9, the first PyPI
+# release carrying the native-card conversion fix for sg13cmos5l.lvs
+# (klayout-tools#9448) and #9456's port-label diagnostics (decision record
+# 0029, issue #36). At the 0.10.0 pin this compare could not match however the
+# layout was labelled. `uvx --from` runs it without touching the host tool
+# install. $CM5_KLT_CMD overrides it for an operator who already has that
+# version resolved.
+KLT_PIN="0.10.9"
 # sha256 of ihp-sg13cmos5l/libs.tech/klayout/tech/lvs/sg13cmos5l.lvs at the revision sim/pdk.json
 # pins -- the entry `klt signoff --describe-grader` lists under `pinned_runsets` (dev@f7bca32).
 RUNSET_HASH="sha256:0d91cb6e4c4aba974ffb07175614c183faab1cb8c6b7fab483e38d3cfcb5df5c"

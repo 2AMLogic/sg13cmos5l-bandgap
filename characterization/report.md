@@ -10,6 +10,10 @@ the inventory `attest/item8.json` (`attest/README.md`).
 - **Evidence as committed on `main` at `41ed4a5` (2026-12-08), re-run at
   `c7eaba5` (2026-12-10) on the migrated netlist of decision record
   [`0027`](../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md).**
+  The Signoff row alone was refreshed for issue #36 (decision record
+  [`0029`](../spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)):
+  the top's LVS compare reached `match` on the stream with runset-readable port
+  texts, and no electrical figure moved.
   This report aggregates evidence that already exists; it adds no measurement,
   simulation or layout change of its own. Every figure below is quoted from the
   envelope or record it cites, never re-derived here.
@@ -94,7 +98,7 @@ marked Fallback or Stretch.
 | Startup | `startup_self_starting` | 45/45 pass on three criteria | every point | **met** | pass, 45/45 |
 | Startup | `startup_time` | **0.0001 s** (100 µs) | `wcs`/2.97 V/−40 °C | **met** (< 1 ms) | pass, 102 µs worst |
 | Area | — (no Row id) | 33 347.8 µm² footprint; **no budget ratified** | `bandgap_top` | `target-only` | — |
-| Signoff | — (no Row id) | DRC clean; **LVS `mismatch`** (15 of 20 devices paired on the cited route; R1, R2 and RPU pair with equal parameters in the diagnostic with the #9437 fix; attributed, none waived) | `bandgap_top` | `target-only` | — |
+| Signoff | — (no Row id) | DRC clean; **LVS `match`** on `bandgap_top` (20 of 20 devices, 13 of 13 nets, 3 of 3 pins at the 0.10.9 pin; the three leaf compares still `mismatch` on their documented hierarchy boundary) | `bandgap_top` | **met** (T1 items 3 and 4) | — |
 
 ## Rows in detail
 
@@ -337,28 +341,30 @@ What budget to ratify is a spec decision (`ROADMAP.md`, *Later*).
 ### Signoff — no Row id
 
 **Binding conditions:** `klt drc`, `klt lvs`, `klt erc` on every cell and on the
-top. The row is `target-only` and is graded by T1 items 3 and 4, not corner
-verification.
+top. The row is graded by T1 items 3, 4 and 11, not corner verification.
 
 | Column | Requirement | State | T1 item |
 |---|---|---|---|
-| Fallback | DRC clean, every LVS gap attributed to a filed klayout-tools issue | DRC **clean**. LVS has run on the top and all three leaves against the item-1 netlists (`layout/lvs/`): every report `mismatch`. The layout side recognises all 20 cards (`pnpMPA` included); the two tool gaps are filed (klayout-tools#9437, #9438); both causes the design owned are closed: #291 by decision record 0027 (the resistor cards pair with equal parameters in `layout/lvs/diagnostics/top-9437.json` using the #9437 fix) and #290 by decision record 0028 (the top's reference is staged from the item-1 netlist with the three resistor bodies tied to `vss`; `layout/lvs/diagnostics/top-9437-tied.json` pairs all 20 devices and 13 nets with the same fix) — attributed in `layout/lvs/README.md`, none waived | 3 `met`, 4 `unmet` / `check_failed` |
-| Target | DRC + LVS clean | DRC half evidenced; **LVS half fails**: `layout/lvs/top.json` is `mismatch` | |
+| Fallback | DRC clean, every LVS gap attributed to a filed klayout-tools issue | DRC **clean**. LVS `match` on the top and on the block's two supplies (below); the three leaf compares are `mismatch` on their documented hierarchy boundary — a leaf carries no substrate tap, so its bulks and resistor bodies sit apart from `vss` — and name no port on the runset's text layer either; each finding is attributed in `layout/lvs/README.md`, none waived. The two klayout-tools gaps this row used to carry are closed on the top: #9437 by the native-card conversion fix in `klt` 0.10.9 and #9438 by naming the top's ports on the runset's text layer (decision record [`0029`](../spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)); both causes the design owned were closed earlier, #291 by decision record [`0027`](../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md) and #290 by decision record [`0028`](../spec/decision-records/0028-lvs-reference-substrate-tie.md) | 3 `met`, 4 `met` |
+| Target | DRC + LVS clean | **Met on the block**: DRC clean and `layout/lvs/top.json` is `match` | 4 `met` |
 
 **Evidence:** `layout/sg13cmos5l-bandgap_top/drc.json` (`klt drc`, status `clean`,
-0 violations, with its deck coverage disclosed: 6 layers in the stream without
+0 violations, with its deck coverage disclosed: 7 layers in the stream without
 rules and 24 rules skipped under the `sg13cmos5l` deck).
 `layout/lvs/top.json` (`klt lvs`, `"engine": "klayout-runset"`, the PDK's own
-runset at the pinned revision, status `mismatch`, 15 of 20 devices and 5 of 13
-nets matched, `power_connectivity` `unchecked`). Two
+runset at the pinned revision, klt 0.10.9, status `match`: 20 of 20 devices,
+13 of 13 nets and 3 of 3 pins matched, `power_connectivity` `unchecked`, which
+for a flat extraction reads as "does not apply", never "verified").
+`vdd`/`VDD`, `vss`/`VSS` and `vref`/`VREF` are each paired by name in the
+report's `net_correspondence`, which with the clean `klt erc` supply report
+beside it is what T1 item 11 grades (`met`). The two
 [diagnostic](../layout/lvs/diagnostics/top-9437.json) reports
-([tied](../layout/lvs/diagnostics/top-9437-tied.json)) use the same stream
-and runset with the #9437 conversion fix. The untied one takes the item-1
-netlist: 16 of 20 devices matched, R1, R2 and RPU paired with identical
-`w l ps b m` on both sides and their body nets differing. The tied one takes
-the reference decision record 0028 stages from that netlist: 20 of 20 devices
-and 13 of 13 nets matched, leaving only the three strict-port findings of
-klayout-tools#9438. The Target remains unmet.
+([tied](../layout/lvs/diagnostics/top-9437-tied.json)) stay committed as the
+history of how the `match` was reached: on the pre-label stream, the untied
+one takes the item-1 netlist (16 of 20 devices matched, the resistors paired
+with identical `w l ps b m` and their body nets differing) and the tied one
+the reference decision record 0028 stages (20 of 20 devices and 13 of 13
+nets, leaving only the three strict-port findings of klayout-tools#9438).
 
 ## Declared gaps and misses
 
@@ -373,7 +379,6 @@ the gap is visible to the grader rather than removed from the row set.
 | `vref_trimmed_line`, `trim` | declared gap, no bench | needs a trim network the design does not contain | #5 (tracker); `ROADMAP.md` *Later* |
 | `supply` | declared gap, no result | Target met by construction; asserting it from the request's own supply would be circular | #5 (tracker); the LV stretch is `ROADMAP.md` *Later* |
 | Area | no ratified budget | footprint derived; budget is a spec decision | #5 (tracker) |
-| Signoff | **LVS half fails** | DRC clean; LVS `mismatch` on the top and on all three leaves, each finding attributed | klayout-tools#9437, #9438 (tool); #290 closed by decision record 0028; #291 closed by decision record 0027 |
 
 The three `uncited_rows` entries name the T1 tracker #5: no dedicated work issue
 exists for any of them as of this report, and `ROADMAP.md` files the trim network
@@ -383,8 +388,9 @@ and the LV supply stretch as spec questions before any bench could.
 
 Every envelope below is cited in `manifests/sg13cmos5l-bandgap.json` for the item
 named. The eleven `klt sim`, `klt yield` and `klt pex` envelopes are exactly what
-`attest/item8.json` cites; the last three are what the id-less Area and Signoff rows
-point at.
+`attest/item8.json` cites; the last four are what the id-less Area and Signoff rows
+point at. The Signoff row is no longer a gap: its LVS half is `match` on the block
+since issue #36.
 
 | Evidence | Produced by | Item | Rows |
 |---|---|---|---|
@@ -401,7 +407,8 @@ point at.
 | `sim/pex-bandgap-top/envelopes/20261210T165425Z-c7eaba5.closed-loop-startup.json` | `klt pex` | 7 | `startup_self_starting`, `startup_time` |
 | `evidence/item2.json` | `attest/make-item2-envelope.py` | 2 | Area |
 | `layout/sg13cmos5l-bandgap_top/drc.json` | `klt drc` | 3 | Signoff |
-| `layout/lvs/top.json` | `klt lvs` (status `mismatch`) | 4 | Signoff |
+| `layout/lvs/top.json` | `klt lvs` (status `match`) | 4, 11 | Signoff |
+| `layout/sg13cmos5l-bandgap_top/erc_report.json` | `klt erc` (supply spec, `erc_status` `clean`) | 11 | Signoff |
 
 ## Grading and regenerating
 

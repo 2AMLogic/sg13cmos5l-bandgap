@@ -179,7 +179,7 @@
         "role": "tools",
         "passed": true,
         "value": {
-          "klt": "0.10.0",
+          "klt": "0.10.9",
           "ngspice": "46",
           "osdi_build": "2AMLogic/sg13g2-bandgap@66f9d846130fc6f06ecaa24b1021c3304496f6b9"
         }
@@ -189,15 +189,15 @@
         "role": "tool_version",
         "tool": "klt",
         "passed": true,
-        "value": "0.10.0"
+        "value": "0.10.9"
       }
     ],
     "description": "T1 item 9 (Testbenches shipped). cold_start is local_only: it needs the pinned combined IHP-Open-PDK checkout, ngspice >= 43 and a built psp103.osdi (sim/README.md), none of which a GitHub runner has. It runs sim/smoke/run_smoke.sh, which appends one sim/smoke/records/*.json per run. The five PVT-grid benches (issue #30, decision record 0011) are inventoried but not cold-started here: their grids go to the batch fleet through klt sim, which a GitHub runner cannot reach either. sim/closed-loop-psrr-op (issue #93) is inventoried on the same terms and is likewise not cold-started: it is a shipped testbench, but it grades nothing -- no limits, no spec_row tag, no manifest citation -- so it appears here and nowhere else in this manifest. Each bench contributes its deck template and its committed klt sim request -- what the bench IS; since decision record 0017, benches whose supply stimulus is identical share one deck template, so closed-loop-iq and closed-loop-vref-pvt-boxtc name closed-loop-vref-pvt/vref.cir.tmpl and closed-loop-psrr-op names closed-loop-psrr/deck.cir.tmpl, and no distinct fixture leaves this inventory. bench.json and sim/grid-run.sh are runner plumbing and are not inventoried, the same convention that leaves the per-bench run.sh out. See attest/README.md."
   },
   "provenance": {
-    "klt_version": "0.10.0",
-    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
-    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klt_version": "0.10.9",
+    "klt_git_commit": "af4268097dde4c1abbd3bc862dd3fa95b6c5e952",
+    "klt_reinstall_spec": "klayout-tools==0.10.9",
     "klayout_version": "0.30.14",
     "pdk": null,
     "deck": null,
@@ -206,7 +206,12 @@
         "path": "attest/item9.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:2fae96121e4699c799db6df36323f9b4e923d07635666567b003ba6e39191ab4"
+      "content_hash": "sha256:d9ecc7920011ab71430ad36fcf162b76f78f6e55a52f4a3d013756d6f2595819"
+    },
+    "tool_pin_bump": {
+      "tool": "klt",
+      "from": "0.10.0",
+      "to": "0.10.9"
     }
   }
 }

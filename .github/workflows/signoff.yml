@@ -4,7 +4,7 @@ name: klt signoff
 # tier-verdict report from the committed block manifest and byte-compare it
 # against the committed verdict of record. The T1 checklist is not vendored
 # here: it is the docs/design-evidence-tiers.md bundled in the pinned
-# klayout-tools release (2AMLogic/klayout-tools at the v0.10.0 tag), so a
+# klayout-tools release (2AMLogic/klayout-tools at the v0.10.9 tag), so a
 # checklist change can only arrive as a pin bump, and this comparison is
 # what catches it. A manifest or cited-evidence change without a
 # regenerated record fails here. See manifests/README.md.
@@ -35,9 +35,13 @@ jobs:
       # klayout writer-output change must arrive here as a deliberate pin
       # bump together with a regenerated envelope, never as job-time
       # version drift. 0.30.14 is measured to reproduce the committed
-      # stream (issue #184).
+      # stream (issue #184) and is the klayout klayout-tools 0.10.9
+      # resolves to, so the rerun sees the writer the evidence was made
+      # with. 0.10.9 is the first release carrying the sg13cmos5l.lvs
+      # native-card conversion fix (klayout-tools#9448) that T1 item 4's
+      # `match` and item 11's LVS half were produced at (issue #36).
       - name: Install pinned klt
-        run: pip install klayout-tools==0.10.0 klayout==0.30.14
+        run: pip install klayout-tools==0.10.9 klayout==0.30.14
 
       - name: Check the item-9 inventory pins and that every offline suite is attested under item 10
         run: bash sim/tests/test-attest-pins.sh
@@ -55,7 +59,7 @@ jobs:
       # The four per-cell freshness commands are local_only (each re-exports a schematic with
       # `klt netlist`, needing xschem 3.4.7 and the pinned PDK), so they are listed under
       # skipped_checks with their committed outcome. What this step does prove is that every
-      # inventoried file still hashes to what the envelope recorded -- which, at the 0.10.0 pin,
+      # inventoried file still hashes to what the envelope recorded -- which, at the 0.10.9 pin,
       # complements item-1 input-set binding: the manifest content_hash is the envelope's
       # input-set digest, so a schematic edit also moves it and the signoff step below grades
       # item 1 unmet until re-attested. Same division of labour as the item-9 step below.
