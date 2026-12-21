@@ -220,7 +220,20 @@ grader, so it is not done. Filed generically as
 
 ## Regenerating the record
 
-Run from the repo root. No `--tiers-doc` is passed: the checklist is the
+Run from the repo root of a clean checkout on a PDK-free host or container,
+as CI does. The pinned LVS runset must be unavailable both via `PDK_ROOT`
+and via klt's PDK-store discovery. Unsetting `PDK_ROOT` alone is insufficient
+on a host with a discoverable PDK install.
+
+At 0.10.9, the item-4 citation and item 11's LVS citation both disclose
+`runset_rehash_status: "unverifiable"` when the runset cannot be read.
+This is the committed record's verification scope: the grader checks the
+reported runset hash against its known PDK pin, and CI does not independently
+rehash the runset file. A PDK-present render omits this field when the live
+hash matches, producing different bytes. Use the separate LVS verification
+on a provisioned host (`layout/lvs/run-lvs.sh --check`) for live runset checks.
+
+No `--tiers-doc` is passed: the checklist is the
 one bundled in the pinned wheel, and the record's `source_doc` names it
 canonically as `docs/design-evidence-tiers.md` (a path inside the
 klayout-tools distribution, not this repo; `source_doc_content_hash` is the
@@ -228,7 +241,7 @@ byte-identity check). Exit 3
 means "grader ran, items unmet" and is expected until T1 is reached.
 
 ```
-uvx --from "klayout-tools==0.10.9" klt signoff \
+env -u PDK_ROOT uvx --from "klayout-tools==0.10.9" klt signoff \
     --manifest manifests/sg13cmos5l-bandgap.json \
     --format json > manifests/sg13cmos5l-bandgap.signoff.json
 ```
