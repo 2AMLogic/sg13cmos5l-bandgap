@@ -23,7 +23,7 @@ CMOS5L technology's own layer-properties file
 (`ihp-sg13cmos5l/libs.tech/klayout/tech/sg13cmos5l.lyp`, IHP release v0.2.0
 as installed at `~/share/pdk/ihp-sg13cmos5l`) — not copied from SG13G2's
 table and not assumed identical to it.
-The 14 entries of `LAYER_NAMES`:
+The 15 entries of `LAYER_NAMES`:
 
 | `L_*` constant | Name (`LAYER_NAMES`) | GDS layer/datatype |
 |---|---|---|
@@ -33,6 +33,7 @@ The 14 entries of `LAYER_NAMES`:
 | `L_NSD` | nSD.drawing | 7/0 |
 | `L_METAL1` | Metal1.drawing | 8/0 |
 | `L_METAL1_PIN` | Metal1.pin | 8/2 |
+| `L_METAL1_TEXT` | Metal1.text | 8/25 |
 | `L_PSD` | pSD.drawing | 14/0 |
 | `L_SALBLOCK` | SalBlock.drawing | 28/0 |
 | `L_NWELL` | NWell.drawing | 31/0 |
@@ -43,7 +44,15 @@ The 14 entries of `LAYER_NAMES`:
 | `L_POLYRES` | PolyRes.drawing | 128/0 |
 
 `Metal1.pin` (8/2) carries net-name text only, never geometry: `klt`'s curated
-`sg13cmos5l` extraction deck reads net names from it. `NWell.pin` (31/2) is the
+`sg13cmos5l` extraction deck reads net names from it. `Metal1.text` (8/25)
+carries text only too, and since issue #36 three texts in all: the top cell's
+own `vdd`, `vss` and `vref` ports, at the points of their 8/2 labels, because
+the PDK's own KLayout LVS runset reads net names from 8/25 alone
+(`metal1_text = labels(8, 25)`) and reads nothing from 8/2 — the pair the
+SG13G2 layout labels every net on, narrowed here to the ports the runset's
+strict-port compare must see (`Builder.port_label`, decision record
+[`0029`](../spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)).
+`NWell.pin` (31/2) is the
 deck's well label layer, but this layout deliberately draws nothing on it:
 since the base ring's own `Cont` rows (issue #170, decision record
 [0022](../spec/decision-records/0022-pnpmpa-base-tie-contacts.md)) connect each
@@ -70,7 +79,7 @@ byte-for-byte (checked with `cmp`, klayout 0.30.12). Run `git diff` after.
 ## Evidence
 
 T1 item 2 cites `evidence/item2.json`, bound to the top GDS
-(`sha256:7222dd7e542cd…`) with a regeneration claim. klayout-tools 0.8.0 has no
+(`sha256:c5e5000437a3…`) with a regeneration claim. klayout-tools 0.8.0 has no
 verb that emits an item-2 envelope (`klt signoff --attest` covers items 1, 9
 and 10), so `attest/make-item2-envelope.py` writes it. The script reruns the
 four generators itself in a temp copy of `layout/` and hashes that fresh top
@@ -111,6 +120,19 @@ committed top stream is `sha256:eeebb2819201…` (rerun byte-identical at klayou
 refreshed in the same change, and the `7222dd7e…` stream is preserved at
 `sim/pex-bandgap-top/superseded/7222dd7e542c-bandgap_top.gds`.
 
+Issue #36 ([decision record 0029](../spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md))
+changed the top stream once more, by three texts only: the top's `vdd`, `vss`
+and `vref` ports are named on `Metal1.text` (8/25) beside their `Metal1.pin`
+labels, at the same points on Metal1 the assembly already draws, so the PDK's
+own LVS runset can pair them. Flattened and merged, every layer the `eeebb281…`
+stream draws is identical in the new one; the three leaf streams are
+byte-unchanged (`fd430fca…`, `f277d985…`, `485a63ec…`). The committed top
+stream is `sha256:c5e5000437a3…` (rerun byte-identical at klayout 0.30.14),
+the item-2/3/4/11 hashes and the signoff record were refreshed in the same
+change at `klayout-tools==0.10.9`, and `eeebb281…` is preserved at
+`sim/pex-bandgap-top/superseded/eeebb2819201-bandgap_top.gds` for the LVS
+diagnostics and the item-7 evidence, which extract to the same circuit.
+
 ## Assembled-top area (layout-derived, not simulated)
 
 From `klt stats` on `sg13cmos5l-bandgap_top.gds`, top cell
@@ -128,7 +150,10 @@ From `klt stats` on `sg13cmos5l-bandgap_top.gds`, top cell
   rings outweigh the widened base walls).
 
 This gives the number only; no budget is set, and the Area row stays
-`target-only`. The stream is not claimed to be LVS-clean (issue #29).
+`target-only`. #36's three port texts move none of it: `klt stats` 0.10.9
+reproduces every figure on the committed stream and now records its
+provenance beside them. The top stream is LVS-clean ([`lvs/`](lvs/README.md));
+the three leaves are not claimed to be.
 
 ## Extraction (T1 item 7)
 
@@ -136,6 +161,11 @@ The `top` stream extracts, under the same pinned deck, into a
 parasitic-annotated netlist with a clean `parasitic_integrity` result (13 nets,
 0 findings) and fully biased device bodies — committed with its `klt pex`
 envelope under [`sim/pex-bandgap-top/`](../sim/pex-bandgap-top/README.md).
+The extraction of record and the five deltas are measured on the pre-#36
+stream `eeebb281…`, preserved at `sim/pex-bandgap-top/superseded/`: the three
+port texts #36 added leave the extracted netlist the same circuit, measured
+card for card ([0029](../spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)
+§6), and the records name the preserved copy.
 [0022](../spec/decision-records/0022-pnpmpa-base-tie-contacts.md)'s
 regeneration forced a fresh extract-only run on the repaired stream (the
 record pins the layout hash); the delta/measurement half stays #32's.
@@ -159,114 +189,149 @@ every base terminal on one shared `vss` net
 0018's runset disclosure has lapsed for this stream; the curated-deck gap
 0012 records has not moved.
 
-## ERC (T1 item 11, structural half)
+## ERC (T1 item 11)
 
-`klt erc` (`klayout-tools==0.8.0`, klayout 0.30.13) with
+`klt erc` (`klayout-tools==0.10.9`, klayout 0.30.14) with
 [`sg13cmos5l-bandgap_top/erc-supply-spec.json`](sg13cmos5l-bandgap_top/erc-supply-spec.json)
-on the `top` stream it graded, the pre-0022
-`sha256:4e4e4f85fa08…`: `erc_status: "clean"`, zero findings. The report
-is committed beside the spec as `erc_report.json`
-(`sg13cmos5l-bandgap_top/erc_report.json`); its freshness check
-(`klt erc --check layout/sg13cmos5l-bandgap_top/erc_report.json --rerun`,
-run from the repo root — the report's paths are repo-scoped) matches that
-stream hash. Decision record
-[`0020`](../spec/decision-records/0020-migrate-erc-supply-spec.md) migrates
-the spec from the pinned source and records the runs.
+and `--deck sg13cmos5l`, on the committed `top` stream `sha256:c5e5000437a3…`:
+`erc_status: "clean"`, zero findings, `vdd` and `vss` each one island of one.
+The report is committed beside the spec as `erc_report.json`
+(`sg13cmos5l-bandgap_top/erc_report.json`) and cited under item 11 beside
+item 4's `lvs/top.json`, both bound to that stream hash; `klt signoff` 0.10.9
+grades item 11 **`met`**. Freshness, run from the repo root — the report's
+paths are repo-scoped: `klt erc --check layout/sg13cmos5l-bandgap_top/erc_report.json`
+(re-hashes the stream, the spec and the deck: `match`) and the same with
+`--rerun` (replays the run and diffs the verdict-bearing fields: `match`).
+Decision record [`0020`](../spec/decision-records/0020-migrate-erc-supply-spec.md)
+migrates the spec from the pinned source and splits the ties per population;
+[`0029`](../spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)
+is the run of record and the three changes below. `sim/tests/test-erc-supply-spec.sh`
+holds the committed spec and report to every statement in this section,
+offline.
 
-**Binding after 0022** (#170's repair): the committed stream is now the
-repaired stream (`sha256:7f6e35d5fa145…` at 0022, `sha256:7222dd7e542cd…` after #177; the ten findings are identical on both, measured with `klt erc` 0.8.0 / klayout 0.30.12), and this production spec — #167's file,
-unchanged here — keys its PNP tie on the #240 `nSD` marker the repaired
-stream no longer draws, so run against the repaired stream it reports ten
-"no tap contact drawn" findings. That marker-only form is the known weak
-control: it passed the known-bad superseded stream precisely because a
-marker without a contact grades nothing. The repaired stream's base tie is
-graded by the contact-qualified population spec
-(`tap_requires ["6/0"]`, wells `31/0` minus poly): ten
-`erc.missing_tie` on the superseded hash as the negative control, zero
-findings and both rails 1 of 1 on the repaired hash —
-[0022](../spec/decision-records/0022-pnpmpa-base-tie-contacts.md) and its
-[measurement](../measurements/2026-11-pnpmpa-base-tie-repair/README.md)
-carry the runs. Migrating the production spec itself to the
-contact-qualified form is #167's domain, not this file's change.
+**What the run needs, and why each is load-bearing (0029 §4–5, measured).**
+
+- `--deck sg13cmos5l`. The curated deck declares the `nbulay` isolation layer,
+  so the substrate path between the two supplies is *evaluated*:
+  `erc.supply_short.substrate` is in `erc_coverage.checked`, not asserted
+  (`checked_by_assertion: []`), and `provenance.substrate_bodies` names
+  `vsubs` reached by `substrate_tap_vss` alone beside the twelve drawn wells —
+  no supply reaches the body the other one taps. Run without the deck, the
+  same spec and stream grade `erc_status: clean` too, but disclose
+  `erc.supply_short` as `inapplicable` / `substrate_isolation_undecidable`,
+  and `klt signoff` renders item 11 `unmet` with that reason. The deck also
+  carves the `rppd` and `rhigh` `GatPoly` bodies out of the gate role
+  (`provenance.devices`, `source: "deck"`), so the poly resistors are read as
+  devices, never as wires.
+- `through: "Cont"` on every `ties[]` entry: a tap reaches `Metal1` only
+  through a drawn `Cont` that lands on both. Without it the join is plan-view
+  overlap, and on this stream ten `Metal1` shapes cross a collector ring's
+  diffusion with no contact into it — the three emitters' escape routes
+  (`e2` over eight rings, `e3`, `sns1`), 0.105 µm² each. The substrate entry's
+  tap then welded the emitter nets into the `vss` cluster of the tie graph and
+  **no tie population could report a missing contact** (first column below).
+  Filed generically as
+  [klayout-tools#10103](https://github.com/2AMLogic/klayout-tools/issues/10103).
+- `tap_requires: ["6/0"]` on the `pnpMPA` base-well tie: the tap is a `Cont`
+  on `Activ` in the well, the form [0022](../spec/decision-records/0022-pnpmpa-base-tie-contacts.md)'s
+  measurement graded. Through 0020 the entry keyed on the #240 `nSD` marker
+  the repaired stream no longer draws, and reported ten "no tap contact
+  drawn" findings on it — the marker-only form having passed the known-bad
+  superseded stream precisely because a marker without a contact grades
+  nothing.
+
+**Negative controls** (0029 §5; scratch copies under `/tmp`, `klt erc` 0.10.9
+with `--deck sg13cmos5l`, nothing written to the checkout):
+
+| Stream | overlap join | `through: "Cont"` |
+|---|---|---|
+| committed `c5e50004…` | clean | **clean** |
+| superseded `4e4e4f85fa08…` (0022's contact-less stream) | clean | **10 × `erc.missing_tie` on `pnp_base_well_tap_vss`** |
+| committed, 240 base-ring contacts deleted | clean | **10 × `pnp_base_well_tap_vss`** |
+| committed, 480 collector-ring contacts deleted | clean | **1 × `substrate_tap_vss`** |
+| committed, 2 MOS well-tap contacts deleted | clean | **2 × `nwell_tap_vdd`** |
+| committed, `vdd` bus severed between two risers | 1 × `erc.unconnected_net` | **1 × `erc.unconnected_net`**, `vdd` 2 islands of 1 |
 
 The spec's `ties[]` declares the three well populations separately, every
-tap in boolean form (`tap_requires`, never a bare `tap_layer`):
+tap in boolean form and joined through its contact:
 
 - `nwell_tap_vdd` — the two MOS shared wells (selected by
   `well_requires: ["5/0"]`, the only `NWell` islands carrying gates), each
-  tied by its #240 `nSD`-covered `Activ` tap island through `Cont` to
-  `Metal1` and the `vdd` rail.
+  tied by its `nSD`-covered `Activ` tap island through `Cont` to `Metal1` and
+  the `vdd` rail.
 - `pnp_base_well_tap_vss` — the ten `pnpMPA` base wells (the gate-free
-  complement, `well_excludes: ["5/0"]`), tied by the #240 `nSD`-marked base
-  ring this declaration keys on (record
-  [`0018`](../spec/decision-records/0018-pdk-runset-pnpmpa-nsd-ring.md);
-  a marker the repaired stream no longer draws — see the binding note above)
-  through `Cont` to the `Metal1` base ring labelled `vss`.
+  complement, `well_excludes: ["5/0"]`), tied by the `Cont` on each base
+  ring's n+ `Activ` to the `Metal1` base ring labelled `vss`.
 - `substrate_tap_vss` — the native p-substrate (`well_layer: null`,
   `well_complement_of: ["31/0"]`: top-cell extent minus the merged n-well
   union), tied by the ten `pSD`-covered collector rings outside every well
-  (10 polygons, 75.74 µm²) to `vss`.
+  (10 polygons, 75.74 µm², 48 contacts each) through `Cont` to a `Metal1`
+  ring labelled `vss`.
 
-Finding attribution (issue #167's acceptance criterion): the baseline run
-with the migrated spec **unedited** reproduced the source's ten
-`erc.missing_tie` findings on `nwell_tap_vdd` — one per `pnpMPA` base well,
-each bbox naming the device, `erc_status: "violations"`, both rails still
-1 of 1 (record 0020 §Decision 2 keeps it as evidence). Each of the ten is
-attributed to a **spec declaration gap** — the single `vdd`-only tie grading
-wells whose correct tie is `vss` — and nothing else: not a layout defect
-(no follow-up issue owed) and not a `klt erc` gap (no upstream issue owed);
-splitting the declarations per population is the whole fix, and the rerun
-grades all three ties in `erc_coverage.checked` with nothing `skipped`.
-Zero findings is not the whole coverage story: the two `nwell_tap_vdd`
-wells and ten `pnp_base_well_tap_vss` wells are graded as drawn geometry
-per merged island, while `substrate_tap_vss` additionally appears in
-`erc_coverage.checked_by_well_assertion` — an asserted region with no drawn
-layer to corroborate it, the weaker provenance stated in the report itself.
-`layers_in_stream_without_declaration` is
-`["28/0", "44/0", "63/0", "111/0", "128/0"]` (resistor/pin layers outside
-the ERC model; 14/0 left the list when the substrate tie declared it).
-
-The LVS supply pairing, the item-11 manifest citation and the signoff CI
-re-run are #36's half of item 11 and are untouched here.
+Coverage, quoted from the committed report: `erc_coverage.checked` carries
+the three `erc.missing_tie:["…"]` identities, `erc.supply_short`,
+`erc.supply_short.substrate` and both `erc.net_connectivity` identities;
+`skipped`, `inapplicable` and `checked_by_assertion` are empty;
+`checked_by_well_assertion` names `substrate_tap_vss` alone — the weaker
+provenance a region with no drawn layer carries, stated in the report itself
+(`well_selection_coverage`: every drawn `31/0` shape is graded by exactly one
+well entry, `uncovered_fraction: 0.0`).
+`layers_in_stream_without_declaration` is `["8/25", "63/0"]` under the deck,
+which narrows the list to the routing stack (`provenance.deck`:
+`sg13cmos5l`, `sha256:fabcfa52…`); without the deck it is the unfiltered
+`["8/25", "28/0", "44/0", "63/0", "111/0", "128/0"]`. `8/25` is new since #36
+(the three port texts); `63/0` is the annotation layer, and `28/0`, `44/0`,
+`111/0`, `128/0` are the resistor and marker layers outside the ERC model, as
+through 0020. Finding attribution for 0020's baseline is unchanged: the ten findings
+the unedited source spec produced were a spec declaration gap, not a layout
+defect and not a tool gap. The LVS supply pairing is item 4's
+[`lvs/top.json`](lvs/README.md): `vdd`/`VDD` and `vss`/`VSS` paired by name.
 
 ## DRC (T1 item 3)
 
-`klt drc --deck sg13cmos5l` (`klayout-tools==0.8.0`, klayout 0.30.12, deck
-content hash `sha256:5a43b8eb0e1a4c228169cd33d820bf75ca5640812587f68c07f24f4aa2a1738f`)
-is `status: clean`, 0 violations, on each committed stream. Reports sit
-beside their cell as `drc.json` (`amp`, `core`, `startup`, `top`); the
-`top` report is the one cited by `manifests/sg13cmos5l-bandgap.json` for
-item 3. Freshness: `klt drc --check layout/<cell>/drc.json`.
+`klt drc --deck sg13cmos5l` (`klayout-tools==0.10.9`, klayout 0.30.14, deck
+content hash `sha256:fabcfa5293acf50dcf62c6212dc74ad5af1a0830143e93a93615b0a19a63690d`)
+is `status: clean`, 0 violations, on each committed stream. All four reports
+were re-run at that release with #36 (the pin moved from 0.8.0, whose deck
+hashed `sha256:5a43b8eb…`; the deck scope and the rules checked are the same,
+the leaf streams are unchanged). Reports sit beside their cell as `drc.json`
+(`amp`, `core`, `startup`, `top`); the `top` report is the one cited by
+`manifests/sg13cmos5l-bandgap.json` for item 3. Freshness:
+`klt drc --check layout/<cell>/drc.json` — `match` on all four.
 
 "Clean" is measured inside a starter-grade deck, quoted verbatim from the
 `top` report's `coverage` block:
 
-- `layers_in_stream_without_rules`: ["8/2", "28/0", "44/0", "63/0", "111/0", "128/0"]
+- `layers_in_stream_without_rules`: ["8/2", "8/25", "28/0", "44/0", "63/0", "111/0", "128/0"]
 - `rules_skipped`: ["metal1.enclosing.via1.1", "metal2.enclosing.via1.1", "metal2.enclosing.via2.1", "metal2.space.1", "metal2.width.1", "metal3.enclosing.via2.1", "metal3.enclosing.via3.1", "metal3.space.1", "metal3.width.1", "metal4.enclosing.topvia1.1", "metal4.enclosing.via3.1", "metal4.space.1", "metal4.width.1", "topmetal1.enclosing.topvia1.1", "topmetal1.space.1", "topmetal1.width.1", "topvia1.space.1", "topvia1.width.1", "via1.space.1", "via1.width.1", "via2.space.1", "via2.width.1", "via3.space.1", "via3.width.1"]
 - `deck_scope`: ["5.1 NWell", "5.16 Metal1", "5.17 Metaln", "5.19 Via1", "5.20 Vian", "5.21 TopVia1", "5.22 TopMetal1", "5.5 Activ", "5.8 GatPoly", "Via1 upper-landing containment (curated)", "Via2 upper-landing containment (curated)", "Via3 upper-landing containment (curated)"]
 
 Every rule in `rules_skipped` is reported as `inapplicable` with reason
 `no_applicable_geometry` (`coverage.inapplicable`): the layout draws no
 Metal2+ or via geometry, so those rules had nothing to check. Rule-free
-drawn layers (`8/2`, `28/0`, `44/0`, `63/0`, `111/0`, `128/0`) are not
-checked at all. This is a deck coverage limit, not a waiver.
+drawn layers (`8/2`, `8/25`, `28/0`, `44/0`, `63/0`, `111/0`, `128/0`) are not
+checked at all — the two label layers carry text only. This is a deck coverage
+limit, not a waiver.
 
 ## LVS (T1 item 4)
 
 `klt lvs` with `"engine": "klayout-runset"` — the PDK's own runset, since the
 curated deck declares no `pnpMPA` class — on each committed cell against its
-item-1 netlist; requests, reports and their attribution are in
-[`lvs/`](lvs/README.md). Every report is `mismatch` and T1 item 4 grades
-`unmet` / `check_failed` on the top report: the layout side recognises all 20
-cards (`pnpMPA` and both poly-resistor flavours included), and what remains
-splits between two klayout-tools gaps: #9437, the reference conversion for
-`sg13cmos5l.lvs`, and #9438, the port-label layer the runset reads. The two
-causes the design owned are closed: #291 by decision record
-[`0027`](../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md),
-whose restated resistor cards pair with equal parameters, and #290 by decision
-record [`0028`](../spec/decision-records/0028-lvs-reference-substrate-tie.md):
-the top's reference is staged from its item-1 netlist with the three resistor
-bodies tied to `vss`, which pairs all 20 devices and 13 nets in the
-[diagnostic](lvs/diagnostics/top-9437-tied.json) made with the #9437 fix.
-`layout/lvs/run-lvs.sh` stages that reference and checks the four routine
-reports.
+item-1 netlist, at `klayout-tools==0.10.9`; requests, reports and their
+account are in [`lvs/`](lvs/README.md). The top report, `lvs/top.json`, is
+**`match`**: 20 of 20 devices, 13 of 13 nets and 3 of 3 pins, `vdd`, `vss`
+and `vref` each paired by name, zero findings, `power_connectivity`
+`unchecked` (does not apply, not `mismatch`). T1 item 4 grades **`met`** on
+it, and item 11 cites it beside the ERC report for its LVS half. Three things
+carry it, none of them an edit to a netlist or a report: the 0.10.9 release,
+which converts the reference with native cards (klayout-tools#9448); the top's
+three port texts on the runset's `Metal1.text` layer (klayout-tools#9438,
+decision record [`0029`](../spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md));
+and the staged reference decision record
+[`0028`](../spec/decision-records/0028-lvs-reference-substrate-tie.md) derives
+at run time with the three resistor bodies tied to `vss` (issue #290), on the
+restated resistor cards of decision record
+[`0027`](../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md)
+(issue #291). `layout/lvs/run-lvs.sh` stages that reference and checks the
+four routine reports. The three leaf reports stay `mismatch` on their
+hierarchy boundary and are committed but not cited.

@@ -88,6 +88,13 @@
       ]
     },
     {
+      "name": "erc-supply-spec-test",
+      "argv": [
+        "bash",
+        "sim/tests/test-erc-supply-spec.sh"
+      ]
+    },
+    {
       "name": "decision-record-numbers-test",
       "argv": [
         "bash",

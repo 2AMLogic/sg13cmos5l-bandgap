@@ -88,16 +88,24 @@ grids) are bit-identical to the cited item-5 envelopes' values.
 
 ## The runs of record
 
-All at `klt` **0.10.0** (`uvx --from "klayout-tools==0.10.0"`), pip `klayout` 0.30.14 for the
+All at `klt` **0.10.0** (`uvx --from "klayout-tools==0.10.0"` — `pex.json`'s `klt_pin`, which stays
+there: issue #36 moved only the signoff, LVS, ERC and DRC pin to 0.10.9), pip `klayout` 0.30.14 for the
 curated parasitic leg, standalone KLayout **0.30.12** for the runset, PDK pin `f7bca326…`,
 runset `sha256:0d91cb6e…`; simulated on the Spot batch fleet (`image_profile: sim`,
 ngspice-47, `c7i.4xlarge`), models staged from this host's pinned libraries on every leg
 (`options.stage_model_inputs`, the item-5 convention).
 
-Extraction of record and deltas on the **committed stream `sha256:eeebb2819201…`** (the
+Extraction of record and deltas on the stream **`sha256:eeebb2819201…`** (the
 #286 redraw, decision record
 [`0026`](../../spec/decision-records/0026-pdk-serpentine-fold-convention.md)), commit
-`c7eaba5`, 2026-12-10, with the schematic DUT of decision record
+`c7eaba5`, 2026-12-10. That was the committed stream until issue #36 gave the top three
+`Metal1.text` port texts and nothing else; it is preserved at
+`superseded/eeebb2819201-bandgap_top.gds`, the committed stream is `sha256:c5e5000437a3…`,
+and the extraction re-taken on the committed stream is the same circuit (47 cards, 13 nets,
+identical up to three `* pin` comment lines and the anonymous-net numbering — decision
+record [`0029`](../../spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md) §6),
+so nothing here was re-run and every record names the preserved copy with a `relocated_by`
+note. The runs, with the schematic DUT of decision record
 [`0027`](../../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md)
 (`10fb1328…`):
 

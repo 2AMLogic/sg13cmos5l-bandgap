@@ -21,6 +21,9 @@ actively misleading rather than merely awkward:
    ``sg13g2`` deck reads and ``common.py`` therefore draws. A layout that
    labels the wrong layer extracts every net as an anonymous ``$N``, which
    is exactly the trap issue #20 already fell into once on the SG13G2 side.
+   The one place ``(8, 25)`` is drawn here is a top-level *port*, which the
+   PDK's own KLayout LVS runset reads from ``Metal1.text`` alone
+   (:meth:`Builder.port_label`, issue #36); the curated deck ignores it.
 3. **A different device set.** CMOS5L has no SiGe HBT at all (only
    ``pnpMPA``, per DR-0004 and ``design/sg13cmos5l/bandgap_core.sch``), so
    ``draw_npn13g2`` has no CMOS5L counterpart; the substrate-PNP footprint
@@ -74,6 +77,15 @@ L_METAL1 = (8, 0)
 # convention this simplified layout does not follow (it would add shapes
 # `klt extract` reads as labels' host geometry for no benefit here).
 L_METAL1_PIN = (8, 2)
+# The PDK's own KLayout LVS runset's net-name layer: `metal1_text = labels(8, 25)`
+# in ihp-sg13cmos5l/libs.tech/klayout/tech/lvs/rule_decks/layers_definitions.lvs,
+# joined by `connect(metal1_con, metal1_text)` in general_connections.lvs
+# ("Metal1.text" in the .lyp table) -- the pair point 2 above names as the one
+# `layout/common.py` draws. The curated deck reads nothing from it and the
+# runset reads nothing from (8, 2), so a top-level port the runset's strict-port
+# compare must see is named on both (issue #36); every leaf-internal net name
+# stays on (8, 2) alone. Text only, like L_METAL1_PIN.
+L_METAL1_TEXT = (8, 25)
 L_PSD = (14, 0)
 L_SALBLOCK = (28, 0)
 L_NWELL = (31, 0)
@@ -93,6 +105,7 @@ LAYER_NAMES: dict[tuple[int, int], str] = {
     L_NSD: "nSD.drawing",
     L_METAL1: "Metal1.drawing",
     L_METAL1_PIN: "Metal1.pin",
+    L_METAL1_TEXT: "Metal1.text",
     L_PSD: "pSD.drawing",
     L_SALBLOCK: "SalBlock.drawing",
     L_NWELL: "NWell.drawing",
@@ -133,7 +146,7 @@ class Builder(BuilderBase):
     ``decks.get_nominal_dbu("sg13cmos5l") == 0.001``), same convention as
     ``layout/common.py``'s own ``Builder``. ``__init__``/``_u``/``box``/
     ``write`` are inherited from :class:`_klayout_builder_base.BuilderBase`;
-    ``ring``/``net_label``/``annotate`` are CMOS5L-specific.
+    ``ring``/``net_label``/``port_label``/``annotate`` are CMOS5L-specific.
     """
 
     def __init__(self, top_cell: str, layout: kdb.Layout | None = None) -> None:
@@ -172,6 +185,22 @@ class Builder(BuilderBase):
         for net naming. Must land on a real ``Metal1.drawing`` shape (the
         deck's ``connect(metals[0], metal_labels[0])``) to name anything."""
         idx = self._layers[L_METAL1_PIN]
+        self.cell.shapes(idx).insert(kdb.Text(text, self._u(x), self._u(y)))
+
+    def port_label(self, text: str, x: float, y: float) -> None:
+        """Name a top-level external port on both net-name layers this layout
+        is read through: :meth:`net_label`'s ``Metal1.pin`` (8, 2), which the
+        curated ``sg13cmos5l`` deck reads, and ``Metal1.text`` (8, 25), which
+        the PDK's own KLayout LVS runset reads (``metal1_text = labels(8, 25)``,
+        ``connect(metal1_con, metal1_text)``). The runset's strict-port compare
+        fails a top cell whose ports it cannot see by name
+        (``port.name_mismatch``, klayout-tools#9438), and the curated deck
+        reads nothing from 8/25, so a port needs both. The point must land on
+        a real ``Metal1.drawing`` shape of the net, as for :meth:`net_label`.
+        For the assembly's own ports only (issue #36): leaf-internal net
+        names stay on 8/2 alone."""
+        self.net_label(text, x, y)
+        idx = self._layers[L_METAL1_TEXT]
         self.cell.shapes(idx).insert(kdb.Text(text, self._u(x), self._u(y)))
 
     def annotate(self, text: str, x: float, y: float) -> None:

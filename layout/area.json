@@ -1,8 +1,21 @@
 {
   "schema_version": 1,
   "file": "layout/sg13cmos5l-bandgap_top/sg13cmos5l-bandgap_top.gds",
+  "provenance": {
+    "klt_version": "0.10.9",
+    "klt_git_commit": "af4268097dde4c1abbd3bc862dd3fa95b6c5e952",
+    "klt_reinstall_spec": "klayout-tools==0.10.9",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "content_hash": "sha256:c5e5000437a39be11c0af04e286b5dbcd05394273aabee028edd5fbd863a2134",
+      "role": "layout"
+    }
+  },
   "dbu_um": 0.001,
   "top_cell": "sg13cmos5l_bandgap_top",
+  "geometry_digest": null,
   "bbox_um": {
     "left": -18.5,
     "bottom": -3.21,

@@ -201,9 +201,10 @@
   "kind": "pex-extract-only",
   "label": "LAYOUT-DERIVED (extraction only; no simulation leg)",
   "layout": {
-    "path": "layout/sg13cmos5l-bandgap_top/sg13cmos5l-bandgap_top.gds",
+    "path": "sim/pex-bandgap-top/superseded/eeebb2819201-bandgap_top.gds",
     "sha256": "eeebb281920105093b170cc4f01de58464ff6a557c3eeaf8d6b486a229c85ba9",
-    "top_cell": "sg13cmos5l_bandgap_top"
+    "top_cell": "sg13cmos5l_bandgap_top",
+    "relocated_by": "Issue #36 (decision record 0029): the live path this record originally named now holds the same geometry with three Metal1.text (8/25) port texts added for the PDK LVS runset, a label-only change that leaves the extracted circuit unchanged; the bytes this record measured are preserved at this path unchanged (sha256 above), so the extraction and the deltas keep their actual input provenance"
   },
   "measurement": {
     "command": null,

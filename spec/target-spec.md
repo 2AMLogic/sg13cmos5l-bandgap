@@ -58,7 +58,8 @@ measurements with (`measurements[].spec_row`), so `klt signoff` derives item 5's
 row coverage from the envelopes rather than from the manifest's assertion. Ids
 are stable; a row with two graded figures has two ids. The Area and Signoff rows
 have no id: their binding conditions are a layout cell and the DRC/LVS/ERC
-decks, which T1 items 2, 3 and 4 grade, not corner verification.
+decks. Item 2 supplies layout evidence for Area. Items 3, 4 and 11 supply
+Signoff evidence for the assembled block.
 
 | Row | Row id | Binding conditions | Planned testbench | Monte Carlo | Status |
 |---|---|---|---|---|---|
@@ -72,7 +73,7 @@ decks, which T1 items 2, 3 and 4 grade, not corner verification.
 | Iq | `iq` | Assembled, self-biased block; all 5 corners × −40/27/125 °C × 3 supplies; settled | closed-loop Iq (`sim/closed-loop-iq`) | no | `measured, PVT grid` ([`0011`](decision-records/0011-corner-verification-pvt-grids.md)). 45 points, settled; envelope `sim/closed-loop-iq/envelopes/20261113T115819Z-0be5a53.json`, 45/45 pass **against the ratified Target bound** (< 50 µA). **SIMULATED** worst case **41.085 µA** at `bcs`/3.63 V/125 °C, best 19.548 µA. Target (< 50 µA) **met**, and so the Fallback (< 100 µA) too; Stretch (< 20 µA) not met at the worst corner. 'Settled' is graded too: the drift of \|i(Vvdd)\| over the last 0.5 ms is below 1 pA at every point. |
 | Startup | `startup_self_starting`, `startup_time` | Release from `vdd` = 0; all 5 corners × −40/27/125 °C × 3 supplies; time to settle inside the band | closed-loop startup (`sim/closed-loop-startup`, decision record 0011); the inherited `sim/sg13cmos5l-closed-loop-startup` and `-pex` at the pin remain the source of the self-starting record and of the only post-layout startup evidence | no | `measured, PVT grid` ([`0011`](decision-records/0011-corner-verification-pvt-grids.md)), superseding `partial`. 45 points; envelope `sim/closed-loop-startup/envelopes/20261113T111658Z-3830083.json`, 45/45 pass. The row's only numeric bound is its Target's `< 1 ms` (the Fallback column carries no time at all), so that is the bound graded here — the same ratified-Target rule the other four benches now follow. The qualitative 'self-starting' both columns share is graded on the source bench's own three criteria: startup released (`v(det)/v(vdd)` ≤ 0.2, worst 0.00890), loop closed (\|sns1 − sns2\| ≤ 20 mV, worst 0.494 mV), `fb` not railed (headroom ≥ 0.05 V, worst 0.701 V). **The `< 1 ms` Target is now extracted**, which the inherited source record 20260829-085039-94869af never did: **SIMULATED** `t_settle_s` = **100 µs** worst case at `wcs`/2.97 V/−40 °C (74 µs best), measured from the release at `vdd` = 0 and so including the 200 µs ramp, to a ±1 % band on the settled `vref`. Post-layout startup is now the item-7 delta's (`sim/pex-bandgap-top`, decision record 0025): **SIMULATED** 45/45 pass, `t_settle_s` 102 µs worst at `wcs`/2.97 V/−40 °C; the source PEX records remain the earlier evidence. |
 | Area | — | Whole `bandgap_top` cell | layout area from the assembled floorplan | no | `target-only`. No budget number is set. Layout-derived footprint of the migrated floorplan: 33 607.5 µm² (`layout/README.md`, decision record 0007); not a budget. |
-| Signoff | — | `klt drc`, `klt lvs`, `klt erc` on every cell and on the top | per-cell reports under `layout/` | no | `target-only`. See §Signoff. |
+| Signoff | — | `klt drc`, `klt lvs`, `klt erc` on every cell and on the top | per-cell reports under `layout/` | no | Partially evidenced. Top DRC, LVS and ERC pass. Leaf DRC passes, leaf LVS mismatches, and ERC covers only the top. See §Signoff. |
 
 Capacitor rows: the first accuracy budget uses **no** compensation or filter
 capacitor (the source core, amplifier and startup have none). If one is added,
@@ -238,12 +239,18 @@ on 2026-10-17 and re-read on 2026-11-13:
   native-card conversion #7836/#7855 gave `sg13g2.lvs` (it is keyed on that
   file name), so MOS `X` cards land under `nfet`/`pfet`, poly-resistor cards
   keep a positional `0` the IHP reader misreads, and `pnpMPA` `X` cards
-  vanish with no finding. Filed while running item 4 — **open**.
+  vanish with no finding. Filed while running item 4 — **closed on the top by
+  klayout-tools#9448**, verified at the project pin `klt` 0.10.9 (decision record
+  [`0029`](decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)); the
+  leaf reports below are that release's.
 - #9438: under the same engine a layout whose ports are labelled on the
   curated deck's `.pin` layer (8/2) extracts with zero pins, because the
   runset reads its own text layer (8/25); strict-port mode then fails an
   otherwise-correct compare with `port.name_mismatch` on every port. Filed
-  while running item 4 — **open**.
+  while running item 4 — **closed on the top**: the top generator now names its
+  three ports on 8/25 beside the curated deck's 8/2 (decision record
+  [`0029`](decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)); the
+  issue stands for any layout labelled on 8/2 alone, the three leaves here included.
 
 Not claimed: that this list is complete.
 
@@ -288,6 +295,30 @@ only the three strict-port findings of klayout-tools#9438 remain. The cited
 top report was regenerated at the `klt` 0.10.0 pin against that reference,
 and item 4 stays **`unmet` / `check_failed`** on #9437 at the release pin and
 on #9438.
+
+**LVS, as of 2026-12-21 (decision record
+[`0029`](decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)).**
+Both remaining gaps are closed on the top. The project pin, `klt` 0.10.9,
+includes the #9448 conversion fix. The top generator names `vdd`,
+`vss` and `vref` on `Metal1.text` (8/25) beside `Metal1.pin` (8/2), the layer
+the PDK's own runset reads. `layout/lvs/top.json` is **`match`**: 20 of 20
+devices, 13 of 13 nets and 3 of 3 pins, each port paired by name, zero
+findings, `power_connectivity` `unchecked` (a flat extraction declares no
+instance-level power pin). The assembled block meets T1 items 3, 4 and 11.
+The full Signoff Target remains **partially evidenced**. DRC is clean on all four cells. Standalone
+LVS reports `mismatch` on the hierarchy boundary for `amp`, `core` and
+`startup` (a leaf draws no substrate tap or port text on the runset's layer).
+The ERC supply report covers only the top.
+
+**Power delivery (T1 item 11)** grades **`met`** on the same stream.
+The `klt erc` supply spec (`layout/sg13cmos5l-bandgap_top/`) declares `vdd`
+and `vss` and the three tie populations the stream draws, every tap joined to
+`Metal1` only through a drawn `Cont`, and its report at 0.10.9 with
+`--deck sg13cmos5l` is clean with the substrate path between the two supplies
+evaluated; item 4's report pairs both supplies by name. The top stream is
+`sha256:c5e50004…`, the same geometry as `eeebb281…` plus the three texts; the
+item-7 evidence stays measured on the preserved earlier stream, which extracts
+to the same circuit.
 
 **Post-layout verification (T1 item 7), as of 2026-12-07.** The spec suite has
 been re-run against the netlist extracted from the committed top stream.
