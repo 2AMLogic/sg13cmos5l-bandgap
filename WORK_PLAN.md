@@ -4,7 +4,7 @@ Roadmap generated from GitHub label state by the Guide triage agent. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-16T20:42:33Z (snapshot; compare against live labels)_
+_Generated: 2026-12-21T02:58:44Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -21,7 +21,7 @@ _None._
 
 `loom:important`; taken before unlabelled work.
 
-- **#36**: T1 item 11 (power delivery): klt erc supply spec for bandgap_top (vdd, vss, substrate ties) plus LVS supply pairing *(held)*
+- **#36**: T1 item 11 (power delivery): klt erc supply spec for bandgap_top (vdd, vss, substrate ties) plus LVS supply pairing
 - **#265**: Adopt the source-approved PSRR revision and regenerate SG13CMOS5L layout and item-5 evidence *(held)*
 
 ## Ready
@@ -58,7 +58,7 @@ _None._
 
 Issues carrying `loom:curated`.
 
-- **#99**: Share one deck fixture per distinct supply stimulus: the grid benches' five templates carry three distinct card bodies *(curated)* *(held)*
+_None._
 
 ## Proposed (Architect / Hermit)
 
@@ -80,7 +80,7 @@ _None._
 | Held, no other bucket | 1 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 1 |
+| Curated | 0 |
 | Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
