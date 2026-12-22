@@ -4,7 +4,7 @@ Roadmap generated from GitHub label state by the Guide triage agent. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-21T02:58:44Z (snapshot; compare against live labels)_
+_Generated: 2026-12-22T09:38:00Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -21,7 +21,6 @@ _None._
 
 `loom:important`; taken before unlabelled work.
 
-- **#36**: T1 item 11 (power delivery): klt erc supply spec for bandgap_top (vdd, vss, substrate ties) plus LVS supply pairing
 - **#265**: Adopt the source-approved PSRR revision and regenerate SG13CMOS5L layout and item-5 evidence *(held)*
 
 ## Ready
@@ -74,7 +73,7 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 2 |
+| Important | 1 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 0 |
 | Held, no other bucket | 1 |

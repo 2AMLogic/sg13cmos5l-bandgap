@@ -9,6 +9,19 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-22
+
+- **PR #311**: chore(loom): resync installed Loom to v0.20.164
+
+### 2026-12-21
+
+- **PR #310**: docs: align the README status with the five post-layout comparisons
+- **PR #308**: docs: refresh the roadmap to 2026-12-21
+- **PR #307**: feat(layout): name top ports on the runset text layer and grade ERC ties through their contacts
+- **Issue #309** (closed): Bring the README maturity statement up to date with the five post-layout comparisons
+- **Issue #36** (closed): T1 item 11 (power delivery): klt erc supply spec for bandgap_top (vdd, vss, substrate ties) plus LVS supply pairing
+- **Issue #99** (closed): Share one deck fixture per distinct supply stimulus: the grid benches' five templates carry three distinct card bodies
+
 ### 2026-12-17
 
 - **PR #304**: Bump Repo Skills 0.26.1 -> 0.29.20
@@ -298,11 +311,3 @@ triage agent. Newest first.
 - **Issue #14** (closed): Closed-loop vref bench at the nominal point on the dev PDK pin (sim/closed-loop-vref-pvt)
 - **PR #17**: feat(sim): add static checker for PVT model-library sections
 
-### 2026-10-21
-
-- **PR #11**: Bump Repo Skills 0.24.3 -> 0.24.7
-
-### 2026-10-20
-
-- **PR #8**: ci: add klt signoff manifest, T1 checklist, verdict record and workflow
-- **Issue #3** (closed): Add the T1 signoff scaffolding: block manifest, vendored checklist and CI (item 10)
