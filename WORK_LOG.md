@@ -9,6 +9,10 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-24
+
+- **PR #315**: chore(loom): resync installed Loom to v0.20.176
+
 ### 2026-12-22
 
 - **PR #313**: chore(loom): resync installed Loom to v0.20.165
@@ -300,15 +304,4 @@ triage agent. Newest first.
 - **Issue #35** (closed): T1 item 10 (repo hygiene): hygiene inventory and klt signoff --attest 10 envelope
 - **Issue #34** (closed): T1 item 9 (testbenches shipped): testbench inventory and klt signoff --attest 9 envelope
 - **Issue #27** (closed): T1 item 2 (layout): committed bandgap_top GDS assembled from the amp, core and startup cells
-
-### 2026-10-24
-
-- **PR #22**: feat(sim): accept fleet PDK store marker as revision proof in env.sh
-- **Issue #21** (closed): sim/env.sh: accept a PDK-store tree (.pdk-store.json) at the pin
-
-### 2026-10-23
-
-- **PR #18**: feat(sim): closed-loop vref bench against the pinned source netlist
-- **Issue #14** (closed): Closed-loop vref bench at the nominal point on the dev PDK pin (sim/closed-loop-vref-pvt)
-- **PR #17**: feat(sim): add static checker for PVT model-library sections
 
