@@ -1,0 +1,81 @@
+{
+  "_comment": [
+    "Campaign metadata read by sim/mc-run.sh with CM5_MC_BENCH=closed-loop-vref-mc-temp (issue #318). Per-die vref over temperature: does a one-point trim at 27 C remove the spread? `spec_rows` is empty: no spec row is claimed."
+  ],
+  "bench": "closed-loop-vref-mc-temp",
+  "kind": "closed-loop-vref-statistical-mc-per-die-temperature",
+  "testbench": "sim/closed-loop-vref-mc-temp/vref-mc.cir.tmpl",
+  "deck_template": "vref-mc.cir.tmpl",
+  "spec_rows": [],
+  "criteria": "Every vref measurement carries a plausible_range of [0.5 V, 2.0 V], so a converged-but-degenerate or unconverged solution is graded inconclusive or errored; analyze.py drops such a die whole and reports the excluded count. temp_points must be 166. A DC sweep is an operating-point solve, so the transient vref_settle_v criterion does not apply.",
+  "osdi": [
+    "psp103",
+    "r3_cmc"
+  ],
+  "deck_substitutions": {
+    "VDD": "3.3"
+  },
+  "trim_target_v": 1.19696,
+  "campaigns": [
+    {
+      "name": "line",
+      "role": "population",
+      "request": "request-mc-line.json",
+      "stat_scale": 1,
+      "expect": "spread",
+      "measurement": "vref_27_v",
+      "note": "3 supplies x 300 dice, one -40..125 C sweep each."
+    },
+    {
+      "name": "zero",
+      "role": "deterministic_control",
+      "request": "request-mc-zero.json",
+      "stat_scale": 1,
+      "expect": "zero_spread",
+      "measurement": "vref_27_v",
+      "note": "Nominal sections: spread exactly 0."
+    },
+    {
+      "name": "holdcheck",
+      "role": "method_control",
+      "request": "request-mc-holdcheck.json",
+      "stat_scale": 1,
+      "expect": "spread",
+      "measurement": "vref_v",
+      "note": "Separate single-temperature solves with the line campaign's seeds."
+    }
+  ],
+  "stat_scale_params": {
+    "_comment": "Name -> the pinned library and section sim/mc-run.sh reads its nominal value out of before multiplying by a campaign's stat_scale. A name whose value cannot be read at the pin is an error, never a silently skipped scale: an inflated control that quietly did not inflate would make the klt yield negative control read `not_detected` and look like a design finding.",
+    "num_sigmas": {
+      "file": "sg13cmos5l_pnpMPA_stat.lib"
+    },
+    "drsh_rsil": {
+      "file": "resistors_stat.lib"
+    },
+    "drsh_rppd": {
+      "file": "resistors_stat.lib"
+    },
+    "drsh_rhigh": {
+      "file": "resistors_stat.lib"
+    },
+    "dl_rsil": {
+      "file": "resistors_stat.lib"
+    },
+    "dw_rsil": {
+      "file": "resistors_stat.lib"
+    },
+    "dl_rppd": {
+      "file": "resistors_stat.lib"
+    },
+    "dw_rppd": {
+      "file": "resistors_stat.lib"
+    },
+    "dl_rhigh": {
+      "file": "resistors_stat.lib"
+    },
+    "dw_rhigh": {
+      "file": "resistors_stat.lib"
+    }
+  }
+}
