@@ -1,0 +1,66 @@
+{
+  "bench": "closed-loop-vref-mc-temp",
+  "campaign": "holdcheck",
+  "campaign_role": "method_control",
+  "criteria": "Every vref measurement carries a plausible_range of [0.5 V, 2.0 V], so a converged-but-degenerate or unconverged solution is graded inconclusive or errored; analyze.py drops such a die whole and reports the excluded count. temp_points must be 166. A DC sweep is an operating-point solve, so the transient vref_settle_v criterion does not apply.",
+  "deck_sha256": "9cab79e2f0bb0fcb44e2b60525547df5d1824c6fff2dc616af522d9affde5701",
+  "envelope": null,
+  "expectation": {
+    "detail": null,
+    "expect": "spread",
+    "met": null,
+    "offending_points": []
+  },
+  "failure_reason": "klt sim exited 1: g + 640 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 448 vCPU held by 14 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -416 vCPU left (floor 2) \\u2014 the spot quota is shared with ci-spot (batch-fleet.md \\u00a7vCPU budget) (image profile sim: shared vCPU budget exceeded) (capacity wait budget of 600s exhausted after 5 launch attempt(s))\",\n    \"code\": \"batch_no_capacity\",\n    \"image_profile\": \"sim\",\n    \"limit\": \"shared_vcpu_budget\",\n    \"pool_error_counts\": {}\n  }\n}",
+  "fleet_jobs": [],
+  "kind": "closed-loop-vref-statistical-mc-per-die-temperature",
+  "label": "SIMULATED",
+  "lost_shards": [],
+  "models_staged": {
+    "count": 0,
+    "files": [],
+    "hashes_match": null,
+    "jobs_reporting": 0
+  },
+  "monte_carlo": {
+    "family_mismatch": null,
+    "k_sigma": null,
+    "n": null,
+    "points": 0,
+    "quantiles": null,
+    "seed": null,
+    "seed_scope": null,
+    "units": null,
+    "unseeded_sources": null,
+    "vary": null
+  },
+  "osdi_preload": [
+    "psp103",
+    "r3_cmc"
+  ],
+  "pdk": {
+    "name": "ihp-sg13cmos5l",
+    "pin_file": "sim/pdk.json"
+  },
+  "pdk_revision": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+  "repo_git_sha": "6a6828e",
+  "request_sha256": "628519eb53aa019527a8945ccb508ebce6d445b897e75d3a92b832f8ed51a34c",
+  "schema_version": 1,
+  "simulator": {
+    "backend": "batch",
+    "klt": "klt 0.10.12.dev16+g9ff9a5764e1a",
+    "ngspice": "ngspice-47"
+  },
+  "source_commit": "0917a242564312ac8eaaed695c4e0466031914fb",
+  "source_file_sha256": "10fb13281939846214a6754e51939f5fa30710187ed321b7acc2d123cc8cfe5e",
+  "source_path": "design/sg13cmos5l/netlist/bandgap_top.spice",
+  "source_repo": "2AMLogic/sg13g2-bandgap",
+  "spec_rows": [],
+  "stat_scale": 1.0,
+  "stat_scale_block": "",
+  "statistics": null,
+  "status": "failed",
+  "template_sha256": "62d70022beda770e40d9a49cc780fcb7482975c81ff3717889d9842008337a78",
+  "testbench": "sim/closed-loop-vref-mc-temp/vref-mc.cir.tmpl",
+  "timestamp_utc": "20261225T122133Z"
+}
