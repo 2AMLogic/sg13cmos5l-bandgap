@@ -1,0 +1,16 @@
+* Loop-gain deck: the DUT with the amplifier output (`drive`) separated from `fb`, the two
+* rejoined by the 0 V series source Vinj, and the shunt current source Iinj into `fb`. Both
+* have zero DC value and zero AC magnitude here; the request's two passes set the AC ones, so
+* the operating point is the closed loop's. @@DUT@@ is the loop-opened DUT netlist and
+* @@XDUT@@ its instantiation, both written by sim/tools/stability.py. No SPICE title line.
+
+.options rshunt=1e9 gmin=1e-9
+
+Vvdd vdd 0 dc @@VDD@@
+.global sub!
+Vsub sub! 0 dc 0
+
+.include "@@DUT@@"
+@@XDUT@@
+Vinj drive fb dc 0 ac 0
+Iinj 0 fb dc 0 ac 0

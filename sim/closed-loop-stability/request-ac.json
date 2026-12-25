@@ -1,0 +1,229 @@
+{
+  "_comment": [
+    "Loop gain of the closed DC loop by dual (voltage and current) injection at the amplifier output (issue #319). klt sim forms T from the two passes (tian.series_injection) on the fleet runner.",
+    "run.sh replaces `netlist` with the generated deck. Characterisation only: no `limits`, no `spec_row`, no manifest citation."
+  ],
+  "engine": "ngspice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13cmos5l"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerPNP.lib",
+            "section": "typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_tt"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          }
+        ]
+      },
+      {
+        "name": "bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerPNP.lib",
+            "section": "bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ff"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          }
+        ]
+      },
+      {
+        "name": "wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerPNP.lib",
+            "section": "wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          }
+        ]
+      },
+      {
+        "name": "sf",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerPNP.lib",
+            "section": "typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_sf"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          }
+        ]
+      },
+      {
+        "name": "fs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerPNP.lib",
+            "section": "typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_fs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          }
+        ]
+      }
+    ],
+    "supply_v": {
+      "Vvdd": [
+        2.97,
+        3.3,
+        3.63
+      ]
+    },
+    "temperature_c": [
+      -40,
+      27,
+      125
+    ]
+  },
+  "netlist": "../build/closed-loop-stability/ac.cir",
+  "analysis": {
+    "kind": "ac",
+    "args": "dec 60 1 10G",
+    "passes": [
+      {
+        "name": "inj_v",
+        "alter": [
+          {
+            "target": "Vinj",
+            "value": 1
+          },
+          {
+            "target": "Iinj",
+            "value": 0
+          }
+        ]
+      },
+      {
+        "name": "inj_i",
+        "alter": [
+          {
+            "target": "Vinj",
+            "value": 0
+          },
+          {
+            "target": "Iinj",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  },
+  "measurements": [
+    {
+      "name": "vref_op_v",
+      "unit": "V",
+      "expr": "v(vref)",
+      "plausible_range": {
+        "min": 0.5,
+        "max": 2.0
+      }
+    },
+    {
+      "name": "loop_gain_lf_db",
+      "unit": "dB",
+      "tian": {
+        "voltage_pass": "inj_v",
+        "current_pass": "inj_i",
+        "series_injection": {
+          "load_node": "fb",
+          "source": "Vinj"
+        },
+        "metric": "low_frequency_gain_db"
+      }
+    },
+    {
+      "name": "crossover_hz",
+      "unit": "Hz",
+      "tian": {
+        "voltage_pass": "inj_v",
+        "current_pass": "inj_i",
+        "series_injection": {
+          "load_node": "fb",
+          "source": "Vinj"
+        },
+        "metric": "unity_crossing_hz"
+      }
+    },
+    {
+      "name": "phase_margin_deg",
+      "unit": "deg",
+      "tian": {
+        "voltage_pass": "inj_v",
+        "current_pass": "inj_i",
+        "series_injection": {
+          "load_node": "fb",
+          "source": "Vinj"
+        },
+        "metric": "phase_margin_deg"
+      }
+    },
+    {
+      "name": "gain_above_crossover_db",
+      "unit": "dB",
+      "tian": {
+        "voltage_pass": "inj_v",
+        "current_pass": "inj_i",
+        "series_injection": {
+          "load_node": "fb",
+          "source": "Vinj"
+        },
+        "metric": "max_gain_above_crossover_db"
+      }
+    }
+  ],
+  "options": {
+    "timeout_s": 60,
+    "keep_artifacts": true,
+    "stage_model_inputs": true,
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/r3_cmc.osdi"
+    ],
+    "ngspice_init": [
+      "set numdgt=12",
+      "set measureprec=12"
+    ],
+    "ngspice_options": {
+      "reltol": 1e-08,
+      "vntol": 1e-10,
+      "abstol": 1e-14
+    }
+  },
+  "batch": {
+    "job_ceiling_check": "enforce"
+  }
+}

@@ -1,0 +1,13 @@
+* Supply-pulse deck: the closed DUT, unmodified. `corners.supply_v` alters Vvdd; the 1 uV
+* pulse is the separate series source Vpulse, so the alter cannot flatten it (the handle
+* sim/closed-loop-psrr uses). No load on vref. No SPICE title line.
+
+.options rshunt=1e9 gmin=1e-9
+
+Vvdd vddsrc 0 dc @@VDD@@
+Vpulse vdd vddsrc dc 0 pulse(0 1u 50n 1n 1n 5n 10u)
+.global sub!
+Vsub sub! 0 dc 0
+
+.include "@@DUT@@"
+@@XDUT@@
