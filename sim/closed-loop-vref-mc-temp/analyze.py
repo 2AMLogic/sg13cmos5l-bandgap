@@ -143,7 +143,11 @@ def main():
         if a["seed"] != h["seed"]:
             sys.exit("holdcheck seed differs from the sweep's for sample %d" % h["sample"])
         same.append(abs(h["vref_v"] - a[key[h["temp"]]]))
-        other.append(abs(h["vref_v"] - swept[(h["supply"], h["sample"] + 1)][key[h["temp"]]]))
+        # The next usable sample, wrapping at the top: the last index, or a neighbour of
+        # an excluded die, still has another die to be compared with.
+        peers = sorted(n for s, n in swept if s == h["supply"])
+        nxt = peers[(peers.index(h["sample"]) + 1) % len(peers)]
+        other.append(abs(h["vref_v"] - swept[(h["supply"], nxt)][key[h["temp"]]]))
 
     json.dump({
         "label": "SIMULATED; trim figures are ideal arithmetic on simulated curves",
