@@ -95,8 +95,8 @@ PY
     # resubmitted, a bounded number of times. Never replaced by a local grid.
     for (( try = 1; ; try++ )); do
       cm5_grid_submit "${TAG}" "${WORK}/request-${run}.json" "${WORK}/out-${run}" "${out}" "${WORK}/${run}.err"
-      grep -qE '"code": "(batch_no_capacity|batch_concurrency_cap)"' "${out}" || break
-      (( try < ${CM5_SUBMIT_TRIES:-6} )) || break
+      (( CM5_KLT_RC != 0 )) && grep -qE '"code": "(batch_no_capacity|batch_concurrency_cap)"' "${out}" "${WORK}/${run}.err" || break
+      (( try < ${CM5_SUBMIT_TRIES:-12} )) || break
       echo "${TAG}: ${run} refused for capacity (try ${try}); resubmitting." >&2
       sleep 60
     done
