@@ -91,11 +91,19 @@ PY
     klt sim --backend local --format json -o "${WORK}/out-${run}" "${WORK}/request-${run}.json" \
       > "${out}" 2> "${WORK}/${run}.err" || rc=$?
   else
-    cm5_grid_submit "${TAG}" "${WORK}/request-${run}.json" "${WORK}/out-${run}" "${out}" "${WORK}/${run}.err"
+    # The fleet is shared: a submit still refused for capacity after its 600 s wait is
+    # resubmitted, a bounded number of times. Never replaced by a local grid.
+    for (( try = 1; ; try++ )); do
+      cm5_grid_submit "${TAG}" "${WORK}/request-${run}.json" "${WORK}/out-${run}" "${out}" "${WORK}/${run}.err"
+      grep -qE '"code": "(batch_no_capacity|batch_concurrency_cap)"' "${out}" || break
+      (( try < ${CM5_SUBMIT_TRIES:-6} )) || break
+      echo "${TAG}: ${run} refused for capacity (try ${try}); resubmitting." >&2
+      sleep 60
+    done
   fi
   # A point with no unity crossing is a per-measurement error (nonzero exit), so the envelope,
   # not the exit code, decides whether the run is usable.
-  python3 -I -c 'import json,sys; assert json.load(open(sys.argv[1]))["corners"]' "${out}" \
+  python3 -I -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("corners") else 1)' "${out}" \
     || { cat "${WORK}/${run}.err" >&2; echo "${TAG}: ${run} wrote no usable envelope." >&2; exit 5; }
   final="${BENCH_DIR}/envelopes/${STAMP}-${SHA}.${DUT}.${run}.json"
   cm5_assert_append_only "${TAG}" "${final}"
