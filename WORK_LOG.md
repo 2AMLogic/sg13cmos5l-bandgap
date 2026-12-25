@@ -9,6 +9,11 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-25
+
+- **PR #323**: sim: add per-die vref(T) Monte Carlo bench (#318)
+- **Issue #318** (closed): Measure per-die vref over temperature: does a one-point trim at 27 C remove the spread?
+
 ### 2026-12-24
 
 - **PR #315**: chore(loom): resync installed Loom to v0.20.176
