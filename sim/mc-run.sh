@@ -50,7 +50,9 @@ set -euo pipefail
 
 SIM_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "${SIM_DIR}/.." && pwd)"
-BENCH="closed-loop-vref-mc"
+# $CM5_MC_BENCH selects another bench directory of the same shape (issue #318's
+# closed-loop-vref-mc-temp); a campaign may name its own graded `measurement`.
+BENCH="${CM5_MC_BENCH:-closed-loop-vref-mc}"
 BENCH_DIR="${SIM_DIR}/${BENCH}"
 
 if [[ $# -ne 1 || "$1" == -* ]]; then
@@ -213,7 +215,9 @@ except Exception:
 if envelope is not None:
     write_record(envelope_out, envelope)
 
-MEAS = bench_meta["yield"]["measurement"]
+MEAS = next((c["measurement"] for c in bench_meta["campaigns"]
+             if c["name"] == campaign and "measurement" in c), None) \
+    or bench_meta["yield"]["measurement"]
 
 
 def statistics(env):

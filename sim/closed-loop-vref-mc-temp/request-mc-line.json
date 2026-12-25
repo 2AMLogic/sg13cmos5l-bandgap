@@ -1,0 +1,145 @@
+{
+  "_comment": [
+    "Per-die vref(T) (issue #318): one DC temperature sweep, -40..125 C in 1 C steps, inside one unit, so one statistical draw covers the whole curve. Sections, supplies, seed and N are those of ../closed-loop-vref-mc/request-mc-line.json.",
+    "The temperature_c axis holds the single value 27 (the sweep overrides it). `seed_scope: shared` keys each sample's seed on sample_index only, so sample k is the same die at every supply here and in request-mc-holdcheck.json.",
+    "vref_27_v is v(vref)[67]; index 0 is -40 C and 165 is 125 C. offset_worst_v and ptat_worst_v are per-die worst residuals over the sweep after an IDEAL trim fitted at 27 C to 1.19696 V: arithmetic on the simulated curve, not a trim design. 233.15 + vector(166) is the sweep temperature in kelvin; 300.15 K is 27 C."
+  ],
+  "engine": "ngspice",
+  "netlist": "../build/closed-loop-vref-mc-temp/deck.cir",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13cmos5l"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "stat",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerPNP.lib",
+            "section": "stat"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_tt_stat"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_stat"
+          }
+        ]
+      }
+    ],
+    "supply_v": {
+      "Vvdd": [
+        2.97,
+        3.3,
+        3.63
+      ]
+    },
+    "temperature_c": [
+      27
+    ]
+  },
+  "monte_carlo": {
+    "n": 300,
+    "seed": 20261113,
+    "vary": "both",
+    "seed_scope": "shared",
+    "quantiles": [
+      0.135,
+      5,
+      50,
+      95,
+      99.865
+    ],
+    "k_sigma": 3
+  },
+  "analysis": {
+    "kind": "dc",
+    "args": "temp -40 125 1"
+  },
+  "measurements": [
+    {
+      "name": "temp_points",
+      "expr": "length(v(vref))",
+      "limits": {
+        "min": 166,
+        "max": 166
+      }
+    },
+    {
+      "name": "vref_m40_v",
+      "expr": "v(vref)[0]",
+      "unit": "V",
+      "plausible_range": {
+        "min": 0.5,
+        "max": 2.0
+      }
+    },
+    {
+      "name": "vref_27_v",
+      "expr": "v(vref)[67]",
+      "unit": "V",
+      "plausible_range": {
+        "min": 0.5,
+        "max": 2.0
+      }
+    },
+    {
+      "name": "vref_125_v",
+      "expr": "v(vref)[165]",
+      "unit": "V",
+      "plausible_range": {
+        "min": 0.5,
+        "max": 2.0
+      }
+    },
+    {
+      "name": "vref_min_v",
+      "expr": "vecmin(v(vref))",
+      "unit": "V",
+      "plausible_range": {
+        "min": 0.5,
+        "max": 2.0
+      }
+    },
+    {
+      "name": "vref_max_v",
+      "expr": "vecmax(v(vref))",
+      "unit": "V",
+      "plausible_range": {
+        "min": 0.5,
+        "max": 2.0
+      }
+    },
+    {
+      "name": "offset_worst_v",
+      "expr": "vecmax(abs(v(vref) - vref_27_v))",
+      "unit": "V"
+    },
+    {
+      "name": "ptat_worst_v",
+      "unit": "V",
+      "expr": "vecmax(abs(v(vref) + (1.19696 - vref_27_v)*(233.15 + vector(length(v(vref))))/300.15 - 1.19696))"
+    }
+  ],
+  "options": {
+    "timeout_s": 20,
+    "keep_artifacts": false,
+    "stage_model_inputs": true,
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/r3_cmc.osdi"
+    ],
+    "ngspice_init": [
+      "set numdgt=12",
+      "set measureprec=12"
+    ]
+  },
+  "batch": {
+    "job_ceiling_check": "split",
+    "max_concurrent_jobs": 3,
+    "capacity_wait_s": 600
+  }
+}
