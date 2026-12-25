@@ -4,7 +4,7 @@ Roadmap generated from GitHub label state by the Guide triage agent. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-24T14:16:02Z (snapshot; compare against live labels)_
+_Generated: 2026-12-25T05:00:20Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -27,7 +27,8 @@ _None._
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-_None._
+- **#318**: Measure per-die vref over temperature: does a one-point trim at 27 C remove the spread?
+- **#319**: Measure loop stability of the committed bandgap over the 45-point PVT grid
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -57,11 +58,12 @@ _None._
 
 Issues carrying `loom:curated`.
 
-_None._
+- **#318**: Measure per-die vref over temperature: does a one-point trim at 27 C remove the spread? *(curated)*
+- **#319**: Measure loop stability of the committed bandgap over the 45-point PVT grid *(curated)*
 
 ## Proposed (Architect / Hermit)
 
-_None._
+- **#320**: Decide whether to drop the uncalled serpentine planner from layout/_klayout_builder_base.py (179 lines, diverges from the pinned copy) *(hermit)* *(held)*
 
 ## Epics
 
@@ -74,12 +76,12 @@ _None._
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
 | Important | 1 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 2 |
 | In Progress (`loom:building`) | 0 |
 | Held, no other bucket | 1 |
 | PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 0 |
-| Architect / Hermit proposals | 0 |
+| Curated | 2 |
+| Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
