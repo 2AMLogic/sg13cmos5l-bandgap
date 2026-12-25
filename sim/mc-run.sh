@@ -50,7 +50,9 @@ set -euo pipefail
 
 SIM_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "${SIM_DIR}/.." && pwd)"
-BENCH="closed-loop-vref-mc"
+# $CM5_MC_BENCH selects another bench directory of the same shape (issue #318's
+# closed-loop-vref-mc-temp); a campaign may name its own graded `measurement`.
+BENCH="${CM5_MC_BENCH:-closed-loop-vref-mc}"
 BENCH_DIR="${SIM_DIR}/${BENCH}"
 
 if [[ $# -ne 1 || "$1" == -* ]]; then
@@ -95,7 +97,10 @@ cm5_gate "${TAG}" ngspice klt python3 sha256sum git
 cm5_bench_osdi_gate "${TAG}" "${BENCH_DIR}/bench.json"
 cm5_pinned_source "${TAG}" "${REPO_DIR}"
 
-WORK="${SIM_DIR}/build/${BENCH}"
+# $CM5_MC_WORK_SUFFIX gives a campaign its own scratch directory, so a second campaign of
+# the same bench can be submitted while one is still waiting for fleet capacity. It changes
+# where a run happens, never what ran: see CANONICAL_DECK below.
+WORK="${SIM_DIR}/build/${BENCH}${CM5_MC_WORK_SUFFIX:-}"
 rm -rf "${WORK}"; mkdir -p "${WORK}/out"
 cm5_stage_dut "${TAG}" "${REPO_DIR}" "${WORK}"
 
@@ -150,6 +155,12 @@ PY
 DECK="${WORK}/deck.cir"
 cm5_render_deck "${TAG}" "${TMPL}" "${BENCH_DIR}/bench.json" "${WORK}" "${DECK}" \
   "STAT_SCALE_BLOCK=${SCALE_BLOCK}"
+# The deck names its scratch directory (header and DUT `.include`), so the record's
+# deck_sha256 is taken over the same render for the UNSUFFIXED directory: campaigns that
+# differ only in $CM5_MC_WORK_SUFFIX carry one hash. With no suffix the two are identical.
+CANONICAL_DECK="${WORK}/deck.canonical.cir"
+cm5_render_deck "${TAG}" "${TMPL}" "${BENCH_DIR}/bench.json" "${SIM_DIR}/build/${BENCH}" \
+  "${CANONICAL_DECK}" "STAT_SCALE_BLOCK=${SCALE_BLOCK}"
 
 # ---- request: the committed campaign request, with `netlist` pointed at the deck -------
 # Nothing else is rewritten, for the same reason as the grid runner: the model sections stay
@@ -188,7 +199,7 @@ cm5_grid_submit "${TAG}" "${REQUEST}" "${WORK}/out" "${WORK}/envelope.json" "${W
 
 set +e
 python3 -I - "${WORK}/envelope.json" "${ENVELOPE}" "${REC}" "${NAME}" "${BENCH_DIR}/bench.json" \
-  "${DECK}" "${TMPL}" "${REQUEST_SRC}" "${CM5_DUT_FETCHED}" "${CM5_DUT_SOURCE_PATH}" \
+  "${CANONICAL_DECK}" "${TMPL}" "${REQUEST_SRC}" "${CM5_DUT_FETCHED}" "${CM5_DUT_SOURCE_PATH}" \
   "${NGSPICE_VERSION}" "${CM5_PDK_REVISION}" "${SHA}" "${STAMP}" "${SIM_DIR}/pdk.json" \
   "${SRC_REPO}" "${SRC_COMMIT}" "${CM5_KLT_RC}" "${CM5_BACKEND}" "${WORK}/klt.err" \
   "${BENCH}" "${SIM_DIR}/tools" "${CAMPAIGN}" "${ROLE}" "${EXPECT}" "${STAT_SCALE}" \
@@ -213,7 +224,11 @@ except Exception:
 if envelope is not None:
     write_record(envelope_out, envelope)
 
-MEAS = bench_meta["yield"]["measurement"]
+# A campaign's own `measurement` wins; only an ABSENT one falls back to the bench's yield
+# measurement. A declared but mistyped one finds no rollup and fails the record by name.
+MEAS = next((c.get("measurement") for c in bench_meta["campaigns"] if c["name"] == campaign), None)
+if MEAS is None:
+    MEAS = bench_meta["yield"]["measurement"]
 
 
 def statistics(env):

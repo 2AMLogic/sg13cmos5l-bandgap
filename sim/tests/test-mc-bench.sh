@@ -712,7 +712,7 @@ def fleet_response(lost):
                 "remote": remote}}
 
 
-def run_mc_runner(lost):
+def run_mc_runner(lost, suffix=""):
     """Run the real sim/mc-run.sh in a throwaway bench tree on fleet_response(lost), the
     stubbed submit answering with it. Returns (exit code, whole output, `klt sim`'s argv,
     the response, [envelope names, their text], [record names, their text]); a text is None
@@ -789,7 +789,8 @@ esac
             if shutil.which(tool, path=path) != stub:
                 sys.exit("FAIL mc-run.sh fixture cannot execute its %s stub" % tool)
         proc = subprocess.run(["bash", os.path.join(tree, "sim/mc-run.sh"), "line"],
-                              capture_output=True, text=True, env={"PATH": path, "MC_TEST_ROOT": tree})
+                              capture_output=True, text=True, env={"PATH": path, "MC_TEST_ROOT": tree,
+                                                             "CM5_MC_WORK_SUFFIX": suffix})
         bench = os.path.join(tree, "sim", BENCH)
 
         def written(sub):
@@ -804,7 +805,8 @@ esac
         argv_file = os.path.join(tree, "klt-sim-argv.txt")
         argv = open(argv_file).read().splitlines() if os.path.exists(argv_file) else None
         return (proc.returncode, proc.stdout + proc.stderr, argv, response,
-                written("envelopes"), written("records"))
+                written("envelopes"), written("records"),
+                open(os.path.join(tree, "sim/build", BENCH + suffix, "deck.cir")).read())
     finally:
         shutil.rmtree(tree, ignore_errors=True)
 
@@ -824,7 +826,7 @@ CASES = (
     ("the control, both shards run", (), 0, "ok", [], list(JOBS), True, None),
 )
 for what, lost, want_code, want_status, want_lost, want_jobs, want_match, want_note in CASES:
-    code, out, argv, response, (envelopes, envelope), (records, record_text) = run_mc_runner(lost)
+    code, out, argv, response, (envelopes, envelope), (records, record_text), _ = run_mc_runner(lost)
     record = json.loads(record_text) if record_text else {}
     last = (out.rstrip().splitlines() or [""])[-1]
     check("mc-run.sh: %s exits %d" % (what, want_code), code == want_code,
@@ -854,6 +856,17 @@ for what, lost, want_code, want_status, want_lost, want_jobs, want_match, want_n
     if want_note:
         check("  ... the NOT PASSED line naming the lost shard(s) and the refusal",
               "NOT PASSED" in last and want_note in last, repr(last))
+
+# $CM5_MC_WORK_SUFFIX moves where a campaign runs and must not move its deck_sha256: the
+# record hashes the render for the unsuffixed scratch directory (PR #323 review).
+for suffix in ("", "-zero"):
+    *_, (_, record_text), deck = run_mc_runner((), suffix)
+    got = json.loads(record_text or "{}").get("deck_sha256")
+    want = hashlib.sha256(deck.replace(BENCH + suffix, BENCH).encode()).hexdigest()
+    check("mc-run.sh: with work suffix %r the deck names that scratch directory" % suffix,
+          "/sim/build/%s%s/" % (BENCH, suffix) in deck)
+    check("  ... and deck_sha256 is that of the unsuffixed render", got == want,
+          "%s vs %s" % (got, want))
 
 sys.exit(checks.finish("all Monte Carlo bench consistency checks passed"))
 PY

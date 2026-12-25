@@ -53,6 +53,13 @@
       ]
     },
     {
+      "name": "mc-temp-bench-consistency-test",
+      "argv": [
+        "bash",
+        "sim/tests/test-mc-temp-bench.sh"
+      ]
+    },
+    {
       "name": "item8-report-consistency-test",
       "argv": [
         "bash",
