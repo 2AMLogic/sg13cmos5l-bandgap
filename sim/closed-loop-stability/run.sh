@@ -64,6 +64,7 @@ for k in ac tran; do
     "DUT=${WORK}/dut.${k}" "XDUT=${WORK}/x.${k}" "VDD=${WORK}/vdd"
 done
 
+SUBMIT_DEADLINE="${CM5_SUBMIT_DEADLINE:-$(( $(date +%s) + 3600 ))}"
 RUNS=(ac tran tran-half); [[ "${DUT}" == control ]] && RUNS=(ac tran)
 for run in "${RUNS[@]}"; do
   kind="${run%-half}"
@@ -91,13 +92,15 @@ PY
     klt sim --backend local --format json -o "${WORK}/out-${run}" "${WORK}/request-${run}.json" \
       > "${out}" 2> "${WORK}/${run}.err" || rc=$?
   else
-    # The fleet is shared: a submit still refused for capacity after its 600 s wait is
-    # resubmitted, a bounded number of times. Never replaced by a local grid.
+    # The fleet is shared: a submit still refused for capacity after its 600 s wait, or whose
+    # launch timed out, is resubmitted until CM5_SUBMIT_DEADLINE (epoch seconds; default one
+    # hour after this run started). Never replaced by a local grid.
     for (( try = 1; ; try++ )); do
       cm5_grid_submit "${TAG}" "${WORK}/request-${run}.json" "${WORK}/out-${run}" "${out}" "${WORK}/${run}.err"
-      (( CM5_KLT_RC != 0 )) && grep -qE '"code": "(batch_no_capacity|batch_concurrency_cap)"' "${out}" "${WORK}/${run}.err" || break
-      (( try < ${CM5_SUBMIT_TRIES:-12} )) || break
-      echo "${TAG}: ${run} refused for capacity (try ${try}); resubmitting." >&2
+      (( CM5_KLT_RC != 0 )) && grep -qE '"code": "(batch_no_capacity|batch_concurrency_cap)"|launch timed out' \
+        "${out}" "${WORK}/${run}.err" || break
+      (( $(date +%s) < SUBMIT_DEADLINE )) || break
+      echo "${TAG}: ${run} not launched (try ${try}); resubmitting." >&2
       sleep 60
     done
   fi
