@@ -2,7 +2,8 @@
   "_comment": [
     "Per-die vref(T) (issue #318): one DC temperature sweep, -40..125 C in 1 C steps, inside one unit, so one statistical draw covers the whole curve. Sections, supplies, seed and N are those of ../closed-loop-vref-mc/request-mc-line.json.",
     "The temperature_c axis holds the single value 27 (the sweep overrides it). `seed_scope: shared` keys each sample's seed on sample_index only, so sample k is the same die at every supply here and in request-mc-holdcheck.json.",
-    "vref_27_v is v(vref)[67]; index 0 is -40 C and 165 is 125 C. offset_worst_v and ptat_worst_v are per-die worst residuals over the sweep after an IDEAL trim fitted at 27 C to 1.19696 V: arithmetic on the simulated curve, not a trim design. 233.15 + vector(166) is the sweep temperature in kelvin; 300.15 K is 27 C."
+    "vref_27_v is v(vref)[67]; index 0 is -40 C and 165 is 125 C. offset_worst_v and ptat_worst_v are per-die worst residuals over the sweep after an IDEAL trim fitted at 27 C to 1.19696 V: arithmetic on the simulated curve, not a trim design. 233.15 + vector(166) is the sweep temperature in kelvin; 300.15 K is 27 C.",
+    "`options.timeout_s` is 3 s (a unit's sweep takes about 1 s) so that all 900 units fit ONE fleet job (3 x 900 + 120 <= 3600 s): each job needs its own capacity admission on the shared fleet."
   ],
   "engine": "ngspice",
   "netlist": "../build/closed-loop-vref-mc-temp/deck.cir",
@@ -125,7 +126,7 @@
     }
   ],
   "options": {
-    "timeout_s": 20,
+    "timeout_s": 3,
     "keep_artifacts": false,
     "stage_model_inputs": true,
     "osdi_preload": [
@@ -138,8 +139,7 @@
     ]
   },
   "batch": {
-    "job_ceiling_check": "split",
-    "max_concurrent_jobs": 3,
+    "job_ceiling_check": "enforce",
     "capacity_wait_s": 600
   }
 }
