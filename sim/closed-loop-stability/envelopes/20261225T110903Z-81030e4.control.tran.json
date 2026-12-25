@@ -1,0 +1,282 @@
+{
+  "schema_version": 4,
+  "netlist": {
+    "path": null,
+    "scope": "external"
+  },
+  "status": "pass",
+  "corner_count": 1,
+  "passed": 1,
+  "failed": 0,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {
+      "dc_homotopy_recovery": 1
+    },
+    "by_severity": {
+      "info": 1
+    },
+    "corners_with_diagnostics": 1
+  },
+  "metrics": {
+    "sim__corner__count": 1,
+    "sim__corner__passed_count": 1,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+      "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+      "probe": "ok",
+      "reason": null
+    },
+    "ngspice_init": {
+      "source": "request",
+      "lines": [
+        "set numdgt=12",
+        "set measureprec=12"
+      ],
+      "sha256": "sha256:51cac95afa402eb1e5a14c04fee6957eef50b070c1d724c85d9062beb3b168a4"
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "absent"
+    },
+    "models_lib_sha256": null,
+    "models_lib_sha256_scope": "local",
+    "netlist_sha256": "ec71cd3b34e6b2011b7483a1b1c927e221be54fadc04ecdce85d38894ca25cfc",
+    "netlist_sha256_scope": "staged",
+    "netlist_closure": [
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "ec71cd3b34e6b2011b7483a1b1c927e221be54fadc04ecdce85d38894ca25cfc"
+      },
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "d4d59cdb6c861b4b30bf54c6c86d84d5553765afdb272a01740eac8067d46bc1"
+      }
+    ],
+    "max_workers": 1,
+    "ngspice_options": {
+      "reltol": 1e-08,
+      "vntol": 1e-10,
+      "abstol": 1e-14
+    },
+    "netlist_identity": "sha256:b57a2e69eb8ec7dd3c2d9e8c315db82f0983018ea99dc02698bfcaf8c98fd17a",
+    "netlist_source": "schematic",
+    "osdi_preload": [
+      {
+        "name": "psp103.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a"
+      },
+      {
+        "name": "r3_cmc.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3"
+      }
+    ],
+    "corner_section_libs": [
+      {
+        "name": "cornerPNP.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "c47c8ae5550bab99885ec179c6e583bfcbd1853be788a2fc7cbc822a3e02e9d4"
+      },
+      {
+        "name": "cornerMOShv.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a"
+      },
+      {
+        "name": "cornerRES.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "c6d749e72cfa2e06e4a14fac3f5662541bf6197b89265ecbedd632fd3503c425"
+      }
+    ],
+    "engine_host": "local",
+    "backend": {
+      "resolved": "local",
+      "source": "flag",
+      "requested": "local"
+    }
+  },
+  "coverage": {
+    "corners_simulated": 1,
+    "measurements_declared": 3,
+    "measurements_with_limits": 0,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "measurement:[0,\"wcs/2.970V/125C\",\"early_pp_v\"]/observation",
+      "measurement:[0,\"wcs/2.970V/125C\",\"late_pp_v\"]/observation",
+      "measurement:[0,\"wcs/2.970V/125C\",\"vref_start_v\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"wcs/2.970V/125C\",\"early_pp_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"wcs/2.970V/125C\",\"late_pp_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"wcs/2.970V/125C\",\"vref_start_v\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.10.12.dev16+g9ff9a5764e1a",
+    "klt_git_commit": "9ff9a5764e1a851bc813c0cbf17bd64e9a45ee85",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@9ff9a5764e1a851bc813c0cbf17bd64e9a45ee85",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "ihp-sg13cmos5l",
+      "source": "PDK_ROOT environment variable",
+      "version": "store:f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+      "install": {
+        "sha256": "3195ba7f3a74e91fc4eced64102c9d61b00d8eadcf5e795d36d926d40ab4ad31",
+        "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+        "via": "artifact-broker",
+        "synced": "2026-11-23T07:18:07Z"
+      },
+      "store_layout": "flat"
+    },
+    "deck": null,
+    "input": {
+      "content_hash": "sha256:ec71cd3b34e6b2011b7483a1b1c927e221be54fadc04ecdce85d38894ca25cfc",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "vref_start_v",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "wcs/2.970V/125C",
+        "value": 1.192623519889,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "wcs/2.970V/125C",
+        "value": 1.192623519889
+      },
+      "max": {
+        "corner_id": "wcs/2.970V/125C",
+        "value": 1.192623519889
+      }
+    },
+    {
+      "name": "early_pp_v",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "wcs/2.970V/125C",
+        "value": 0.09604110499064,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "wcs/2.970V/125C",
+        "value": 0.09604110499064
+      },
+      "max": {
+        "corner_id": "wcs/2.970V/125C",
+        "value": 0.09604110499064
+      }
+    },
+    {
+      "name": "late_pp_v",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "wcs/2.970V/125C",
+        "value": 1.580137287012,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "wcs/2.970V/125C",
+        "value": 1.580137287012
+      },
+      "max": {
+        "corner_id": "wcs/2.970V/125C",
+        "value": 1.580137287012
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "wcs/2.970V/125C",
+      "process": "wcs",
+      "supply_v": {
+        "Vvdd": 2.97
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 208.121,
+      "peak_rss_bytes": 137650176,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "vref_start_v",
+          "value": 1.192623519889,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "early_pp_v",
+          "value": 0.09604110499064,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "late_pp_v",
+          "value": 1.580137287012,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-319/sim/build/closed-loop-stability/control/out-tran/wcs_2p970V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/issue-319/sim/build/closed-loop-stability/control/out-tran/wcs_2p970V_125C/corner.cir"
+      },
+      "monte_carlo": null
+    }
+  ]
+}

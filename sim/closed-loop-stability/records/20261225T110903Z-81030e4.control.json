@@ -1,0 +1,138 @@
+{
+  "bench": "closed-loop-stability",
+  "bench_files_sha256": {
+    "ac.cir.tmpl": "24a8fbce260186b545a66d2d2301ce2ed130993356f602545f436b9c60b3cf4a",
+    "bench.json": "9f14b497465fb0f32595a526a846aac679a11d835e5dff2d2cc694ac0d63d65a",
+    "request-ac.json": "1959d34d6078acd76aca0d54fc5b024f58463537ffe637b2787d6f5b009045c0",
+    "request-tran.json": "2a201e570d1db6ae4046142ecd9935c6e7a67a6732e93241a24aac9cfe1187fa",
+    "run.sh": "7ab9493f68e9c7a6982e4caab781ecb5e20724ac0d64e90c27d4e6ebf996433e",
+    "tran.cir.tmpl": "2531946f853f7e7bd8938a6f3997096301a51420451b7e2c1a3f84706b84580e"
+  },
+  "closed_dut_sha256": "d4d59cdb6c861b4b30bf54c6c86d84d5553765afdb272a01740eac8067d46bc1",
+  "dut": "control",
+  "envelopes": {
+    "ac": {
+      "file": "sim/closed-loop-stability/envelopes/20261225T110903Z-81030e4.control.ac.json",
+      "job": null,
+      "models_hashes_match": null,
+      "sha256": "555bcb6e5355450fb67cd99526276b89e84e8d7b74c82e5188185bcbc59f58c1",
+      "status": "pass"
+    },
+    "tran": {
+      "file": "sim/closed-loop-stability/envelopes/20261225T110903Z-81030e4.control.tran.json",
+      "job": null,
+      "models_hashes_match": null,
+      "sha256": "b2c478b7a3f4a49cd9f64060e3988e7e62410afa0a633c1686754e80a37700fc",
+      "status": "pass"
+    }
+  },
+  "kind": "closed-loop-stability",
+  "label": "SIMULATED",
+  "opened_dut_sha256": "92b57d5bb974c9e36bbc4fb85bac6e41a682132b612d600ec010475393486757",
+  "output_load": "none: nothing is attached to vref, as in the committed grid decks",
+  "pdk_revision": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+  "points": [
+    {
+      "ac_verdict": "unstable",
+      "agree": true,
+      "corner_id": "wcs/2.970V/125C",
+      "crossover_hz": 44388397.83649361,
+      "early_pp_v": 0.09604110499064,
+      "gain_above_crossover_db": 0.0,
+      "late_pp_v": 1.580137287012,
+      "loop_gain_lf_db": 74.98819869438454,
+      "phase_margin_deg": -69.34427049446765,
+      "tran_verdict": "unstable",
+      "unity_crossings": "1",
+      "vref_op_v": 1.192628960992,
+      "vref_start_v": 1.192623519889
+    }
+  ],
+  "positive_control": {
+    "committed_record": "sim/closed-loop-psrr-cand/records/20261204T094434Z-f93fe6d.stability.json",
+    "reproduced": true,
+    "tolerance": {
+      "crossover_rel": 0.02,
+      "early_pp_factor": 2.0,
+      "late_pp_rel": 0.1,
+      "loop_gain_lf_db_abs": 0.5,
+      "phase_margin_deg_abs": 1.0
+    },
+    "within_tolerance": {
+      "both_unstable": true,
+      "crossover_hz": true,
+      "early_pp_v": true,
+      "late_pp_v": true,
+      "loop_gain_lf_db": true,
+      "phase_margin_deg": true
+    }
+  },
+  "repo_git_sha": "81030e4",
+  "schema_version": 1,
+  "simulator": {
+    "backend": "local",
+    "klt": "klt 0.10.12.dev16+g9ff9a5764e1a",
+    "ngspice_local": "ngspice-47"
+  },
+  "source_path": "design/sg13cmos5l/netlist/bandgap_top.spice",
+  "source_sha256": "10fb13281939846214a6754e51939f5fa30710187ed321b7acc2d123cc8cfe5e",
+  "summary": {
+    "ac_verdict": {
+      "unstable": 1
+    },
+    "agree": {
+      "True": 1
+    },
+    "crossover_hz": {
+      "max": 44388397.83649361,
+      "max_at": "wcs/2.970V/125C",
+      "min": 44388397.83649361,
+      "min_at": "wcs/2.970V/125C",
+      "points": 1
+    },
+    "early_pp_v": {
+      "max": 0.09604110499064,
+      "max_at": "wcs/2.970V/125C",
+      "min": 0.09604110499064,
+      "min_at": "wcs/2.970V/125C",
+      "points": 1
+    },
+    "half_step_tran_verdict": {},
+    "half_step_verdict_changes": [],
+    "late_pp_v": {
+      "max": 1.580137287012,
+      "max_at": "wcs/2.970V/125C",
+      "min": 1.580137287012,
+      "min_at": "wcs/2.970V/125C",
+      "points": 1
+    },
+    "loop_gain_lf_db": {
+      "max": 74.98819869438454,
+      "max_at": "wcs/2.970V/125C",
+      "min": 74.98819869438454,
+      "min_at": "wcs/2.970V/125C",
+      "points": 1
+    },
+    "phase_margin_deg": {
+      "max": -69.34427049446765,
+      "max_at": "wcs/2.970V/125C",
+      "min": -69.34427049446765,
+      "min_at": "wcs/2.970V/125C",
+      "points": 1
+    },
+    "points": 1,
+    "tran_verdict": {
+      "unstable": 1
+    },
+    "unity_crossings": {
+      "1": 1
+    }
+  },
+  "timestamp_utc": "20261225T110903Z",
+  "tool_sha256": "24ad8e9179f71b6bc25e80f4fdad4bd96ab88a7d8387fc365de7f5af25090954",
+  "verdict_rules": {
+    "decay_ratio": 0.5,
+    "growth_ratio": 2.0,
+    "sustained_late_pp_v": 0.001
+  }
+}
