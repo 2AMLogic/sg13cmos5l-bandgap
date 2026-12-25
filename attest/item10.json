@@ -53,6 +53,13 @@
       ]
     },
     {
+      "name": "stability-bench-test",
+      "argv": [
+        "bash",
+        "sim/tests/test-stability.sh"
+      ]
+    },
+    {
       "name": "mc-temp-bench-consistency-test",
       "argv": [
         "bash",

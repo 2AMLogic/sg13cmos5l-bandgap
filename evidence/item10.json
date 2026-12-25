@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 21/21 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 22/22 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 21,
-    "passed_count": 21,
+    "check_count": 22,
+    "passed_count": 22,
     "checks": [
       {
         "check": "present",
@@ -114,6 +114,18 @@
         "argv": [
           "bash",
           "sim/tests/test-mc-bench.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
+        "name": "stability-bench-test",
+        "argv": [
+          "bash",
+          "sim/tests/test-stability.sh"
         ],
         "cwd": ".",
         "exit_status": 0,
@@ -253,7 +265,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:6dc67d5d7027438da23954decf1e91dd3bcc2735ae1a57da9740e7cb7c805650"
+      "content_hash": "sha256:5f845f4d946a636d7c73ebca135c87f1a006e8074d8c7a46b1142bafe8db75d7"
     }
   }
 }

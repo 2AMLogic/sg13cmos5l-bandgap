@@ -1,0 +1,156 @@
+{
+  "_comment": [
+    "Closed-loop response of vref to a 1 uV, 5 ns supply pulse at 50 ns (issue #319). No injection ports: the DUT is the closed circuit.",
+    "run.sh replaces `netlist` with the generated deck and, for the half-step run, `analysis.args` with `0.125n 1u 0 0.125n`. Characterisation only: no `limits`, no `spec_row`.",
+    "timeout_s is 900: an oscillating point takes far more solver steps than a settled one (the grid benches' 60 s killed the positive control)."
+  ],
+  "engine": "ngspice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13cmos5l"
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "typ",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerPNP.lib",
+            "section": "typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_tt"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          }
+        ]
+      },
+      {
+        "name": "bcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerPNP.lib",
+            "section": "bcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ff"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_bcs"
+          }
+        ]
+      },
+      {
+        "name": "wcs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerPNP.lib",
+            "section": "wcs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_ss"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_wcs"
+          }
+        ]
+      },
+      {
+        "name": "sf",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerPNP.lib",
+            "section": "typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_sf"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          }
+        ]
+      },
+      {
+        "name": "fs",
+        "sections": [
+          {
+            "lib": "libs.tech/ngspice/models/cornerPNP.lib",
+            "section": "typ"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerMOShv.lib",
+            "section": "mos_fs"
+          },
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          }
+        ]
+      }
+    ],
+    "supply_v": {
+      "Vvdd": [
+        2.97,
+        3.3,
+        3.63
+      ]
+    },
+    "temperature_c": [
+      -40,
+      27,
+      125
+    ]
+  },
+  "netlist": "../build/closed-loop-stability/tran.cir",
+  "analysis": {
+    "kind": "tran",
+    "args": "0.25n 1u 0 0.25n"
+  },
+  "measurements": [
+    {
+      "name": "vref_start_v",
+      "unit": "V",
+      "spice": ".meas tran vref_start_v find v(vref) at=1n"
+    },
+    {
+      "name": "early_pp_v",
+      "unit": "V",
+      "spice": ".meas tran early_pp_v pp v(vref) from=80n to=180n"
+    },
+    {
+      "name": "late_pp_v",
+      "unit": "V",
+      "spice": ".meas tran late_pp_v pp v(vref) from=800n to=1u"
+    }
+  ],
+  "options": {
+    "timeout_s": 900,
+    "keep_artifacts": true,
+    "stage_model_inputs": true,
+    "osdi_preload": [
+      "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+      "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/r3_cmc.osdi"
+    ],
+    "ngspice_init": [
+      "set numdgt=12",
+      "set measureprec=12"
+    ],
+    "ngspice_options": {
+      "reltol": 1e-08,
+      "vntol": 1e-10,
+      "abstol": 1e-14
+    }
+  },
+  "batch": {
+    "job_ceiling_check": "enforce"
+  }
+}
