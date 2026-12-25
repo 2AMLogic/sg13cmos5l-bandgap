@@ -4,7 +4,7 @@ Roadmap generated from GitHub label state by the Guide triage agent. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-25T05:00:20Z (snapshot; compare against live labels)_
+_Generated: 2026-12-25T18:20:13Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -27,14 +27,13 @@ _None._
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#318**: Measure per-die vref over temperature: does a one-point trim at 27 C remove the spread?
-- **#319**: Measure loop stability of the committed bandgap over the 45-point PVT grid
+_None._
 
 ## Issues with Open PRs (Not Dispatchable)
 
 `loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
 
-_None._
+- **#319**: Measure loop stability of the committed bandgap over the 45-point PVT grid — open PR #322 (in review)
 
 ## In Progress
 
@@ -46,7 +45,7 @@ _None._
 
 PRs waiting on Judge (`loom:review-requested`).
 
-_None._
+- **#322**: sim: closed-loop stability bench for the committed bandgap (#319)
 
 ## Approved (Awaiting Merge)
 
@@ -58,7 +57,6 @@ _None._
 
 Issues carrying `loom:curated`.
 
-- **#318**: Measure per-die vref over temperature: does a one-point trim at 27 C remove the spread? *(curated)*
 - **#319**: Measure loop stability of the committed bandgap over the 45-point PVT grid *(curated)*
 
 ## Proposed (Architect / Hermit)
@@ -76,12 +74,12 @@ _None._
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
 | Important | 1 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 2 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 0 |
 | Held, no other bucket | 1 |
-| PRs awaiting review | 0 |
+| PRs awaiting review | 1 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 2 |
+| Curated | 1 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
