@@ -97,7 +97,9 @@ cm5_gate "${TAG}" ngspice klt python3 sha256sum git
 cm5_bench_osdi_gate "${TAG}" "${BENCH_DIR}/bench.json"
 cm5_pinned_source "${TAG}" "${REPO_DIR}"
 
-WORK="${SIM_DIR}/build/${BENCH}"
+# $CM5_MC_WORK_SUFFIX gives a campaign its own scratch directory, so a second campaign of
+# the same bench can be submitted while one is still waiting for fleet capacity.
+WORK="${SIM_DIR}/build/${BENCH}${CM5_MC_WORK_SUFFIX:-}"
 rm -rf "${WORK}"; mkdir -p "${WORK}/out"
 cm5_stage_dut "${TAG}" "${REPO_DIR}" "${WORK}"
 
