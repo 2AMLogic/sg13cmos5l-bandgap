@@ -9,9 +9,18 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-26
+
+- **PR #327**: chore(loom): resync installed Loom to v0.20.187
+- **PR #326**: chore(loom): resync installed Loom to v0.20.186
+- **Issue #320** (closed): Decide whether to drop the uncalled serpentine planner from layout/_klayout_builder_base.py (179 lines, diverges from the pinned copy)
+
 ### 2026-12-25
 
+- **PR #325**: chore(loom): resync installed Loom to v0.20.184
 - **PR #323**: sim: add per-die vref(T) Monte Carlo bench (#318)
+- **PR #322**: sim: closed-loop stability bench for the committed bandgap (#319)
+- **Issue #319** (closed): Measure loop stability of the committed bandgap over the 45-point PVT grid
 - **Issue #318** (closed): Measure per-die vref over temperature: does a one-point trim at 27 C remove the spread?
 
 ### 2026-12-24
@@ -295,18 +304,4 @@ triage agent. Newest first.
 ### 2026-11-01
 
 - **PR #51**: Bump Repo Skills 0.24.7 -> 0.25.1
-
-### 2026-10-27
-
-- **PR #46**: refactor(sim): share bench runner gates, envelope parsing and record write
-- **PR #44**: feat(layout): commit klt drc reports and meet T1 item 3
-- **Issue #37** (closed): Deduplicate sim bench runners: share envelope parsing, tool gates and record writing
-- **Issue #28** (closed): T1 item 3 (DRC clean): klt drc on every bandgap cell and the top with the SG13CMOS5L deck coverage disclosed
-- **PR #41**: feat(layout): migrate SG13CMOS5L layout generators and GDS for T1 item 2
-- **PR #40**: feat(design): migrate SG13CMOS5L cells for T1 item 1 attestation
-- **PR #39**: feat: attest T1 item 9 with a bench inventory and committed envelope
-- **PR #38**: docs: add README reproduce section and attested T1 item 10 envelope
-- **Issue #35** (closed): T1 item 10 (repo hygiene): hygiene inventory and klt signoff --attest 10 envelope
-- **Issue #34** (closed): T1 item 9 (testbenches shipped): testbench inventory and klt signoff --attest 9 envelope
-- **Issue #27** (closed): T1 item 2 (layout): committed bandgap_top GDS assembled from the amp, core and startup cells
 

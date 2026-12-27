@@ -4,7 +4,7 @@ Roadmap generated from GitHub label state by the Guide triage agent. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-25T18:20:13Z (snapshot; compare against live labels)_
+_Generated: 2026-12-27T15:40:32Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -33,7 +33,7 @@ _None._
 
 `loom:issue` issues an open linked PR already holds — native admission would refuse them (`OPEN_PR`); listed with the PR and its stage, not counted above.
 
-- **#319**: Measure loop stability of the committed bandgap over the 45-point PVT grid — open PR #322 (in review)
+_None._
 
 ## In Progress
 
@@ -45,7 +45,7 @@ _None._
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#322**: sim: closed-loop stability bench for the committed bandgap (#319)
+_None._
 
 ## Approved (Awaiting Merge)
 
@@ -57,11 +57,11 @@ _None._
 
 Issues carrying `loom:curated`.
 
-- **#319**: Measure loop stability of the committed bandgap over the 45-point PVT grid *(curated)*
+_None._
 
 ## Proposed (Architect / Hermit)
 
-- **#320**: Decide whether to drop the uncalled serpentine planner from layout/_klayout_builder_base.py (179 lines, diverges from the pinned copy) *(hermit)* *(held)*
+_None._
 
 ## Epics
 
@@ -77,9 +77,9 @@ _None._
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 0 |
 | Held, no other bucket | 1 |
-| PRs awaiting review | 1 |
+| PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
-| Curated | 1 |
-| Architect / Hermit proposals | 1 |
+| Curated | 0 |
+| Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
