@@ -9,6 +9,10 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-28
+
+- **PR #330**: chore(loom): resync installed Loom to v0.20.196
+
 ### 2026-12-26
 
 - **PR #327**: chore(loom): resync installed Loom to v0.20.187
