@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Trim residuals and correlations from the per-die vref(T) envelopes (issue #318).
+"""Trim residuals, correlations and yield from the per-die vref(T) envelopes (#318, #332).
 
     python3 -I sim/closed-loop-vref-mc-temp/analyze.py LINE ZERO HOLDCHECK COMMITTED
 
@@ -17,22 +17,83 @@ target (bench.json `trim_target_v`), each correction is fitted on v0 alone:
 
 `worst` is max |e(T)| over the 1 C sweep, per die. `three_sigma_bound` is
 |mean| + 3 sigma for a signed residual and mean + 3 sigma for `worst`.
+
+Yield: a die is inside only if the signed minimum AND maximum of its corrected curve over
+the whole sweep lie within the closed window of ../closed-loop-vref-mc/yield-limits.json
+(an evidence-reporting window, not a spec limit). Membership is exact on the 166 sweep
+points: the untrimmed and offset extrema follow from vref_min_v / vref_max_v and v0, the
+output-gain extrema likewise (v > 0, Vt > 0), and the PTAT-gain extrema are measured in
+the deck (ptat_min_v / ptat_max_v). Intervals are 95 % Wilson score intervals on the
+usable dice. `yield_counting_excluded_as_outside` is the conservative figure.
+
+Each supply is calibrated on its own 27 C value. Nothing here evaluates one physical trim
+shared across supplies, and the three supply evaluations of one seed are not independent
+dice, so no figure is pooled over supplies.
 """
+import hashlib
 import json
 import math
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+WINDOW_FILE = os.path.join(HERE, "..", "closed-loop-vref-mc", "yield-limits.json")
+CASES = ("untrimmed", "offset", "ptat_gain", "output_gain")
 HOLD_TOLERANCE_V = 1e-5
 KEYS = ("vref_m40_v", "vref_27_v", "vref_125_v", "vref_min_v", "vref_max_v",
-        "offset_worst_v", "ptat_worst_v")
+        "offset_worst_v", "ptat_worst_v", "ptat_min_v", "ptat_max_v")
 T0 = 300.15
 
 
 def load(path):
     with open(path) as f:
         return json.load(f)
+
+
+def identity(path):
+    full = os.path.abspath(path)
+    with open(full, "rb") as f:
+        digest = hashlib.sha256(f.read()).hexdigest()
+    rel = os.path.relpath(full, ROOT)
+    return {"path": os.path.basename(full) if rel.startswith("..") else rel, "sha256": digest}
+
+
+def why_excluded(c, keys):
+    """One line naming why a unit is not usable: its status, its diagnostics and every
+    required measurement that is missing or did not pass."""
+    m = {x["name"]: x for x in c.get("measurements") or []}
+    bad = ["%s=%s" % (k, m[k].get("status") if k in m else "missing")
+           for k in keys if k not in m or m[k].get("status") != "pass"]
+    codes = sorted({d.get("code") for d in c.get("diagnostics") or []
+                    if d.get("severity") != "info" and d.get("code")})
+    return "status=%s; diagnostics=%s; measurements=%s" % (
+        c.get("status"), ",".join(codes) or "none", ",".join(bad) or "all pass")
+
+
+def account(env, request, keys):
+    """Requested / completed / usable / excluded per supply. A requested (supply, sample)
+    with no unit in the envelope is an exclusion too."""
+    n = request["monte_carlo"]["n"]
+    out = {}
+    for supply in request["corners"]["supply_v"]["Vvdd"]:
+        units = {c["monte_carlo"]["sample_index"]: c for c in env["corners"]
+                 if c["supply_v"]["Vvdd"] == supply}
+        excluded = []
+        usable, completed = 0, 0
+        for k in range(n):
+            c = units.get(k)
+            if c is None:
+                excluded.append({"sample": k, "reason": "no unit in the envelope"})
+                continue
+            completed += c.get("status") != "error"
+            if dice({"corners": [c]}, keys)[0]:
+                usable += 1
+            else:
+                excluded.append({"sample": k, "reason": why_excluded(c, keys)})
+        out["%.2f" % supply] = {"requested": n, "completed": completed, "usable": usable,
+                                "excluded": excluded}
+    return out
 
 
 def dice(env, keys):
@@ -71,6 +132,53 @@ def pearson(a, b):
     return math.fsum((x - ma) * (y - mb) for x, y in zip(a, b)) / ((len(a) - 1) * sa * sb)
 
 
+def wilson(k, n, z=1.959963984540054):
+    p = k / n
+    mid = p + z * z / (2 * n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    # k = 0 and k = n give an exact 0 / 1 bound; do not print rounding dust past it.
+    return [max(0.0, (mid - half) / (1 + z * z / n)), min(1.0, (mid + half) / (1 + z * z / n))]
+
+
+def corrected(r, case, vt):
+    """One die's corrected curve: (minimum, maximum) over the sweep and {end: value}."""
+    v0 = r["vref_27_v"]
+    ends = (("m40C", r["vref_m40_v"], 233.15), ("27C", v0, T0), ("125C", r["vref_125_v"], 398.15))
+    if case == "ptat_gain":
+        at = {e: v + (vt - v0) * k / T0 for e, v, k in ends}
+        return (r["ptat_min_v"], r["ptat_max_v"]), at
+    f = {"untrimmed": lambda v: v, "offset": lambda v: v + (vt - v0),
+         "output_gain": lambda v: v * vt / v0}[case]
+    return (f(r["vref_min_v"]), f(r["vref_max_v"])), {e: f(v) for e, v, _ in ends}
+
+
+def yields(rows, vt, window, requested):
+    lo, hi = window
+    out = {}
+    for case in CASES:
+        curves = [corrected(r, case, vt) for r in rows]
+        inside = sum(lo <= a and b <= hi for (a, b), _ in curves)
+        # Where the largest |e(T)| sits. An interior worst is one neither endpoint reaches.
+        where = {"m40C": 0, "125C": 0, "interior": 0}
+        for (a, b), at in curves:
+            worst = max(abs(a - vt), abs(b - vt))
+            end = max(("m40C", "125C"), key=lambda e: abs(at[e] - vt))
+            where[end if abs(at[end] - vt) >= worst - 1e-9 else "interior"] += 1
+        out[case] = {
+            "inside": inside, "usable": len(rows), "excluded": requested - len(rows),
+            "yield": inside / len(rows), "wilson_95": wilson(inside, len(rows)),
+            "yield_counting_excluded_as_outside": inside / requested,
+            "below_window": sum(a < lo for (a, _), _ in curves),
+            "above_window": sum(b > hi for (_, b), _ in curves),
+            "outside_at": {e: sum(not lo <= at[e] <= hi for _, at in curves)
+                           for e in ("m40C", "27C", "125C")},
+            "worst_residual_at": where,
+            "lowest_v": min(a for (a, _), _ in curves),
+            "highest_v": max(b for (_, b), _ in curves),
+        }
+    return out
+
+
 def residuals(rows, vt):
     out = {}
     d = [vt - r["vref_27_v"] for r in rows]
@@ -95,10 +203,17 @@ def residuals(rows, vt):
 
 def main():
     line, zero, hold, committed = (load(p) for p in sys.argv[1:5])
-    vt = load(os.path.join(HERE, "bench.json"))["trim_target_v"]
-    rows, excluded = dice(line, KEYS)
-    zrows, zexcluded = dice(zero, KEYS)
-    hrows, hexcluded = dice(hold, ("vref_v",))
+    bench = load(os.path.join(HERE, "bench.json"))
+    vt = bench["trim_target_v"]
+    limits = load(WINDOW_FILE)["measurements"]["vref_v"]
+    window = (limits["min"], limits["max"])
+    requests = {c["name"]: load(os.path.join(HERE, c["request"])) for c in bench["campaigns"]}
+    rows, _ = dice(line, KEYS)
+    zrows, _ = dice(zero, KEYS)
+    hrows, _ = dice(hold, ("vref_v",))
+    accounting = {"line": account(line, requests["line"], KEYS),
+                  "zero": account(zero, requests["zero"], KEYS),
+                  "holdcheck": account(hold, requests["holdcheck"], ("vref_v",))}
     by_supply = {}
     for supply in sorted({r["supply"] for r in rows}):
         sub = [r for r in rows if r["supply"] == supply]
@@ -110,9 +225,17 @@ def main():
                    if "/%.3fV/27C" % supply in c["corner_id"])
         se_m = math.sqrt(s ** 2 / n + ref["stddev"] ** 2 / ref["n"])
         se_s = math.sqrt(s ** 2 / (2 * (n - 1)) + ref["stddev"] ** 2 / (2 * (ref["n"] - 1)))
+        res = residuals(sub, vt)
         by_supply["%.2f" % supply] = {
             "dice": n,
-            "residuals": residuals(sub, vt),
+            "residuals": res,
+            # corrected / untrimmed: below 1 the correction narrows the spread.
+            "ratio_to_untrimmed": {
+                end: {case: {k: res[end][case][k] / res[end]["untrimmed"][k]
+                             for k in ("sigma_v", "three_sigma_bound_v")}
+                      for case in CASES[1:]}
+                for end in ("m40C", "125C", "worst_over_sweep")},
+            "yield": yields(sub, vt, window, accounting["line"]["%.2f" % supply]["requested"]),
             "correlation_with_error_at_27C": {
                 "m40C": pearson(e["vref_27_v"], e["vref_m40_v"]),
                 "125C": pearson(e["vref_27_v"], e["vref_125_v"])},
@@ -126,20 +249,25 @@ def main():
         }
 
     # Zero control: the spread of every value and every derived residual, per supply.
-    zmax, zcount = 0.0, 0
+    zero_by_supply = {}
     for supply in sorted({r["supply"] for r in zrows}):
         sub = [r for r in zrows if r["supply"] == supply]
         spreads = [max(r[k] for r in sub) - min(r[k] for r in sub) for k in KEYS]
         spreads += [q["max_v"] - q["min_v"] for end in residuals(sub, vt).values()
                     for q in end.values()]
-        zmax, zcount = max([zmax] + spreads), zcount + len(spreads)
+        zero_by_supply["%.2f" % supply] = {"dice": len(sub), "spreads_checked": len(spreads),
+                                           "max_spread_v": max(spreads)}
+    zmax = max(z["max_spread_v"] for z in zero_by_supply.values())
 
     # Method control: sweep value against a separate solve of the same seed and temperature.
     swept = {(r["supply"], r["sample"]): r for r in rows}
     key = {-40: "vref_m40_v", 27: "vref_27_v", 125: "vref_125_v"}
-    same, other = [], []
+    same, other, missing = [], [], []
     for h in hrows:
-        a = swept[(h["supply"], h["sample"])]
+        a = swept.get((h["supply"], h["sample"]))
+        if a is None:
+            missing.append({"supply": h["supply"], "sample": h["sample"], "temp": h["temp"]})
+            continue
         if a["seed"] != h["seed"]:
             sys.exit("holdcheck seed differs from the sweep's for sample %d" % h["sample"])
         same.append(abs(h["vref_v"] - a[key[h["temp"]]]))
@@ -152,14 +280,19 @@ def main():
     json.dump({
         "label": "SIMULATED; trim figures are ideal arithmetic on simulated curves",
         "trim_target_v": vt,
-        "inputs": [os.path.basename(p) for p in sys.argv[1:5]],
-        "excluded_dice": {"line": excluded, "zero": zexcluded, "holdcheck": hexcluded},
-        "zero_control": {"dice": len(zrows), "spreads_checked": zcount, "max_spread_v": zmax,
-                         "exact_zero": zmax == 0.0},
+        "window_v": {"min": window[0], "max": window[1], "source": identity(WINDOW_FILE),
+                     "role": "evidence-reporting window (decision record 0016), not a spec limit"},
+        "inputs": {n: identity(p) for n, p in
+                   zip(("line", "zero", "holdcheck", "committed_line"), sys.argv[1:5])},
+        "accounting": accounting,
+        "zero_control": {"dice": len(zrows), "by_supply": zero_by_supply,
+                         "max_spread_v": zmax, "exact_zero": zmax == 0.0},
         "hold_control": {
-            "comparisons": len(same), "tolerance_v": HOLD_TOLERANCE_V,
+            "comparisons": len(same), "missing_pairs": missing,
+            "tolerance_v": HOLD_TOLERANCE_V,
             "max_abs_difference_same_seed_v": max(same),
             "median_abs_difference_next_sample_v": sorted(other)[len(other) // 2],
+            "next_sample_differences_above_tolerance": sum(x > HOLD_TOLERANCE_V for x in other),
             "held": max(same) <= HOLD_TOLERANCE_V},
         "by_supply": by_supply,
     }, sys.stdout, indent=2)

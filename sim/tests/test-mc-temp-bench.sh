@@ -5,14 +5,15 @@
 #
 # Separate from test-mc-bench.sh because that suite's checks (the yield window, the
 # inflated control, the item-5 reproduction) have no counterpart here. Guarded: the three
-# requests are comparable and fleet-safe; every committed envelope has its record; and
-# analyze.py runs, including at the highest sample index its two inputs share. The `line`
-# and `zero` campaigns have not run, so no envelope of theirs is required.
+# requests are comparable and fleet-safe; every committed envelope has its record; the
+# completed `line` and `zero` campaigns cover every requested unit and their controls
+# hold; the committed analysis and the README tables are recomputed from the envelopes;
+# and analyze.py's accounting and window test are checked on a synthetic set.
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 python3 -I - "${root}" "${root}/sim/tests" <<'PY'
-import json, os, subprocess, sys, tempfile
+import glob, hashlib, json, math, os, subprocess, sys, tempfile
 root = sys.argv[1]
 sys.path.insert(0, sys.argv[2])
 from bench_checks import (BASE_BENCH_KEYS, CheckRunner, check_deck_path_agreement,
@@ -90,6 +91,62 @@ for name in envelopes:
           (rec.get("expectation") or {}).get("met") is True)
 
 
+# ---- the completed campaigns, their analysis and the README ---------------------------
+def run_analyze(paths):
+    return subprocess.run([sys.executable, "-I", os.path.join(root, BD, "analyze.py")] + paths,
+                          capture_output=True, text=True, cwd=root)
+
+
+def differences(a, b, at="$"):
+    """Paths where two documents differ, floats to 1e-9 relative (1e-12 absolute)."""
+    if isinstance(a, dict) and isinstance(b, dict) and a.keys() == b.keys():
+        return [d for k in a for d in differences(a[k], b[k], "%s.%s" % (at, k))]
+    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        return [d for i, (x, y) in enumerate(zip(a, b)) for d in differences(x, y, "%s[%d]" % (at, i))]
+    if isinstance(a, float) and isinstance(b, float):
+        return [] if math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12) else [at]
+    return [] if a == b else [at]
+
+
+reports = sorted(glob.glob(os.path.join(root, BD, "analysis", "*.trim.json")))
+check("an analysis of the completed campaigns is committed", bool(reports))
+for path in reports:
+    with open(path) as f:
+        doc = json.load(f)
+    name = os.path.basename(path)
+    for key, inp in doc["inputs"].items():
+        with open(os.path.join(root, inp["path"]), "rb") as f:
+            check("%s input %s is the committed file" % (name, key),
+                  hashlib.sha256(f.read()).hexdigest() == inp["sha256"], inp["path"])
+    proc = run_analyze([doc["inputs"][k]["path"]
+                        for k in ("line", "zero", "holdcheck", "committed_line")])
+    diff = differences(json.loads(proc.stdout), doc) if proc.returncode == 0 else ["$"]
+    check("%s is reproduced from the envelopes" % name, not diff,
+          proc.stderr[-300:] + str(diff[:5]))
+    for campaign, per_supply in (("line", 300), ("zero", 20)):
+        rec = load("%s/records/%s" % (BD, os.path.basename(doc["inputs"][campaign]["path"])))
+        check("%s %s record is ok" % (name, campaign), rec.get("status") == "ok")
+        acct = doc["accounting"][campaign]
+        check("%s %s has %d usable dice at each of three supplies" % (name, campaign, per_supply),
+              sorted(acct) == ["2.97", "3.30", "3.63"]
+              and all(a["requested"] == a["completed"] == a["usable"] == per_supply
+                      and not a["excluded"] for a in acct.values()), str(acct)[:300])
+    check("%s zero control is exactly zero" % name, doc["zero_control"]["exact_zero"])
+    hold = doc["hold_control"]
+    check("%s method control held on all 90 pairs and discriminates" % name,
+          hold["held"] and hold["comparisons"] == 90 and not hold["missing_pairs"]
+          and hold["next_sample_differences_above_tolerance"] == 90, str(hold))
+    check("%s line has spread at every supply" % name,
+          all(s["residuals"]["27C"]["untrimmed"]["sigma_v"] > 0 for s in doc["by_supply"].values()))
+    sys.path.insert(0, os.path.join(root, BD))
+    sys.dont_write_bytecode = True
+    from report import tables
+    with open(os.path.join(root, BD, "README.md")) as f:
+        readme = set(f.read().splitlines())
+    missing = [r for rows in tables(doc).values() for r in rows if r not in readme]
+    check("README.md carries every table row of %s" % name, not missing, str(missing[:3]))
+
+
 # analyze.py on a three-die synthetic set: line and holdcheck share every sample index, so
 # the "next sample" control has to wrap at the top one.
 def unit(sample, temp, values):
@@ -101,7 +158,8 @@ def unit(sample, temp, values):
 def die(v):
     return {"vref_m40_v": v - 0.001, "vref_27_v": v, "vref_125_v": v + 0.002,
             "vref_min_v": v - 0.001, "vref_max_v": v + 0.002,
-            "offset_worst_v": 0.002, "ptat_worst_v": 0.001}
+            "offset_worst_v": 0.002, "ptat_worst_v": 0.001,
+            "ptat_min_v": 1.195, "ptat_max_v": 1.198}
 
 
 V = (1.19, 1.20, 1.21)
@@ -120,8 +178,15 @@ with tempfile.TemporaryDirectory() as tmp:
         paths.append(os.path.join(tmp, key + ".json"))
         with open(paths[-1], "w") as f:
             json.dump(body, f)
-    proc = subprocess.run([sys.executable, "-I", os.path.join(root, BD, "analyze.py")] + paths,
-                          capture_output=True, text=True)
+    proc = run_analyze(paths)
+    # The same set with one failed unit and one unit that never came back.
+    lost = fake["line"]["corners"].pop(2)
+    fake["line"]["corners"][1]["status"] = "error"
+    fake["line"]["corners"][1]["diagnostics"] = [{"code": "boom", "severity": "error"}]
+    fake["line"]["corners"] += [unit(k, 27, die(1.197)) for k in (3, 4)]
+    with open(paths[0], "w") as f:
+        json.dump(fake["line"], f)
+    partial = run_analyze(paths)
 check("analyze.py runs when line and holdcheck share their top sample index",
       proc.returncode == 0, proc.stderr[-300:])
 if proc.returncode == 0:
@@ -131,6 +196,29 @@ if proc.returncode == 0:
           hold["held"] and hold["comparisons"] == 9
           and hold["median_abs_difference_next_sample_v"] > hold["tolerance_v"], str(hold))
     check("  ... with an exactly zero control", out["zero_control"]["exact_zero"])
+    # Vt = 1.19696 and the window is [1.18945, 1.19998]: the offset curve spans
+    # Vt-0.001 .. Vt+0.002 for every die; the untrimmed die at 1.19 dips to 1.189.
+    y = out["by_supply"]["3.30"]["yield"]
+    check("  ... and the window test on signed extrema",
+          (y["offset"]["inside"], y["untrimmed"]["inside"], y["untrimmed"]["below_window"],
+           y["untrimmed"]["above_window"], y["ptat_gain"]["inside"]) == (3, 0, 1, 2, 3), str(y))
+
+check("analyze.py runs with a failed and a missing unit", partial.returncode == 0,
+      partial.stderr[-300:])
+if partial.returncode == 0:
+    out = json.loads(partial.stdout)
+    acct = out["accounting"]["line"]["3.30"]
+    reasons = {e["sample"]: e["reason"] for e in acct["excluded"]}
+    check("  ... counting requested, completed, usable and excluded apart",
+          (acct["requested"], acct["completed"], acct["usable"]) == (300, 3, 3)
+          and len(reasons) == 297 and "boom" in reasons[1]
+          and reasons[2] == "no unit in the envelope", str(acct)[:300])
+    check("  ... naming the holdcheck pairs it could not join",
+          len(out["hold_control"]["missing_pairs"]) == 6)
+    y = out["by_supply"]["3.30"]["yield"]["offset"]
+    check("  ... and excluded dice counted as outside in the conservative yield",
+          (y["usable"], y["excluded"]) == (3, 297)
+          and y["yield_counting_excluded_as_outside"] == y["inside"] / 300, str(y))
 
 sys.exit(checks.finish("all per-die temperature MC bench consistency checks passed"))
 PY

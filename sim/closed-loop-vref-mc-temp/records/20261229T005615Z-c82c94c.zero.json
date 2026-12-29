@@ -1,0 +1,276 @@
+{
+  "bench": "closed-loop-vref-mc-temp",
+  "campaign": "zero",
+  "campaign_role": "deterministic_control",
+  "criteria": "Every vref measurement carries a plausible_range of [0.5 V, 2.0 V], so a converged-but-degenerate or unconverged solution is graded inconclusive or errored; analyze.py drops such a die whole and reports the excluded count. temp_points must be 166. A DC sweep is an operating-point solve, so the transient vref_settle_v criterion does not apply.",
+  "deck_sha256": "89fbc2510d8a758ac8d91c62fbb503fe70b729341841c835165eb47d7b3e1823",
+  "envelope": "sim/closed-loop-vref-mc-temp/envelopes/20261229T005615Z-c82c94c.zero.json",
+  "expectation": {
+    "detail": "every point reports stddev exactly 0.0 and min == max",
+    "expect": "zero_spread",
+    "met": true,
+    "offending_points": []
+  },
+  "fleet_jobs": [
+    {
+      "elapsed_seconds": 14,
+      "exit_code": "0",
+      "instance_type": "c6i.4xlarge",
+      "job_id": "klt-sim-d1d48ba3d8ac",
+      "lifecycle": "spot",
+      "runner_compatibility": "match",
+      "runner_klt_version": "0.10.0",
+      "runner_model_input_count": 15,
+      "staged_models_hashes_match": true,
+      "state": "done"
+    }
+  ],
+  "kind": "closed-loop-vref-statistical-mc-per-die-temperature",
+  "label": "SIMULATED",
+  "lost_shards": [],
+  "models_staged": {
+    "count": 15,
+    "files": [
+      {
+        "kind": "library",
+        "name": "cornerPNP.lib",
+        "sha256": "65986abd36f61498fd859b66ab1e199e897fd58174c5b6ff789498350d8a0a64"
+      },
+      {
+        "kind": "library",
+        "name": "cornerMOShv.lib",
+        "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+      },
+      {
+        "kind": "library",
+        "name": "cornerRES.lib",
+        "sha256": "bd2fdd7cf19ec817c23c1539c7ab013612e959b8b0698e0a482a7af5ca91d0f9"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13cmos5l_pnpMPA_mod.lib",
+        "sha256": "0283ad85c094dd1e1be635c5b405c4d4c96ac053423781f25e702bdfbcadaeaa"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13cmos5l_pnpMPA_stat.lib",
+        "sha256": "f8ec3f58c793d065028823248f2fee95cec2d69aceca1fb7dae0203bdc0680ad"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_moshv_mod.lib",
+        "sha256": "bf75d51ba73ab6c40bdb76306c9df74f80229db42ee63e3f4cc30a1911645af2"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_svaricaphv_mod.lib",
+        "sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_moshv_mismatch.lib",
+        "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_moshv_mod_mismatch.lib",
+        "sha256": "97eba3d2d47596488e0e128f950dc30742d1da80cdeec1f7385a9e13cb460936"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+        "sha256": "064e1c751508149f2674914c1791c418195c55fff7d82236d20c2c79f49030fe"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_moshv_stat.lib",
+        "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+      },
+      {
+        "kind": "dependency",
+        "name": "resistors_mod.lib",
+        "sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43"
+      },
+      {
+        "kind": "dependency",
+        "name": "resistors_mod_mismatch.lib",
+        "sha256": "ce5ea8559df174fbdad8192e45e5d65772ae3af90af61ba295419b2cb5154b29"
+      },
+      {
+        "kind": "dependency",
+        "name": "resistors_stat.lib",
+        "sha256": "9e34411ed09a569323adec8181e4bdd6832af279c9e05b181f00cb2e5d696db6"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_moshv_parm.lib",
+        "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+      }
+    ],
+    "hashes_match": true,
+    "jobs_reporting": 1
+  },
+  "monte_carlo": {
+    "family_mismatch": [
+      {
+        "active": null,
+        "family": "other",
+        "note": "mismatch activity for the 'other' family is not independently verified for PDK family 'sg13cmos5l'; treat any sampled spread for it as unconfirmed."
+      },
+      {
+        "active": null,
+        "family": "mosfet",
+        "note": "mismatch activity for the 'mosfet' family is not independently verified for PDK family 'sg13cmos5l'; treat any sampled spread for it as unconfirmed."
+      },
+      {
+        "active": null,
+        "family": "bipolar",
+        "note": "mismatch activity for the 'bipolar' family is not independently verified for PDK family 'sg13cmos5l'; treat any sampled spread for it as unconfirmed."
+      }
+    ],
+    "k_sigma": 3.0,
+    "n": 20,
+    "points": 3,
+    "quantiles": [
+      0.135,
+      5.0,
+      50.0,
+      95.0,
+      99.865
+    ],
+    "seed": 20261113,
+    "seed_scope": "shared",
+    "units": 60,
+    "unseeded_sources": null,
+    "vary": "both"
+  },
+  "osdi_preload": [
+    "psp103",
+    "r3_cmc"
+  ],
+  "pdk": {
+    "name": "ihp-sg13cmos5l",
+    "pin_file": "sim/pdk.json"
+  },
+  "pdk_revision": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+  "repo_git_sha": "c82c94c",
+  "request_sha256": "627e90ecf9018067671184d4f022af38da27c0961d797d5a8dffef788df6b50c",
+  "schema_version": 1,
+  "simulator": {
+    "backend": "batch",
+    "klt": "klt 0.10.15.dev615+ga14b44f11295",
+    "ngspice": "ngspice-47"
+  },
+  "source_commit": "0917a242564312ac8eaaed695c4e0466031914fb",
+  "source_file_sha256": "10fb13281939846214a6754e51939f5fa30710187ed321b7acc2d123cc8cfe5e",
+  "source_path": "design/sg13cmos5l/netlist/bandgap_top.spice",
+  "source_repo": "2AMLogic/sg13g2-bandgap",
+  "spec_rows": [],
+  "stat_scale": 1.0,
+  "stat_scale_block": "",
+  "statistics": {
+    "by_point": [
+      {
+        "corner_id": "typ/2.970V/27C",
+        "errored": 0,
+        "inconclusive": 0,
+        "max": 1.196534043311,
+        "mean": 1.196534043311,
+        "min": 1.196534043311,
+        "n": 20,
+        "quantiles": {
+          "p0.135": 1.196534043311,
+          "p5": 1.196534043311,
+          "p50": 1.196534043311,
+          "p95": 1.196534043311,
+          "p99.865": 1.196534043311
+        },
+        "sigma_window": {
+          "high": 1.196534043311,
+          "k": 3.0,
+          "low": 1.196534043311,
+          "margin": null,
+          "status": "pass"
+        },
+        "stddev": 0.0
+      },
+      {
+        "corner_id": "typ/3.300V/27C",
+        "errored": 0,
+        "inconclusive": 0,
+        "max": 1.196966445491,
+        "mean": 1.196966445491,
+        "min": 1.196966445491,
+        "n": 20,
+        "quantiles": {
+          "p0.135": 1.1969664454910003,
+          "p5": 1.196966445491,
+          "p50": 1.196966445491,
+          "p95": 1.196966445491,
+          "p99.865": 1.196966445491
+        },
+        "sigma_window": {
+          "high": 1.196966445491,
+          "k": 3.0,
+          "low": 1.196966445491,
+          "margin": null,
+          "status": "pass"
+        },
+        "stddev": 0.0
+      },
+      {
+        "corner_id": "typ/3.630V/27C",
+        "errored": 0,
+        "inconclusive": 0,
+        "max": 1.197223750053,
+        "mean": 1.197223750053,
+        "min": 1.197223750053,
+        "n": 20,
+        "quantiles": {
+          "p0.135": 1.1972237500530003,
+          "p5": 1.197223750053,
+          "p50": 1.197223750053,
+          "p95": 1.197223750053,
+          "p99.865": 1.197223750053
+        },
+        "sigma_window": {
+          "high": 1.197223750053,
+          "k": 3.0,
+          "low": 1.197223750053,
+          "margin": null,
+          "status": "pass"
+        },
+        "stddev": 0.0
+      }
+    ],
+    "measurement": "vref_27_v",
+    "pooled": {
+      "errored": 0,
+      "inconclusive": 0,
+      "max": 1.197223750053,
+      "mean": 1.1969080796183333,
+      "min": 1.196534043311,
+      "n": 60,
+      "quantiles": {
+        "p0.135": 1.196534043311,
+        "p5": 1.196534043311,
+        "p50": 1.196966445491,
+        "p95": 1.197223750053,
+        "p99.865": 1.1972237500530003
+      },
+      "sigma_window": {
+        "high": 1.1977690247077386,
+        "k": 3.0,
+        "low": 1.196047134528928,
+        "margin": null,
+        "status": "pass"
+      },
+      "stddev": 0.00028698169646844103
+    },
+    "unit": "V"
+  },
+  "status": "ok",
+  "template_sha256": "62d70022beda770e40d9a49cc780fcb7482975c81ff3717889d9842008337a78",
+  "testbench": "sim/closed-loop-vref-mc-temp/vref-mc.cir.tmpl",
+  "timestamp_utc": "20261229T005615Z"
+}
