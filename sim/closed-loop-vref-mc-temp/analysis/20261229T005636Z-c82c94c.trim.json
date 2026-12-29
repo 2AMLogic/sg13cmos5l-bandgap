@@ -71,21 +71,21 @@
     },
     "holdcheck": {
       "2.97": {
-        "requested": 10,
-        "completed": 10,
-        "usable": 10,
+        "requested": 30,
+        "completed": 30,
+        "usable": 30,
         "excluded": []
       },
       "3.30": {
-        "requested": 10,
-        "completed": 10,
-        "usable": 10,
+        "requested": 30,
+        "completed": 30,
+        "usable": 30,
         "excluded": []
       },
       "3.63": {
-        "requested": 10,
-        "completed": 10,
-        "usable": 10,
+        "requested": 30,
+        "completed": 30,
+        "usable": 30,
         "excluded": []
       }
     }

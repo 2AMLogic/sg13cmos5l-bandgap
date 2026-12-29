@@ -3,6 +3,11 @@
 
     python3 -I sim/closed-loop-vref-mc-temp/analyze.py LINE ZERO HOLDCHECK COMMITTED
 
+Expected units are the (supply, sample, temperature) identities of each committed request.
+A missing or duplicated identity, a unit that did not pass, and a sweep without the
+requested `temp_points` are excluded with a reason; only the remaining rows are used. A unit
+the request does not ask for is an error.
+
 Each argument is a committed envelope; COMMITTED is the sim/closed-loop-vref-mc `line`
 envelope the 27 C mean and sigma are compared with. Prints one JSON document. Everything
 here is IDEAL ARITHMETIC ON SIMULATED CURVES, not a trim design.
@@ -71,45 +76,53 @@ def why_excluded(c, keys):
         c.get("status"), ",".join(codes) or "none", ",".join(bad) or "all pass")
 
 
-def account(env, request, keys):
-    """Requested / completed / usable / excluded per supply. A requested (supply, sample)
-    with no unit in the envelope is an exclusion too."""
-    n = request["monte_carlo"]["n"]
-    out = {}
-    for supply in request["corners"]["supply_v"]["Vvdd"]:
-        units = {c["monte_carlo"]["sample_index"]: c for c in env["corners"]
-                 if c["supply_v"]["Vvdd"] == supply}
-        excluded = []
-        usable, completed = 0, 0
-        for k in range(n):
-            c = units.get(k)
-            if c is None:
-                excluded.append({"sample": k, "reason": "no unit in the envelope"})
-                continue
-            completed += c.get("status") != "error"
-            if dice({"corners": [c]}, keys)[0]:
-                usable += 1
-            else:
-                excluded.append({"sample": k, "reason": why_excluded(c, keys)})
-        out["%.2f" % supply] = {"requested": n, "completed": completed, "usable": usable,
-                                "excluded": excluded}
-    return out
-
-
-def dice(env, keys):
-    """(usable, excluded): a die is usable only if the unit ran and every value passed."""
-    good, bad = [], []
+def validate(env, request, keys):
+    """(rows, accounting): one row per usable requested unit, and requested / completed /
+    usable / excluded per supply. The expected (supply, sample, temperature) identities
+    come from the request; a missing or duplicated one is an exclusion, and a unit the
+    request does not ask for is an error."""
+    supplies = request["corners"]["supply_v"]["Vvdd"]
+    expected = [(v, k, t) for v in supplies for k in range(request["monte_carlo"]["n"])
+                for t in request["corners"]["temperature_c"]]
+    units = {i: [] for i in expected}
     for c in env["corners"]:
-        m = {x["name"]: x for x in c.get("measurements") or []}
-        if (c.get("status") == "pass"
-                and all(k in m and m[k].get("status") == "pass" for k in keys)):
-            good.append({"supply": c["supply_v"]["Vvdd"], "temp": c["temperature_c"],
-                         "sample": c["monte_carlo"]["sample_index"],
-                         "seed": c["monte_carlo"]["seed"],
-                         **{k: m[k]["value"] for k in keys}})
+        i = (c["supply_v"]["Vvdd"], c["monte_carlo"]["sample_index"], c["temperature_c"])
+        if i not in units:
+            sys.exit("unit %s is not in the request" % c["corner_id"])
+        units[i].append(c)
+    # A sweep is whole only with the point count the request pins.
+    points = {m["name"]: m["limits"]["min"] for m in request["measurements"]
+              if m["name"] == "temp_points"}
+    required = tuple(points) + keys
+    rows = []
+    out = {"%.2f" % v: {"requested": 0, "completed": 0, "usable": 0, "excluded": []}
+           for v in supplies}
+    for i in expected:
+        supply, sample, temp = i
+        acct = out["%.2f" % supply]
+        acct["requested"] += 1
+        reason = None
+        if len(units[i]) != 1:
+            reason = ("duplicate: %d units in the envelope" % len(units[i]) if units[i]
+                      else "no unit in the envelope")
         else:
-            bad.append(c["corner_id"])
-    return good, bad
+            c = units[i][0]
+            m = {x["name"]: x for x in c.get("measurements") or []}
+            acct["completed"] += c.get("status") != "error"
+            if (c.get("status") != "pass"
+                    or any(k not in m or m[k].get("status") != "pass" for k in required)):
+                reason = why_excluded(c, required)
+            else:
+                wrong = ["%s=%s, expected %s" % (k, m[k].get("value"), n)
+                         for k, n in points.items() if m[k].get("value") != n]
+                reason = "; ".join(wrong) or None
+        if reason:
+            acct["excluded"].append({"sample": sample, "temp": temp, "reason": reason})
+            continue
+        acct["usable"] += 1
+        rows.append({"supply": supply, "temp": temp, "sample": sample,
+                     "seed": c["monte_carlo"]["seed"], **{k: m[k]["value"] for k in keys}})
+    return rows, out
 
 
 def mean_sd(xs):
@@ -208,12 +221,10 @@ def main():
     limits = load(WINDOW_FILE)["measurements"]["vref_v"]
     window = (limits["min"], limits["max"])
     requests = {c["name"]: load(os.path.join(HERE, c["request"])) for c in bench["campaigns"]}
-    rows, _ = dice(line, KEYS)
-    zrows, _ = dice(zero, KEYS)
-    hrows, _ = dice(hold, ("vref_v",))
-    accounting = {"line": account(line, requests["line"], KEYS),
-                  "zero": account(zero, requests["zero"], KEYS),
-                  "holdcheck": account(hold, requests["holdcheck"], ("vref_v",))}
+    rows, line_acct = validate(line, requests["line"], KEYS)
+    zrows, zero_acct = validate(zero, requests["zero"], KEYS)
+    hrows, hold_acct = validate(hold, requests["holdcheck"], ("vref_v",))
+    accounting = {"line": line_acct, "zero": zero_acct, "holdcheck": hold_acct}
     by_supply = {}
     for supply in sorted({r["supply"] for r in rows}):
         sub = [r for r in rows if r["supply"] == supply]
@@ -262,20 +273,24 @@ def main():
     # Method control: sweep value against a separate solve of the same seed and temperature.
     swept = {(r["supply"], r["sample"]): r for r in rows}
     key = {-40: "vref_m40_v", 27: "vref_27_v", 125: "vref_125_v"}
+    solved = {(r["supply"], r["sample"], r["temp"]): r for r in hrows}
     same, other, missing = [], [], []
-    for h in hrows:
-        a = swept.get((h["supply"], h["sample"]))
-        if a is None:
-            missing.append({"supply": h["supply"], "sample": h["sample"], "temp": h["temp"]})
+    req = requests["holdcheck"]
+    for supply, sample, temp in ((v, k, t) for v in req["corners"]["supply_v"]["Vvdd"]
+                                 for k in range(req["monte_carlo"]["n"])
+                                 for t in req["corners"]["temperature_c"]):
+        h, a = solved.get((supply, sample, temp)), swept.get((supply, sample))
+        if h is None or a is None:
+            missing.append({"supply": supply, "sample": sample, "temp": temp})
             continue
         if a["seed"] != h["seed"]:
-            sys.exit("holdcheck seed differs from the sweep's for sample %d" % h["sample"])
-        same.append(abs(h["vref_v"] - a[key[h["temp"]]]))
+            sys.exit("holdcheck seed differs from the sweep's for sample %d" % sample)
+        same.append(abs(h["vref_v"] - a[key[temp]]))
         # The next usable sample, wrapping at the top: the last index, or a neighbour of
         # an excluded die, still has another die to be compared with.
-        peers = sorted(n for s, n in swept if s == h["supply"])
-        nxt = peers[(peers.index(h["sample"]) + 1) % len(peers)]
-        other.append(abs(h["vref_v"] - swept[(h["supply"], nxt)][key[h["temp"]]]))
+        peers = sorted(n for s, n in swept if s == supply)
+        nxt = peers[(peers.index(sample) + 1) % len(peers)]
+        other.append(abs(h["vref_v"] - swept[(supply, nxt)][key[temp]]))
 
     json.dump({
         "label": "SIMULATED; trim figures are ideal arithmetic on simulated curves",
@@ -293,7 +308,7 @@ def main():
             "max_abs_difference_same_seed_v": max(same),
             "median_abs_difference_next_sample_v": sorted(other)[len(other) // 2],
             "next_sample_differences_above_tolerance": sum(x > HOLD_TOLERANCE_V for x in other),
-            "held": max(same) <= HOLD_TOLERANCE_V},
+            "held": not missing and max(same) <= HOLD_TOLERANCE_V},
         "by_supply": by_supply,
     }, sys.stdout, indent=2)
     print()
