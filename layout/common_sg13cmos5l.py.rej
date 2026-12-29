@@ -1,0 +1,94 @@
+diff a/layout/common_sg13cmos5l.py b/layout/common_sg13cmos5l.py	(rejected hunks)
+@@ -679,28 +679,26 @@ def draw_pnpmpa(
+     }
+ 
+ 
+-# rppd geometry constants -- same "dog-bone" construction ``layout/common.py``
+-# ``draw_poly_res`` uses on the SG13G2 side (a marked core exactly ``w`` tall,
+-# wider un-marked heads for the terminal contacts), kept identical here so the
+-# two ports' resistor footprints stay comparable. The construction's *reason*
+-# differs: on SG13G2 the split into two disjoint head polygons is what
+-# `klt`'s resistor extractor requires to recognise the device at all; the
+-# curated ``sg13cmos5l`` deck recognises no resistor
+-# (``EXTRACTION_DECK.resistors == ()``), so here the shape is drawn for
+-# physical fidelity to ``rppd_code.py``'s own head/body split, not to satisfy
+-# an extractor.
+-RES_HEAD_UM = 0.4
+-RES_GATPOLY_Y_MARGIN_UM = 0.1
+-RES_CONT_MARGIN_UM = 0.1
++# Poly-resistor head and mask constants (issue #1013), following the PDK's own
++# ``rppd_code.py``/``rhigh_code.py`` construction and checked against the native
++# ``sg13cmos5l_maximal.drc`` runset. The terminal head is exactly the stripe's
++# width (no "dog-bone" overhang, which the runset reads as Sal.d), its contacts
++# start exactly ``RES_SAL_CONT_UM`` past the silicide-blocked body (Sal.e, and
++# Rppd.c/Rhi.d's min-and-max), and the implant/block masks are merged
++# rectangles spanning the fold gaps rather than per-stripe shapes.
++RES_SAL_CONT_UM = 0.2  # Sal_e / Rppd_c / Rhi_d: SalBlock to Cont
++RES_HEAD_UM = RES_SAL_CONT_UM + CNT_A + CNT_C  # body edge to head end
++RES_SAL_ENC_UM = 0.2  # Sal_c: SalBlock extension over GatPoly
++RES_IMPLANT_ENC_UM = 0.18  # Rppd_b / Rhi_c: pSD (and nSD) enclosure of GatPoly
++#: Metal1 terminal pad overhang past the stripe's sides. Metal only.
++RES_PAD_X_MARGIN_UM = 0.2
+ 
+ #: Minimum drawn space between two adjacent serpentine legs (issue #173's
+ #: fold), identical in value and in reasoning to ``layout/common.py``'s
+ #: SG13G2 constant of the same name: the notch between two legs of one folded
+ #: resistor is an ordinary ``GatPoly`` space, and this deck's
+ #: ``gatpoly.space.1`` floor is the same 0.18 um -- 0.4 um clears it by
+-#: 0.22 um and still leaves 0.3 um once a terminal head's
+-#: ``RES_GATPOLY_Y_MARGIN_UM`` overhang eats into the gap beside its
+-#: neighbouring leg. A floor, not the drawn value:
++#: 0.22 um. A floor, not the drawn value:
+ #: :func:`~layout.serpentine.fold_plan` may widen it by a few nanometres
+ #: (on the 5 nm manufacturing grid, issue #573) to keep the x-footprint
+ #: exactly where the #173 fold drew it, while the stripe length is sized to
+@@ -826,9 +824,9 @@ def _draw_poly_res(
+     in the pre-fold signature. Both free ends come out on the block's bottom
+     row for an even ``legs``; an odd ``legs`` leaves end B on top.
+ 
+-    The un-marked ``GatPoly`` "head" at each free end -- wider than the leg
+-    by ``RES_GATPOLY_Y_MARGIN_UM``, ``RES_HEAD_UM`` long, carrying the
+-    contact array and the Metal1 pad -- is drawn for fidelity to
++    The un-marked ``GatPoly`` "head" at each free end -- the stripe's own
++    width, ``RES_HEAD_UM`` long, carrying the contact array and the Metal1
++    pad -- is drawn for fidelity to
+     ``rppd_code.py``'s own head/body split, not (as on the SG13G2 side) to
+     satisfy an extractor's two-terminal-polygon requirement.
+ 
+@@ -878,13 +886,35 @@ def _draw_poly_res(
+     end_a_pad = _terminal(0, at_top=False, net=end_a_net)
+     end_b_pad = _terminal(legs - 1, at_top=(legs % 2 == 1), net=end_b_net)
+ 
++    # Implant and extraction-block masks: one rectangle over body, bends and
++    # heads. ``nSD`` is the one layer that distinguishes rhigh from rppd
++    # (rhigh_code.py declares it; rppd_code.py does not), and Rhi.b wants it
++    # identical to ``pSD``.
++    enc = RES_IMPLANT_ENC_UM
++    y_lo = min(y0 - RES_HEAD_UM - enc, geom["y_bot"] - RES_SAL_ENC_UM)
++    y_hi = max(
++        y_top + (RES_HEAD_UM + enc if legs % 2 == 1 else 0.0),
++        geom["y_ext_top"] + RES_SAL_ENC_UM,
++    )
++    mask = (x0 - RES_SAL_ENC_UM, y_lo, x0 + plan["width_um"] + RES_SAL_ENC_UM, y_hi)
++    mask_layers = [L_PSD, L_EXTBLOCK] + ([L_NSD] if flavor == "rhigh" else [])
++    for layer in mask_layers:
++        b.box(layer, *mask)
++
+     annotate_y = max(y_top + (RES_HEAD_UM if legs % 2 == 1 else 0.0), geom["y_ext_top"]) + 0.6
+     b.annotate(
+         f"{name}({flavor} w={w_um}u l={l_um}u x{legs})",
+         x0 + plan["width_um"] / 2,
+         annotate_y,
+     )
+-    bbox = geom["bbox"](end_a_pad, end_b_pad)
++    # The masks reach past the core and the pads, so they bound the footprint too.
++    drawn = geom["bbox"](end_a_pad, end_b_pad)
++    bbox = (
++        min(drawn[0], mask[0]),
++        min(drawn[1], mask[1]),
++        max(drawn[2], mask[2]),
++        max(drawn[3], mask[3]),
++    )
+     return {
+         "length": l_um,
+         "end_a_pad": end_a_pad,

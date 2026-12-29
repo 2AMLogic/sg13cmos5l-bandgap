@@ -447,13 +447,13 @@
     "engine_version": "0.30.12",
     "klayout_binary": "klayout",
     "netgen_binary": null,
-    "layout_sha256": "485a63ec6b1d8115c9ba25aefb5e77fdb763111cade6bc461e7ff3ec7bd75f26",
-    "reference_sha256": "98720e19ac5c6dc7e5214e99efbee85d985f6c931b07724b7f87bedd42555d73",
+    "layout_sha256": "a4e95caffa2384e8268f25c23dca90c2a22ce6ca35fd49db091532137a82b5f0",
+    "reference_sha256": "554f37f8b3417369d6dca629a5f4a906c0105323bf043b7c11e8e0fb6fddaf7f",
     "reference_netlist_closure": [
       {
         "path": "design/sg13cmos5l/netlist/bandgap_startup.spice",
         "scope": "repo",
-        "sha256": "98720e19ac5c6dc7e5214e99efbee85d985f6c931b07724b7f87bedd42555d73"
+        "sha256": "554f37f8b3417369d6dca629a5f4a906c0105323bf043b7c11e8e0fb6fddaf7f"
       }
     ],
     "extracted_netlist": null
@@ -470,7 +470,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:485a63ec6b1d8115c9ba25aefb5e77fdb763111cade6bc461e7ff3ec7bd75f26",
+      "content_hash": "sha256:a4e95caffa2384e8268f25c23dca90c2a22ce6ca35fd49db091532137a82b5f0",
       "role": "layout"
     },
     "klayout_module_version": "0.30.14",
