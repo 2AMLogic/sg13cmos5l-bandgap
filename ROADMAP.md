@@ -72,8 +72,9 @@ startable in this repository today:
   It is owned by the tracker #5 and has no work issue
   (`characterization/report.md`).
 
-The committed design's own loop is stable at all 45 points on the schematic and
-on the extraction by the loop-gain rule (SIMULATED, 2026-12-29,
+Before the #343 layout repair changed the resistor cards and parasitics, the
+design's loop was stable at all 45 points on the schematic and on the extraction
+by the loop-gain rule (SIMULATED, 2026-12-29,
 [`sim/closed-loop-stability/`](sim/closed-loop-stability/README.md), #331):
 phase margin at least 31.60° schematic and 32.98° extracted, gain margin at
 least 7.93 dB and 6.88 dB, both worst at `wcs` / 3.63 V / −40 °C. The supply-pulse
@@ -81,8 +82,9 @@ collections returned 30 of 45 schematic points and 15 of 45 extracted points.
 All 45 agree with the stable loop-gain verdict. The other pulse points and both
 half-step grids had no result at collection. The loop-gain result does not
 depend on them. The spec has no stability row, so nothing is graded, and this is
-the baseline the #265 stability check re-runs against; finishing the pulse
-grids stays open on #331.
+not a result for the current circuit: both legs have to be re-run (#343) before
+it serves as the baseline for the #265 stability check. Finishing the pulse grids
+stays open on #331.
 
 The README's opening status paragraph and maturity-ladder line trail the signoff
 record: they still say no schematic-vs-extracted delta is producible and place

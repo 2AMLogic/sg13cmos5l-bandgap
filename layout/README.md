@@ -192,7 +192,7 @@ every base terminal on one shared `vss` net
 
 `klt erc` (`klayout-tools==0.10.9`, klayout 0.30.14) with
 [`sg13cmos5l-bandgap_top/erc-supply-spec.json`](sg13cmos5l-bandgap_top/erc-supply-spec.json)
-and `--deck sg13cmos5l`, on the committed `top` stream `sha256:c5e5000437a3…`:
+and `--deck sg13cmos5l`, on the committed `top` stream `sha256:e29b7caedca8…`:
 `erc_status: "clean"`, zero findings, `vdd` and `vss` each one island of one.
 The report is committed beside the spec as `erc_report.json`
 (`sg13cmos5l-bandgap_top/erc_report.json`) and cited under item 11 beside
@@ -240,7 +240,9 @@ offline.
   nothing.
 
 **Negative controls** (0029 §5; scratch copies under `/tmp`, `klt erc` 0.10.9
-with `--deck sg13cmos5l`, nothing written to the checkout):
+with `--deck sg13cmos5l`, nothing written to the checkout). These are historical:
+they ran before #343, and "committed" in the table means the earlier stream
+`c5e50004…`, not the current `e29b7cae…`:
 
 | Stream | overlap join | `through: "Cont"` |
 |---|---|---|
