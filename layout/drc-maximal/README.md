@@ -1,10 +1,10 @@
 # SG13CMOS5L maximal DRC audit
 
-The assembled bandgap has **1,980 markers** under the pinned PDK's native maximal runset. The
-largest group is 1,050 vertex markers on geometry off the 5 nm grid. Other findings include
-undersized well taps, excessive tie spacing, and insufficient resistor-mask enclosure. This
-supplemental audit uses the same four GDS streams as the curated reports. T1 item 3 cites the
-curated top report, which grades clean on its 21 checked rules and lists 24 as inapplicable.
+The four bandgap streams have **zero markers** under the pinned PDK's native maximal runset
+(issue #343). klt reports a marker-free run as `coverage_unknown`, not `clean`, because a
+declared category does not show that its rule executed. This supplemental audit uses the same
+four GDS streams as the curated reports. T1 item 3 cites the curated top report, which grades
+clean on its 21 checked rules and lists 24 as inapplicable.
 [Curated DRC scope](../README.md#drc-t1-item-3)
 
 ## Reproduce
@@ -67,69 +67,34 @@ precedent](https://github.com/2AMLogic/klayout-tools/issues/10705)
 
 ## Results
 
-All five runs returned `violations`. The design tops are named `sg13cmos5l_bandgap_<cell>`. Each
+The control returned `violations` and the four design runs `coverage_unknown` with no marker.
+The design tops are named `sg13cmos5l_bandgap_<cell>`. Each
 gzip file contains the full klt JSON, including every marker and all 271 declared RDB
 categories. These declarations alone cannot establish execution or applicability. klt records
 finding-producing IDs under `coverage.checked` and carries `unmeasured_rule_execution` under
-`coverage.unknown`. The control demonstrates execution of `Act.c`. The design streams have zero
-markers for `Act.c`, `Cnt.f`, `Gat.a3` and `Gat.a4`.
+`coverage.unknown`. The control demonstrates execution of `Act.c`.
 
 | RDB rule or family | [Core](core.json.gz) | [Amp](amp.json.gz) | [Startup](startup.json.gz) | [Top](top.json.gz) | [Control](control.json.gz) |
 |---|---:|---:|---:|---:|---:|
 | Act.c | 0 | 0 | 0 | 0 | 1 |
-| Act.d | 1 | 1 | 0 | 2 | 0 |
-| LU.a | 3 | 3 | 0 | 6 | 0 |
-| OffGrid.* | 340 | 0 | 710 | 1,050 | 0 |
-| Rppd.b and pSD.n | 176 | 0 | 0 | 176 | 0 |
-| Rhi.c | 0 | 0 | 159 | 159 | 0 |
-| Sal.b | 76 | 0 | 122 | 198 | 0 |
-| Sal.c | 124 | 0 | 188 | 312 | 0 |
-| Sal.d | 8 | 0 | 4 | 12 | 0 |
-| Sal.e | 24 | 0 | 6 | 30 | 0 |
-| pSD.b | 35 | 0 | 0 | 35 | 0 |
-| M1.d | 1 | 0 | 0 | 0 | 0 |
-| **All markers** | **788** | **4** | **1,189** | **1,980** | **1** |
+| **All markers** | **0** | **0** | **0** | **0** | **1** |
 
-### Geometry and hierarchy
+### What was cleared (issue #343)
 
-- **Grid.** The top counts are Cont 12, EXTBlock 182, GatPoly 186, Metal1 10, PolyRes 182,
-  SalBlock 182, nSD 114 and pSD 182. One example is the core resistor vertex (45.000, 56.048)
-  µm, on five coincident layers. The stripe planner uses integer nm. The startup contacts and
-  metal at the resistor end inherit off-grid positions. The 10 startup Metal1 points also
-  resolve to vertices of the merged metal. As a switch cross-check, setting `no_offgrid=false`
-  and `latchUpRules=false` on a scratch top run removed exactly these 1,050 markers and the six
-  `LU.a` markers. The other 924 persisted. [Stripe planner](../serpentine.py)
-- **Shared N-well ties.** The `Act.d` boxes are centered at (22.50, 59.15) µm in core and
-  (52.00, 39.00) µm in amp. Each `draw_well_tap` island measures 0.34 × 0.34 = 0.1156 µm²
-  against 0.122 µm². The six `LU.a` markers identify PMOS diffusion beyond the 20 µm reach of a
-  tie inside its well. For example, the core's far mirror leg spans x = 175–185 µm and shares
-  the well tapped at x = 22.50 µm. Enlarging a tap to meet the area rule alone would leave the
-  tie-distance finding to address. [Well-tap geometry](../common_sg13cmos5l.py) · [Core
-  placement](../sg13cmos5l-bandgap_core/generate.py) · [Amp
-  placement](../sg13cmos5l-bandgap_amp/generate.py)
-- **Resistor implants.** The helper stamps the same body rectangles on GatPoly, PolyRes,
-  EXTBlock, pSD and SalBlock, adding nSD on the high-value resistor. This gives zero implant
-  enclosure at the common outer edges where 0.18 µm is required. `Rppd.b` and `pSD.n` each emit
-  the same derived enclosure operation's 88 markers in core. `Rhi.c` checks the pSD/nSD
-  enclosure for the startup resistor (159 markers). These counts include multiple IDs for the
-  same geometry. [Resistor construction](../common_sg13cmos5l.py)
-- **Silicide block.** The core's 0.400 µm gap between fold edges at x = 47.0 and 47.4 µm, and
-  startup's 0.412 µm gap at x = 1.000 and 1.412 µm, are below the `Sal.b` minimum of 0.42 µm.
-  Flush SalBlock and poly edges also miss the 0.20 µm `Sal.c` extension. At the core head near
-  (45, 44) µm, the nearest contact edge at y = 43.88 µm leaves 0.12 µm against `Sal.e`'s 0.20
-  µm. The **12 `Sal.d` markers remain unclassified**. They localize to the head/body junctions
-  (eight core, four startup, emitted at assembly level on top). Isolate a head with its derived
-  `GatPoly_res` edges and compare to the pinned PCell before deciding which edge is unrelated
-  and what to change.
-- **Q2 collector implant.** The eight cells of the Q2 row have seven neighboring pairs. The
-  first pair of pSD rings ends at x = 126.70 and begins at x = 126.80 µm. The 0.10 µm gap is
-  below `pSD.b`'s 0.31 µm. The pattern repeats every 6 µm and produces five markers per gap. [Q2
-  placement](../sg13cmos5l-bandgap_core/generate.py)
-- **Leaf port context.** The only leaf marker to disappear in the assembly is `M1.d`. The
-  standalone core's `fb` pad at (−8.38, 59.90)–(−7.98, 60.10) µm measures 0.080 µm² against
-  0.090 µm². The top route joins that pad. The merged Metal1 polygon containing its center
-  measures 2.241 µm² in the assembled GDS. [Feedback
-  routing](../sg13cmos5l-bandgap_top/generate.py)
+The first audit (#337, at `4e95508`) found these. The repairs are from
+`2AMLogic/sg13g2-bandgap` (decision record
+[`0030`](../../spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md)).
+
+| Before: rule (top count) | Cause | Repair |
+|---|---|---|
+| `OffGrid.*` (1,050) | serpentine planned in whole nm | gap and stripe on the 5 nm grid; R1/R2/RPU cards restated |
+| `Rppd.b`, `pSD.n` (176), `Rhi.c` (159) | implant drawn flush with the poly | one implant mask enclosing body, bends and heads by 0.18 um |
+| `Sal.b/c/d/e` (552) | per-stripe silicide block, wide heads, close contacts | merged block with 0.2 um extension, stripe-width heads, contacts 0.2 um out |
+| `pSD.b` (35) | Q2 collector rings 0.10 um apart | Q2 pitch 6.0 to 6.25 um |
+| `LU.a` (6), `Act.d` (2) | one small tie per long well | more well ties, 0.36 um islands |
+| `M1.d` (core leaf only, 1) | undersized `fb` pad | pad 0.40 x 0.24 um |
+
+The `Sal.d` markers that the first audit left unclassified cleared with the stripe-width heads.
 
 ### Follow-up evidence
 

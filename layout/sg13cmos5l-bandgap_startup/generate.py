@@ -132,7 +132,7 @@ Y_MOS = 0.0
 #: sqrt(1411.3 / 1.4) = 31.7. 32 rounds that to an **even** count, which is
 #: what keeps both terminals on the block's bottom row (odd counts leave end
 #: B on top -- see ``_draw_poly_res``) and therefore keeps this cell's
-#: `vdd`/`det` escape topology unchanged in kind. Measured: 44.772 x 43.657
+#: `vdd`/`det` escape topology unchanged in kind. Since decision record 0030: 48.74 x 43.535
 #: um, aspect 1.03. Same count as the SG13G2 port's own ``RPU``; since
 #: issue #286 the geometry is the PDK's own serpentine convention
 #: (``layout/serpentine.py``), not that port's length-conserving fold, which

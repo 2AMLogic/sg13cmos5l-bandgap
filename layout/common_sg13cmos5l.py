@@ -814,8 +814,8 @@ def _draw_poly_res(
     already contained the corner squares, and the runset-plus-model path
     valued every bend twice: +5.0 % / +12.7 % / +2.4 % in ``leff`` for
     R1 / R2 / RPU, and with R1/R2 the ``dVbe`` gain ratio, the post-layout
-    ``vref`` -2.66 % and TC 34 -> 124 ppm/degC (#32's delta). The x-footprint
-    is unchanged from #173's fold; only the stripes' y-geometry moved.
+    ``vref`` -2.66 % and TC 34 -> 124 ppm/degC (#32's delta). Decision record
+    0030 later put the gap and stripe on the 5 nm grid, which widens R1 and RPU.
 
     Geometry: ``legs`` vertical stripes, stripe ``i`` spanning
     ``x in [x0 + i*pitch, x0 + i*pitch + w_um]`` and

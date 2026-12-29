@@ -12,6 +12,15 @@ written by `attest/make-item2-envelope.py`, see `layout/README.md`; item 5: a
 produced from `attest/item10.json`; item 11: a **list** of two parts, the `klt erc`
 supply report and item 4's `klt lvs` report, see below).
 
+> **Simulation evidence predates the current layout (issue #343).** The layout and the
+> R1/R2/RPU cards changed under decision record
+> [`0030`](../spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md).
+> DRC, LVS, ERC and the extraction of record were re-run. **No simulation was re-run**: every
+> SIMULATED figure here (items 5, 6 and 7, and the ungraded benches) was measured on the
+> previous netlist and layout. The batch fleet refused the submissions
+> (`batch_no_capacity`, `batch_concurrency_cap`, launch timeouts). The verdicts stand for that
+> previous circuit only until the runs listed in issue #343 are done.
+
 ## Item 1: met on a normalized freshness gate
 
 Item 1 (design sources) cites `evidence/item1.json`, the `klt signoff --attest 1`

@@ -79,7 +79,7 @@ byte-for-byte (checked with `cmp`, klayout 0.30.12). Run `git diff` after.
 ## Evidence
 
 T1 item 2 cites `evidence/item2.json`, bound to the top GDS
-(`sha256:c5e5000437a3…`) with a regeneration claim. klayout-tools 0.8.0 has no
+(`sha256:e29b7caedca8…`) with a regeneration claim. klayout-tools 0.8.0 has no
 verb that emits an item-2 envelope (`klt signoff --attest` covers items 1, 9
 and 10), so `attest/make-item2-envelope.py` writes it. The script reruns the
 four generators itself in a temp copy of `layout/` and hashes that fresh top
@@ -132,6 +132,14 @@ the item-2/3/4/11 hashes and the signoff record were refreshed in the same
 change at `klayout-tools==0.10.9`, and `eeebb281…` is preserved at
 `sim/pex-bandgap-top/superseded/eeebb2819201-bandgap_top.gds` for the LVS
 diagnostics and the item-7 evidence, which extract to the same circuit.
+
+Issue #343 ([decision record 0030](../spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md))
+regenerated all four streams to clear the [maximal-runset findings](drc-maximal/README.md):
+resistor heads and masks, well ties, Q2 pitch, and the serpentine on the 5 nm grid with
+restated R1/R2/RPU cards. The circuit's devices and nets are unchanged; the resistor
+`(l, b, ps)` and the layout parasitics are not, so the extraction and simulations were
+re-run. The top stream is `sha256:e29b7caedca8…`. Sections below that name `c5e50004…` for a
+measurement describe the stream it was taken on.
 
 ## Assembled-top area (layout-derived, not simulated)
 
@@ -245,7 +253,7 @@ with `--deck sg13cmos5l`, nothing written to the checkout):
 
 | Stream | overlap join | `through: "Cont"` |
 |---|---|---|
-| committed `c5e50004…` | clean | **clean** |
+| `c5e50004…` | clean | **clean** |
 | superseded `4e4e4f85fa08…` (0022's contact-less stream) | clean | **10 × `erc.missing_tie` on `pnp_base_well_tap_vss`** |
 | committed, 240 base-ring contacts deleted | clean | **10 × `pnp_base_well_tap_vss`** |
 | committed, 480 collector-ring contacts deleted | clean | **1 × `substrate_tap_vss`** |

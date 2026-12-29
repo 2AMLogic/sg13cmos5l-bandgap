@@ -230,8 +230,8 @@ Y_Q3 = 0.0
 #: (`layout/serpentine.py`): the parameters the PDK runset measures off it
 #: reproduce the schematic's `l` under the compact model, where #173's
 #: first fold -- which conserved drawn length instead -- over-valued R1 by
-#: 5.0 % and R2 by 12.7 %. Measured: R1 38.12 x 40.028 um, R2 14.0 x
-#: 14.048 um.
+#: 5.0 % and R2 by 12.7 %. With the 5 nm gap rule (decision record
+#: 0030): R1 38.6 x 40.0 um, R2 14.0 x 14.05 um.
 R1_LEGS = 16
 R2_LEGS = 6
 

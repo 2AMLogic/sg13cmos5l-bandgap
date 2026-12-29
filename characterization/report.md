@@ -7,6 +7,15 @@ on. It is the deliverable of T1 item 8 (klayout-tools
 `docs/design-evidence-tiers.md`) and is graded by `klt signoff --attest 8` from
 the inventory `attest/item8.json` (`attest/README.md`).
 
+> **Simulation evidence predates the current layout (issue #343).** The layout and the
+> R1/R2/RPU cards changed under decision record
+> [`0030`](../spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md).
+> DRC, LVS, ERC and the extraction of record were re-run. **No simulation was re-run**: every
+> SIMULATED figure here (items 5, 6 and 7, and the ungraded benches) was measured on the
+> previous netlist and layout. The batch fleet refused the submissions
+> (`batch_no_capacity`, `batch_concurrency_cap`, launch timeouts). The verdicts stand for that
+> previous circuit only until the runs listed in issue #343 are done.
+
 - **Evidence as committed on `main` at `41ed4a5` (2026-12-08), re-run at
   `c7eaba5` (2026-12-10) on the migrated netlist of decision record
   [`0027`](../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md).**
