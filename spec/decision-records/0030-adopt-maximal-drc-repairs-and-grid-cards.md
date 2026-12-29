@@ -34,5 +34,11 @@ whole nanometres. Clearing them changes drawn resistor dimensions, so it changes
 - The model-effective lengths stay within ±0.1 % of nominal
   (`sim/tests/test-layout-serpentine.sh`, which also checks every stripe and link vertex).
 - R1 widens from 38.12 to 38.6 um and RPU from 44.772 to 48.74 um.
-- The DUT netlist and the extracted netlist both change, so the simulation evidence is re-run.
-  Earlier records stay committed.
+- The complete top combines the uncompensated netlist from `sg13g2-bandgap` at
+  `0917a242564312ac8eaaed695c4e0466031914fb` (record 0027) with the three cards from
+  `d829662` above. The lock pins `design/sg13cmos5l/netlist/bandgap_top.spice`
+  at `2AMLogic/sg13cmos5l-bandgap@81b5556f4c6d85afc62bcbc28d8af7aa7038590e`, where the full file hashes to
+  `e8305abd54e246a32514a9e411073a645d90eb97dabcab641a88b2018dbacf2f`.
+  The extraction record corrects its original source attribution to this commit.
+- The DUT and extraction both changed. Issue #343 tracks the required simulation reruns.
+  Earlier measurements remain historical evidence.

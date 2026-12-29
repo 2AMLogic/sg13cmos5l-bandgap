@@ -31,6 +31,19 @@ check("schematic: core and startup stay on fb",
       "Xx1 vdd vss fb sns1 sns2 vref bandgap_core" in opened
       and "Xx3 vdd vss sns1 fb bandgap_startup" in opened)
 
+s.check_extraction(root, bench)
+check("extracted: netlist and envelope bind to the current top GDS", True)
+old = dict(bench,
+           extracted_envelope="sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json",
+           extracted_netlist="sim/pex-bandgap-top/extracted/20261210T162502Z-c7eaba5.spice")
+for inputs, message in ((old, "current top GDS"),
+                        (dict(bench, extracted_netlist=old["extracted_netlist"]), "PEX envelope")):
+    try:
+        s.check_extraction(root, inputs)
+        check("extracted: rejects mismatched " + message, False)
+    except ValueError as exc:
+        check("extracted: rejects mismatched " + message, message in str(exc))
+
 source = (root / bench["extracted_netlist"]).read_text()
 opened = s.open_extracted(source)
 def on(net):
@@ -233,6 +246,7 @@ runner_fixture() {
   mkdir -p "${target}"
   cp "${bench}"/*.cir.tmpl "${bench}"/*.json "${bench}/run.sh" "${target}"
   ln -s "${root}/sim/"{env.sh,pdk.json,runner-lib.sh,tools,pex-bandgap-top} "${repo}/sim/"
+  ln -s "${root}/layout" "${repo}/layout"
   git init -q "${repo}"
   git -C "${repo}" -c user.name=test -c user.email=test@example.org commit -qm fixture --allow-empty
   : > "${FLEET}/calls"

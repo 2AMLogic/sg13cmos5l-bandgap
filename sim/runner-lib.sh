@@ -125,12 +125,14 @@ PY
 # entry to a `migrate` entry of its own at another commit (decision record 0027), so a
 # directory path, a path with a qualifier, and a blocked entry do not own it. When no entry
 # names the file, the first non-block `pin` source is read, as before. Exit 6 if the lock is
-# unreadable, no entry qualifies, or the commit is not a 40-hex sha.
+# unreadable, no entry qualifies, the commit is not a 40-hex sha, or a recorded
+# source_file_sha256 differs from the working DUT.
 cm5_pinned_source() {
   local tag="$1" repo_dir="$2"
   # shellcheck disable=SC2034  # set for the caller, like cm5_gate's NGSPICE_VERSION
   read -r SRC_REPO SRC_COMMIT < <(python3 -I - "${repo_dir}/reuse.lock.json" <<'PY'
-import json, re, sys
+import hashlib, json, re, sys
+from pathlib import Path
 DUT = "design/sg13cmos5l/netlist/bandgap_top.spice"
 sources = json.load(open(sys.argv[1]))["sources"]
 open_entries = [s for s in sources if s.get("mode") in ("pin", "migrate") and "block" not in s]
@@ -141,6 +143,11 @@ if owner is None:
     sys.exit("reuse.lock.json has no entry that owns %s and no pinned design source" % DUT)
 if not re.fullmatch(r"[0-9a-f]{40}", owner["commit"]):
     sys.exit("reuse.lock.json commit is not a 40-hex sha: %r" % owner["commit"])
+# The assembled top has a local pin. Validate its bytes even in a shallow checkout.
+if "source_file_sha256" in owner:
+    dut = Path(sys.argv[1]).parent / DUT
+    if hashlib.sha256(dut.read_bytes()).hexdigest() != owner["source_file_sha256"]:
+        sys.exit("%s does not match the pinned source_file_sha256" % DUT)
 print(owner["repo"], owner["commit"])
 PY
   ) || { echo "${tag}: cannot read the pinned source from reuse.lock.json." >&2; exit 6; }

@@ -126,8 +126,8 @@ single item below is a seed with no issue yet.
   what trim element gives a PTAT-shaped step, at what range and resolution? The
   numeric trimmed-line limit and the trim design are still to be ratified.
 - **Area budget.** The spec sets it "after the first assembled floorplan"; that
-  floorplan exists (`layout/area.json`, 248.0 × 134.467 µm bounding box,
-  33 347.8 µm²). No budget is ratified. A spec decision, not agent work.
+  floorplan exists (`layout/area.json`, 248.0 × 134.345 µm bounding box,
+  33 317.56 µm²). No budget is ratified. A spec decision, not agent work.
 - **1.2 V LV-device supply stretch.** Needs an LV-flavour re-derivation of the
   core and amplifier (`spec/target-spec.md`).
 
@@ -183,7 +183,7 @@ single item below is a seed with no issue yet.
 2. Where is the trim network designed: at the source in `sg13g2-bandgap` and
    adopted here like #265, or in this repository with a decision record?
 3. What area budget is ratified, now that the assembled floorplan measures
-   33 347.8 µm²?
+   33 317.56 µm²?
 4. Does the 1.2 V LV-device stretch belong to this repository or to
    `sg13g2-bandgap`, and is it wanted at all before the Target column closes?
 5. While #265 waits on the source, should this repository file work on the

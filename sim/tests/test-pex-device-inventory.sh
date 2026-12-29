@@ -154,6 +154,9 @@ def sha256(p):
 
 
 manifest = json.load(open(os.path.join(root, "manifests/sg13cmos5l-bandgap.json")))
+lock = json.load(open(os.path.join(root, "reuse.lock.json")))
+live_dut = json.load(open(os.path.join(root, "sim/pex-bandgap-top/pex.json")))["schematic_dut"]
+owner, = [s for s in lock["sources"] if live_dut in s.get("paths", []) and "block" not in s]
 records = sorted(glob.glob(os.path.join(root, "sim/pex-bandgap-top/records/*.json")))
 check("at least one committed item-7 record exists", bool(records))
 deltas = []
@@ -181,7 +184,9 @@ for rec_path in records:
     # 0022 set for a superseded layout: preserve the measured bytes, repoint, disclose.
     dut_path, dut_sha = ((rec["schematic_dut"]["path"], rec["schematic_dut"]["sha256"]) if mode == "extract-only"
                          else (rec.get("source_path"), rec.get("source_file_sha256")))
-    live_dut = json.load(open(os.path.join(root, "sim/pex-bandgap-top/pex.json")))["schematic_dut"]
+    if dut_path == live_dut:
+        check("%s source identity agrees with the live DUT pin" % rel,
+              rec["source_repo"] == owner["repo"] and rec["source_commit"] == owner["commit"])
     relocated = ((rec["schematic_dut"].get("relocated_by") if mode == "extract-only" else rec.get("source_path_relocated_by"))
                  if dut_path != live_dut else None)
     check("%s schematic DUT is the live netlist, or a preserved copy it says it was relocated to" % rel,
@@ -273,7 +278,7 @@ for rec_path in records:
               if e["file"].split("/")[1] == bench]
     check("%s bench %s is cited under item 5 (the grid the delta re-runs)" % (rel, bench), len(cited5) == 1, str(cited5))
     own_bytes = item5_on_bytes(root, bench, rec.get("source_file_sha256"))
-    on_live = rec.get("source_file_sha256") == sha256(json.load(open(os.path.join(root, "sim/pex-bandgap-top/pex.json")))["schematic_dut"])
+    on_live = rec.get("source_file_sha256") == sha256(live_dut)
     if on_live:
         check("%s ran on the live netlist, so the cited envelope is one measured on its bytes" % rel,
               len(cited5) == 1 and cited5[0] in own_bytes, "%s vs %s" % (cited5, own_bytes))

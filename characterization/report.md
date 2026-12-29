@@ -106,7 +106,7 @@ marked Fallback or Stretch.
 | Iq | `iq` | **41.012 µA** worst | `bcs`/3.63 V/125 °C | **met** (< 50 µA) | pass, 45/45 |
 | Startup | `startup_self_starting` | 45/45 pass on three criteria | every point | **met** | pass, 45/45 |
 | Startup | `startup_time` | **0.0001 s** (100 µs) | `wcs`/2.97 V/−40 °C | **met** (< 1 ms) | pass, 102 µs worst |
-| Area | — (no Row id) | 33 347.8 µm² footprint; **no budget ratified** | `bandgap_top` | `target-only` | — |
+| Area | — (no Row id) | 33 317.56 µm² footprint; **no budget ratified** | `bandgap_top` | `target-only` | — |
 | Signoff | — (no Row id) | DRC clean on all four cells. On `bandgap_top`, LVS matches 20/20 devices, 13/13 nets and 3/3 pins, and supply ERC is clean. | Every leaf and the top | **Partially evidenced**. T1 items 3, 4 and 11 are met for the assembled block. | — |
 
 ## Rows in detail
@@ -340,8 +340,9 @@ target. T1 item 2 (Layout) grades the cell, not corner verification.
 
 | Quantity | Value | Source |
 |---|---|---|
-| bounding box | 248.0 × 134.467 µm | `layout/area.json` |
-| footprint | 33 347.8 µm² | `layout/README.md`, decision record 0026 |
+| bounding box | 248.0 × 134.345 µm | `layout/area.json` |
+| footprint | 33 317.56 µm² | `layout/README.md`, decision record 0030 |
+| merged drawn area | 25 054.20 µm² | `layout/area.json` |
 
 **Evidence:** `evidence/item2.json` (T1 item 2 `met`: the committed
 `layout/sg13cmos5l-bandgap_top/sg13cmos5l-bandgap_top.gds`, reproducibly generated).

@@ -40,15 +40,14 @@ cm5_record_path "${TAG}" "${REPO_DIR}" "${BENCH_DIR}/records" ".${DUT}"
 
 if [[ "${DUT}" == extracted ]]; then
   SOURCE="$(field extracted_netlist)"
-  WANT="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["extraction"]["netlist_sha256"])' \
-    "${REPO_DIR}/$(field extracted_envelope)")"
-  [[ "$(sha256sum "${REPO_DIR}/${SOURCE}" | cut -d' ' -f1)" == "${WANT#sha256:}" ]] \
-    || { echo "${TAG}: ${SOURCE} is not the netlist the item-7 envelope names." >&2; exit 3; }
+  python3 -I "${SIM_DIR}/tools/stability.py" check-extraction "${REPO_DIR}" "${BENCH_DIR}/bench.json" \
+    || exit 3
   CLOSED="${REPO_DIR}/${SOURCE}"
   python3 -I "${SIM_DIR}/tools/stability.py" open-loop --kind extracted --in "${CLOSED}" --out "${WORK}/opened.spice"
   XAC="Xdut det fb sns1 sns2 vdd vref 0 drive sg13cmos5l_bandgap_top"
   XTRAN="Xdut det fb sns1 sns2 vdd vref 0 sg13cmos5l_bandgap_top"
 else
+  cm5_pinned_source "${TAG}" "${REPO_DIR}"
   SOURCE="design/sg13cmos5l/netlist/bandgap_top.spice"
   PATCH=""
   [[ "${DUT}" == control ]] && PATCH="${REPO_DIR}/$(field positive_control.candidate_patch)"

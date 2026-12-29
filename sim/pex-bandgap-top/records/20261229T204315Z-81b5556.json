@@ -223,8 +223,9 @@
     "path": "design/sg13cmos5l/netlist/bandgap_top.spice",
     "sha256": "e8305abd54e246a32514a9e411073a645d90eb97dabcab641a88b2018dbacf2f"
   },
-  "source_commit": "0917a242564312ac8eaaed695c4e0466031914fb",
-  "source_repo": "2AMLogic/sg13g2-bandgap",
+  "source_commit": "81b5556f4c6d85afc62bcbc28d8af7aa7038590e",
+  "source_repo": "2AMLogic/sg13cmos5l-bandgap",
+  "source_identity_correction": "Record 0030 pins the complete DUT at its local commit. The original source_commit 0917a242 named the upstream baseline before the three grid cards changed.",
   "spec_rows": [
     "vref_nominal",
     "tc_endpoint",

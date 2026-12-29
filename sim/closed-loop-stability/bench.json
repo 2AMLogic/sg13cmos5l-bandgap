@@ -11,8 +11,8 @@
     "r3_cmc"
   ],
   "output_load": "none: nothing is attached to vref, as in the committed grid decks",
-  "extracted_envelope": "sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json",
-  "extracted_netlist": "sim/pex-bandgap-top/extracted/20261210T162502Z-c7eaba5.spice",
+  "extracted_envelope": "sim/pex-bandgap-top/envelopes/20261229T204315Z-81b5556.json",
+  "extracted_netlist": "sim/pex-bandgap-top/extracted/20261229T204315Z-81b5556.spice",
   "half_step_tran_args": "0.125n 1u 0 0.125n",
   "verdict_rules": {
     "sustained_late_pp_v": 0.001,
