@@ -151,6 +151,10 @@ def summarise(rows):
                 ("unity_crossings", "ac_verdict", "tran_verdict", "half_step_tran_verdict", "agree")})
     out.update({k: span(k) for k in ("loop_gain_lf_db", "crossover_hz", "phase_margin_deg",
                                      "early_pp_v", "late_pp_v")})
+    if any("gain_margin_db" in r for r in rows):
+        out.update({k: span(k) for k in ("gain_margin_db", "phase_crossover_hz")})
+        out["gain_margin_unavailable"] = [r["corner_id"] for r in rows
+                                          if r.get("gain_margin_db") is None]
     out["half_step_verdict_changes"] = [r["corner_id"] for r in rows
                                         if "half_step_tran_verdict" in r
                                         and r["half_step_tran_verdict"] != r["tran_verdict"]]

@@ -223,22 +223,23 @@ PY
   CM5_DUT_SHA256="$(sha256sum "${CM5_DUT}" | cut -d' ' -f1)"
 }
 
-# cm5_grid_submit <tag> <request> <outdir> <envelope_out> <err_out>: run one multi-corner
-# `klt sim` grid. Sets CM5_KLT_RC (never fails the shell, so the caller can record a failed
-# envelope) and CM5_BACKEND.
+# cm5_grid_submit <tag> <request> <outdir> <envelope_out> <err_out> [extra klt sim args...]: run one
+# multi-corner `klt sim` grid. Sets CM5_KLT_RC (never fails the shell, so the caller can record a
+# failed envelope) and CM5_BACKEND.
 #
 # The grid goes to the Spot batch fleet, never to a local ngspice loop: this is the host
 # rule for every multi-corner request, and sim/README.md records it. `--wait-for-capacity
 # 600` makes a vCPU-budget refusal (batch_no_capacity / batch_concurrency_cap) wait with
 # backoff instead of failing the step. $CM5_GRID_BACKEND overrides the backend for a
 # non-dispatch host the operator names; a failed submit is reported, never replaced by a
-# local grid.
+# local grid. Extra args go to `klt sim` as given (the stability bench passes `--resume`
+# on a resubmission).
 cm5_grid_submit() {
-  local tag="$1" request="$2" outdir="$3" envelope="$4" errlog="$5"
+  local tag="$1" request="$2" outdir="$3" envelope="$4" errlog="$5"; shift 5
   CM5_BACKEND="${CM5_GRID_BACKEND:-batch}"
   CM5_KLT_RC=0
   echo "${tag}: klt sim --backend ${CM5_BACKEND} (grid; --wait-for-capacity 600)" >&2
-  klt sim --backend "${CM5_BACKEND}" --wait-for-capacity 600 --format json \
+  klt sim --backend "${CM5_BACKEND}" --wait-for-capacity 600 --format json "$@" \
       -o "${outdir}" "${request}" > "${envelope}" 2>"${errlog}" || CM5_KLT_RC=$?
   if (( CM5_KLT_RC != 0 )); then
     echo "${tag}: klt sim exited ${CM5_KLT_RC}; tail of stderr:" >&2

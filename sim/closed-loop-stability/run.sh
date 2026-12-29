@@ -31,6 +31,14 @@ field() { python3 -I -c 'import json,sys; v=json.load(open(sys.argv[1]))
 for k in sys.argv[2].split("."): v=v[k]
 print(v)' "${BENCH_DIR}/bench.json" "$1"; }
 
+# fleet_lost <envelope>: true when a unit reports the fleet lost it (a lost shard, a job that
+# failed, timed out or was interrupted) rather than a simulation outcome; false with no envelope.
+fleet_lost() { python3 -I -c 'import json,sys
+try: e = json.load(open(sys.argv[1]))
+except (OSError, ValueError): sys.exit(1)
+codes = (d.get("code", "") for c in e.get("corners") or [] for d in c.get("diagnostics") or [])
+sys.exit(0 if any(c == "lost_shard" or c.startswith("batch_") for c in codes) else 1)' "$1"; }
+
 WORK="${SIM_DIR}/build/${TAG}/${DUT}"
 rm -rf "${WORK}"; mkdir -p "${WORK}" "${BENCH_DIR}/records" "${BENCH_DIR}/envelopes"
 cm5_record_path "${TAG}" "${REPO_DIR}" "${BENCH_DIR}/records" ".${DUT}"
@@ -84,6 +92,7 @@ if dut == "control":
                     "supply_v": {"Vvdd": [float(supply.rstrip("V"))]},
                     "temperature_c": [int(temp.rstrip("C"))]}
     r.pop("batch", None)
+    r.pop("remote", None)
 json.dump(r, open(dst, "w"), indent=2)
 PY
   out="${WORK}/${run}.envelope.json"
@@ -92,15 +101,19 @@ PY
     klt sim --backend local --format json -o "${WORK}/out-${run}" "${WORK}/request-${run}.json" \
       > "${out}" 2> "${WORK}/${run}.err" || rc=$?
   else
-    # The fleet is shared: a submit still refused for capacity after its 600 s wait, or whose
-    # launch timed out, is resubmitted until CM5_SUBMIT_DEADLINE (epoch seconds; default one
-    # hour after this run started). Never replaced by a local grid.
-    for (( try = 1; ; try++ )); do
-      cm5_grid_submit "${TAG}" "${WORK}/request-${run}.json" "${WORK}/out-${run}" "${out}" "${WORK}/${run}.err"
-      (( CM5_KLT_RC != 0 )) && grep -qE '"code": "(batch_no_capacity|batch_concurrency_cap)"|launch timed out' \
-        "${out}" "${WORK}/${run}.err" || break
+    # The fleet is shared: a submit refused for capacity after its 600 s wait, whose launch
+    # timed out or stayed unconfirmed, or with a unit the fleet lost rather than simulated
+    # (fleet_lost), is resubmitted until CM5_SUBMIT_DEADLINE (epoch seconds; default one hour
+    # after this run started). Only the last kind resumes: a shard that ran is not rerun, while
+    # a job that never launched goes in fresh (--cancel refuses it). Never a local run.
+    resume=(); for (( try = 1; ; try++ )); do
+      cm5_grid_submit "${TAG}" "${WORK}/request-${run}.json" "${WORK}/out-${run}" "${out}" "${WORK}/${run}.err" \
+        "${resume[@]}"
+      (( CM5_KLT_RC != 0 )) && { grep -qE '"code": "(batch_no_capacity|batch_concurrency_cap|batch_launch_unknown)"|launch timed out' \
+          "${out}" "${WORK}/${run}.err" || fleet_lost "${out}"; } || break
       (( $(date +%s) < SUBMIT_DEADLINE )) || break
-      echo "${TAG}: ${run} not launched (try ${try}); resubmitting." >&2
+      resume=(); fleet_lost "${out}" && resume=(--resume)
+      echo "${TAG}: ${run} not launched or incomplete (try ${try}); resubmitting." >&2
       sleep 60
     done
   fi
