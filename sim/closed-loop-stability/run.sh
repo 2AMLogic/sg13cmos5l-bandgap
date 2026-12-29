@@ -68,11 +68,12 @@ for k in ac tran; do
 done
 
 SUBMIT_DEADLINE="${CM5_SUBMIT_DEADLINE:-$(( $(date +%s) + 3600 ))}"
-# Leave klt's recovery state at its original path. It checks the staged inputs before
-# reusing a receipt, shard map or completion record. Each collection has its own logs.
+# klt's recovery state, the widest collection and the completion mark live in a directory
+# keyed by the inputs that made them. Identical inputs return to it, so klt can check them and
+# reuse a receipt, shard map or completion record. Changed inputs start in a separate one.
 # klt submits afresh when the inputs no longer match its receipt, even while that job's launch
-# is unconfirmed. The `unresolved` link is therefore set before each dispatch, and while it
-# stands nothing is dispatched for inputs other than the ones it was made with.
+# is unconfirmed. The `unresolved` link is therefore set before each dispatch of a run not
+# yet complete, and while it stands nothing is dispatched for other inputs.
 inputs_digest() {
   sha256sum "${WORK}/request-$1.json" "${WORK}/${1%-half}.cir" "${CLOSED}" "${WORK}/opened.spice" \
     | cut -d' ' -f1
@@ -82,13 +83,27 @@ recovery_state() {
   [[ -e "$1/batch-receipt.json" || -e "$1/batch-shards.json" || -e "$1/batch-complete.json" ]]
 }
 collect_run() {
-  local run="$1" dir="${WORK}/out-$1" unresolved="${WORK}/$1.unresolved" best="${WORK}/$1.best"
-  local attempt result rc digest
+  local run="$1" unresolved="${WORK}/$1.unresolved" legacy="${WORK}/out-$1"
+  local state dir best attempt result rc digest key
   digest="$(inputs_digest "${run}")"
-  # `best` is the widest collection of the unresolved jobs; without any, it is stale.
-  [[ -L "${unresolved}" ]] || rm -f "${best}"
+  key="$(sha256sum <<<"${digest}" | cut -c1-16)"
+  state="${WORK}/${run}.inputs-${key}"
+  dir="${state}/out-${run}" best="${state}/best"
+  [[ "${DUT}" != control ]] || dir="${legacy}"
+  mkdir -p "${state}"
+  # A control run is local and repeatable: never publish an earlier one.
+  [[ "${DUT}" != control ]] || rm -f "${best}"
   local -a resume
   out=""
+  # Earlier runners kept klt's state here, with no dependable record of its inputs. Its job
+  # may be unconfirmed or running, so nothing is dispatched beside it.
+  if [[ "${DUT}" != control && -n "$(ls -A "${legacy}" 2>/dev/null)" ]]; then
+    echo "${TAG}: ${legacy} holds ${run} state from an earlier runner. Nothing submitted. Reconcile the job IDs in it (klt sim --attach), and once all are finished move it aside and remove ${unresolved}." >&2
+    collection_failed=1
+    return
+  fi
+  # Already collected for these inputs: publish it even if this collection fails.
+  [[ ! -e "${best}/stdout.json" ]] || out="${best}/stdout.json"
   while :; do
     resume=()
     if [[ -L "${unresolved}" && "$(cat "${unresolved}/inputs.sha256" 2>/dev/null)" != "${digest}" ]]; then
@@ -104,7 +119,8 @@ collect_run() {
     fi
     attempt="$(mktemp -d "${WORK}/${run}.${STAMP}.XXXXXX")"
     printf '%s\n' "${digest}" > "${attempt}/inputs.sha256"
-    [[ "${DUT}" == control || -L "${unresolved}" ]] || ln -s "${attempt}" "${unresolved}"
+    [[ "${DUT}" == control || -L "${unresolved}" || -e "${state}/done" ]] \
+      || ln -s "${attempt}" "${unresolved}"
     if [[ "${DUT}" == control ]]; then
       rc=0
       klt sim --backend local --format json -o "${dir}" "${WORK}/request-${run}.json" \
@@ -118,7 +134,7 @@ collect_run() {
     echo "${rc}" > "${attempt}/exit-code"
     result="$(python3 -I "${SIM_DIR}/tools/stability.py" collection "${attempt}")"
     case "${result}" in
-      collected|partial|skipped)
+      collected|partial|skipped|skipped-open)
         if [[ -e "${best}/stdout.json" ]] && ! python3 -I "${SIM_DIR}/tools/stability.py" \
              supersedes "${attempt}/stdout.json" "${best}/stdout.json"; then
           echo "${TAG}: ${run} collection in ${attempt} lost coverage. Keeping ${best}." >&2
@@ -127,12 +143,18 @@ collect_run() {
         fi
         out="${best}/stdout.json" ;;&
       collected)
+        touch "${state}/done"
         rm -f "${unresolved}"
         return ;;
-      partial)
-        ln -sfn "${attempt}" "${unresolved}" ;;
-      skipped)
-        [[ "${DUT}" == control ]] || ln -sfn "${attempt}" "${unresolved}"
+      partial)  # A completed run has no job left to protect.
+        [[ -e "${state}/done" ]] || ln -sfn "${attempt}" "${unresolved}" ;;
+      skipped|skipped-open)
+        # `skipped` means every job is finished, so changed limits may start a new run.
+        if [[ "${result}" == skipped ]]; then
+          rm -f "${unresolved}"
+        elif [[ "${DUT}" != control && ! -e "${state}/done" ]]; then
+          ln -sfn "${attempt}" "${unresolved}"
+        fi
         echo "${TAG}: ${run} has corners the worker skipped. Raise the limit named in ${attempt}/stderr before rerunning." >&2
         break ;;
       refused)  # klt confirmed a capacity refusal. A fresh retry is safe without a receipt.

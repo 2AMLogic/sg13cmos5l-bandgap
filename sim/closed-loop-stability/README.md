@@ -136,9 +136,17 @@ is closed and this bench does not depend on it.
 
 ## Resuming a grid
 
-Re-run the same command in the same checkout. The runner keeps klt’s receipts, shard maps
-and checkpoints in `sim/build/closed-loop-stability/<dut>/out-<run>/`. It passes `--resume`
-when recovery state exists so klt can verify the staged inputs and recover the original jobs.
+Re-run the same command in the same checkout. For each grid the runner keeps klt’s receipts,
+shard maps and checkpoints in
+`sim/build/closed-loop-stability/<dut>/<run>.inputs-<key>/out-<run>/`, where the key is a hash
+of the rendered request and deck, netlists and PDK revision. It passes `--resume` when recovery
+state exists so klt can verify the staged inputs and recover the original jobs. Changed inputs
+get a new directory, so a completed run stays reusable for its own inputs.
+
+An `out-<run>/` directly under `<dut>/` was left by an earlier runner, which recorded no
+dependable input hash. The runner submits nothing for that grid. Reconcile the job IDs in it,
+and once all are finished move it aside and remove any `<run>.unresolved` link. The control
+runs locally and still uses that path.
 
 A confirmed capacity refusal can be retried until `CM5_SUBMIT_DEADLINE` (epoch seconds,
 default one hour from startup). A request-level launch timeout with an unconfirmed outcome
@@ -147,16 +155,18 @@ klt receipt or shard map is missing, the `<run>.unresolved` link identifies the 
 to reconcile before another submission.
 
 While a `<run>.unresolved` link stands, the runner dispatches only the inputs it was made
-with (rendered request and deck, netlists, PDK revision), because klt submits afresh when
-they no longer match its receipt. With changed inputs it stops before calling klt. Restore
-them to recover the job, or remove the link once its jobs are confirmed finished.
+with, because klt submits afresh when they no longer match its receipt. With changed inputs it
+stops before calling klt. Restore them to recover the job, or remove the link once its jobs are
+confirmed finished.
 
-Each attempt keeps its stdout, stderr and exit code. While jobs are unresolved, a later
-collection that covers fewer corners does not replace a wider one. If collection fails after
-returning a partial envelope, the runner saves the widest usable envelope, with its original
-status. When both AC and pulse envelopes are available it also writes their record. An
-incomplete collection exits 5. That includes corners the worker skipped (`orphaned`,
-`budget_exceeded`, `timeout_budget_unreachable`), which the runner does not retry itself.
+Each attempt keeps its stdout, stderr and exit code. For the same inputs, a later collection
+that covers fewer corners does not replace a wider one. If a collection fails, including the
+first one after a restart, the runner saves the widest usable envelope already collected for
+those inputs, with its original status. When both AC and pulse envelopes are available it also
+writes their record. An incomplete collection exits 5. That includes corners the worker skipped
+(`orphaned`, `budget_exceeded`, `timeout_budget_unreachable`), which the runner does not retry
+itself. If no shard is also lost or unlaunched, the jobs are finished and a run with raised
+limits may follow.
 
 ## The fleet on 2026-12-29 (#331)
 

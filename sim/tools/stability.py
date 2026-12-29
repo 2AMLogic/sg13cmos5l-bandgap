@@ -235,7 +235,10 @@ def collection(attempt):
         except (AttributeError, KeyError, TypeError, ValueError):
             return "failed"
         if found & WORKER_SKIPS:
-            return "skipped"  # The same limits would skip them again; never retried here.
+            # The same limits would skip them again; never retried here. A lost or unlaunched
+            # shard beside them may still have a job outstanding.
+            outstanding = remote.get("unlaunched_shards") or any(map(lost, found))
+            return "skipped-open" if outstanding else "skipped"
         return "partial" if unrun or any(map(lost, found)) else "collected"
 
     # In JSON mode klt can prefix its terminal error with progress lines on stderr.

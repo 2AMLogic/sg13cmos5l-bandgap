@@ -80,6 +80,8 @@ def classify(diagnostics, remote=None):
 check("collection: an unavailable measurement is a completed run", classify([]) == "collected")
 for code in ("orphaned", "budget_exceeded", "timeout_budget_unreachable"):
     check("collection: %s is skipped work" % code, classify([{"code": code}]) == "skipped")
+    check("collection: %s beside a lost shard may have a live job" % code,
+          classify([{"code": code}, {"code": "lost_shard"}]) == "skipped-open")
 check("collection: an unrun count alone is incomplete",
       classify([], {"unrun_units": 1}) == "partial")
 
@@ -141,7 +143,7 @@ variant() {
   python3 -I - "${FLEET}/pulse.json" "$1" <<'PY'
 import json, sys
 e, kind = json.load(open(sys.argv[1])), sys.argv[2]
-hit = [c for c in e["corners"]
+hit = [] if kind == "complete" else [c for c in e["corners"]
        if kind == "lost" or any(d.get("code") == "lost_shard" for d in c.get("diagnostics") or [])]
 for c in hit:
     c["diagnostics"] = [{"code": "lost_shard" if kind == "lost" else "orphaned", "message": "x"}]
@@ -149,6 +151,11 @@ for c in hit:
         m["value"] = None
 if kind == "orphaned":
     e["environment"]["remote"]["unrun_units"] = len(hit)
+if kind == "complete":
+    for c in e["corners"]:
+        c["diagnostics"] = []
+    for k in ("unrun_units", "unlaunched_shards"):
+        e["environment"]["remote"].pop(k, None)
 print(json.dumps(e))
 PY
 }
@@ -191,6 +198,7 @@ case "${run}" in
       echo 'failed to collect the recorded shards' >&2
       exit 1
     fi
+    if [[ "${SCENARIO}" == down ]]; then exit 1; fi
     if [[ "${mode}" == fresh ]]; then
       sha256sum "$3" > "${dir}/request.sha256"
       cp "${FLEET}/map" "${dir}/batch-shards.json"
@@ -200,11 +208,12 @@ case "${run}" in
         echo '{"error":{"code":"resume_fingerprint_mismatch"}}' >&2
         exit 1
       fi
-      if [[ "${SCENARIO}" != restart ]]; then
+      if [[ "${SCENARIO}" != restart && "${SCENARIO}" != complete ]]; then
         echo 'failed to collect the recorded shards' >&2
         exit 1
       fi
     fi
+    if [[ "${SCENARIO}" == complete ]]; then variant complete; exit 0; fi  # every shard done
     cat "${FLEET}/pulse.json"
     exit 4 ;;
   *) echo "unexpected grid: ${run}" >&2; exit 1 ;;
@@ -230,10 +239,10 @@ runner_fixture() {
 }
 
 invoke() {
-  local rc=0
+  local rc=0 want="${4:-5}"
   SCENARIO="$1" TEST_STAMP="$2" CM5_SUBMIT_DEADLINE="$3" \
     bash "${target}/run.sh" extracted > "${work}/runner.log" 2>&1 || rc=$?
-  if [[ "${rc}" != 5 ]]; then cat "${work}/runner.log" >&2; exit 1; fi
+  if [[ "${rc}" != "${want}" ]]; then cat "${work}/runner.log" >&2; exit 1; fi
 }
 
 for state in unknown-receipt unknown-no-receipt unknown-timeout; do
@@ -312,3 +321,40 @@ diff -u <(printf '%s\n' 'ac fresh' 'tran fresh') "${FLEET}/calls"
 all_measured "${target}"/records/first-*.extracted.json
 grep -q 'worker skipped' "${work}/runner.log"
 echo 'ok   worker-skipped corners exit 5 with the partial evidence retained'
+
+# An earlier runner's state has no input record. This is the state the base runner leaves after
+# a launch timeout: nothing may be dispatched beside it, and its job ID must survive.
+runner_fixture upgrade
+legacy="${repo}/sim/build/closed-loop-stability/extracted/out-ac"
+mkdir -p "${legacy}"
+receipt='{"job_id":"klt-sim-base","state":"launching","launch_outcome_unknown":true}'
+echo "${receipt}" > "${legacy}/batch-receipt.json"
+invoke restart first 4102444800
+grep -q 'earlier runner' "${work}/runner.log"
+[[ ! -s "${FLEET}/calls" ]]
+diff -u <(echo "${receipt}") "${legacy}/batch-receipt.json"
+echo 'ok   an inherited unconfirmed receipt is preserved and nothing is launched beside it'
+
+# A completed grid does not block the next deck, and stays reusable for its own inputs.
+runner_fixture completed
+invoke complete first 4102444800 0
+cp "${target}/tran.cir.tmpl" "${work}/tran.cir.tmpl.orig"
+printf '.param restart_probe=1\n' >> "${target}/tran.cir.tmpl"
+: > "${FLEET}/calls"
+invoke complete second 4102444800 0
+diff -u <(printf '%s\n' 'ac resume' 'tran fresh' 'tran-half fresh') "${FLEET}/calls"
+cp "${work}/tran.cir.tmpl.orig" "${target}/tran.cir.tmpl"
+: > "${FLEET}/calls"
+invoke complete third 4102444800 0
+diff -u <(printf '%s\n' 'ac resume' 'tran resume' 'tran-half resume') "${FLEET}/calls"
+echo 'ok   a changed deck runs after a completed grid, and the original replays'
+
+# A first collection that fails after a restart still publishes what is already on disk.
+runner_fixture interrupted
+invoke partial first 0
+: > "${FLEET}/calls"
+invoke down second 0
+diff -u <(printf '%s\n' 'ac resume' 'tran resume') "${FLEET}/calls"
+cmp "${FLEET}/pulse.json" "${target}"/envelopes/second-*.extracted.tran.json
+all_measured "${target}"/records/second-*.extracted.json
+echo 'ok   a failed first collection after restart keeps the 15 measured pulse corners'
