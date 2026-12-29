@@ -313,6 +313,10 @@ drawn layers (`8/2`, `8/25`, `28/0`, `44/0`, `63/0`, `111/0`, `128/0`) are not
 checked at all — the two label layers carry text only. This is a deck coverage
 limit, not a waiver.
 
+The [supplemental maximal DRC audit](drc-maximal/README.md) records the native PDK
+findings on these same four streams, including the leaf-to-assembly comparison
+and the short-extension control.
+
 ## LVS (T1 item 4)
 
 `klt lvs` with `"engine": "klayout-runset"` — the PDK's own runset, since the

@@ -63,4 +63,38 @@ d="$(mk sibling)"; rm "${d}/ihp-sg13cmos5l/libs.tech/ngspice/models/cornerMOShv.
 echo "{\"name\":\"ihp-sg13cmos5l\",\"version\":\"${pin}\"}" > "${d}/ihp-sg13cmos5l/.pdk-store.json"
 expect "missing sibling reported first" "${d}" SIBLING_MISSING
 
+# Consumer of the same PDK_ROOT (PR #337): the maximal DRC runner must hand klt one absolute
+# root for --deck-file and --pdk-root, however the caller spelled it. Stub tools, copied runner.
+mkdir -p "${tmp}/repo/layout/drc-maximal" "${tmp}/repo/sim" "${tmp}/bin"
+cp "${root}/layout/drc-maximal/run.sh" "${tmp}/repo/layout/drc-maximal/"
+cp "${root}/sim/env.sh" "${root}/sim/pdk.json" "${tmp}/repo/sim/"
+pdk="$(mk repo/sim/build/IHP-Open-PDK)"; echo "${pin}" > "${pdk}/.pdk-revision"
+# The klt stub records its DRC arguments, then fails so the runner stops at the first cell.
+cat > "${tmp}/bin/klt" <<'STUB'
+#!/usr/bin/env bash
+[[ "$1" == --version ]] && { echo 'klt 0.10.9'; exit 0; }
+printf '%s\n' "$@" > "${STUB_ARGS}"
+exit 1
+STUB
+printf '#!/usr/bin/env bash\necho "KLayout 0.30.12"\n' > "${tmp}/bin/klayout"
+printf '#!/usr/bin/env bash\ncat >/dev/null\n' > "${tmp}/bin/sha256sum"
+printf '#!/usr/bin/env bash\necho missing\n' > "${tmp}/bin/jq"
+chmod +x "${tmp}/bin/"*
+
+# arg <flag>: the value the runner passed after <flag>.
+arg() { awk -v f="$1" 'p { print; exit } $0 == f { p = 1 }' "${tmp}/args"; }
+
+want="$(cd "${pdk}" && pwd)"
+for spelling in sim/build/IHP-Open-PDK ./sim/build/IHP-Open-PDK/ "${pdk}"; do
+  rm -f "${tmp}/args"
+  out="$(cd "${tmp}/repo" && env -u KLT_KLAYOUT_BINARY PDK_ROOT="${spelling}" \
+    STUB_ARGS="${tmp}/args" PATH="${tmp}/bin:${PATH}" layout/drc-maximal/run.sh 2>&1)"
+  if [[ -f "${tmp}/args" && "$(arg --pdk-root)" == "${want}" && "$(arg --deck-file)" == \
+        "${want}/ihp-sg13cmos5l/libs.tech/klayout/tech/drc/rule_decks/sg13cmos5l_maximal.drc" ]]; then
+    echo "PASS DRC runner, PDK_ROOT=${spelling}"
+  else
+    echo "FAIL DRC runner, PDK_ROOT=${spelling}: ${out}"; fails=$((fails+1))
+  fi
+done
+
 [[ ${fails} -eq 0 ]] && echo "all passed" || { echo "${fails} failed"; exit 1; }
