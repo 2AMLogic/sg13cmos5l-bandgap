@@ -70,14 +70,31 @@ done
 SUBMIT_DEADLINE="${CM5_SUBMIT_DEADLINE:-$(( $(date +%s) + 3600 ))}"
 # Leave klt's recovery state at its original path. It checks the staged inputs before
 # reusing a receipt, shard map or completion record. Each collection has its own logs.
+# klt submits afresh when the inputs no longer match its receipt, even while that job's launch
+# is unconfirmed. The `unresolved` link is therefore set before each dispatch, and while it
+# stands nothing is dispatched for inputs other than the ones it was made with.
+inputs_digest() {
+  sha256sum "${WORK}/request-$1.json" "${WORK}/${1%-half}.cir" "${CLOSED}" "${WORK}/opened.spice" \
+    | cut -d' ' -f1
+  echo "${CM5_PDK_REVISION}"
+}
+recovery_state() {
+  [[ -e "$1/batch-receipt.json" || -e "$1/batch-shards.json" || -e "$1/batch-complete.json" ]]
+}
 collect_run() {
-  local run="$1" dir="${WORK}/out-$1" unresolved="${WORK}/$1.unresolved"
-  local attempt result rc
+  local run="$1" dir="${WORK}/out-$1" unresolved="${WORK}/$1.unresolved" best="${WORK}/$1.best"
+  local attempt result rc digest
+  digest="$(inputs_digest "${run}")"
+  # `best` is the widest collection of the unresolved jobs; without any, it is stale.
+  [[ -L "${unresolved}" ]] || rm -f "${best}"
   local -a resume
   out=""
   while :; do
     resume=()
-    if [[ -e "${dir}/batch-receipt.json" || -e "${dir}/batch-shards.json" || -e "${dir}/batch-complete.json" ]]; then
+    if [[ -L "${unresolved}" && "$(cat "${unresolved}/inputs.sha256" 2>/dev/null)" != "${digest}" ]]; then
+      echo "${TAG}: ${run} inputs differ from those of the unresolved job in $(readlink "${unresolved}"). Nothing submitted. Restore them to recover it, or remove ${unresolved} once its jobs are confirmed finished." >&2
+      break
+    elif recovery_state "${dir}"; then
       resume=(--resume)
     elif [[ -L "${unresolved}" ]]; then
       echo "${TAG}: reconcile the job in ${unresolved} before retrying ${run}. Its klt receipt or shard map is missing." >&2
@@ -86,6 +103,8 @@ collect_run() {
       resume=(--resume)
     fi
     attempt="$(mktemp -d "${WORK}/${run}.${STAMP}.XXXXXX")"
+    printf '%s\n' "${digest}" > "${attempt}/inputs.sha256"
+    [[ "${DUT}" == control || -L "${unresolved}" ]] || ln -s "${attempt}" "${unresolved}"
     if [[ "${DUT}" == control ]]; then
       rc=0
       klt sim --backend local --format json -o "${dir}" "${WORK}/request-${run}.json" \
@@ -99,19 +118,31 @@ collect_run() {
     echo "${rc}" > "${attempt}/exit-code"
     result="$(python3 -I "${SIM_DIR}/tools/stability.py" collection "${attempt}")"
     case "${result}" in
+      collected|partial|skipped)
+        if [[ -e "${best}/stdout.json" ]] && ! python3 -I "${SIM_DIR}/tools/stability.py" \
+             supersedes "${attempt}/stdout.json" "${best}/stdout.json"; then
+          echo "${TAG}: ${run} collection in ${attempt} lost coverage. Keeping ${best}." >&2
+        else
+          ln -sfn "${attempt}" "${best}"
+        fi
+        out="${best}/stdout.json" ;;&
       collected)
-        out="${attempt}/stdout.json"
         rm -f "${unresolved}"
         return ;;
       partial)
-        out="${attempt}/stdout.json"
         ln -sfn "${attempt}" "${unresolved}" ;;
-      refused) ;;  # klt confirmed a capacity refusal. A fresh retry is safe without a receipt.
+      skipped)
+        [[ "${DUT}" == control ]] || ln -sfn "${attempt}" "${unresolved}"
+        echo "${TAG}: ${run} has corners the worker skipped. Raise the limit named in ${attempt}/stderr before rerunning." >&2
+        break ;;
+      refused)  # klt confirmed a capacity refusal. A fresh retry is safe without a receipt.
+        recovery_state "${dir}" || rm -f "${unresolved}" ;;
       unknown)
         ln -sfn "${attempt}" "${unresolved}"
         echo "${TAG}: ${run} launch unconfirmed. Job diagnostics retained in ${attempt}." >&2
         break ;;
-      *) echo "${TAG}: ${run} collection failed. See ${attempt}." >&2
+      *) recovery_state "${dir}" || rm -f "${unresolved}"
+         echo "${TAG}: ${run} collection failed. See ${attempt}." >&2
          break ;;
     esac
     if [[ "${DUT}" == control ]] || (( $(date +%s) >= SUBMIT_DEADLINE )); then

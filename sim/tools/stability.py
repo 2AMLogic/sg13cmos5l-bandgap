@@ -4,6 +4,7 @@ Stdlib only; called by that bench's run.sh with `python3 -I`, not an operator en
 
     stability.py open-loop --kind schematic|extracted --in <netlist> --out <file>
     stability.py collection <attempt directory>
+    stability.py supersedes <new envelope> <kept envelope>
     stability.py record --bench-json .. --dut .. --out <record> --ac <envelope>
         --tran <envelope> [--tran-half <envelope>] --meta <json file>
 
@@ -185,6 +186,32 @@ def control_check(row, committed, tol):
     return {"within_tolerance": checks, "reproduced": all(checks.values())}
 
 
+# Corner diagnostics klt uses for units that never ran: the worker's own skips, and (with any
+# `batch_*` code) the ones the batch backend lost.
+WORKER_SKIPS = {"budget_exceeded", "orphaned", "timeout_budget_unreachable"}
+
+
+def codes(corner):
+    return {str(d.get("code", "")) for d in corner.get("diagnostics") or []}
+
+
+def lost(code):
+    return code == "lost_shard" or code.startswith("batch_")
+
+
+def ran(envelope):
+    """Ids of the corners that ran, with or without every measurement available."""
+    return {c["corner_id"] for c in envelope["corners"]
+            if not any(x in WORKER_SKIPS or lost(x) for x in codes(c))}
+
+
+def supersedes(new, kept):
+    """Whether a later collection may replace the kept one: it loses no corner that ran,
+    or it has more of them."""
+    a, b = ran(new), ran(kept)
+    return a >= b or len(a) > len(b)
+
+
 def collection(attempt):
     """Classify one klt invocation. Only a terminal structured refusal permits a fresh retry."""
     stdout = (attempt / "stdout.json").read_text(errors="replace")
@@ -202,11 +229,14 @@ def collection(attempt):
     if isinstance(corners, list) and corners:
         try:
             points(report)  # A usable envelope must also be readable by the record writer.
-            codes = (str(d.get("code", "")) for c in corners for d in c.get("diagnostics") or [])
-            partial = any(code == "lost_shard" or code.startswith("batch_") for code in codes)
+            found = set().union(*(codes(c) for c in corners))
+            remote = (report.get("environment") or {}).get("remote") or {}
+            unrun = remote.get("unrun_units") or remote.get("unlaunched_shards")
         except (AttributeError, KeyError, TypeError, ValueError):
             return "failed"
-        return "partial" if partial else "collected"
+        if found & WORKER_SKIPS:
+            return "skipped"  # The same limits would skip them again; never retried here.
+        return "partial" if unrun or any(map(lost, found)) else "collected"
 
     # In JSON mode klt can prefix its terminal error with progress lines on stderr.
     # An earlier capacity message does not establish the outcome of the paid launch.
@@ -273,6 +303,9 @@ def main(argv=None):
     o.add_argument("--out", required=True)
     c = sub.add_parser("collection")
     c.add_argument("attempt", type=Path)
+    p = sub.add_parser("supersedes")
+    p.add_argument("new", type=Path)
+    p.add_argument("kept", type=Path)
     r = sub.add_parser("record")
     for name in ("--bench-json", "--out", "--ac", "--tran", "--meta"):
         r.add_argument(name, required=True)
@@ -282,6 +315,8 @@ def main(argv=None):
     if args.cmd == "collection":
         print(collection(args.attempt))
         return 0
+    if args.cmd == "supersedes":
+        return 0 if supersedes(*(json.loads(p.read_text()) for p in (args.new, args.kept))) else 1
     if args.cmd == "record":
         return record(args)
     fn = open_schematic if args.kind == "schematic" else open_extracted

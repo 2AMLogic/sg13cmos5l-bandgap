@@ -68,6 +68,21 @@ check("tran: sustained oscillation", tran(1.0, 1.0) == "unstable")
 check("tran: neither", tran(1e-6, 8e-7) == "undetermined")
 check("tran: missing", tran(None, None) == "undetermined")
 
+import tempfile
+def classify(diagnostics, remote=None):
+    d = Path(tempfile.mkdtemp(dir=staged.parent))
+    corner = {"corner_id": "c", "measurements": [{"name": "late_pp_v", "value": None}],
+              "diagnostics": diagnostics}
+    (d / "stdout.json").write_text(json.dumps({"corners": [corner],
+                                               "environment": {"remote": remote or {}}}))
+    (d / "stderr").write_text("")
+    return s.collection(d)
+check("collection: an unavailable measurement is a completed run", classify([]) == "collected")
+for code in ("orphaned", "budget_exceeded", "timeout_budget_unreachable"):
+    check("collection: %s is skipped work" % code, classify([{"code": code}]) == "skipped")
+check("collection: an unrun count alone is incomplete",
+      classify([], {"unrun_units": 1}) == "partial")
+
 # Every committed record re-derives from its envelopes.
 for path in sorted((root / "sim/closed-loop-stability/records").glob("*.json")):
     rec = json.load(open(path))
@@ -121,6 +136,22 @@ mkdir -p "${dir}"
 echo "${run} ${mode}" >> "${FLEET}/calls"
 # Bound a regression that tries to launch forever, even with the stubbed sleep.
 (( $(wc -l < "${FLEET}/calls") <= 5 )) || { echo 'unexpected extra submission' >&2; exit 1; }
+# Variants of the pulse envelope: every corner lost, or 30 skipped by the worker.
+variant() {
+  python3 -I - "${FLEET}/pulse.json" "$1" <<'PY'
+import json, sys
+e, kind = json.load(open(sys.argv[1])), sys.argv[2]
+hit = [c for c in e["corners"]
+       if kind == "lost" or any(d.get("code") == "lost_shard" for d in c.get("diagnostics") or [])]
+for c in hit:
+    c["diagnostics"] = [{"code": "lost_shard" if kind == "lost" else "orphaned", "message": "x"}]
+    for m in c.get("measurements") or []:
+        m["value"] = None
+if kind == "orphaned":
+    e["environment"]["remote"]["unrun_units"] = len(hit)
+print(json.dumps(e))
+PY
+}
 case "${run}" in
   ac)
     if [[ "${SCENARIO}" == refused && ! -e "${FLEET}/refused" ]]; then
@@ -151,7 +182,15 @@ case "${run}" in
     if [[ "${mode}" == resume ]]; then cmp "${FLEET}/receipt" "${dir}/batch-receipt.json"; fi
     cp "${FLEET}/receipt" "${dir}/batch-receipt.json"
     cat "${FLEET}/ac.json" ;;
-  tran)
+  tran|tran-half)
+    if [[ "${SCENARIO}" == orphaned ]]; then variant orphaned; exit 4; fi
+    if [[ "${SCENARIO}" == shrink && "${mode}" == resume ]]; then
+      if [[ ! -e "${FLEET}/shrunk" ]]; then
+        touch "${FLEET}/shrunk"; variant lost; exit 4
+      fi
+      echo 'failed to collect the recorded shards' >&2
+      exit 1
+    fi
     if [[ "${mode}" == fresh ]]; then
       sha256sum "$3" > "${dir}/request.sha256"
       cp "${FLEET}/map" "${dir}/batch-shards.json"
@@ -227,15 +266,49 @@ diff -u <(printf '%s\n' 'ac resume' 'tran resume') "${FLEET}/calls"
 cmp "${FLEET}/pulse.json" "${target}"/envelopes/second-*.extracted.tran.json
 echo 'ok   restart collects the five original pulse shard IDs'
 
-# A new invocation can stage changed inputs. A rejected fingerprint must never publish
-# the preceding invocation's partial envelope under the new record.
+# Changed inputs while shards are unresolved: stop before klt, and publish nothing stale.
 sed -i 's/"timeout_s": 900/"timeout_s": 901/' "${target}/request-tran.json"
 : > "${FLEET}/calls"
 invoke restart changed 0
-grep -q resume_fingerprint_mismatch "${work}/runner.log"
-diff -u <(printf '%s\n' 'ac resume' 'tran resume') "${FLEET}/calls"
+grep -q 'inputs differ' "${work}/runner.log"
+diff -u <(echo 'ac resume') "${FLEET}/calls"
 if compgen -G "${target}/envelopes/changed-*.extracted.tran.json" > /dev/null; then
-  echo 'FAIL rejected resume published a stale pulse envelope' >&2
+  echo 'FAIL changed inputs published a stale pulse envelope' >&2
   exit 1
 fi
-echo 'ok   klt rejects changed inputs without a replacement submission or stale measurements'
+echo 'ok   changed inputs do not dispatch over unresolved shards or publish stale measurements'
+
+# A changed rendered deck must not replace an unconfirmed AC receipt with a second launch.
+runner_fixture changed-deck
+invoke unknown-receipt first 4102444800
+printf '.param restart_probe=1\n' >> "${target}/ac.cir.tmpl"
+invoke unknown-receipt second 4102444800
+grep -q 'inputs differ' "${work}/runner.log"
+diff -u <(echo 'ac fresh') "${FLEET}/calls"
+echo 'ok   a changed deck does not launch beside an unconfirmed AC job'
+
+# An all-lost response must not displace measured corners, within or across invocations.
+all_measured() {
+  python3 -I - "$1" <<'PY'
+import json, sys
+record = json.load(open(sys.argv[1]))
+assert record["summary"]["tran_verdict"] == {"stable": 15, "undetermined": 30}, record["summary"]
+PY
+}
+runner_fixture shrink
+rm -f "${FLEET}/shrunk"
+invoke shrink first 4102444800
+all_measured "${target}"/records/first-*.extracted.json
+rm -f "${FLEET}/shrunk"
+: > "${FLEET}/calls"
+invoke shrink second 0
+cmp "${FLEET}/pulse.json" "${target}"/envelopes/second-*.extracted.tran.json
+echo 'ok   an all-lost retry keeps the 15 measured pulse corners'
+
+# Worker-skipped corners are incomplete: exit 5, evidence kept, no retry and no half step.
+runner_fixture orphaned
+invoke orphaned first 4102444800
+diff -u <(printf '%s\n' 'ac fresh' 'tran fresh') "${FLEET}/calls"
+all_measured "${target}"/records/first-*.extracted.json
+grep -q 'worker skipped' "${work}/runner.log"
+echo 'ok   worker-skipped corners exit 5 with the partial evidence retained'

@@ -146,10 +146,17 @@ stops the runner and leaves the job diagnostics in the reported attempt director
 klt receipt or shard map is missing, the `<run>.unresolved` link identifies the attempt
 to reconcile before another submission.
 
-Each attempt keeps its stdout, stderr and exit code. If collection fails after returning a
-partial envelope, the runner saves the last usable envelope from that invocation, including
-its original status. When both AC and pulse envelopes are available it also writes their
-record. An incomplete collection exits 5.
+While a `<run>.unresolved` link stands, the runner dispatches only the inputs it was made
+with (rendered request and deck, netlists, PDK revision), because klt submits afresh when
+they no longer match its receipt. With changed inputs it stops before calling klt. Restore
+them to recover the job, or remove the link once its jobs are confirmed finished.
+
+Each attempt keeps its stdout, stderr and exit code. While jobs are unresolved, a later
+collection that covers fewer corners does not replace a wider one. If collection fails after
+returning a partial envelope, the runner saves the widest usable envelope, with its original
+status. When both AC and pulse envelopes are available it also writes their record. An
+incomplete collection exits 5. That includes corners the worker skipped (`orphaned`,
+`budget_exceeded`, `timeout_budget_unreachable`), which the runner does not retry itself.
 
 ## The fleet on 2026-12-29 (#331)
 
