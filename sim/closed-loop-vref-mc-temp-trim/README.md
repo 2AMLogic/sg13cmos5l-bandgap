@@ -70,7 +70,9 @@ With v(T) one die's curve at one supply, T in kelvin, Vt = 1.19696 V, step s and
 (both are correction **at 27 °C**):
 
 - need = Vt − v(300.15 K)
-- code = need / s, rounded to the nearest integer, ties away from zero
+- code = need / s, rounded to the nearest integer, ties away from zero. This and the
+  clipping test are decided in decimal from the recorded 27 °C voltage, so an exact half step
+  is not lost to binary rounding
 - end codes are ±⌈R / s⌉, so the grid covers **at least** ±R. A code beyond them saturates
   to the end code and the die counts as clipped.
 - v′(T) = v(T) + (code · s) · T / 300.15, with one code held over all 166 temperatures.

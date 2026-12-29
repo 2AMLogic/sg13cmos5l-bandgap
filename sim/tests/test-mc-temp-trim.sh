@@ -69,6 +69,43 @@ check("the PTAT factor is taken in kelvin and extrema carry die and temperature"
       and (out["below_window"], out["above_window"], out["kept"], out["clipped"]) == (1, 0, 0, 0),
       str(out))
 
+# Ties through curve calibration: 1.29696 V needs exactly -100 mV, which is -12.5 codes at 8 mV,
+# although the binary difference 1.19696 - 1.29696 falls just short of it.
+VT = 1.19696
+for v27, want in ((1.29695999, -12), (1.29696, -13), (1.29696001, -13),
+                  (1.09696001, 12), (1.09696, 13), (1.09695999, 13)):
+    die = {"sample": 0, "vref_v": [v27] * 166}
+    free = trim.evaluate([die], VT, (0.0, 2.0), S, R)
+    short = trim.evaluate([die], VT, (0.0, 2.0), S, 0.096)
+    check("a die at %.8f V takes 8 mV code %+d" % (v27, want),
+          (free["max_abs_code"], free["clipped"]) == (abs(want), 0)
+          and math.isclose(free["lowest"]["v"],
+                           v27 + want * S * (398.15 if want < 0 else 233.15) / 300.15)
+          and short["clipped"] == (abs(want) > 12), str((free, short)))
+    need = VT - v27
+    doc = {"by_supply": {"3.30": {
+        "need": {"min_v": need, "max_v": need, "largest_abs_v": abs(need), "largest_sample": 0,
+                 "largest_v": need},
+        "cases": [{"step_mv": s, "range_mv": r, "end_code": None, **trim.evaluate(
+            [die], VT, (0.0, 2.0), None if s is None else s / 1000,
+            None if r is None else r / 1000)} for s in trim.STEPS_MV for r in trim.RANGES_MV]}}}
+    for c in doc["by_supply"]["3.30"]["cases"]:
+        if c["step_mv"] is not None and c["range_mv"] is not None:
+            c["end_code"] = trim.kmax(c["step_mv"], c["range_mv"])
+    row = trim.tables(doc)["need"][-1]
+    check("... and the signed-code table agrees", row.endswith("| 0 | %+d |" % want), row)
+check("a need exactly at the range is not clipped",
+      trim.correction(trim.needed(VT, 1.37196), None, R) == (-R, None, False))
+
+# A curve rising with temperature: the tie decides whether this die is kept.
+die = {"sample": 0, "vref_v": [VT + 0.100 * (t + 273.15) / 300.15 for t in trim.TEMPS_C]}
+die["vref_v"][trim.I27] = 1.29696
+window = tuple(load(os.path.join("sim/closed-loop-vref-mc", "yield-limits.json"))
+               ["measurements"]["vref_v"][k] for k in ("min", "max"))
+out = trim.evaluate([die], VT, window, S, R)
+check("the tie code keeps a die that the code short of it would drop",
+      (out["max_abs_code"], out["kept"]) == (13, 1), str(out))
+
 reports = sorted(glob.glob(os.path.join(root, BD, "analysis", "*.trim.json")))
 check("an analysis is committed", bool(reports))
 for path in reports:

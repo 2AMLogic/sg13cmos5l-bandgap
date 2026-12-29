@@ -18,7 +18,11 @@ and a nominal range R (both are correction AT 27 C):
     v'(T) = v(T) + c * T / T0              one c held over all 166 temperatures
 
 The continuous control has c = clamp(need, -R, R), clipped when |need| > R. `unbounded` never
-clips. A die is kept when min v' and max v' lie in the closed evidence window of
+clips.
+
+The rounding and clipping decisions are taken in decimal from the recorded v(T0), Vt, s and R:
+in binary, Vt - v(T0) can fall just short of an exact half step and round the wrong way.
+A die is kept when min v' and max v' lie in the closed evidence window of
 ../closed-loop-vref-mc/yield-limits.json. That window is not a spec limit.
 """
 import gzip
@@ -28,6 +32,7 @@ import json
 import math
 import os
 import sys
+from decimal import ROUND_HALF_UP, Decimal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -44,13 +49,25 @@ parent = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(parent)
 
 
+def decimal(x):
+    """The decimal a float was recorded or written as (its shortest round-trip form)."""
+    return x if isinstance(x, Decimal) else Decimal(repr(x))
+
+
+def needed(vt, v27):
+    """Vt - v(T0) without binary rounding."""
+    return decimal(vt) - decimal(v27)
+
+
 def correction(need, step, rng):
-    """(c in volts at 27 C, code or None, clipped) for one die. step and rng are in volts."""
+    """(c in volts at 27 C, code or None, clipped) for one die. step and rng are in volts; need
+    comes from needed(), or is a float standing for the decimal it prints as."""
+    need = decimal(need)
     if step is None:
-        if rng is None or abs(need) <= rng:
-            return need, None, False
+        if rng is None or abs(need) <= decimal(rng):
+            return float(need), None, False
         return math.copysign(rng, need), None, True
-    code = int(math.copysign(math.floor(abs(need) / step + 0.5), need))
+    code = int((need / decimal(step)).to_integral_value(rounding=ROUND_HALF_UP))
     if rng is None:
         return code * step, code, False
     k = kmax(step, rng)
@@ -69,7 +86,7 @@ def evaluate(dice, vt, window, step, rng):
     out = {"dice": len(dice), "clipped": 0, "below_window": 0, "above_window": 0, "kept": 0,
            "lowest": None, "highest": None, "worst": None, "max_abs_code": None}
     for d in dice:
-        c, code, clipped = correction(vt - d["vref_v"][I27], step, rng)
+        c, code, clipped = correction(needed(vt, d["vref_v"][I27]), step, rng)
         curve = [v + c * (t + 273.15) / T0 for v, t in zip(d["vref_v"], TEMPS_C)]
         a, b = min(curve), max(curve)
         out["clipped"] += clipped
@@ -225,7 +242,10 @@ def tables(doc):
             lo, hi = n["min_v"], n["max_v"]
             if lo == hi or abs(lo) != abs(hi):
                 largest = max((lo, hi), key=abs)
-        code = "—" if largest is None else "%+d" % correction(largest, 0.008, None)[1]
+        # The die with the largest |need| holds the largest |code|, which evaluate() decided
+        # from its recorded voltage; rounding the stored float difference again could differ.
+        magnitude = case(s, 8, None)["max_abs_code"]
+        code = "—" if largest is None else "%+d" % (-magnitude if largest < 0 else magnitude)
         need.append("| %s | %+.3f … %+.3f | %.3f | %d | %s |" % (
             s, 1e3 * n["min_v"], 1e3 * n["max_v"], 1e3 * n["largest_abs_v"], n["largest_sample"], code))
     return {"step": main, "range": rng, "need": need}
