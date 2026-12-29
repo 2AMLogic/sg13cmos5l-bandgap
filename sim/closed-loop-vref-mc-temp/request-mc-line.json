@@ -123,6 +123,16 @@
       "name": "ptat_worst_v",
       "unit": "V",
       "expr": "vecmax(abs(v(vref) + (1.19696 - vref_27_v)*(233.15 + vector(length(v(vref))))/300.15 - 1.19696))"
+    },
+    {
+      "name": "ptat_min_v",
+      "unit": "V",
+      "expr": "vecmin(v(vref) + (1.19696 - vref_27_v)*(233.15 + vector(length(v(vref))))/300.15)"
+    },
+    {
+      "name": "ptat_max_v",
+      "unit": "V",
+      "expr": "vecmax(v(vref) + (1.19696 - vref_27_v)*(233.15 + vector(length(v(vref))))/300.15)"
     }
   ],
   "options": {
