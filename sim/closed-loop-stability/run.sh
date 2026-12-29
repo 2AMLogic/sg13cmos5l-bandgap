@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # sg13cmos5l-bandgap -- closed-loop stability bench (issue #319). Cold start:
 #
-#   source sim/env.sh && sim/closed-loop-stability/run.sh schematic|extracted|control
+#   source sim/env.sh && sim/closed-loop-stability/run.sh extracted  # or schematic or control
 #
 # schematic / extracted: three `klt sim` grids over the 45 ratified points on the Spot batch
 # fleet -- loop gain (request-ac.json), supply pulse (request-tran.json) and the pulse again at
@@ -10,7 +10,7 @@
 # (append-only). Characterisation: no limit is graded. Figures are SIMULATED.
 #
 # Exit: 0 runs completed (and, for control, reproduced the committed record); 2 usage;
-# 3 prerequisite; 4 artifact exists; 5 a run gave no usable envelope or the control missed.
+# 3 prerequisite; 4 artifact exists; 5 collection was incomplete or the control missed.
 set -euo pipefail
 BENCH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "${BENCH_DIR}/../.." && pwd)"
@@ -24,23 +24,18 @@ esac
 source "${SIM_DIR}/env.sh" || exit 3
 # shellcheck source=../runner-lib.sh
 source "${SIM_DIR}/runner-lib.sh"
-cm5_gate "${TAG}" ngspice klt python3 sha256sum git patch
+cm5_gate "${TAG}" ngspice klt python3 sha256sum git patch flock
 cm5_bench_osdi_gate "${TAG}" "${BENCH_DIR}/bench.json"
 
 field() { python3 -I -c 'import json,sys; v=json.load(open(sys.argv[1]))
 for k in sys.argv[2].split("."): v=v[k]
 print(v)' "${BENCH_DIR}/bench.json" "$1"; }
 
-# fleet_lost <envelope>: true when a unit reports the fleet lost it (a lost shard, a job that
-# failed, timed out or was interrupted) rather than a simulation outcome; false with no envelope.
-fleet_lost() { python3 -I -c 'import json,sys
-try: e = json.load(open(sys.argv[1]))
-except (OSError, ValueError): sys.exit(1)
-codes = (d.get("code", "") for c in e.get("corners") or [] for d in c.get("diagnostics") or [])
-sys.exit(0 if any(c == "lost_shard" or c.startswith("batch_") for c in codes) else 1)' "$1"; }
-
 WORK="${SIM_DIR}/build/${TAG}/${DUT}"
-rm -rf "${WORK}"; mkdir -p "${WORK}" "${BENCH_DIR}/records" "${BENCH_DIR}/envelopes"
+mkdir -p "${WORK}" "${BENCH_DIR}/records" "${BENCH_DIR}/envelopes"
+# A second invocation must not stage inputs or submit while the first owns this DUT.
+exec 9<"${WORK}"
+flock -n 9 || { echo "${TAG}: another runner is using ${WORK}" >&2; exit 3; }
 cm5_record_path "${TAG}" "${REPO_DIR}" "${BENCH_DIR}/records" ".${DUT}"
 
 if [[ "${DUT}" == extracted ]]; then
@@ -73,6 +68,64 @@ for k in ac tran; do
 done
 
 SUBMIT_DEADLINE="${CM5_SUBMIT_DEADLINE:-$(( $(date +%s) + 3600 ))}"
+# Leave klt's recovery state at its original path. It checks the staged inputs before
+# reusing a receipt, shard map or completion record. Each collection has its own logs.
+collect_run() {
+  local run="$1" dir="${WORK}/out-$1" unresolved="${WORK}/$1.unresolved"
+  local attempt result rc
+  local -a resume
+  out=""
+  while :; do
+    resume=()
+    if [[ -e "${dir}/batch-receipt.json" || -e "${dir}/batch-shards.json" || -e "${dir}/batch-complete.json" ]]; then
+      resume=(--resume)
+    elif [[ -L "${unresolved}" ]]; then
+      echo "${TAG}: reconcile the job in ${unresolved} before retrying ${run}. Its klt receipt or shard map is missing." >&2
+      break
+    elif [[ -e "${dir}/checkpoint.json" ]]; then
+      resume=(--resume)
+    fi
+    attempt="$(mktemp -d "${WORK}/${run}.${STAMP}.XXXXXX")"
+    if [[ "${DUT}" == control ]]; then
+      rc=0
+      klt sim --backend local --format json -o "${dir}" "${WORK}/request-${run}.json" \
+        > "${attempt}/stdout.json" 2> "${attempt}/stderr" || rc=$?
+      (( rc == 0 )) || cat "${attempt}/stderr" >&2
+    else
+      cm5_grid_submit "${TAG}" "${WORK}/request-${run}.json" "${dir}" \
+        "${attempt}/stdout.json" "${attempt}/stderr" "${resume[@]}"
+      rc="${CM5_KLT_RC}"
+    fi
+    echo "${rc}" > "${attempt}/exit-code"
+    result="$(python3 -I "${SIM_DIR}/tools/stability.py" collection "${attempt}")"
+    case "${result}" in
+      collected)
+        out="${attempt}/stdout.json"
+        rm -f "${unresolved}"
+        return ;;
+      partial)
+        out="${attempt}/stdout.json"
+        ln -sfn "${attempt}" "${unresolved}" ;;
+      refused) ;;  # klt confirmed a capacity refusal. A fresh retry is safe without a receipt.
+      unknown)
+        ln -sfn "${attempt}" "${unresolved}"
+        echo "${TAG}: ${run} launch unconfirmed. Job diagnostics retained in ${attempt}." >&2
+        break ;;
+      *) echo "${TAG}: ${run} collection failed. See ${attempt}." >&2
+         break ;;
+    esac
+    if [[ "${DUT}" == control ]] || (( $(date +%s) >= SUBMIT_DEADLINE )); then
+      break
+    fi
+    echo "${TAG}: ${run} ${result}. Waiting to retry." >&2
+    sleep 60
+    (( $(date +%s) < SUBMIT_DEADLINE )) || break
+  done
+  collection_failed=1
+}
+
+collection_failed=0
+envelopes=()
 RUNS=(ac tran tran-half); [[ "${DUT}" == control ]] && RUNS=(ac tran)
 for run in "${RUNS[@]}"; do
   kind="${run%-half}"
@@ -95,36 +148,21 @@ if dut == "control":
     r.pop("remote", None)
 json.dump(r, open(dst, "w"), indent=2)
 PY
-  out="${WORK}/${run}.envelope.json"
-  if [[ "${DUT}" == control ]]; then
-    rc=0
-    klt sim --backend local --format json -o "${WORK}/out-${run}" "${WORK}/request-${run}.json" \
-      > "${out}" 2> "${WORK}/${run}.err" || rc=$?
-  else
-    # The fleet is shared: a submit refused for capacity after its 600 s wait, whose launch
-    # timed out or stayed unconfirmed, or with a unit the fleet lost rather than simulated
-    # (fleet_lost), is resubmitted until CM5_SUBMIT_DEADLINE (epoch seconds; default one hour
-    # after this run started). Only the last kind resumes: a shard that ran is not rerun, while
-    # a job that never launched goes in fresh (--cancel refuses it). Never a local run.
-    resume=(); for (( try = 1; ; try++ )); do
-      cm5_grid_submit "${TAG}" "${WORK}/request-${run}.json" "${WORK}/out-${run}" "${out}" "${WORK}/${run}.err" \
-        "${resume[@]}"
-      (( CM5_KLT_RC != 0 )) && { grep -qE '"code": "(batch_no_capacity|batch_concurrency_cap|batch_launch_unknown)"|launch timed out' \
-          "${out}" "${WORK}/${run}.err" || fleet_lost "${out}"; } || break
-      (( $(date +%s) < SUBMIT_DEADLINE )) || break
-      resume=(); fleet_lost "${out}" && resume=(--resume)
-      echo "${TAG}: ${run} not launched or incomplete (try ${try}); resubmitting." >&2
-      sleep 60
-    done
-  fi
-  # A point with no unity crossing is a per-measurement error (nonzero exit), so the envelope,
-  # not the exit code, decides whether the run is usable.
-  python3 -I -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("corners") else 1)' "${out}" \
-    || { cat "${WORK}/${run}.err" >&2; echo "${TAG}: ${run} wrote no usable envelope." >&2; exit 5; }
   final="${BENCH_DIR}/envelopes/${STAMP}-${SHA}.${DUT}.${run}.json"
   cm5_assert_append_only "${TAG}" "${final}"
-  cp "${out}" "${final}"
+  collect_run "${run}"
+  if [[ -n "${out}" ]]; then
+    cp "${out}" "${final}"
+    envelopes+=("--${run}" "${final}")
+    echo "${TAG}: saved ${run} collection in ${final}." >&2
+  else
+    echo "${TAG}: ${run} wrote no usable envelope." >&2
+  fi
+  (( collection_failed == 0 )) || break
 done
+
+# AC and pulse are required for a record. A failed half step can still leave both usable.
+(( ${#envelopes[@]} >= 4 )) || exit 5
 
 python3 -I - "${WORK}/meta.json" "${SHA}" "${STAMP}" "${CM5_PDK_REVISION}" "${NGSPICE_VERSION}" \
   "$(klt --version)" "${SOURCE}" "${REPO_DIR}" "${CLOSED}" "${WORK}" "${DUT}" <<'PY'
@@ -142,10 +180,7 @@ json.dump({"repo_git_sha": sha, "timestamp_utc": stamp, "pdk_revision": pdk,
                "request-ac.json", "request-tran.json")},
            "tool_sha256": h(repo + "/sim/tools/stability.py")}, open(out, "w"))
 PY
-ARGS=(record --bench-json "${BENCH_DIR}/bench.json" --dut "${DUT}" --out "${REC}" --meta "${WORK}/meta.json"
-      --ac "${BENCH_DIR}/envelopes/${STAMP}-${SHA}.${DUT}.ac.json"
-      --tran "${BENCH_DIR}/envelopes/${STAMP}-${SHA}.${DUT}.tran.json")
-[[ "${DUT}" == control ]] || ARGS+=(--tran-half "${BENCH_DIR}/envelopes/${STAMP}-${SHA}.${DUT}.tran-half.json")
-rc=0; python3 -I "${SIM_DIR}/tools/stability.py" "${ARGS[@]}" || rc=$?
+python3 -I "${SIM_DIR}/tools/stability.py" record --bench-json "${BENCH_DIR}/bench.json" \
+  --dut "${DUT}" --out "${REC}" --meta "${WORK}/meta.json" "${envelopes[@]}"
 echo "${TAG}: wrote ${REC}"
-exit "${rc}"
+(( collection_failed == 0 )) || exit 5

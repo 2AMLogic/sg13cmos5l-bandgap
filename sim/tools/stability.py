@@ -3,6 +3,7 @@
 Stdlib only; called by that bench's run.sh with `python3 -I`, not an operator entry point.
 
     stability.py open-loop --kind schematic|extracted --in <netlist> --out <file>
+    stability.py collection <attempt directory>
     stability.py record --bench-json .. --dut .. --out <record> --ac <envelope>
         --tran <envelope> [--tran-half <envelope>] --meta <json file>
 
@@ -184,6 +185,44 @@ def control_check(row, committed, tol):
     return {"within_tolerance": checks, "reproduced": all(checks.values())}
 
 
+def collection(attempt):
+    """Classify one klt invocation. Only a terminal structured refusal permits a fresh retry."""
+    stdout = (attempt / "stdout.json").read_text(errors="replace")
+    stderr = (attempt / "stderr").read_text(errors="replace")
+
+    def document(text):
+        try:
+            obj = json.loads(text)
+        except ValueError:
+            return {}
+        return obj if isinstance(obj, dict) else {}
+
+    report = document(stdout)
+    corners = report.get("corners")
+    if isinstance(corners, list) and corners:
+        try:
+            points(report)  # A usable envelope must also be readable by the record writer.
+            codes = (str(d.get("code", "")) for c in corners for d in c.get("diagnostics") or [])
+            partial = any(code == "lost_shard" or code.startswith("batch_") for code in codes)
+        except (AttributeError, KeyError, TypeError, ValueError):
+            return "failed"
+        return "partial" if partial else "collected"
+
+    # In JSON mode klt can prefix its terminal error with progress lines on stderr.
+    # An earlier capacity message does not establish the outcome of the paid launch.
+    stderr_report = document(stderr[stderr.rfind("\n{") + 1:])
+    error = stderr_report.get("error") or report.get("error")
+    diagnostics = stdout + "\n" + stderr
+    if "batch_launch_unknown" in diagnostics or re.search(r"\blaunch\b.*\b(timed out|timeout)\b",
+                                                          diagnostics, re.IGNORECASE):
+        if isinstance(error, dict) and error.get("job_id"):
+            print("Unconfirmed fleet job %s" % error["job_id"], file=sys.stderr)
+        return "unknown"
+    if isinstance(error, dict) and error.get("code") in ("batch_no_capacity", "batch_concurrency_cap"):
+        return "refused"
+    return "failed"
+
+
 def record(args):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from cm5_record import sha256, staged_models_match, write_record
@@ -232,12 +271,17 @@ def main(argv=None):
     o.add_argument("--kind", choices=("schematic", "extracted"), required=True)
     o.add_argument("--in", dest="infile", required=True)
     o.add_argument("--out", required=True)
+    c = sub.add_parser("collection")
+    c.add_argument("attempt", type=Path)
     r = sub.add_parser("record")
     for name in ("--bench-json", "--out", "--ac", "--tran", "--meta"):
         r.add_argument(name, required=True)
     r.add_argument("--tran-half")
     r.add_argument("--dut", choices=("schematic", "extracted", "control"), required=True)
     args = ap.parse_args(argv)
+    if args.cmd == "collection":
+        print(collection(args.attempt))
+        return 0
     if args.cmd == "record":
         return record(args)
     fn = open_schematic if args.kind == "schematic" else open_extracted

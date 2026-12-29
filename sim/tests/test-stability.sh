@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Offline test for sim/tools/stability.py (issue #319): the loop is opened at the same three
-# driver terminals on the committed schematic and extracted netlists, and the verdict rules
-# classify as documented. Needs only bash, python3 and patch. Run: bash sim/tests/test-stability.sh
+# Offline stability bench tests. Check the loop opening, verdicts and committed records,
+# then exercise collection and restart with a fake PDK and fleet. Run: bash sim/tests/test-stability.sh
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=../runner-lib.sh
@@ -82,3 +81,161 @@ for path in sorted((root / "sim/closed-loop-stability/records").glob("*.json")):
 print("%d failure(s)" % len(fails))
 sys.exit(1 if fails else 0)
 PY
+
+# Drive the public runner against a fake fleet. Only a resumed call with the original
+# on-disk job identities can collect those jobs again.
+bench="${root}/sim/closed-loop-stability"
+export FLEET="${work}/fleet"
+export PDK_ROOT="${work}/pdk"
+export PATH="${work}/bin:${PATH}"
+mkdir -p "${work}/bin" "${FLEET}"
+tech="${PDK_ROOT}/ihp-sg13cmos5l/libs.tech/ngspice"
+mkdir -p "${tech}/models" "${tech}/osdi"
+touch "${tech}/models/cornerMOShv.lib" "${tech}/osdi/"{psp103,r3_cmc}.osdi
+python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["revision"])' \
+  "${root}/sim/pdk.json" > "${PDK_ROOT}/.pdk-revision"
+
+fixture="${bench}/envelopes/20261229T024701Z-8783e50.extracted"
+ln -s "${fixture}.ac.json" "${FLEET}/ac.json"
+ln -s "${fixture}.tran.json" "${FLEET}/pulse.json"
+python3 -I - "${FLEET}" <<'PY'
+import json, sys
+from pathlib import Path
+fleet = Path(sys.argv[1])
+ac = json.loads((fleet / "ac.json").read_text())["environment"]["remote"]
+pulse = json.loads((fleet / "pulse.json").read_text())["environment"]["remote"]
+(fleet / "receipt").write_text(json.dumps({"job_id": ac["job_id"]}))
+(fleet / "map").write_text(json.dumps({"shards": [{"job_id": job, "state": "collected"}
+                                                  for job in pulse["job_ids"]]}))
+PY
+cat > "${work}/bin/klt" <<'STUB'
+#!/usr/bin/env bash
+set -eu
+[[ "$1" != --version ]] || { echo 'klt test'; exit 0; }
+[[ "$*" == *'--backend batch'* ]]
+mode=fresh
+for arg in "$@"; do [[ "${arg}" != --resume ]] || mode=resume; done
+while [[ "$1" != -o ]]; do shift; done
+dir="$2"; run="${dir##*/out-}"
+mkdir -p "${dir}"
+echo "${run} ${mode}" >> "${FLEET}/calls"
+# Bound a regression that tries to launch forever, even with the stubbed sleep.
+(( $(wc -l < "${FLEET}/calls") <= 5 )) || { echo 'unexpected extra submission' >&2; exit 1; }
+case "${run}" in
+  ac)
+    if [[ "${SCENARIO}" == refused && ! -e "${FLEET}/refused" ]]; then
+      touch "${FLEET}/refused"
+      echo 'klt: waiting for capacity' >&2
+      echo '{"error":{"code":"batch_concurrency_cap"}}' >&2
+      exit 1
+    fi
+    if [[ "${SCENARIO}" == unknown* ]]; then
+      # A prior refusal in progress output does not describe the final paid launch.
+      echo 'prior refusal: {"code": "batch_no_capacity"}' >&2
+      if [[ "${SCENARIO}" == unknown-timeout ]]; then
+        echo 'klt-sim-unconfirmed: paid launch command timed out' >&2
+      else
+        echo '{"error":{"code":"batch_launch_unknown","job_id":"klt-sim-unconfirmed"}}' >&2
+      fi
+      if [[ "${SCENARIO}" == unknown-receipt ]]; then
+        if [[ "${mode}" == fresh ]]; then
+          echo '{"job_id":"klt-sim-unconfirmed","launch_outcome_unknown":true}' > "${dir}/batch-receipt.json"
+        else
+          grep -q klt-sim-unconfirmed "${dir}/batch-receipt.json"
+        fi
+      else
+        echo '{}' > "${dir}/checkpoint.json"  # A corner checkpoint alone has no paid job ID.
+      fi
+      exit 1
+    fi
+    if [[ "${mode}" == resume ]]; then cmp "${FLEET}/receipt" "${dir}/batch-receipt.json"; fi
+    cp "${FLEET}/receipt" "${dir}/batch-receipt.json"
+    cat "${FLEET}/ac.json" ;;
+  tran)
+    if [[ "${mode}" == fresh ]]; then
+      sha256sum "$3" > "${dir}/request.sha256"
+      cp "${FLEET}/map" "${dir}/batch-shards.json"
+    else
+      cmp "${FLEET}/map" "${dir}/batch-shards.json"
+      if ! sha256sum --check --status "${dir}/request.sha256"; then
+        echo '{"error":{"code":"resume_fingerprint_mismatch"}}' >&2
+        exit 1
+      fi
+      if [[ "${SCENARIO}" != restart ]]; then
+        echo 'failed to collect the recorded shards' >&2
+        exit 1
+      fi
+    fi
+    cat "${FLEET}/pulse.json"
+    exit 4 ;;
+  *) echo "unexpected grid: ${run}" >&2; exit 1 ;;
+esac
+STUB
+printf '#!/bin/sh\necho ngspice-47\n' > "${work}/bin/ngspice"
+printf '#!/bin/sh\nexit 0\n' > "${work}/bin/sleep"
+cat > "${work}/bin/date" <<'STUB'
+#!/bin/sh
+if [ "$1" = -u ]; then echo "${TEST_STAMP}"; else exec /bin/date "$@"; fi
+STUB
+chmod +x "${work}/bin/"*
+
+runner_fixture() {
+  repo="${work}/$1"
+  target="${repo}/sim/closed-loop-stability"
+  mkdir -p "${target}"
+  cp "${bench}"/*.cir.tmpl "${bench}"/*.json "${bench}/run.sh" "${target}"
+  ln -s "${root}/sim/"{env.sh,pdk.json,runner-lib.sh,tools,pex-bandgap-top} "${repo}/sim/"
+  git init -q "${repo}"
+  git -C "${repo}" -c user.name=test -c user.email=test@example.org commit -qm fixture --allow-empty
+  : > "${FLEET}/calls"
+}
+
+invoke() {
+  local rc=0
+  SCENARIO="$1" TEST_STAMP="$2" CM5_SUBMIT_DEADLINE="$3" \
+    bash "${target}/run.sh" extracted > "${work}/runner.log" 2>&1 || rc=$?
+  if [[ "${rc}" != 5 ]]; then cat "${work}/runner.log" >&2; exit 1; fi
+}
+
+for state in unknown-receipt unknown-no-receipt unknown-timeout; do
+  runner_fixture "${state}"
+  invoke "${state}" first 4102444800
+  grep -q klt-sim-unconfirmed "${work}/runner.log"
+  invoke "${state}" second 4102444800
+  calls='ac fresh'
+  [[ "${state}" != unknown-receipt ]] || calls+=$'\nac resume'
+  diff -u <(echo "${calls}") "${FLEET}/calls"
+  echo "ok   ${state}: one fresh AC submission across two invocations"
+done
+
+runner_fixture partial
+invoke refused first 4102444800
+diff -u <(printf '%s\n' 'ac fresh' 'ac fresh' 'tran fresh' 'tran resume') "${FLEET}/calls"
+cmp "${FLEET}/pulse.json" "${target}"/envelopes/first-*.extracted.tran.json
+python3 -I - "${target}"/records/first-*.extracted.json <<'PY'
+import json, sys
+record = json.load(open(sys.argv[1]))
+assert record["envelopes"]["tran"]["status"] == "error"
+assert record["summary"]["tran_verdict"] == {"stable": 15, "undetermined": 30}
+assert set(record["envelopes"]) == {"ac", "tran"}
+PY
+echo 'ok   confirmed refusal retries and a failed resume preserves all 15 pulse measurements'
+
+: > "${FLEET}/calls"
+invoke restart second 0
+diff -u <(printf '%s\n' 'ac resume' 'tran resume') "${FLEET}/calls"
+cmp "${FLEET}/pulse.json" "${target}"/envelopes/second-*.extracted.tran.json
+echo 'ok   restart collects the five original pulse shard IDs'
+
+# A new invocation can stage changed inputs. A rejected fingerprint must never publish
+# the preceding invocation's partial envelope under the new record.
+sed -i 's/"timeout_s": 900/"timeout_s": 901/' "${target}/request-tran.json"
+: > "${FLEET}/calls"
+invoke restart changed 0
+grep -q resume_fingerprint_mismatch "${work}/runner.log"
+diff -u <(printf '%s\n' 'ac resume' 'tran resume') "${FLEET}/calls"
+if compgen -G "${target}/envelopes/changed-*.extracted.tran.json" > /dev/null; then
+  echo 'FAIL rejected resume published a stale pulse envelope' >&2
+  exit 1
+fi
+echo 'ok   klt rejects changed inputs without a replacement submission or stale measurements'

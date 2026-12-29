@@ -3,11 +3,11 @@
 **Status: both loop-gain grids have run over all 45 points (SIMULATED, 2026-12-29, issue
 #331).** The committed design's loop is stable at every point on the schematic and on the
 extracted netlist by the AC rule, with phase margin and gain margin measured at every point.
-The pulse grids ran against a fleet that refused most of their launches; their coverage is in
-the results below. The spec has no stability row, so nothing is graded.
+The pulse collections returned 30 of 45 schematic points and 15 of 45 extracted points.
+The spec has no stability row, so nothing is graded.
 
 ```bash
-source sim/env.sh && sim/closed-loop-stability/run.sh schematic|extracted|control
+source sim/env.sh && sim/closed-loop-stability/run.sh extracted  # or schematic or control
 ```
 
 ## Results (SIMULATED)
@@ -47,23 +47,21 @@ and `envelopes/20261229T024701Z-8783e50.extracted.ac.json` (job `klt-sim-503809c
 
 ### Supply pulse (`request-tran.json`) and half step
 
-The pulse grids did not complete. Each went to the fleet as 15 three-unit jobs, and the
-fleet refused most of their launches (`batch_no_capacity`, `batch_concurrency_cap`) throughout
-the step; every shard that did get an instance ran for under a second per unit and called its
-three points stable. What ran agrees with the loop gain at every point:
+Each pulse grid went to the fleet as 15 three-unit jobs. Ten schematic shards and five
+extracted shards returned measurements. Each collected unit ran for under a second and
+agrees with the loop-gain verdict.
 
-| Netlist | Record | Pulse points that ran | Pulse verdicts | AC = pulse | Early window (80–180 ns) | Late window (800–1000 ns) | Half step |
+| Netlist | Record | Pulse points collected | Pulse verdicts | AC = pulse | Early window (80–180 ns) | Late window (800–1000 ns) | Half step |
 |---|---|---|---|---|---|---|---|
-| schematic | `records/20261229T034204Z-8783e50.schematic.json` | 30/45 | stable 30, 15 undetermined (lost shards) | 30/30 that ran | 1.21–1.95e-7 V | 2.9e-14–1.3e-11 V | not run |
-| extracted | `records/20261229T024701Z-8783e50.extracted.json` | 15/45 | stable 15, 30 undetermined (lost shards) | 15/15 that ran | 1.76–2.42e-7 V | 6.4e-14–1.4e-11 V | not run |
+| schematic | `records/20261229T034204Z-8783e50.schematic.json` | 30/45 | stable 30, 15 undetermined (lost shards) | 30/30 collected | 1.21–1.95e-7 V | 2.9e-14–1.3e-11 V | no result |
+| extracted | `records/20261229T024701Z-8783e50.extracted.json` | 15/45 | stable 15, 30 undetermined (lost shards) | 15/15 collected | 1.76–2.42e-7 V | 6.4e-14–1.4e-11 V | no result |
 
-- At every point that ran, the late window is at most 8.1e-5 of the early one (the rule's
+- At every collected point, the late window is at most 8.1e-5 of the early one (the rule's
   stability bound is one half) and far below the 1 mV sustained bound, so the pulse verdict is
   `stable` with wide margin; none is `undetermined` for a circuit reason.
-- Half-step verdict changes: none to report, because the half-step grid never obtained an
-  instance. The AC/pulse agreement is therefore open at 45 of the 90 points and the half step
-  at all 90.
-- Both pulse envelopes are `status: error` for that reason: 45 of 90 units carry a
+- AC/pulse agreement is open at 45 of the 90 points. Neither half-step grid returned
+  an envelope, so no half-step comparison is available.
+- Both pulse envelopes report `status: error`. Across the two grids, 45 of 90 units carry a
   `lost_shard` diagnostic and no measurements. The extracted one is `run.sh`'s own (its
   resumption harvested 5 shards, then its deadline passed); the schematic one was collected
   with `klt sim --attach <shard map> --collect-partial` after `run.sh` was stopped at 04:22 UTC
@@ -74,15 +72,18 @@ three points stable. What ran agrees with the loop gain at every point:
 
 - Loop gain: none. 90 of 90 points carry every measurement, one unity crossing and a gain
   margin.
-- Pulse, schematic (15, `lost_shard`, no simulation run): `bcs` at 2.970 V and 3.300 V,
+- Pulse, schematic (15, `lost_shard`, no result at collection): `bcs` at 2.970 V and 3.300 V,
   `wcs` at 2.970 V and 3.630 V, and `sf` at 3.300 V, each at all three temperatures.
-- Pulse, extracted (30, `lost_shard`, no simulation run): `typ` at 2.970 V and 3.300 V, `wcs`
+- Pulse, extracted (30, `lost_shard`, no result at collection): `typ` at 2.970 V and 3.300 V, `wcs`
   at all three supplies, `fs` at all three supplies, and `sf` at 2.970 V and 3.630 V, each at
   all three temperatures.
 - Half step: all 90 points.
 
-None of these is counted as a pass. Every missing point is a fleet refusal, not a circuit
-result: the loop-gain verdict at each of them is `stable`, and its pulse verdict is unknown.
+The [schematic pulse envelope](envelopes/20261229T034204Z-8783e50.schematic.tran.json)
+lists three unfinished shards as `unknown` and two as `unlaunched` at collection.
+In the [extracted pulse envelope](envelopes/20261229T024701Z-8783e50.extracted.tran.json),
+the diagnostics for all 30 missing points say the launch was unconfirmed and the job could
+still start. The pulse verdict for every missing point remains `undetermined`.
 
 ## Method
 
@@ -97,8 +98,7 @@ solver steps than a settled one, and the grid benches' 60 s killed the positive 
 Do not lower it to match them. Because of it the pulse grids go to the fleet as
 `remote.hosts: 15`: the pre-submit bound is `timeout_s` × units + 120 s, and 45 units in one
 job (40 620 s) is refused under `job_ceiling_check: "enforce"` against the 3600 s whole-job
-ceiling, while 15 jobs of 3 units (2 820 s) fit. Each 3-unit shard ran for 14 to 17 s once
-it had an instance.
+ceiling, while 15 jobs of 3 units (2 820 s) fit. The collected three-unit shards took 14 to 17 s.
 
 Output load: none, as in the committed grid decks. The extracted netlist is the one the
 item-7 envelopes name; it is flat, and the loop is opened by editing three device
@@ -134,21 +134,35 @@ launch timeout is [klayout-tools#11162](https://github.com/2AMLogic/klayout-tool
 the crossing count for `tian` ([klayout-tools#11163](https://github.com/2AMLogic/klayout-tools/issues/11163))
 is closed and this bench does not depend on it.
 
-What #331 changed so they could: the pulse requests carry `remote.hosts: 15` (above), and
-`run.sh` now resubmits with `--resume` a run whose units the fleet lost after launching, so
-a shard that ran is not run again, while a job that never launched is submitted afresh.
+## Resuming a grid
+
+Re-run the same command in the same checkout. The runner keeps klt’s receipts, shard maps
+and checkpoints in `sim/build/closed-loop-stability/<dut>/out-<run>/`. It passes `--resume`
+when recovery state exists so klt can verify the staged inputs and recover the original jobs.
+
+A confirmed capacity refusal can be retried until `CM5_SUBMIT_DEADLINE` (epoch seconds,
+default one hour from startup). A request-level launch timeout with an unconfirmed outcome
+stops the runner and leaves the job diagnostics in the reported attempt directory. If the
+klt receipt or shard map is missing, the `<run>.unresolved` link identifies the attempt
+to reconcile before another submission.
+
+Each attempt keeps its stdout, stderr and exit code. If collection fails after returning a
+partial envelope, the runner saves the last usable envelope from that invocation, including
+its original status. When both AC and pulse envelopes are available it also writes their
+record. An incomplete collection exits 5.
 
 ## The fleet on 2026-12-29 (#331)
 
-Both loop-gain jobs were admitted within minutes of submission. The schematic's first
-(`klt-sim-bc8bd660339d`) was refused `batch_no_capacity` and then `batch_concurrency_cap` for
-its whole 600 s wait; its second (`klt-sim-32e72ed15f3d`) hit the 900 s launch timeout of
-[klayout-tools#11162](https://github.com/2AMLogic/klayout-tools/issues/11162) and stayed
-`pending` with its launch unconfirmed, so `run.sh` gave it up and submitted a third, which ran.
-The pulse shards were not admitted: from 02:59 to 04:22 UTC the shared vCPU budget read −80 to
-−688 of 1024 with 22 to 32 other launches waiting ahead, and the fleet took 10 of the 15
-schematic shards and 5 of the 15 extracted ones. `run.sh` was stopped at 04:22 UTC, after its
-`CM5_SUBMIT_DEADLINE` (04:05 and 04:15 UTC) had passed, and the unlaunched shard jobs were
-cancelled. No grid was run locally. The submitting client was `klt` 0.10.15.dev615 for the
-control and both loop-gain jobs and 0.10.15.dev961 (a host tool roll mid-step) for the pulse
-collection and the records; the runner was `klt` 0.10.0 throughout.
+Both loop-gain grids returned results. The first schematic AC submission
+(`klt-sim-bc8bd660339d`) reported `batch_no_capacity` and `batch_concurrency_cap` during
+its 600 s wait. The second (`klt-sim-32e72ed15f3d`) hit the 900 s launch timeout and was
+still `pending` when the runner used for this collection submitted the job that returned the
+schematic AC envelope. Its launch outcome was unresolved at collection.
+[Launch timeout report](https://github.com/2AMLogic/klayout-tools/issues/11162)
+
+During the pulse collections (02:59–04:22 UTC), the reported shared vCPU budget ranged
+from −80 to −688 of 1024 with 22 to 32 other launches waiting ahead. The recorded pulse
+coverage and the outstanding job states are listed above. No grid was run locally.
+The submitting client was `klt` 0.10.15.dev615 for the control and both loop-gain jobs,
+and 0.10.15.dev961 for the pulse collection and records. The fleet runner used `klt` 0.10.0
+throughout.
