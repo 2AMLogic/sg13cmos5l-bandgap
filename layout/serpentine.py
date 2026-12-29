@@ -48,7 +48,7 @@ rounded to the 5 nm manufacturing grid (:data:`GRID_NM`); the residual is at
 most ``legs * GRID_NM / 2`` and is returned as ``leff_rel_err`` for a test to
 assert rather than trust.
 
-The gap rule is ``sg13g2-bandgap``'s (d829662, decision record 0031): the
+The gap rule is ``sg13g2-bandgap``'s (d829662, decision record 0030): the
 smallest multiple of the grid at or above the floor that divides the nominal
 length into whole-nanometre legs. Where that differs from the #173 gap, R1 and
 RPU are wider than the #173 footprint.
@@ -64,7 +64,7 @@ RES_SERP_KAPPA = 1.85
 
 NM_PER_UM = 1000
 
-#: Manufacturing grid (issue #343, decision record 0031). The gap is a multiple
+#: Manufacturing grid (issue #343, decision record 0030). The gap is a multiple
 #: of it and the stripe length is rounded to it, so with an on-grid ``w`` and
 #: origin every stripe and link vertex lands on the grid.
 GRID_NM = 5

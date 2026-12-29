@@ -14,7 +14,9 @@
 #      resistor's own (w, l, legs), the model's leff on the parameters the runset
 #      will report is within +-0.1 % of the nominal; the geometry is the PCell's own
 #      construction (aligned stripes, w-thick links beyond the stripe span, one bend
-#      per link); and the x-footprint is #173's, unchanged. The runset's two
+#      per link); the pitch is the pinned one; and every stripe and link vertex, at each
+#      resistor's layout placement, is on the 5 nm grid (issue #343, record 0030), with the
+#      1 nm plan it replaced as the known-bad control. The runset's two
 #      geometry-reading steps are re-derived from the box list by serpentine.py's
 #      own replica of calc_res_params, validated against the pinned runset in 0026.
 #   2. Known-bad control: #173's construction -- full-height legs that already
@@ -60,11 +62,11 @@ def leff_rel(params):
 
 
 # w, l, legs as layout/sg13cmos5l-bandgap_{core,startup}/generate.py draw them, and the
-# pitch #173's fold gave each (the x-footprint the top assembly's routing was placed on).
+# pitch of the 5 nm gap rule (sg13g2-bandgap d829662; decision record 0030).
 RESISTORS = [
-    ("R1", 2.0, 647.0, 16, 2.408),
+    ("R1", 2.0, 647.0, 16, 2.44),
     ("R2", 2.0, 85.1, 6, 2.4),
-    ("RPU", 1.0, 1411.3, 32, 1.412),
+    ("RPU", 1.0, 1411.3, 32, 1.54),
 ]
 X0, Y0 = 180.0, 15.0
 
@@ -102,7 +104,7 @@ for name, w, l, legs, pitch_173 in RESISTORS:
     check("%s: stripe gap is ps = %s um, at or above the %s um floor"
           % (tag, plan["gap_um"], GAP_MIN),
           gaps == {plan["gap_um"]} and plan["gap_um"] >= GAP_MIN, "%r" % gaps)
-    check("%s: x-footprint is #173's (pitch %s um, width %s um)"
+    check("%s: x-footprint is the pinned one (pitch %s um, width %s um)"
           % (tag, pitch_173, round((legs - 1) * pitch_173 + w, 3)),  # noqa: E501 -- keep
           abs(plan["pitch_um"] - pitch_173) < 1e-9
           and abs(plan["width_um"] - ((legs - 1) * pitch_173 + w)) < 1e-9,
@@ -112,6 +114,56 @@ for name, w, l, legs, pitch_173 in RESISTORS:
     check("%s: end B on the bottom row (even leg count)" % tag,
           geom["ports"] == ((X0, Y0), (X0 + (legs - 1) * plan["pitch_um"], Y0)),
           "%r" % (geom["ports"],))
+
+# ---- manufacturing grid, at the placements the generators and the top assembly use ----------
+import ast
+
+
+def constants(cell):
+    """Literal module-level constants of one generate.py, read without importing klayout."""
+    path = os.path.join(root, "layout", "sg13cmos5l-bandgap_" + cell, "generate.py")
+    found = {}
+    for node in ast.parse(open(path, encoding="utf-8").read()).body:
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant):
+            found[node.targets[0].id] = node.value.value
+        elif isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Tuple):
+            names = [n.id for n in node.targets[0].elts]
+            found.update({n: v.value for n, v in zip(names, node.value.elts)
+                          if isinstance(v, ast.Constant)})
+    return found
+
+
+core_c, start_c, top_c = constants("core"), constants("startup"), constants("top")
+PLACED = {
+    "R1": (core_c["X_M3"], core_c["Y_R1"]),
+    "R2": (core_c["X_M2"], core_c["Y_R2"]),
+    # startup inside the top: STARTUP_DX, and DY = ROW_B_DY.
+    "RPU": (start_c["X_RPU"], start_c["Y_RPU"]),
+}
+OFFSETS = {"R1": [(0.0, 0.0)], "R2": [(0.0, 0.0)],
+           "RPU": [(0.0, 0.0), (top_c["STARTUP_DX"], top_c["ROW_B_DY"])]}
+
+
+def off_grid(plan, w, legs, name):
+    """Stripe and link vertex coordinates (integer nm) that are not multiples of 5."""
+    bad = []
+    for dx, dy in OFFSETS[name]:
+        x0, y0 = PLACED[name][0] + dx, PLACED[name][1] + dy
+        for box in serpentine_core_geometry(x0, y0, w, legs, plan)["core"]:
+            bad += [v for v in (round(c * NM_PER_UM) for c in box) if v % 5]
+    return bad
+
+
+for name, w, l, legs, _ in RESISTORS:
+    bad = off_grid(serpentine_plan(w, l, legs, GAP_MIN), w, legs, name)
+    check("%s: every stripe and link vertex is on the 5 nm grid, both axes" % name,
+          not bad, "%d off grid, e.g. %r nm" % (len(bad), bad[:3]))
+# Known-bad: the plan of record 0026 (gap and stripe in whole nm), at the same placements.
+for name, w, legs, leg, pitch in (("R1", 2.0, 16, 36.028, 2.408), ("R2", 2.0, 6, 10.048, 2.4),
+                                  ("RPU", 1.0, 32, 41.657, 1.412)):
+    bad = off_grid({"leg_len_um": leg, "pitch_um": pitch, "width_um": (legs - 1) * pitch + w},
+                   w, legs, name)
+    check("known-bad %s: the 1 nm plan is off grid" % name, bool(bad))
 
 # ---- edge cases: parities, the straight bar, and a plan that cannot be drawn ------------
 # odd legs: end B on top; even and odd alike report l = leg + w (measured on probe drawings
@@ -271,7 +323,7 @@ def check_cards(label, cards, want_ok):
         rel = 100 * (model_leff_um(c["w"], c["l"], c["b"], c["ps"]) / l_nom - 1.0)
         rel_sc = 100 * (model_leff_um(sc["w"], sc["l"], sc["b"], sc["ps"]) / l_nom - 1.0)
         shape_ok = (c["b"] == legs - 1
-                    and GAP_MIN - 1e-9 <= c["ps"] < GAP_MIN + legs / NM_PER_UM)
+                    and GAP_MIN - 1e-9 <= c["ps"] < GAP_MIN + 5 * legs / NM_PER_UM)
         card_ok = sc["w"] == w_nom and sc["b"] == legs - 1
         if want_ok:
             check("%s %s: card equals the schematic card on w l b ps, b = %d, ps at or above "

@@ -693,7 +693,7 @@ def draw_pnpmpa(
 
 
 # Poly-resistor head and mask constants (issue #343; ported from
-# sg13g2-bandgap b212902, decision record 0031), following the PDK's own
+# sg13g2-bandgap b212902, decision record 0030), following the PDK's own
 # ``rppd_code.py``/``rhigh_code.py`` construction and checked against the native
 # ``sg13cmos5l_maximal.drc`` runset. The terminal head is exactly the stripe's
 # width (no "dog-bone" overhang, which the runset reads as Sal.d), its contacts

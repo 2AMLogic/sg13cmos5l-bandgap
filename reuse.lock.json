@@ -64,13 +64,46 @@
       "mode": "migrate",
       "record": "spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md",
       "paths": [
+        "design/sg13cmos5l/netlist/bandgap_top.spice"
+      ],
+      "note": "Decision record 0027's copy of this file, with the three resistor card lines (XR2, XR1, XRPU) since restated to d829662's under decision record 0030. The rest of d829662's file carries the source's compensated amplifier, which this repo has not adopted, so it is not copied. The bytes therefore equal no single source blob; a sim record's source_file_sha256 identifies them."
+    },
+    {
+      "repo": "2AMLogic/sg13g2-bandgap",
+      "commit": "d829662385ae1e66afb6c4be6e8582a2d54043cd",
+      "mode": "migrate",
+      "record": "spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md",
+      "paths": [
         "design/sg13cmos5l/bandgap_core.sch",
         "design/sg13cmos5l/bandgap_startup.sch",
         "design/sg13cmos5l/netlist/bandgap_core.spice",
-        "design/sg13cmos5l/netlist/bandgap_startup.spice",
-        "design/sg13cmos5l/netlist/bandgap_top.spice"
+        "design/sg13cmos5l/netlist/bandgap_startup.spice"
       ],
-      "note": "Re-migrated byte for byte from 52535387 for the three restated serpentine cards and the comments quoting them (sg13g2-bandgap#914, its PR #915). Every other path of the 0006 entry is the same blob at both commits and stays there."
+      "note": "Byte for byte. Restates R1/R2/RPU on the 5 nm grid (sg13g2-bandgap#1020, its PR #1022)."
+    },
+    {
+      "repo": "2AMLogic/sg13g2-bandgap",
+      "commit": "b212902af51ce442d1465f962994c22f1552143f",
+      "mode": "migrate",
+      "decision_record": "spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md",
+      "paths": [
+        "layout/common_sg13cmos5l.py",
+        "layout/sg13cmos5l-bandgap_amp/generate.py",
+        "layout/sg13cmos5l-bandgap_core/generate.py"
+      ],
+      "note": "Maximal-DRC repairs (sg13g2-bandgap#1013, its PR #1014), applied as a patch with local adaptations; not byte-identical. See the record."
+    },
+    {
+      "repo": "2AMLogic/sg13g2-bandgap",
+      "commit": "d829662385ae1e66afb6c4be6e8582a2d54043cd",
+      "mode": "migrate",
+      "decision_record": "spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md",
+      "paths": [
+        "layout/serpentine.py (grid rule only)",
+        "layout/sg13cmos5l-bandgap_startup/generate.py (placement constants only)",
+        "layout/sg13cmos5l-bandgap_top/generate.py (startup corridor column only)"
+      ],
+      "note": "Selected values and the 5 nm gap/stripe rule; this repo keeps its own files. See the record."
     },
     {
       "repo": "2AMLogic/sg13g2-bandgap",
