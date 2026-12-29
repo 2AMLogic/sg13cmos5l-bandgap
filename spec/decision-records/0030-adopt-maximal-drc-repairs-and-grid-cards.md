@@ -1,6 +1,7 @@
-# 0030 — Adopt the source's maximal-DRC repairs and its on-grid resistor cards
+# 0030: Adopt the source's maximal-DRC repairs and its on-grid resistor cards
 
-**Status:** accepted (issue #343). No spec limit changes.
+- **Status**: ratified, effective when the PR for issue #343 merges
+- **Spec limits**: unchanged
 
 ## Problem
 
