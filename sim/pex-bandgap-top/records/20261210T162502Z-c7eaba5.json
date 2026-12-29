@@ -221,7 +221,8 @@
   "repo_git_sha": "c7eaba5",
   "schema_version": 2,
   "schematic_dut": {
-    "path": "design/sg13cmos5l/netlist/bandgap_top.spice",
+    "path": "sim/pex-bandgap-top/superseded/10fb13281939-bandgap_top.spice",
+    "relocated_by": "Issue #343 (decision record 0030): the live path now holds the netlist with R1/R2/RPU restated on the 5 nm grid; the bytes this record measured are preserved at this path unchanged",
     "sha256": "10fb13281939846214a6754e51939f5fa30710187ed321b7acc2d123cc8cfe5e"
   },
   "source_commit": "0917a242564312ac8eaaed695c4e0466031914fb",

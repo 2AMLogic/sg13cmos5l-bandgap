@@ -186,7 +186,7 @@ for rec_path in records:
                  if dut_path != live_dut else None)
     check("%s schematic DUT is the live netlist, or a preserved copy it says it was relocated to" % rel,
           dut_path == live_dut or (dut_path.startswith("sim/pex-bandgap-top/superseded/")
-                                   and isinstance(relocated, str) and "0027" in relocated),
+                                   and isinstance(relocated, str) and ("0027" in relocated or "0030" in relocated)),
           "%s (relocated_by %r)" % (dut_path, relocated))
     check("%s schematic DUT matches its recorded sha256" % rel, sha256(dut_path) == dut_sha, "%s %s" % (dut_path, dut_sha))
     check("%s layout matches its recorded sha256" % rel,

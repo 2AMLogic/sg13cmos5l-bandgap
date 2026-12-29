@@ -35,7 +35,7 @@ and, for the superseded stream, in
 | `extracted/<UTC>-<short sha>.spice` | The extracted netlist every envelope's `extraction.netlist_sha256` names (one file: all six extractions are byte-identical) |
 | `records/<UTC>-<short sha>[.<bench>].json` | The repo's own records: hashes of everything that ran, the extraction disclosures, the device inventory, and the per-row reduction of each `delta[]` |
 | `superseded/<sha12>-bandgap_top.gds` | Each superseded top stream a committed record measured, preserved byte for byte; the record's `layout.path` names it |
-| `superseded/<sha12>-bandgap_top.spice` | Each superseded schematic DUT a committed record measured (the straight-bar netlist before 0027), preserved byte for byte; the record's `schematic_dut.path` or `source_path` names it |
+| `superseded/<sha12>-bandgap_top.spice` | Each superseded schematic DUT a committed record measured (the straight-bar netlist before 0027; the off-grid serpentine netlist before 0030), preserved byte for byte; the record's `schematic_dut.path` or `source_path` names it |
 
 Run them:
 

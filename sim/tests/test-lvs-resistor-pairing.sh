@@ -99,9 +99,11 @@ print("stream" if (diagnostic["layout"]["path"] == gds and diagnostic["environme
                   and cited["environment"]["layout_sha256"] == sha256(gds)
                   and cited["provenance"]["input"]["content_hash"] == "sha256:" + sha256(gds)) else "stream off")
 netlist_sha = sha256(nl)
+# The netlist the frozen diagnostic read, preserved since decision record 0030 restated it.
+measured_sha = sha256("sim/pex-bandgap-top/superseded/10fb13281939-bandgap_top.spice")
 staged = json.load(open(os.path.join(tmp, "staged.json")))
 STAGED = "sim/build/lvs/bandgap_top.reference.spice"  # what layout/lvs/run-lvs.sh stages and the top request names
-print("binding" if (diagnostic["reference"] == nl and diagnostic["environment"]["reference_sha256"] == netlist_sha
+print("binding" if (diagnostic["reference"] == nl and diagnostic["environment"]["reference_sha256"] == measured_sha
                     and staged["source_sha256"] == netlist_sha
                     and cited["reference"] == STAGED
                     and cited["environment"]["reference_sha256"] == staged["reference_sha256"])
