@@ -67,6 +67,13 @@
       ]
     },
     {
+      "name": "mc-temp-trim-consistency-test",
+      "argv": [
+        "bash",
+        "sim/tests/test-mc-temp-trim.sh"
+      ]
+    },
+    {
       "name": "item8-report-consistency-test",
       "argv": [
         "bash",
