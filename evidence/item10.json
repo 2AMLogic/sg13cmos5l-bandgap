@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 10,
-  "summary": "T1 item 10 (Repo hygiene): 22/22 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 10 (Repo hygiene): 23/23 attestation checks passed (klt signoff --attest)",
   "source": "attest/item10.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 22,
-    "passed_count": 22,
+    "check_count": 23,
+    "passed_count": 23,
     "checks": [
       {
         "check": "present",
@@ -146,6 +146,18 @@
       {
         "check": "command",
         "role": "audit",
+        "name": "mc-temp-trim-consistency-test",
+        "argv": [
+          "bash",
+          "sim/tests/test-mc-temp-trim.sh"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true
+      },
+      {
+        "check": "command",
+        "role": "audit",
         "name": "item8-report-consistency-test",
         "argv": [
           "bash",
@@ -265,7 +277,7 @@
         "path": "attest/item10.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:5f845f4d946a636d7c73ebca135c87f1a006e8074d8c7a46b1142bafe8db75d7"
+      "content_hash": "sha256:1e39b1d6d889afe3cece33f427349119aa141c5c6f9294ca4313ae868c01b21e"
     }
   }
 }

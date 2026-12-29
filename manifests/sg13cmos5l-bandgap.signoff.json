@@ -1095,7 +1095,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:5f845f4d946a636d7c73ebca135c87f1a006e8074d8c7a46b1142bafe8db75d7",
+        "content_hash": "sha256:1e39b1d6d889afe3cece33f427349119aa141c5c6f9294ca4313ae868c01b21e",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -1104,15 +1104,15 @@
             "path": "attest/item10.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:5f845f4d946a636d7c73ebca135c87f1a006e8074d8c7a46b1142bafe8db75d7",
+          "content_hash": "sha256:1e39b1d6d889afe3cece33f427349119aa141c5c6f9294ca4313ae868c01b21e",
           "input_verified": true,
-          "summary": "T1 item 10 (Repo hygiene): 22/22 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 10 (Repo hygiene): 23/23 attestation checks passed (klt signoff --attest)",
           "source": "attest/item10.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 22,
-            "passed_count": 22
+            "check_count": 23,
+            "passed_count": 23
           }
         }
       }
