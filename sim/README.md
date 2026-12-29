@@ -19,6 +19,7 @@ one **ungraded** attribution bench that says why the `psrr_dc` row misses its Ta
 | `closed-loop-iq/` | Quiescent supply current, settled. 45 points |
 | `closed-loop-startup/` | Release from `vdd` = 0: self-starting **and** the settling time the inherited source bench never extracted. 45 points |
 | `closed-loop-vref-mc/` | The statistical Monte Carlo bench: the untrimmed-line (3σ) row and T1 item 6. Four campaigns — the population, a deterministic zero-spread control, a known-bad 3× control, and a per-family attribution sweep — plus the committed `klt yield` report |
+| `closed-loop-stability/` | Loop stability of the committed design (issue #319; both loop-gain grids completed under #331): loop gain by dual injection, a supply pulse, and the pulse at half the step, on the schematic and the extracted netlist. **Grades nothing** — the spec has no stability row. Its own `run.sh`, not `grid-run.sh` |
 | `grid-run.sh` | The one runner for every bench directory above that has a `bench.json` — the five grids and `closed-loop-psrr-op`: stages the migrated DUT, renders the deck, submits the committed request to the batch fleet, writes the envelope and the record |
 | | *Staging wraps the DUT*: `cm5_stage_dut` derives `.subckt sg13cmos5l_bandgap_top vdd vref vss` from the attested netlist's commented-out top block, without editing it, so one deck serves both legs of the item-7 delta. Decks instantiate it as `Xdut` and address internal nodes as `v(xdut.…)`. Decision record 0013 |
 | `mc-run.sh`, `mc-yield.sh` | The Monte Carlo pair: one campaign to the fleet, then `klt yield-samples` + `klt yield` over two committed envelopes |
@@ -198,6 +199,34 @@ The unreadable image stamp itself is `klayout-tools#5321`/`#5318`, already filed
 
 Every figure these produce is **simulated**. The smoke circuit is not part of the
 design and proves only that the models load and converge.
+
+### Loop stability: a bench with its own runner, three grids, nothing graded
+
+`closed-loop-stability/` (issue #319; both loop-gain grids completed under #331) is not served by
+`grid-run.sh`: its loop-gain deck opens the feedback loop at three amplifier terminals
+(`tools/stability.py`), so it stages its own DUT and writes its own record.
+
+```bash
+source sim/env.sh && sim/closed-loop-stability/run.sh extracted  # or schematic or control
+```
+
+Each of `schematic` and `extracted` is three `klt sim` grids over the same 45 points — loop
+gain by dual (voltage and current) injection, formed as the Tian return ratio by
+`klt sim` (`tian.series_injection`); a 1 µV supply pulse on the closed circuit; and that
+pulse again at half the time step — submitted in turn to the fleet, each with
+`--wait-for-capacity 600`. The runner keeps klt’s recovery state across invocations and uses
+`--resume` for a partial grid. It retries confirmed capacity refusals up to
+`CM5_SUBMIT_DEADLINE` and stops on a request-level launch timeout with an unconfirmed outcome. The pulse grids carry
+`remote.hosts: 15`: at `timeout_s` 900 the fleet's 3600 s whole-job ceiling refuses 45 units
+as one job under `job_ceiling_check: "enforce"`, and 15 jobs of 3 fit it. The batch path for
+the two-pass AC ran end to end for the first time under #331 (its runner was `klt` 0.10.0,
+`runner_compatibility: match`), and both loop-gain grids completed, 90 of 90 points stable.
+The pulse collections returned 10 of 15 schematic shards and 5 of 15 extracted shards.
+The local `control` run must reproduce the candidate amplifier at its committed probe
+corner. **It grades nothing** — the spec
+has no stability row — and its envelope's `status: pass` means every declared measurement
+returned a value, not that any bound is met. The verdict rules, the per-point results and
+the missing-point list are in [`closed-loop-stability/README.md`](closed-loop-stability/README.md).
 
 ## Monte Carlo: the statistical bench, and what the PDK lets it sample
 

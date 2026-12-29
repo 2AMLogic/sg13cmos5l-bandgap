@@ -1,0 +1,155 @@
+{
+  "bench": "closed-loop-stability",
+  "bench_files_sha256": {
+    "ac.cir.tmpl": "24a8fbce260186b545a66d2d2301ce2ed130993356f602545f436b9c60b3cf4a",
+    "bench.json": "9f14b497465fb0f32595a526a846aac679a11d835e5dff2d2cc694ac0d63d65a",
+    "request-ac.json": "135f0b696f12cbc10c3f8df74de498448c77da813a8e1beef1f0e6eb96ad388d",
+    "request-tran.json": "447c00994f84abc1ab959c57881d23b0c810c735a1e23b0820b978a893af6a32",
+    "run.sh": "fd5dc2a0e780038f7110c8a30a053d4eaae20edd452c6dc91a83acdce8f81c03",
+    "tran.cir.tmpl": "2531946f853f7e7bd8938a6f3997096301a51420451b7e2c1a3f84706b84580e"
+  },
+  "closed_dut_sha256": "d4d59cdb6c861b4b30bf54c6c86d84d5553765afdb272a01740eac8067d46bc1",
+  "dut": "control",
+  "envelopes": {
+    "ac": {
+      "file": "sim/closed-loop-stability/envelopes/20261229T024932Z-8783e50.control.ac.json",
+      "job": null,
+      "models_hashes_match": null,
+      "sha256": "d4551fc4a607eeabc9432deafee16db198d28bf08252b50e49c600c4e36712c7",
+      "status": "pass"
+    },
+    "tran": {
+      "file": "sim/closed-loop-stability/envelopes/20261229T024932Z-8783e50.control.tran.json",
+      "job": null,
+      "models_hashes_match": null,
+      "sha256": "ebef5376447ea44e95fbc2949fbd081e167ee5ee9f028d33157aef3e5f33173a",
+      "status": "pass"
+    }
+  },
+  "kind": "closed-loop-stability",
+  "label": "SIMULATED",
+  "opened_dut_sha256": "92b57d5bb974c9e36bbc4fb85bac6e41a682132b612d600ec010475393486757",
+  "output_load": "none: nothing is attached to vref, as in the committed grid decks",
+  "pdk_revision": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+  "points": [
+    {
+      "ac_verdict": "unstable",
+      "agree": true,
+      "corner_id": "wcs/2.970V/125C",
+      "crossover_hz": 44388397.83649361,
+      "early_pp_v": 0.09604110499064,
+      "gain_above_crossover_db": 0.0,
+      "gain_margin_db": -23.78679327079392,
+      "late_pp_v": 1.580137287012,
+      "loop_gain_lf_db": 74.98819869438454,
+      "phase_crossover_hz": 12712438.654024385,
+      "phase_margin_deg": -69.34427049446765,
+      "tran_verdict": "unstable",
+      "unity_crossings": "1",
+      "vref_op_v": 1.192628960992,
+      "vref_start_v": 1.192623519889
+    }
+  ],
+  "positive_control": {
+    "committed_record": "sim/closed-loop-psrr-cand/records/20261204T094434Z-f93fe6d.stability.json",
+    "reproduced": true,
+    "tolerance": {
+      "crossover_rel": 0.02,
+      "early_pp_factor": 2.0,
+      "late_pp_rel": 0.1,
+      "loop_gain_lf_db_abs": 0.5,
+      "phase_margin_deg_abs": 1.0
+    },
+    "within_tolerance": {
+      "both_unstable": true,
+      "crossover_hz": true,
+      "early_pp_v": true,
+      "late_pp_v": true,
+      "loop_gain_lf_db": true,
+      "phase_margin_deg": true
+    }
+  },
+  "repo_git_sha": "8783e50",
+  "schema_version": 1,
+  "simulator": {
+    "backend": "local",
+    "klt": "klt 0.10.15.dev615+ga14b44f11295",
+    "ngspice_local": "ngspice-47"
+  },
+  "source_path": "design/sg13cmos5l/netlist/bandgap_top.spice",
+  "source_sha256": "10fb13281939846214a6754e51939f5fa30710187ed321b7acc2d123cc8cfe5e",
+  "summary": {
+    "ac_verdict": {
+      "unstable": 1
+    },
+    "agree": {
+      "True": 1
+    },
+    "crossover_hz": {
+      "max": 44388397.83649361,
+      "max_at": "wcs/2.970V/125C",
+      "min": 44388397.83649361,
+      "min_at": "wcs/2.970V/125C",
+      "points": 1
+    },
+    "early_pp_v": {
+      "max": 0.09604110499064,
+      "max_at": "wcs/2.970V/125C",
+      "min": 0.09604110499064,
+      "min_at": "wcs/2.970V/125C",
+      "points": 1
+    },
+    "gain_margin_db": {
+      "max": -23.78679327079392,
+      "max_at": "wcs/2.970V/125C",
+      "min": -23.78679327079392,
+      "min_at": "wcs/2.970V/125C",
+      "points": 1
+    },
+    "gain_margin_unavailable": [],
+    "half_step_tran_verdict": {},
+    "half_step_verdict_changes": [],
+    "late_pp_v": {
+      "max": 1.580137287012,
+      "max_at": "wcs/2.970V/125C",
+      "min": 1.580137287012,
+      "min_at": "wcs/2.970V/125C",
+      "points": 1
+    },
+    "loop_gain_lf_db": {
+      "max": 74.98819869438454,
+      "max_at": "wcs/2.970V/125C",
+      "min": 74.98819869438454,
+      "min_at": "wcs/2.970V/125C",
+      "points": 1
+    },
+    "phase_crossover_hz": {
+      "max": 12712438.654024385,
+      "max_at": "wcs/2.970V/125C",
+      "min": 12712438.654024385,
+      "min_at": "wcs/2.970V/125C",
+      "points": 1
+    },
+    "phase_margin_deg": {
+      "max": -69.34427049446765,
+      "max_at": "wcs/2.970V/125C",
+      "min": -69.34427049446765,
+      "min_at": "wcs/2.970V/125C",
+      "points": 1
+    },
+    "points": 1,
+    "tran_verdict": {
+      "unstable": 1
+    },
+    "unity_crossings": {
+      "1": 1
+    }
+  },
+  "timestamp_utc": "20261229T024932Z",
+  "tool_sha256": "186c7995d7a54ffd7c50f21dbf454ae3b671664966469f94799ae872adb4feea",
+  "verdict_rules": {
+    "decay_ratio": 0.5,
+    "growth_ratio": 2.0,
+    "sustained_late_pp_v": 0.001
+  }
+}

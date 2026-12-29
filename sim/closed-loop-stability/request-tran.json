@@ -2,7 +2,8 @@
   "_comment": [
     "Closed-loop response of vref to a 1 uV, 5 ns supply pulse at 50 ns (issue #319). No injection ports: the DUT is the closed circuit.",
     "run.sh replaces `netlist` with the generated deck and, for the half-step run, `analysis.args` with `0.125n 1u 0 0.125n`. Characterisation only: no `limits`, no `spec_row`.",
-    "timeout_s is 900: an oscillating point takes far more solver steps than a settled one (the grid benches' 60 s killed the positive control)."
+    "timeout_s is 900: an oscillating point takes far more solver steps than a settled one (the grid benches' 60 s killed the positive control).",
+    "remote.hosts is 15 because of it: the fleet's whole-job ceiling is 3600 s and the pre-submit bound is timeout_s x units + 120 s, so 45 units in one job (40620 s) is refused under enforce; 15 jobs of 3 (2820 s) fit. run.sh drops it for the control, which runs one unit locally (issue #331)."
   ],
   "engine": "ngspice",
   "netlist_source": "schematic",
@@ -152,5 +153,8 @@
   },
   "batch": {
     "job_ceiling_check": "enforce"
+  },
+  "remote": {
+    "hosts": 15
   }
 }

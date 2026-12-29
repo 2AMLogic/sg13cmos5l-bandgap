@@ -3,6 +3,8 @@
 Stdlib only; called by that bench's run.sh with `python3 -I`, not an operator entry point.
 
     stability.py open-loop --kind schematic|extracted --in <netlist> --out <file>
+    stability.py collection <attempt directory>
+    stability.py supersedes <new envelope> <kept envelope>
     stability.py record --bench-json .. --dut .. --out <record> --ac <envelope>
         --tran <envelope> [--tran-half <envelope>] --meta <json file>
 
@@ -151,6 +153,10 @@ def summarise(rows):
                 ("unity_crossings", "ac_verdict", "tran_verdict", "half_step_tran_verdict", "agree")})
     out.update({k: span(k) for k in ("loop_gain_lf_db", "crossover_hz", "phase_margin_deg",
                                      "early_pp_v", "late_pp_v")})
+    if any("gain_margin_db" in r for r in rows):
+        out.update({k: span(k) for k in ("gain_margin_db", "phase_crossover_hz")})
+        out["gain_margin_unavailable"] = [r["corner_id"] for r in rows
+                                          if r.get("gain_margin_db") is None]
     out["half_step_verdict_changes"] = [r["corner_id"] for r in rows
                                         if "half_step_tran_verdict" in r
                                         and r["half_step_tran_verdict"] != r["tran_verdict"]]
@@ -178,6 +184,76 @@ def control_check(row, committed, tol):
         "both_unstable": row["ac_verdict"] == "unstable" and row["tran_verdict"] == "unstable",
     }
     return {"within_tolerance": checks, "reproduced": all(checks.values())}
+
+
+# Corner diagnostics klt uses for units that never ran: the worker's own skips, and (with any
+# `batch_*` code) the ones the batch backend lost.
+WORKER_SKIPS = {"budget_exceeded", "orphaned", "timeout_budget_unreachable"}
+
+
+def codes(corner):
+    return {str(d.get("code", "")) for d in corner.get("diagnostics") or []}
+
+
+def lost(code):
+    return code == "lost_shard" or code.startswith("batch_")
+
+
+def ran(envelope):
+    """Ids of the corners that ran, with or without every measurement available."""
+    return {c["corner_id"] for c in envelope["corners"]
+            if not any(x in WORKER_SKIPS or lost(x) for x in codes(c))}
+
+
+def supersedes(new, kept):
+    """Whether a later collection may replace the kept one: it loses no corner that ran,
+    or it has more of them."""
+    a, b = ran(new), ran(kept)
+    return a >= b or len(a) > len(b)
+
+
+def collection(attempt):
+    """Classify one klt invocation. Only a terminal structured refusal permits a fresh retry."""
+    stdout = (attempt / "stdout.json").read_text(errors="replace")
+    stderr = (attempt / "stderr").read_text(errors="replace")
+
+    def document(text):
+        try:
+            obj = json.loads(text)
+        except ValueError:
+            return {}
+        return obj if isinstance(obj, dict) else {}
+
+    report = document(stdout)
+    corners = report.get("corners")
+    if isinstance(corners, list) and corners:
+        try:
+            points(report)  # A usable envelope must also be readable by the record writer.
+            found = set().union(*(codes(c) for c in corners))
+            remote = (report.get("environment") or {}).get("remote") or {}
+            unrun = remote.get("unrun_units") or remote.get("unlaunched_shards")
+        except (AttributeError, KeyError, TypeError, ValueError):
+            return "failed"
+        if found & WORKER_SKIPS:
+            # The same limits would skip them again; never retried here. A lost or unlaunched
+            # shard beside them may still have a job outstanding.
+            outstanding = remote.get("unlaunched_shards") or any(map(lost, found))
+            return "skipped-open" if outstanding else "skipped"
+        return "partial" if unrun or any(map(lost, found)) else "collected"
+
+    # In JSON mode klt can prefix its terminal error with progress lines on stderr.
+    # An earlier capacity message does not establish the outcome of the paid launch.
+    stderr_report = document(stderr[stderr.rfind("\n{") + 1:])
+    error = stderr_report.get("error") or report.get("error")
+    diagnostics = stdout + "\n" + stderr
+    if "batch_launch_unknown" in diagnostics or re.search(r"\blaunch\b.*\b(timed out|timeout)\b",
+                                                          diagnostics, re.IGNORECASE):
+        if isinstance(error, dict) and error.get("job_id"):
+            print("Unconfirmed fleet job %s" % error["job_id"], file=sys.stderr)
+        return "unknown"
+    if isinstance(error, dict) and error.get("code") in ("batch_no_capacity", "batch_concurrency_cap"):
+        return "refused"
+    return "failed"
 
 
 def record(args):
@@ -228,12 +304,22 @@ def main(argv=None):
     o.add_argument("--kind", choices=("schematic", "extracted"), required=True)
     o.add_argument("--in", dest="infile", required=True)
     o.add_argument("--out", required=True)
+    c = sub.add_parser("collection")
+    c.add_argument("attempt", type=Path)
+    p = sub.add_parser("supersedes")
+    p.add_argument("new", type=Path)
+    p.add_argument("kept", type=Path)
     r = sub.add_parser("record")
     for name in ("--bench-json", "--out", "--ac", "--tran", "--meta"):
         r.add_argument(name, required=True)
     r.add_argument("--tran-half")
     r.add_argument("--dut", choices=("schematic", "extracted", "control"), required=True)
     args = ap.parse_args(argv)
+    if args.cmd == "collection":
+        print(collection(args.attempt))
+        return 0
+    if args.cmd == "supersedes":
+        return 0 if supersedes(*(json.loads(p.read_text()) for p in (args.new, args.kept))) else 1
     if args.cmd == "record":
         return record(args)
     fn = open_schematic if args.kind == "schematic" else open_extracted

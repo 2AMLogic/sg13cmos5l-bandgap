@@ -203,6 +203,32 @@
         },
         "metric": "max_gain_above_crossover_db"
       }
+    },
+    {
+      "name": "gain_margin_db",
+      "unit": "dB",
+      "tian": {
+        "voltage_pass": "inj_v",
+        "current_pass": "inj_i",
+        "series_injection": {
+          "load_node": "fb",
+          "source": "Vinj"
+        },
+        "metric": "gain_margin_db"
+      }
+    },
+    {
+      "name": "phase_crossover_hz",
+      "unit": "Hz",
+      "tian": {
+        "voltage_pass": "inj_v",
+        "current_pass": "inj_i",
+        "series_injection": {
+          "load_node": "fb",
+          "source": "Vinj"
+        },
+        "metric": "phase_crossover_hz"
+      }
     }
   ],
   "options": {
