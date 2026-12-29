@@ -105,12 +105,14 @@ single item below is a seed with no issue yet.
   First question: can the `mm_ok`-gated mismatch sections be reached from a
   `klt sim` request, and does the PDK carry any per-instance `pnpMPA`
   mismatch model at all? Record `0016` reports no to both at the current pins.
-- **Trim network and the trimmed-line and Trim rows.** The untrimmed result
-  indicates, without demonstrating, a trimmable offset: per-point σ scales
-  about 1.8× with temperature, the signature of a gain error on the PTAT term,
-  and per-die `vref(T)` tracking was never sampled (README). First question:
-  does a 1-point trim at 27 °C remove the spread over −40…125 °C? The
-  committed campaign (`seed_scope: point`) cannot answer it.
+- **Trim network and the trimmed-line and Trim rows.** The per-die question is
+  answered on simulated curves (#332,
+  [`sim/closed-loop-vref-mc-temp/`](sim/closed-loop-vref-mc-temp/README.md)):
+  an ideal PTAT-shaped correction fitted at 27 °C keeps 300 of 300 dice per
+  supply inside the evidence window over −40…125 °C, with little margin at
+  3.63 V; an ideal offset or output scaling keeps only 55–57 %. Next question:
+  what trim element gives a PTAT-shaped step, at what range and resolution? The
+  numeric trimmed-line limit and the trim design are still to be ratified.
 - **Area budget.** The spec sets it "after the first assembled floorplan"; that
   floorplan exists (`layout/area.json`, 248.0 × 134.467 µm bounding box,
   33 347.8 µm²). No budget is ratified. A spec decision, not agent work.

@@ -143,12 +143,21 @@ ratio rather than drift. What argues against the simple reading, also measured:
 per-point σ scales with temperature — 15.7/16.3/15.0 mV at −40 °C,
 20.2/19.8/21.5 mV at 27 °C, 27.3/28.2/29.0 mV at 125 °C, by supply, about 1.8×
 across the range — which is the signature of a gain error on the PTAT term rather
-than of a temperature-independent offset. What is *not* measured: the campaign
-uses `seed_scope: point`, so every point draws its own 300 dice and per-die
-`vref(T)` tracking was never sampled. Whether a 1-point trim at 27 °C removes the
-spread over −40…125 °C therefore does not follow from this campaign, and would
-also depend on what a trim network adjusts — none exists. Still unevidenced: the
-trimmed-line row and the Trim sweep itself.
+than of a temperature-independent offset. That campaign draws new dice at every
+point, so it could not follow one die over temperature.
+
+A second campaign did (issues #318, #332,
+[`sim/closed-loop-vref-mc-temp/`](sim/closed-loop-vref-mc-temp/README.md)): one
+−40…125 °C sweep per die, 300 dice at each of three supplies, with an **ideal**
+correction fitted once at 27 °C (SIMULATED). A PTAT-shaped correction removes
+about 98 % of the σ at both endpoints, and 300 of 300 dice at each supply stay
+inside the [1.18945, 1.19998] V evidence window over the whole sweep. A constant
+offset or an output scaling removes only 72–76 % and leaves 55–57 % inside;
+untrimmed, 9–11 % are inside. The PTAT margin is thin: at 3.63 V the lowest die
+is 57 µV above the window's edge and the 3σ residual bound, 7.65 mV, exceeds the
+7.51 mV the window allows below the trim target. The window is not a spec limit,
+bipolar and MOS pair mismatch are not sampled, and no trim network exists, so the
+trimmed-line row and the Trim sweep itself remain unevidenced.
 
 Maturity ladder: tooling resolved → spec ratified → schematic simulated
 across PVT → layout DRC/LVS-clean → post-layout re-verification → shuttle
