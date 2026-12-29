@@ -125,21 +125,22 @@ def against_prior(dice, rows, prior, request, vt, window):
     old, acct = parent.validate(prior, request, parent.KEYS)
     old = {(r["supply"], r["sample"]): r for r in old}
     new = {(r["supply"], r["sample"]): r for r in rows}
-    measured, control, seeds = 0.0, 0.0, 0
+    measured, control, seeds, compared = 0.0, 0.0, 0, 0
     for supply_dice in dice.values():
         for d in supply_dice:
             i = (d["supply"], d["sample"])
             if i not in old:
                 continue
+            compared += 1
             seeds += d["seed"] != old[i]["seed"]
             measured = max(measured, max(abs(new[i][k] - old[i][k]) for k in parent.KEYS))
             c = vt - d["vref_v"][I27]
             curve = [v + c * (t + 273.15) / T0 for v, t in zip(d["vref_v"], TEMPS_C)]
             control = max(control, abs(min(curve) - old[i]["ptat_min_v"]),
                           abs(max(curve) - old[i]["ptat_max_v"]))
-    return {"units_compared": sum((s, k) in old for s, k in new), "seed_mismatches": seeds,
-            "max_abs_measurement_difference_v": measured,
-            "max_abs_continuous_extremum_difference_v": control,
+    return {"units_compared": compared, "seed_mismatches": seeds,
+            "max_abs_measurement_difference_v": measured if compared else None,
+            "max_abs_continuous_extremum_difference_v": control if compared else None,
             "prior_kept": {s: parent.yields([r for r in old.values() if "%.2f" % r["supply"] == s],
                                             vt, window, acct[s]["requested"])["ptat_gain"]["inside"]
                            for s in acct}}
@@ -156,11 +157,16 @@ def analyze(curves, envelope, prior):
     volts = lambda x: None if x is None else x / 1000
     by_supply = {}
     for supply, ds in dice.items():
-        top = max(ds, key=lambda d: abs(vt - d["vref_v"][I27]))
+        needs = {d["sample"]: vt - d["vref_v"][I27] for d in ds}
+        top = max(needs, key=lambda sample: abs(needs[sample]), default=None)
         by_supply[supply] = {
-            "need": {"min_v": min(vt - d["vref_v"][I27] for d in ds),
-                     "max_v": max(vt - d["vref_v"][I27] for d in ds),
-                     "largest_abs_v": abs(vt - top["vref_v"][I27]), "largest_sample": top["sample"]},
+            "need": None if top is None else {
+                "min_v": min(needs.values()),
+                "max_v": max(needs.values()),
+                "largest_abs_v": abs(needs[top]),
+                "largest_sample": top,
+                "largest_v": needs[top],
+            },
             "cases": [{"step_mv": s, "range_mv": r,
                        "end_code": None if s is None or r is None else kmax(s, r),
                        **evaluate(ds, vt, window, volts(s), volts(r))}
@@ -180,36 +186,48 @@ def tables(doc):
     def name(x):
         return "continuous" if x is None else "%g" % x
 
-    def point(p):
-        return "%.6f (die %d, %d °C)" % (p["v"], p["sample"], p["temp_c"])
+    def point(p, *, error=False):
+        if p is None:
+            return "—"
+        value = "%+.3f" % (1e3 * p["error_v"]) if error else "%.6f" % p["v"]
+        return "%s (die %d, %d °C)" % (value, p["sample"], p["temp_c"])
 
     main = ["| supply (V) | step (mV) | range (mV) | end codes | clipped | below | above | kept | lowest V | highest V | worst v − Vt (mV) |",
             "|---|---|---|---|---|---|---|---|---|---|---|"]
     for s in doc["by_supply"]:
         for step in STEPS_MV:
             c = case(s, step, 175)
-            w = c["worst"]
-            main.append("| %s | %s | ±175 | %s | %d | %d | %d | %d / %d | %s | %s | %+.3f (die %d, %d °C) |" % (
+            main.append("| %s | %s | ±175 | %s | %d | %d | %d | %d / %d | %s | %s | %s |" % (
                 s, name(step), "—" if step is None else "±%d" % c["end_code"], c["clipped"],
                 c["below_window"], c["above_window"], c["kept"], c["dice"], point(c["lowest"]),
-                point(c["highest"]), 1e3 * w["error_v"], w["sample"], w["temp_c"]))
+                point(c["highest"]), point(c["worst"], error=True)))
     rng = ["| supply (V) | range (mV) | end codes at 8 mV | clipped, 8 mV | kept, 8 mV | worst \\|v − Vt\\| (mV), 8 mV | clipped, continuous | kept, continuous |",
            "|---|---|---|---|---|---|---|---|"]
     for s in doc["by_supply"]:
         for r in RANGES_MV:
             c, k = case(s, 8, r), case(s, None, r)
-            rng.append("| %s | %s | %s | %d | %d / %d | %.3f | %d | %d / %d |" % (
+            w = c["worst"]
+            rng.append("| %s | %s | %s | %d | %d / %d | %s | %d | %d / %d |" % (
                 s, "unbounded" if r is None else "±%d" % r,
                 "—" if r is None else "±%d (±%d mV)" % (c["end_code"], 8 * c["end_code"]),
-                c["clipped"], c["kept"], c["dice"], 1e3 * abs(c["worst"]["error_v"]),
+                c["clipped"], c["kept"], c["dice"], "—" if w is None else "%.3f" % (1e3 * abs(w["error_v"])),
                 k["clipped"], k["kept"], k["dice"]))
-    need = ["| supply (V) | need, min … max (mV) | largest \\|need\\| (mV) | die | 8 mV code |",
+    need = ["| supply (V) | need, min … max (mV) | largest \\|need\\| (mV) | die | signed 8 mV code |",
             "|---|---|---|---|---|"]
     for s, d in doc["by_supply"].items():
         n = d["need"]
-        need.append("| %s | %+.3f … %+.3f | %.3f | %d | %d |" % (
-            s, 1e3 * n["min_v"], 1e3 * n["max_v"], 1e3 * n["largest_abs_v"], n["largest_sample"],
-            case(s, 8, None)["max_abs_code"]))
+        if n is None:
+            need.append("| %s | — | — | — | — |" % s)
+            continue
+        largest = n.get("largest_v")
+        if largest is None:
+            # Older reports give the magnitude. Infer the sign when the extrema resolve it.
+            lo, hi = n["min_v"], n["max_v"]
+            if lo == hi or abs(lo) != abs(hi):
+                largest = max((lo, hi), key=abs)
+        code = "—" if largest is None else "%+d" % correction(largest, 0.008, None)[1]
+        need.append("| %s | %+.3f … %+.3f | %.3f | %d | %s |" % (
+            s, 1e3 * n["min_v"], 1e3 * n["max_v"], 1e3 * n["largest_abs_v"], n["largest_sample"], code))
     return {"step": main, "range": rng, "need": need}
 
 

@@ -4,11 +4,12 @@
 # Guarded: the request is #332's plus waveform capture only; the committed analysis is
 # recomputed from the committed curves and envelopes; the README carries every table row;
 # and the rounding, end codes, saturation and window test are checked on hand-worked values.
+# Sparse waveform inputs exercise the prior-control count and empty-supply reporting.
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 python3 -I - "${root}" "${root}/sim/tests" <<'PY'
-import glob, hashlib, importlib.util, json, math, os, subprocess, sys
+import glob, gzip, hashlib, importlib.util, json, math, os, subprocess, sys
 root = sys.argv[1]
 sys.path.insert(0, sys.argv[2])
 sys.dont_write_bytecode = True
@@ -101,8 +102,53 @@ for path in reports:
           old["units_compared"] == 900 and old["seed_mismatches"] == 0, str(old))
     with open(os.path.join(root, BD, "README.md")) as f:
         readme = set(f.read().splitlines())
-    missing = [r for t in trim.tables(doc).values() for r in t if r not in readme]
+    tables = trim.tables(doc)
+    missing = [r for t in tables.values() for r in t if r not in readme]
     check("README.md carries every table row of %s" % name, not missing, str(missing[:3]))
+
+    expected_codes = {"2.97": -13, "3.30": -14, "3.63": -14}
+    check("the largest-need die at each supply has the signed 8 mV code",
+          all(any(row.startswith("| %s | " % supply) and row.endswith(" | 138 | %d |" % code)
+                  for row in tables["need"]) for supply, code in expected_codes.items()))
+
+    with gzip.open(os.path.join(root, doc["inputs"]["curves"]["path"]), "rt") as f:
+        curves = json.load(f)
+    envelope = load(doc["inputs"]["envelope"]["path"])
+    prior = load(doc["inputs"]["prior"]["path"])
+    without_one = {**curves, "units": [u for u in curves["units"]
+                                      if (u["supply"], u["sample"]) != (2.97, 0)]}
+    sparse = trim.analyze(without_one, envelope, prior)
+    check("a missing waveform excludes one unit from the #332 comparison",
+          sparse["accounting"]["2.97"]["usable"] == 299
+          and sparse["accounting"]["2.97"]["excluded"] == [
+              {"sample": 0, "temp": 27, "reason": "0 curves for this unit"}]
+          and sparse["against_332"]["units_compared"] == 899,
+          sparse["against_332"])
+
+    without_supply = {**curves, "units": [u for u in curves["units"] if u["supply"] != 2.97]}
+    sparse = trim.analyze(without_supply, envelope, prior)
+    accounting = sparse["accounting"]["2.97"]
+    empty = sparse["by_supply"]["2.97"]
+    check("an empty supply keeps its accounting and has unavailable extrema",
+          accounting["requested"] == accounting["completed"] == len(accounting["excluded"]) == 300
+          and accounting["usable"] == 0 and empty["need"] is None and len(empty["cases"]) == 64
+          and all(c["dice"] == c["clipped"] == c["below_window"] == c["above_window"] == c["kept"] == 0
+                  and all(c[k] is None for k in ("lowest", "highest", "worst", "max_abs_code"))
+                  for c in empty["cases"]))
+    check("the other supplies retain their results and #332 comparisons",
+          sparse["against_332"]["units_compared"] == 600
+          and all(not differs(sparse["by_supply"][s], doc["by_supply"][s]) for s in ("3.30", "3.63")))
+    tables = trim.tables(sparse)
+    check("all tables render empty-supply values as unavailable",
+          "| 2.97 | continuous | ±175 | — | 0 | 0 | 0 | 0 / 0 | — | — | — |" in tables["step"]
+          and "| 2.97 | unbounded | — | 0 | 0 / 0 | — | 0 | 0 / 0 |" in tables["range"]
+          and "| 2.97 | — | — | — | — |" in tables["need"])
+
+    unmatched = trim.analyze({**curves, "units": []}, envelope, prior)["against_332"]
+    check("prior-control differences are unavailable when there are no comparisons",
+          unmatched["units_compared"] == 0
+          and unmatched["max_abs_measurement_difference_v"] is None
+          and unmatched["max_abs_continuous_extremum_difference_v"] is None, unmatched)
 
 sys.exit(checks.finish("all finite-step trim consistency checks passed"))
 PY

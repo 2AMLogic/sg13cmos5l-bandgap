@@ -61,7 +61,8 @@ control were not rerun; #332's cover the same deck.
 measurement is identical (largest difference 0 V), and the continuous unbounded correction
 computed from the curves reproduces #332's `ptat_min_v` / `ptat_max_v` to within 5e-13 V,
 which is floating-point rounding. Kept dice are 300 / 300 / 300 in both. There are no
-differences to explain.
+differences to explain. The comparison counts usable curves with a matching usable
+unit in the prior envelope.
 
 ## Correction rule
 
@@ -80,7 +81,9 @@ supply is calibrated on its own 27 °C value.
 
 Kept means min v′ ≥ 1.18945 V and max v′ ≤ 1.19998 V (closed). "Below" and "above" count
 dice, and one die can be both. "Worst" is the largest |v′ − Vt| over all dice and
-temperatures.
+temperatures. The kept denominator counts usable curves. A supply with no usable
+curves still has its request and exclusions in the analysis, and its tables show
+unavailable extrema as em dashes.
 
 ## Step size, at ±175 mV
 
@@ -142,11 +145,11 @@ temperatures.
 
 Correction each die needs at 27 °C:
 
-| supply (V) | need, min … max (mV) | largest \|need\| (mV) | die | 8 mV code |
+| supply (V) | need, min … max (mV) | largest \|need\| (mV) | die | signed 8 mV code |
 |---|---|---|---|---|
-| 2.97 | -107.639 … +52.413 | 107.639 | 138 | 13 |
-| 3.30 | -108.215 … +52.045 | 108.215 | 138 | 14 |
-| 3.63 | -108.550 … +51.823 | 108.550 | 138 | 14 |
+| 2.97 | -107.639 … +52.413 | 107.639 | 138 | -13 |
+| 3.30 | -108.215 … +52.045 | 108.215 | 138 | -14 |
+| 3.63 | -108.550 … +51.823 | 108.550 | 138 | -14 |
 
 ## Limits
 
