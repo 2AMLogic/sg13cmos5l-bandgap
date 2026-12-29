@@ -56,7 +56,7 @@ Controls:
   a spread of exactly 0 within each supply. `line` has non-zero spread.
 - **Method control.** The sweep and `holdcheck` joined on supply and sample index: 90 pairs,
   none missing, identical seeds, largest difference 1.58 µV (tolerance 10 µV). Against the
-  next sample instead, all 90 pairs differ by more than the tolerance (median 24.0 mV), so
+  next sample instead, all 90 pairs differ by more than the tolerance (median 22.04 mV), so
   the comparison does discriminate.
 - **Reused controls.** `holdcheck` and the parameter probe
   (`probe/20261225T143903Z-6a9fc55.params.json`: 12,644 model parameters per seed, none
@@ -204,6 +204,11 @@ python3 -I sim/closed-loop-vref-mc-temp/analyze.py <line> <zero> <holdcheck> \
 The committed output is `analysis/20261229T005636Z-c82c94c.trim.json`, with the path and
 sha256 of each input. `report.py` prints the tables above from it, and
 `sim/tests/test-mc-temp-bench.sh` recomputes both from the envelopes.
+
+For partial runs, the analysis reports counts at every requested supply. An undefined
+statistic appears as `null` in JSON and as a dash in the tables. The zero control needs
+at least two usable dice at each supply to establish a spread. The hold control lists
+every missing same-seed pair, and a next-sample comparison requires a second usable die.
 
 ## Failed records of 2026-12-25
 

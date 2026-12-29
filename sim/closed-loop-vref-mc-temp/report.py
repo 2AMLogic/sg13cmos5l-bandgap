@@ -12,8 +12,16 @@ NAMES = {"untrimmed": "untrimmed", "offset": "offset", "ptat_gain": "PTAT gain",
          "output_gain": "output gain"}
 
 
-def mv(x):
-    return "%.2f" % (x * 1e3)
+def number(value, digits, scale=1):
+    return "—" if value is None else f"{value * scale:.{digits}f}"
+
+
+def mv(value):
+    return number(value, 2, 1e3)
+
+
+def difference_mv(value, prior):
+    return mv(value - prior) if value is not None and prior is not None else "—"
 
 
 def tables(doc):
@@ -37,27 +45,27 @@ def tables(doc):
                                                     mv(res["worst_over_sweep"][case]["max_v"])))
             if case != "untrimmed":
                 r = s["ratio_to_untrimmed"]
-                ratio.append("| %s | %s | %.3f | %.3f | %.3f | %.3f |" % (
-                    supply, label, r["m40C"][case]["sigma_v"], r["125C"][case]["sigma_v"],
-                    r["worst_over_sweep"][case]["sigma_v"],
-                    r["worst_over_sweep"][case]["three_sigma_bound_v"]))
+                cells = [number(r[e][case]["sigma_v"], 3)
+                         for e in ("m40C", "125C", "worst_over_sweep")]
+                cells.append(number(r["worst_over_sweep"][case]["three_sigma_bound_v"], 3))
+                ratio.append("| %s | %s | %s |" % (supply, label, " | ".join(cells)))
             y = s["yield"][case]
-            fit.append("| %s | %s | %d / %d | %.1f %% (%.1f–%.1f) | %d | %d / %d | %s | "
-                       "%.5f … %.5f |" % (
-                           supply, label, y["inside"], y["usable"], 100 * y["yield"],
-                           100 * y["wilson_95"][0], 100 * y["wilson_95"][1], y["excluded"],
-                           y["below_window"], y["above_window"],
-                           " / ".join(str(y["outside_at"][e]) for e in ("m40C", "27C", "125C")),
-                           y["lowest_v"], y["highest_v"]))
+            estimate = "—"
+            if y["wilson_95"] is not None:
+                lo, hi = y["wilson_95"]
+                estimate = "%.1f %% (%.1f–%.1f)" % (100 * y["yield"], 100 * lo, 100 * hi)
+            fit.append("| %s | %s | %d / %d | %s | %d | %d / %d | %s | %s … %s |" % (
+                supply, label, y["inside"], y["usable"], estimate, y["excluded"],
+                y["below_window"], y["above_window"],
+                " / ".join(str(y["outside_at"][e]) for e in ("m40C", "27C", "125C")),
+                number(y["lowest_v"], 5), number(y["highest_v"], 5)))
         p, c = s["at_27C_vs_committed"], s["correlation_with_error_at_27C"]
-        prior.append("| %s | %d / %d | %.5f / %.5f | %.2f ± %.2f | %.2f / %.2f | %.2f ± %.2f | "
-                     "%.5f | %.5f |" % (
-                         supply, s["dice"], p["committed_n"], p["mean_v"], p["committed_mean_v"],
-                         1e3 * (p["mean_v"] - p["committed_mean_v"]),
-                         1e3 * p["se_of_mean_difference_v"], 1e3 * p["sigma_v"],
-                         1e3 * p["committed_sigma_v"],
-                         1e3 * (p["sigma_v"] - p["committed_sigma_v"]),
-                         1e3 * p["se_of_sigma_difference_v"], c["m40C"], c["125C"]))
+        prior.append("| %s | %d / %d | %s / %s | %s ± %s | %s / %s | %s ± %s | %s | %s |" % (
+            supply, s["dice"], p["committed_n"], number(p["mean_v"], 5),
+            number(p["committed_mean_v"], 5), difference_mv(p["mean_v"], p["committed_mean_v"]),
+            mv(p["se_of_mean_difference_v"]), mv(p["sigma_v"]), mv(p["committed_sigma_v"]),
+            difference_mv(p["sigma_v"], p["committed_sigma_v"]), mv(p["se_of_sigma_difference_v"]),
+            number(c["m40C"], 5), number(c["125C"], 5)))
     return {"spread": spread, "ratio": ratio, "yield": fit, "prior": prior}
 
 

@@ -117,7 +117,8 @@
     "missing_pairs": [],
     "tolerance_v": 1e-05,
     "max_abs_difference_same_seed_v": 1.58006300021718e-06,
-    "median_abs_difference_next_sample_v": 0.024017676452000147,
+    "next_sample_comparisons": 90,
+    "median_abs_difference_next_sample_v": 0.02203539964500001,
     "next_sample_differences_above_tolerance": 90,
     "held": true
   },

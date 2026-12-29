@@ -108,6 +108,10 @@ def differences(a, b, at="$"):
     return [] if a == b else [at]
 
 
+sys.path.insert(0, os.path.join(root, BD))
+sys.dont_write_bytecode = True
+from report import tables
+
 reports = sorted(glob.glob(os.path.join(root, BD, "analysis", "*.trim.json")))
 check("an analysis of the completed campaigns is committed", bool(reports))
 for path in reports:
@@ -138,13 +142,13 @@ for path in reports:
           and hold["next_sample_differences_above_tolerance"] == 90, str(hold))
     check("%s line has spread at every supply" % name,
           all(s["residuals"]["27C"]["untrimmed"]["sigma_v"] > 0 for s in doc["by_supply"].values()))
-    sys.path.insert(0, os.path.join(root, BD))
-    sys.dont_write_bytecode = True
-    from report import tables
     with open(os.path.join(root, BD, "README.md")) as f:
         readme = set(f.read().splitlines())
     missing = [r for rows in tables(doc).values() for r in rows if r not in readme]
     check("README.md carries every table row of %s" % name, not missing, str(missing[:3]))
+    median_text = "median %.2f mV" % (1e3 * hold["median_abs_difference_next_sample_v"])
+    check("README.md reports the next-sample median of %s" % name,
+          any(median_text in row for row in readme), median_text)
 
 
 # analyze.py on a synthetic set covering the whole holdcheck request (three supplies x ten
@@ -191,9 +195,10 @@ with tempfile.TemporaryDirectory() as tmp:
             {"corner_id": "stat/%.3fV/27C" % s, "mean": 1.2, "stddev": 0.01, "n": 3}
             for s in SUPPLIES]}}]}, f)
 
-    def run(line_units, hold_units=hold_set):
-        zero = [unit(k, 27, die(1.2), s) for s in SUPPLIES for k in range(3)]
-        for path, units in zip(paths, (line_units, zero, hold_units)):
+    zero_set = [unit(k, 27, die(1.2), s) for s in SUPPLIES for k in range(2)]
+
+    def run(line_units, hold_units=hold_set, zero_units=zero_set):
+        for path, units in zip(paths, (line_units, zero_units, hold_units)):
             with open(path, "w") as f:
                 json.dump({"corners": units}, f)
         return run_analyze(paths)
@@ -222,6 +227,19 @@ with tempfile.TemporaryDirectory() as tmp:
             bad["measurements"][0]["value"] = points
         short.append(run(units))
     stray = run(line_set() + [unit(1, 85, die(1.2))])
+
+    # Population dice are usable but none have a matching holdcheck sample.
+    disjoint = run([unit(k, 27, die(volts(k)), s) for s in SUPPLIES for k in (10, 11)])
+    # A singleton, two identical dice, and an empty group at the three supplies.
+    sparse = run([unit(0, 27, die(volts(0)), 2.97)]
+                 + [unit(k, 27, die(1.2), 3.3) for k in (0, 1)])
+    # With line_set(), the neighbours of samples 0 and 2 differ by 10 and 20 mV.
+    two_pairs = run(line_set(), [hold_set[at(hold_set, k)] for k in (0, 2)])
+    sparse_zero = []
+    for n in (0, 1):
+        available = [c for c in zero_set
+                     if c["supply_v"]["Vvdd"] != 3.63 or c["monte_carlo"]["sample_index"] < n]
+        sparse_zero.append(run(line_set(), zero_units=available))
 
 check("analyze.py runs when line and holdcheck share their top sample index",
       proc.returncode == 0, proc.stderr[-300:])
@@ -285,6 +303,57 @@ for label, proc in (("repeated population unit", repeated), ("sweep without temp
           and any(e["sample"] == 1 for e in acct["excluded"]), str(y))
 check("analyze.py refuses a unit the request does not ask for",
       stray.returncode != 0 and "not in the request" in stray.stderr, stray.stderr[-300:])
+
+check("analyze.py emits accounting when no holdcheck pair can be joined",
+      disjoint.returncode == 0, disjoint.stderr[-300:])
+if disjoint.returncode == 0:
+    out = json.loads(disjoint.stdout)
+    h = out["hold_control"]
+    check("  ... listing every missing pair with undefined comparison statistics",
+          not h["held"] and h["comparisons"] == 0
+          and h["max_abs_difference_same_seed_v"] is None
+          and h["median_abs_difference_next_sample_v"] is None
+          and {(p["supply"], p["sample"], p["temp"]) for p in h["missing_pairs"]}
+              == {(s, k, t) for s in SUPPLIES for k in range(N) for t in (-40, 27, 125)}
+          and all(a["usable"] == 2 for a in out["accounting"]["line"].values()))
+
+check("analyze.py handles singleton, constant and empty population groups",
+      sparse.returncode == 0, sparse.stderr[-300:])
+if sparse.returncode == 0:
+    out = json.loads(sparse.stdout)
+    one, flat, empty = (out["by_supply"][s] for s in ("2.97", "3.30", "3.63"))
+    p = one["at_27C_vs_committed"]
+    check("  ... preserving one die's yield and mean with sample sigma and SE undefined",
+          one["yield"]["ptat_gain"]["inside"] == 1 and p["mean_v"] == volts(0)
+          and p["sigma_v"] is None and p["se_of_mean_difference_v"] is None
+          and one["residuals"]["125C"]["offset"]["three_sigma_bound_v"] is None)
+    check("  ... distinguishing measured zero spread from undefined ratios and correlations",
+          flat["at_27C_vs_committed"]["sigma_v"] == 0
+          and flat["correlation_with_error_at_27C"]["125C"] is None
+          and flat["ratio_to_untrimmed"]["m40C"]["offset"]["sigma_v"] is None)
+    y = empty["yield"]["ptat_gain"]
+    check("  ... keeping empty-group counts and avoiding self-comparisons on the lone die",
+          y["usable"] == y["inside"] == 0 and y["excluded"] == 300 and y["yield"] is None
+          and out["hold_control"]["comparisons"] == 9
+          and out["hold_control"]["next_sample_comparisons"] == 6)
+    check("  ... showing undefined results in the Markdown tables",
+          any(row.startswith("| 2.97 |") and "—" in row for row in tables(out)["prior"]))
+
+check("an even-sized next-sample median averages the two middle differences",
+      two_pairs.returncode == 0 and math.isclose(
+          json.loads(two_pairs.stdout)["hold_control"]["median_abs_difference_next_sample_v"],
+          0.015), two_pairs.stderr[-300:])
+
+for n, result in enumerate(sparse_zero):
+    check("analyze.py reports the zero control with %d usable dice at one supply" % n,
+          result.returncode == 0, result.stderr[-300:])
+    if result.returncode == 0:
+        z = json.loads(result.stdout)["zero_control"]
+        group = z["by_supply"].get("3.63", {})
+        check("  ... requiring at least two replicates at every requested supply",
+              not z["exact_zero"] and z["max_spread_v"] is None and group.get("dice") == n
+              and group["spreads_checked"] == 0 and group["max_spread_v"] is None
+              and z["by_supply"]["2.97"]["max_spread_v"] == 0, str(z))
 
 sys.exit(checks.finish("all per-die temperature MC bench consistency checks passed"))
 PY

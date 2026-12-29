@@ -40,6 +40,8 @@ import json
 import math
 import os
 import sys
+from itertools import product
+from statistics import median
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -127,21 +129,29 @@ def validate(env, request, keys):
 
 def mean_sd(xs):
     n = len(xs)
+    if n < 2:
+        return (xs[0] if n else None), None
+    # Constant replicates have exactly zero sample SD, even after rounding.
+    if min(xs) == max(xs):
+        return xs[0], 0.0
     m = math.fsum(xs) / n
     return m, math.sqrt(math.fsum((x - m) ** 2 for x in xs) / (n - 1))
 
 
 def stats(xs, signed=True):
-    # A population with no variation must report exactly zero, not rounding dust.
-    m, s = (xs[0], 0.0) if min(xs) == max(xs) else mean_sd(xs)
-    return {"n": len(xs), "mean_v": m, "sigma_v": s, "min_v": min(xs), "max_v": max(xs),
-            "three_sigma_v": 3 * s,
-            "three_sigma_bound_v": (abs(m) if signed else m) + 3 * s,
-            "p99_73_abs_v": sorted(abs(x) for x in xs)[math.ceil(0.9973 * len(xs)) - 1]}
+    m, s = mean_sd(xs)
+    bound = None if s is None else (abs(m) if signed else m) + 3 * s
+    tail = sorted(abs(x) for x in xs)[math.ceil(0.9973 * len(xs)) - 1] if xs else None
+    return {"n": len(xs), "mean_v": m, "sigma_v": s,
+            "min_v": min(xs, default=None), "max_v": max(xs, default=None),
+            "three_sigma_v": 3 * s if s is not None else None,
+            "three_sigma_bound_v": bound, "p99_73_abs_v": tail}
 
 
 def pearson(a, b):
     (ma, sa), (mb, sb) = mean_sd(a), mean_sd(b)
+    if not sa or not sb:
+        return None
     return math.fsum((x - ma) * (y - mb) for x, y in zip(a, b)) / ((len(a) - 1) * sa * sb)
 
 
@@ -179,15 +189,16 @@ def yields(rows, vt, window, requested):
             where[end if abs(at[end] - vt) >= worst - 1e-9 else "interior"] += 1
         out[case] = {
             "inside": inside, "usable": len(rows), "excluded": requested - len(rows),
-            "yield": inside / len(rows), "wilson_95": wilson(inside, len(rows)),
+            "yield": inside / len(rows) if rows else None,
+            "wilson_95": wilson(inside, len(rows)) if rows else None,
             "yield_counting_excluded_as_outside": inside / requested,
             "below_window": sum(a < lo for (a, _), _ in curves),
             "above_window": sum(b > hi for (_, b), _ in curves),
             "outside_at": {e: sum(not lo <= at[e] <= hi for _, at in curves)
                            for e in ("m40C", "27C", "125C")},
             "worst_residual_at": where,
-            "lowest_v": min(a for (a, _), _ in curves),
-            "highest_v": max(b for (_, b), _ in curves),
+            "lowest_v": min((a for (a, _), _ in curves), default=None),
+            "highest_v": max((b for (_, b), _ in curves), default=None),
         }
     return out
 
@@ -214,6 +225,55 @@ def residuals(rows, vt):
     return out
 
 
+def zero_control(rows, supplies, vt):
+    """Check every requested supply for repeatability of measurements and residuals."""
+    groups = {}
+    for supply in supplies:
+        sub = [r for r in rows if r["supply"] == supply]
+        spreads = []
+        if len(sub) >= 2:
+            spreads = [max(r[k] for r in sub) - min(r[k] for r in sub) for k in KEYS]
+            spreads += [q["max_v"] - q["min_v"] for end in residuals(sub, vt).values()
+                        for q in end.values()]
+        groups["%.2f" % supply] = {"dice": len(sub), "spreads_checked": len(spreads),
+                                   "max_spread_v": max(spreads, default=None)}
+    maxima = [g["max_spread_v"] for g in groups.values()]
+    overall = None if None in maxima else max(maxima, default=None)
+    return {"dice": len(rows), "by_supply": groups, "max_spread_v": overall,
+            "exact_zero": overall == 0.0}
+
+
+def hold_control(rows, hold_rows, request):
+    """Pair each requested spot solve with its sweep and the next available die."""
+    solved = {(r["supply"], r["sample"], r["temp"]): r for r in hold_rows}
+    keys = {-40: "vref_m40_v", 27: "vref_27_v", 125: "vref_125_v"}
+    requested_samples = range(request["monte_carlo"]["n"])
+    same, other, missing = [], [], []
+    for supply in request["corners"]["supply_v"]["Vvdd"]:
+        sweeps = {r["sample"]: r for r in rows if r["supply"] == supply}
+        samples = sorted(sweeps)
+        # Wrap to the first usable die. With a singleton there is no distinct peer.
+        neighbours = dict(zip(samples, samples[1:] + samples[:1])) if len(samples) >= 2 else {}
+        for sample, temp in product(requested_samples, request["corners"]["temperature_c"]):
+            spot = solved.get((supply, sample, temp))
+            if spot is None or sample not in sweeps:
+                missing.append({"supply": supply, "sample": sample, "temp": temp})
+                continue
+            if sweeps[sample]["seed"] != spot["seed"]:
+                sys.exit("holdcheck seed differs from the sweep's for sample %d" % sample)
+            key = keys[temp]
+            same.append(abs(spot["vref_v"] - sweeps[sample][key]))
+            if sample in neighbours:
+                other.append(abs(spot["vref_v"] - sweeps[neighbours[sample]][key]))
+
+    max_same = max(same, default=None)
+    return {"comparisons": len(same), "missing_pairs": missing, "tolerance_v": HOLD_TOLERANCE_V,
+            "max_abs_difference_same_seed_v": max_same, "next_sample_comparisons": len(other),
+            "median_abs_difference_next_sample_v": median(other) if other else None,
+            "next_sample_differences_above_tolerance": sum(x > HOLD_TOLERANCE_V for x in other),
+            "held": not missing and max_same is not None and max_same <= HOLD_TOLERANCE_V}
+
+
 def main():
     line, zero, hold, committed = (load(p) for p in sys.argv[1:5])
     bench = load(os.path.join(HERE, "bench.json"))
@@ -226,7 +286,7 @@ def main():
     hrows, hold_acct = validate(hold, requests["holdcheck"], ("vref_v",))
     accounting = {"line": line_acct, "zero": zero_acct, "holdcheck": hold_acct}
     by_supply = {}
-    for supply in sorted({r["supply"] for r in rows}):
+    for supply in requests["line"]["corners"]["supply_v"]["Vvdd"]:
         sub = [r for r in rows if r["supply"] == supply]
         e = {k: [r[k] - vt for r in sub] for k in ("vref_m40_v", "vref_27_v", "vref_125_v")}
         n = len(sub)
@@ -234,8 +294,10 @@ def main():
         ref = next(c for c in next(x for x in committed["measurements"] if x["name"] == "vref_v")
                    ["monte_carlo"]["by_corner"]
                    if "/%.3fV/27C" % supply in c["corner_id"])
-        se_m = math.sqrt(s ** 2 / n + ref["stddev"] ** 2 / ref["n"])
-        se_s = math.sqrt(s ** 2 / (2 * (n - 1)) + ref["stddev"] ** 2 / (2 * (ref["n"] - 1)))
+        se_m = se_s = None
+        if s is not None and ref["n"] > 1:
+            se_m = math.sqrt(s ** 2 / n + ref["stddev"] ** 2 / ref["n"])
+            se_s = math.sqrt(s ** 2 / (2 * (n - 1)) + ref["stddev"] ** 2 / (2 * (ref["n"] - 1)))
         res = residuals(sub, vt)
         by_supply["%.2f" % supply] = {
             "dice": n,
@@ -243,6 +305,7 @@ def main():
             # corrected / untrimmed: below 1 the correction narrows the spread.
             "ratio_to_untrimmed": {
                 end: {case: {k: res[end][case][k] / res[end]["untrimmed"][k]
+                                if res[end]["untrimmed"][k] else None
                              for k in ("sigma_v", "three_sigma_bound_v")}
                       for case in CASES[1:]}
                 for end in ("m40C", "125C", "worst_over_sweep")},
@@ -255,42 +318,9 @@ def main():
                 "committed_mean_v": ref["mean"], "committed_sigma_v": ref["stddev"],
                 "committed_n": ref["n"],
                 "se_of_mean_difference_v": se_m, "se_of_sigma_difference_v": se_s,
-                "mean_difference_in_se": (m - ref["mean"]) / se_m,
-                "sigma_difference_in_se": (s - ref["stddev"]) / se_s},
+                "mean_difference_in_se": (m - ref["mean"]) / se_m if se_m else None,
+                "sigma_difference_in_se": (s - ref["stddev"]) / se_s if se_s else None},
         }
-
-    # Zero control: the spread of every value and every derived residual, per supply.
-    zero_by_supply = {}
-    for supply in sorted({r["supply"] for r in zrows}):
-        sub = [r for r in zrows if r["supply"] == supply]
-        spreads = [max(r[k] for r in sub) - min(r[k] for r in sub) for k in KEYS]
-        spreads += [q["max_v"] - q["min_v"] for end in residuals(sub, vt).values()
-                    for q in end.values()]
-        zero_by_supply["%.2f" % supply] = {"dice": len(sub), "spreads_checked": len(spreads),
-                                           "max_spread_v": max(spreads)}
-    zmax = max(z["max_spread_v"] for z in zero_by_supply.values())
-
-    # Method control: sweep value against a separate solve of the same seed and temperature.
-    swept = {(r["supply"], r["sample"]): r for r in rows}
-    key = {-40: "vref_m40_v", 27: "vref_27_v", 125: "vref_125_v"}
-    solved = {(r["supply"], r["sample"], r["temp"]): r for r in hrows}
-    same, other, missing = [], [], []
-    req = requests["holdcheck"]
-    for supply, sample, temp in ((v, k, t) for v in req["corners"]["supply_v"]["Vvdd"]
-                                 for k in range(req["monte_carlo"]["n"])
-                                 for t in req["corners"]["temperature_c"]):
-        h, a = solved.get((supply, sample, temp)), swept.get((supply, sample))
-        if h is None or a is None:
-            missing.append({"supply": supply, "sample": sample, "temp": temp})
-            continue
-        if a["seed"] != h["seed"]:
-            sys.exit("holdcheck seed differs from the sweep's for sample %d" % sample)
-        same.append(abs(h["vref_v"] - a[key[temp]]))
-        # The next usable sample, wrapping at the top: the last index, or a neighbour of
-        # an excluded die, still has another die to be compared with.
-        peers = sorted(n for s, n in swept if s == supply)
-        nxt = peers[(peers.index(sample) + 1) % len(peers)]
-        other.append(abs(h["vref_v"] - swept[(supply, nxt)][key[temp]]))
 
     json.dump({
         "label": "SIMULATED; trim figures are ideal arithmetic on simulated curves",
@@ -300,15 +330,8 @@ def main():
         "inputs": {n: identity(p) for n, p in
                    zip(("line", "zero", "holdcheck", "committed_line"), sys.argv[1:5])},
         "accounting": accounting,
-        "zero_control": {"dice": len(zrows), "by_supply": zero_by_supply,
-                         "max_spread_v": zmax, "exact_zero": zmax == 0.0},
-        "hold_control": {
-            "comparisons": len(same), "missing_pairs": missing,
-            "tolerance_v": HOLD_TOLERANCE_V,
-            "max_abs_difference_same_seed_v": max(same),
-            "median_abs_difference_next_sample_v": sorted(other)[len(other) // 2],
-            "next_sample_differences_above_tolerance": sum(x > HOLD_TOLERANCE_V for x in other),
-            "held": not missing and max(same) <= HOLD_TOLERANCE_V},
+        "zero_control": zero_control(zrows, requests["zero"]["corners"]["supply_v"]["Vvdd"], vt),
+        "hold_control": hold_control(rows, hrows, requests["holdcheck"]),
         "by_supply": by_supply,
     }, sys.stdout, indent=2)
     print()
