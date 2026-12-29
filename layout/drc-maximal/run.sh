@@ -4,6 +4,10 @@ set -euo pipefail
 [[ $# -eq 0 ]] || { echo "Usage: $0" >&2; exit 1; }
 cd "$(dirname "$0")/../.."
 source sim/env.sh
+# env.sh keeps a caller's PDK_ROOT as spelled. klt writes a portable $PDK_ROOT/...
+# deck path only when the deck and --pdk-root are absolute, so resolve it once.
+PDK_ROOT=$(CDPATH='' cd -- "$PDK_ROOT" && pwd)
+export PDK_ROOT
 
 audit=layout/drc-maximal
 deck="$PDK_ROOT/$PDK/libs.tech/klayout/tech/drc/rule_decks/sg13cmos5l_maximal.drc"
