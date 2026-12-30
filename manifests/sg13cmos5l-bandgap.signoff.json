@@ -603,6 +603,7 @@
           "path": "ihp-sg13cmos5l/libs.tech/klayout/tech/lvs/sg13cmos5l.lvs",
           "reviewed_by": "klayout-tools#4309: fetched at the commit and hashed; digest reviewed in that PR"
         },
+        "runset_rehash_status": "unverifiable",
         "deck_drift": {
           "state": "unverifiable",
           "cited_deck_content_hash": "sha256:0d91cb6e4c4aba974ffb07175614c183faab1cb8c6b7fab483e38d3cfcb5df5c",
@@ -1177,6 +1178,7 @@
               "path": "ihp-sg13cmos5l/libs.tech/klayout/tech/lvs/sg13cmos5l.lvs",
               "reviewed_by": "klayout-tools#4309: fetched at the commit and hashed; digest reviewed in that PR"
             },
+            "runset_rehash_status": "unverifiable",
             "deck_drift": {
               "state": "unverifiable",
               "cited_deck_content_hash": "sha256:0d91cb6e4c4aba974ffb07175614c183faab1cb8c6b7fab483e38d3cfcb5df5c",
