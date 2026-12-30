@@ -51,7 +51,7 @@
         "rows": ["psrr_dc"]
       },
       {
-        "file": "sim/closed-loop-iq/envelopes/20261210T162150Z-c7eaba5.json",
+        "file": "sim/closed-loop-iq/envelopes/20261229T235500Z-ee36f9d.json",
         "rows": ["iq"]
       },
       {
@@ -83,7 +83,7 @@
     ],
     "8": {
       "file": "evidence/item8.json",
-      "content_hash": "sha256:f10f826833b055f05db8ca51e2585538d4f22f2ac929a3be1d79b9789973d1a7"
+      "content_hash": "sha256:1d413f268e4208c770b1b8ccbf5cd8516c6f7717e58d20d14ed0a593daa7e7eb"
     },
     "9": {
       "file": "evidence/item9.json",

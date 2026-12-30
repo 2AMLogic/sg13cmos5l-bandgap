@@ -41,7 +41,7 @@ was derived on 2026-10-17 and predates everything below).
 
 Simulated results at the ratified Target column (all closed loop, schematic
 netlist, on the restated resistor cards of decision record `0027`): TC worst
-40.519 ppm/°C box at `bcs` / 3.63 V (< 50, met); Iq worst 41.012 µA at `bcs` /
+40.519 ppm/°C box at `bcs` / 3.63 V (< 50, met); Iq worst 41.007 µA at `bcs` /
 3.63 V / 125 °C (< 50, met); startup settles in 100 µs worst case at `wcs` /
 2.97 V / −40 °C (< 1 ms, met); `vref` 1.19697 V at typ / 27 °C / 3.30 V.
 **PSRR @ DC misses** its > 60 dB Target at 24 of 45 points, worst 55.234 dB

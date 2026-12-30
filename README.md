@@ -114,7 +114,7 @@ the cited envelope of each):
 | Temp coefficient, box | < 100 ppm/°C | < 50 ppm/°C | 40.519 ppm/°C | met |
 | Temp coefficient, endpoint | < 100 ppm/°C | < 50 ppm/°C | 40.185 ppm/°C | met |
 | PSRR @ DC | > 50 dB | > 60 dB | 55.234 dB | **not met** (fallback met) |
-| Iq | < 100 µA | < 50 µA | 41.012 µA | met |
+| Iq | < 100 µA | < 50 µA | 41.007 µA | met |
 | Startup | self-starting | self-starting, < 1 ms | 100 µs, 45/45 self-starting | met |
 
 The untrimmed-line (3σ) row is now measured too, by the statistical Monte Carlo

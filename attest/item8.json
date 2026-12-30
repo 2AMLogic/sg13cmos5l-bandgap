@@ -38,7 +38,7 @@
       "sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json"
     ],
     "iq": [
-      "sim/closed-loop-iq/envelopes/20261210T162150Z-c7eaba5.json",
+      "sim/closed-loop-iq/envelopes/20261229T235500Z-ee36f9d.json",
       "sim/pex-bandgap-top/envelopes/20261210T164421Z-c7eaba5.closed-loop-iq.json"
     ],
     "startup_self_starting": [
@@ -83,7 +83,7 @@
         "sim/tests/test-grid-benches.sh"
       ]
     },
-    "sim/closed-loop-iq/envelopes/20261210T162150Z-c7eaba5.json": {
+    "sim/closed-loop-iq/envelopes/20261229T235500Z-ee36f9d.json": {
       "argv": [
         "bash",
         "sim/tests/test-grid-benches.sh"
