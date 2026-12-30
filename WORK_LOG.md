@@ -9,6 +9,19 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-29
+
+- **PR #344**: chore(loom): resync installed Loom to v0.20.203
+- **PR #341**: sim: test finite-step PTAT trim on per-die vref(T) curves
+- **PR #339**: feat(sim): run both loop-gain grids of the stability bench; shard the pulse grids to the fleet ceiling (issue #331)
+- **PR #336**: sim(mc-temp): per-die vref(T) Monte Carlo results, is one-point trim enough (#332)
+- **PR #337**: Audit the four CMOS5L bandgap streams with native maximal DRC
+- **PR #338**: chore(loom): resync installed Loom to v0.20.200
+- **PR #335**: chore(loom): resync installed Loom to v0.20.199
+- **Issue #340** (closed): Test the regulator’s 8 mV trim proposal on per-die PTAT curves
+- **Issue #332** (closed): Run the per-die temperature Monte Carlo and decide if one-point trim is enough
+- **Issue #333** (closed): Run the pinned PDK's sg13cmos5l_maximal.drc runset on sg13cmos5l-bandgap_{core,amp,startup,top}.gds with a negative control
+
 ### 2026-12-28
 
 - **PR #330**: chore(loom): resync installed Loom to v0.20.196
