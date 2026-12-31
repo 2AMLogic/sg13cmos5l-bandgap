@@ -19,7 +19,7 @@
   ],
   "citations": {
     "vref_nominal": [
-      "sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json",
+      "sim/closed-loop-vref-pvt/envelopes/20261231T074225Z-71455e0.json",
       "sim/pex-bandgap-top/envelopes/20261210T162539Z-c7eaba5.closed-loop-vref-pvt.json"
     ],
     "vref_untrimmed_line_3sigma": [
@@ -65,7 +65,7 @@
     }
   ],
   "envelope_checks": {
-    "sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json": {
+    "sim/closed-loop-vref-pvt/envelopes/20261231T074225Z-71455e0.json": {
       "argv": [
         "bash",
         "sim/tests/test-grid-benches.sh"

@@ -7,16 +7,12 @@ on. It is the deliverable of T1 item 8 (klayout-tools
 `docs/design-evidence-tiers.md`) and is graded by `klt signoff --attest 8` from
 the inventory `attest/item8.json` (`attest/README.md`).
 
-> **Simulation evidence predates the current layout (issue #343).** The layout and the
-> R1/R2/RPU cards changed under decision record
-> [`0030`](../spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md).
-> DRC, LVS, ERC and the extraction of record were re-run. **The schematic `closed-loop-vref-pvt-boxtc`,
-> `-psrr`, `-iq` and `-startup` grids were re-run** on the current netlist and are cited for item 5.
-> The `closed-loop-vref-pvt` grid was also re-run (45/45 pass) but is not cited yet: the item-6
-> yield window is read from the cited Vref envelope, so both move when the Monte Carlo is re-run.
-> Every other SIMULATED figure here (items 6 and 7 including every
-> post-layout column, and the ungraded benches) was measured on the previous netlist and layout.
-> Those verdicts stand for that previous circuit only until the runs listed in issue #343 are done.
+> **Issue #343 changed the R1/R2/RPU cards and the layout.** All five item-5
+> schematic grids now cite simulations of the repaired circuit. The Vref grid also
+> sets the reporting window for its next Monte Carlo campaign. Item 6 still cites
+> the December 10 population and its original window. All five item-7 comparisons
+> and the ungraded studies also describe the previous circuit. DRC, LVS, ERC and
+> the extraction of record use the repaired layout. [Decision record 0030](../spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md)
 
 - **Evidence as committed on `main` at `41ed4a5` (2026-12-08), re-run at
   `c7eaba5` (2026-12-10) on the migrated netlist of decision record
@@ -53,12 +49,12 @@ elsewhere by one printed digit. Item-6 and item-7 figures are quoted from the
 `klt yield` report and the `klt pex` delta envelopes; that checker reads
 `klt sim` envelopes only, so those are not machine-checked.
 
-**The evidence here is the re-run on the migrated netlist** (decision record
-[`0027`](../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md)).
+**December 10 baseline.** The simulations used the migrated netlist of decision record
+[`0027`](../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md).
 With the R1, R2 and RPU cards restated as the serpentines the layout draws, the
 schematic-leg `tc_endpoint` is 40.185 ppm/°C, `tc_box` 40.519 and the PSRR worst
 case 55.234 dB, where the straight-bar cards gave 38.759, 39.186 and 55.249 dB;
-no verdict moved and no bound is edited. (The box-TC, PSRR, Iq and startup grids cited below are newer: the #343 runs on the cards of decision record 0030.) `spec/target-spec.md`'s preamble and
+the verdicts and bounds held. All five item-5 grids cited below now use the repaired cards of decision record 0030. `spec/target-spec.md`'s preamble and
 row table keep the figures they carry from the straight-bar evidence and are not
 rewritten here; what moved, and why, is recorded in 0027.
 
@@ -86,7 +82,7 @@ Schematic leg is the item-5 evidence; post-layout is the item-7 delta on the
 extracted `bandgap_top`. Verdicts are against the ratified Target column unless
 marked Fallback or Stretch.
 
-<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json","kind":"cell","measurement":"vref_v","corner":"typ/3.300V/27C","anchor":"`vref_nominal`","printed":{"value":"1.19697","unit":"V"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt/envelopes/20261231T074225Z-71455e0.json","kind":"cell","measurement":"vref_v","corner":"typ/3.300V/27C","anchor":"`vref_nominal`","printed":{"value":"1.19692","unit":"V"}} -->
 <!-- figure: {"envelope":"../sim/closed-loop-vref-pvt-boxtc/envelopes/20261231T090222Z-3b286b1.json","kind":"extremum","measurement":"tc_endpoint_ppm_per_c","extremum":"max","subset":{},"anchor":"`tc_endpoint`","printed":{"value":"40.307"}} -->
 <!-- figure: {"envelope":"../sim/closed-loop-vref-pvt-boxtc/envelopes/20261231T090222Z-3b286b1.json","kind":"extremum","measurement":"tc_box_ppm_per_c","extremum":"max","subset":{},"anchor":"`tc_box`","printed":{"value":"40.626"}} -->
 <!-- figure: {"envelope":"../sim/closed-loop-psrr/envelopes/20261231T074227Z-71455e0.json","kind":"count","subset":{},"status":"fail","anchor":"`psrr_dc`","printed":{"value":"24/45"}} -->
@@ -97,7 +93,7 @@ marked Fallback or Stretch.
 
 | Row | Row id | SIMULATED (schematic leg) | Binding corner | Schematic verdict | Post-layout |
 |---|---|---|---|---|---|
-| Output reference, nominal | `vref_nominal` | **1.19697 V** | `typ`/3.30 V/27 °C | recorded; no numeric Target | pass, 45/45 |
+| Output reference, nominal | `vref_nominal` | **1.19692 V** | `typ`/3.30 V/27 °C | recorded; no numeric Target | pass, 45/45 |
 | Output reference, untrimmed line (3σ) | `vref_untrimmed_line_3sigma` | mean 1.19485 V, σ 22.272 mV; mean ± 3σ = [1.12803 V, 1.26166 V] (±5.59 %) | pooled, 2700 draws | `measured, partial mechanism`; **not a ratified number** | not run post-layout |
 | Output reference, trimmed line | `vref_trimmed_line` | none | — | `target-only`; declared gap | — |
 | Trim | `trim` | none | — | `target-only`; declared gap | — |
@@ -119,19 +115,19 @@ marked Fallback or Stretch.
 amplifier. The row's Target is the TC-null point, a method, so no numeric accuracy
 bound exists; what is recorded is the row's own quantity, settled.
 
-<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json","kind":"cell","measurement":"vref_v","corner":"typ/3.300V/27C","printed":{"value":"1.19697","unit":"V"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json","kind":"range","measurement":"vref_v","subset":{},"printed":{"min":"1.18945","max":"1.19998","unit":"V"}} -->
-<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json","kind":"count","measurement":"vref_settle_v","subset":{},"predicate":{"op":"<","value":0.001,"unit":"V"},"printed":{"value":"45/45"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt/envelopes/20261231T074225Z-71455e0.json","kind":"cell","measurement":"vref_v","corner":"typ/3.300V/27C","printed":{"value":"1.19692","unit":"V"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt/envelopes/20261231T074225Z-71455e0.json","kind":"range","measurement":"vref_v","subset":{},"printed":{"min":"1.18940","max":"1.19995","unit":"V"}} -->
+<!-- figure: {"envelope":"../sim/closed-loop-vref-pvt/envelopes/20261231T074225Z-71455e0.json","kind":"count","measurement":"vref_settle_v","subset":{},"predicate":{"op":"<","value":0.001,"unit":"V"},"printed":{"value":"45/45"}} -->
 
 | Quantity | SIMULATED | Corner or set | Verdict |
 |---|---|---|---|
-| `vref` at the binding point | **1.19697 V** | `typ/3.300V/27C` | recorded; settled |
-| `vref` over the 45-point grid | 1.18945 V … 1.19998 V | `wcs/2.970V/125C` … `bcs/3.630V/-40C` | the grid span (10.53 mV wide); **not** the untrimmed line, which is the 3σ row below |
+| `vref` at the binding point | **1.19692 V** | `typ/3.300V/27C` | recorded; settled |
+| `vref` over the 45-point grid | 1.18940 V … 1.19995 V | `wcs/2.970V/125C` … `bcs/3.630V/-40C` | the grid span (10.55 mV wide); **not** the untrimmed line, which is the 3σ row below |
 | settle criterion `vref_settle_v` < 1 mV | 45/45 | every point | pass |
 
-**Evidence:** `sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json`
-(`klt sim`, 45/45 pass; record `sim/closed-loop-vref-pvt/records/20261210T161702Z-c7eaba5.json`).
-**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261210T162539Z-c7eaba5.closed-loop-vref-pvt.json`,
+**Evidence:** `sim/closed-loop-vref-pvt/envelopes/20261231T074225Z-71455e0.json`
+(`klt sim`, 45/45 pass; record `sim/closed-loop-vref-pvt/records/20261231T074225Z-71455e0.json`).
+**Post-layout (item 7, December 10 circuit):** `sim/pex-bandgap-top/envelopes/20261210T162539Z-c7eaba5.closed-loop-vref-pvt.json`,
 pass 45/45; the extracted-leg `vref` is 1.19695 V at the binding point against the
 schematic leg's 1.19697 V (−0.001 %), and sits −0.004 % to +0.000 % from the
 schematic leg over the grid. `klt signoff` grades item 5 `unmet` / `check_failed`
@@ -160,7 +156,7 @@ parameter no `klt sim` request can set. The spread is resistor-mismatch dominate
 (σ 18.76 mV from `cornerRES.lib res_stat` alone, against 1.442 mV global `pnpMPA`
 and 0.032 mV global HV MOS; `sim/closed-loop-vref-mc/envelopes/20261210T171259Z-f1eb53d.families.json`).
 The min/max the `klt yield` report is computed against is an evidence-reporting
-window quoted from the item-5 envelope, not a bound the spec ratifies; the report
+window of 1.18945–1.19998 V from the December 10 Vref grid. The report
 declares no `target_yield`, so its status is `reported` and it makes no yield
 claim. The row is declared `ratified: false` under `spec_rows."6"` and `klt signoff`
 grades item 6 **`unmet` / `partial_coverage`**, never `met`.
@@ -407,7 +403,7 @@ block. The full row still lacks passing leaf LVS and leaf ERC reports.
 
 | Evidence | Produced by | Item | Rows |
 |---|---|---|---|
-| `sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json` | `klt sim` | 5 | `vref_nominal` |
+| `sim/closed-loop-vref-pvt/envelopes/20261231T074225Z-71455e0.json` | `klt sim` | 5 | `vref_nominal` |
 | `sim/closed-loop-vref-pvt-boxtc/envelopes/20261231T090222Z-3b286b1.json` | `klt sim` | 5 | `tc_endpoint`, `tc_box` |
 | `sim/closed-loop-psrr/envelopes/20261231T074227Z-71455e0.json` | `klt sim` (status `fail`) | 5 | `psrr_dc` |
 | `sim/closed-loop-iq/envelopes/20261229T235500Z-ee36f9d.json` | `klt sim` | 5 | `iq` |

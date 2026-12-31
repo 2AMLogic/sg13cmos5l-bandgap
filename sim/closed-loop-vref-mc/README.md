@@ -196,20 +196,16 @@ its Target column is a method, and the trimmed-line row says in as many words th
 it is "not stated as a number until measured". Inventing a bound here would be
 ratifying one, which no agent may do.
 
-`yield-limits.json` therefore states a window with no free parameter in it: `min` and
-`max` are the smallest and largest `vref` the **deterministic 45-point PVT grid
-actually measured** — 1.18945 V at `wcs`/2.970 V/125 °C and 1.19998 V at
-`bcs`/3.630 V/−40 °C on the restated cards (1.18874 V and 1.20039 V on the
-straight-bar cards), read out of the committed envelope the manifest cites for
-`vref_nominal`. Neither endpoint is chosen; both are quoted, and
-`sim/tests/test-mc-bench.sh` re-derives them from that envelope on every run, so the
-window cannot drift from the measurement it came from.
+The current reporting window is **1.18940–1.19995 V**. These are the smallest and
+largest simulated `vref_v` values across the 45-point item-5 grid, at
+`wcs` / 2.970 V / 125 °C and `bcs` / 3.630 V / −40 °C. The Monte Carlo
+runner's limits file and the item-5 citation are checked against each other
+by `sim/tests/test-mc-bench.sh`. [Repaired Vref grid](../closed-loop-vref-pvt/envelopes/20261231T074225Z-71455e0.json)
 
-The November 13 and 15 yield records point to
-[`yield/b8bc5b423e11-limits.json`](yield/b8bc5b423e11-limits.json), which
-preserves the exact straight-bar window they used. Their raw reports still
-show the input path from run time. The offline suite checks each yield
-record's input digests against the files at its recorded paths.
+The December 10 yield result below used the previous population and window.
+Its record pins the [original 1.18945–1.19998 V limits](yield/0a7e9d477a57-limits.json).
+The November 13 and 15 records pin the [straight-bar limits](yield/b8bc5b423e11-limits.json).
+Each raw report retains the path used at run time.
 
 The question that window asks is a real one — *what fraction of the statistical
 population falls inside the deterministic corner envelope the block has already

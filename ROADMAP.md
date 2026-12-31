@@ -39,13 +39,11 @@ was derived on 2026-10-17 and predates everything below).
 | 10 | Repo hygiene | **met** | `evidence/item10.json` (#35) |
 | 11 | Power delivery | **met** | `layout/sg13cmos5l-bandgap_top/erc_report.json` plus item 4's LVS report (#36, records `0020`, `0029`) |
 
-The closed-loop schematic simulations use two revisions. The box-TC, PSRR, Iq
-and startup grids have been rerun with the repaired resistor cards of [decision record 0030](spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md).
+All five item-5 schematic grids use the repaired resistor cards of [decision record 0030](spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md).
 TC worst is 40.626 ppm/°C box at `bcs` / 3.63 V (< 50, met).
 Iq meets the < 50 µA Target at all 45 points, worst 41.007 µA at
 `bcs` / 3.63 V / 125 °C. Startup settles in 100 µs worst case at
-`wcs` / 2.97 V / −40 °C (< 1 ms, met). `vref` measures 1.19692 V at typ / 27 °C / 3.30 V (45/45 settled; not yet
-cited, pending the Monte Carlo rerun whose window reads that grid).
+`wcs` / 2.97 V / −40 °C (< 1 ms, met). `vref` measures 1.19692 V at typ / 27 °C / 3.30 V (45/45 settled). Its 1.18940–1.19995 V range sets the reporting window for the next Monte Carlo run.
 **PSRR @ DC misses** its > 60 dB Target at 24 of 45 points, worst 55.235 dB
 at `wcs` / 2.97 V / 125 °C; the Fallback (> 50 dB) is met at all 45.
 

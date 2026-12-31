@@ -220,11 +220,11 @@ import glob, importlib.util, json, os, sys
 
 root, libdir = sys.argv[1], sys.argv[2]
 sys.path.insert(0, libdir)
-from bench_checks import (BASE_BENCH_KEYS, CheckRunner, check_deck_path_agreement,
+from bench_checks import (BASE_BENCH_KEYS, LIVE_DUT, CheckRunner, check_deck_path_agreement,
                           check_deck_placeholders, check_deck_template,
                           check_envelope_coverage, check_manifest_spec_rows,
                           check_paired_record, check_request_portability,
-                          iter_process_sections, load_bench_json, read_runner_dut_contract,
+                          file_sha256, iter_process_sections, load_bench_json, read_runner_dut_contract,
                           require_list, require_mapping, require_objects)
 
 checks = CheckRunner(root)
@@ -446,6 +446,7 @@ for path in extracted:
 # is an UNDECLARED failure, so a bench that expects one declares it in bench.json
 # (`expected_failure`) with the exact point count. Any drift in that count, a failure on a
 # bench that declares none, or a declared failure that stops happening, fails this test.
+dut_sha256 = file_sha256(os.path.join(root, LIVE_DUT))
 for b, entry in cited.items():
     rel = entry["file"]
     path = os.path.join(root, rel)
@@ -485,6 +486,8 @@ for b, entry in cited.items():
         check("%s cited envelope has a record of the same name" % b, False, rec_rel)
         continue
     rec = load(rec_rel)
+    check("%s cited grid measured the current schematic" % b,
+          dut_sha256 is not None and rec.get("source_file_sha256") == dut_sha256, rec_rel)
     want_rec = "failed" if (meta.get(b) or {}).get("expected_failure") else "ok"
     check_paired_record(checks, b, rel, rec, want_rec, " as declared")
     check("%s record spec_rows equal bench.json's" % b,

@@ -12,15 +12,11 @@ written by `attest/make-item2-envelope.py`, see `layout/README.md`; item 5: a
 produced from `attest/item10.json`; item 11: a **list** of two parts, the `klt erc`
 supply report and item 4's `klt lvs` report, see below).
 
-> **Simulation evidence predates the current layout (issue #343).** The layout and the
-> R1/R2/RPU cards changed under decision record
-> [`0030`](../spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md).
-> DRC, LVS, ERC and the extraction of record were re-run. **The schematic `closed-loop-vref-pvt-boxtc`, `-psrr`, `-iq` and `-startup`
-> grids were re-run** on the current netlist and are cited for item 5 (PSRR still misses its Target).
-> The `vref-pvt` grid was re-run but is not cited until the item-6
-> Monte Carlo, whose window reads it, is re-run too. Every other SIMULATED figure here (items 6 and 7, and the ungraded benches) was
-> measured on the previous netlist and layout. Those verdicts stand for that previous circuit
-> only until the runs listed in issue #343 are done.
+> **All five item-5 citations use the repaired schematic (issue #343).** The
+> 45-point Vref grid supplies the reporting window for the next item-6 run.
+> The cited yield report still uses the December 10 population and window.
+> All five item-7 comparisons and the ungraded studies also predate the repair.
+> DRC, LVS, ERC and extraction use the repaired layout. [Decision record 0030](../spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md)
 
 ## Item 1: met on a normalized freshness gate
 
@@ -201,8 +197,7 @@ for row by row in
 — 2700 draws, seed recorded, a deterministic zero-spread control, a known-bad control
 the statistics **detect**, a sufficient sample size — but two things about it are
 unratified: the `min`/`max` the yield is computed against is an *evidence-reporting
-window* quoted out of the item-5 envelope rather than a bound the spec ratifies (it
-ratifies none for this row), and the device-mismatch mechanism the row names is only
+window* from the December 10 Vref grid (the spec ratifies no bound for this row), and the device-mismatch mechanism the row names is only
 partly reachable at the pin. So item 6 grades **`unmet` / `partial_coverage`**, never
 `met`, and that is the intended outcome rather than a thing to fix.
 

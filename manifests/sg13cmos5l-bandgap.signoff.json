@@ -14,15 +14,15 @@
       "unit": "V",
       "worst": {
         "corner_id": "wcs/3.630V/-40C",
-        "margin": 0.00099998404008,
-        "value": 1.595992e-08,
-        "relative_margin": 0.9999840400800001
+        "margin": 0.00099998404591,
+        "value": 1.595409e-08,
+        "relative_margin": 0.9999840459099999
       },
       "verdict": "pass",
       "yield": null,
       "sources": [
         {
-          "file": "sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json",
+          "file": "sim/closed-loop-vref-pvt/envelopes/20261231T074225Z-71455e0.json",
           "measurement": "vref_settle_v"
         }
       ]
@@ -723,13 +723,13 @@
       "citation": null,
       "citations_graded": [
         {
-          "citation": "sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json",
+          "citation": "sim/closed-loop-vref-pvt/envelopes/20261231T074225Z-71455e0.json",
           "rows": [
             "vref_nominal"
           ],
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:c8c5ac80882e2b496f911f4c9772113e54dc5849b1e5ecc766e72e7279ceacb1",
+          "content_hash": "sha256:f1c2c3d0870b7084971c26b5acfaf6df13199d4cb6fa84553da74e09ef001700",
           "input_verified": null
         },
         {
@@ -1030,7 +1030,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:47a66b7e4f94d7d5eca555a9f6172f7606b51dbcee042774df5382ada676680b",
+        "content_hash": "sha256:9527d14ed69c21931f70bbd2c8e04508558ed96342563999926b9a4e95ecb71b",
         "input_verified": true,
         "exit_status": 0,
         "attestation": {

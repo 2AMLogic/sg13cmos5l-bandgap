@@ -99,12 +99,20 @@ echo '* changed' >> "${tmp}/lock/${DUT}"
 out="$(pinned "${tmp}/lock")"; rc=$?
 check "pinned_source: rejects a modified DUT before submission" "${rc}:${out%%$'\n'*}" \
   "6:${DUT} does not match the pinned source_file_sha256"
-check "  ... exactly one entry of the real lock lists the DUT by name, and it is a migrate entry with a record" \
+check "exactly one migration owns the DUT" \
   "$(python3 -I -c '
 import json, sys
-owners = [s for s in json.load(open(sys.argv[1]))["sources"] if sys.argv[2] in s.get("paths", [])]
-print(len(owners), [s["mode"] for s in owners], [sorted(k for k in s if k in ("record", "decision_record")) for s in owners])' \
-    "${root}/reuse.lock.json" "${DUT}")" "1 ['migrate'] [['record']]"
+sources = json.load(open(sys.argv[1]))["sources"]
+print([s["mode"] for s in sources if sys.argv[2] in s.get("paths", [])])' \
+    "${root}/reuse.lock.json" "${DUT}")" "['migrate']"
+check "every migration names its decision document in the record field" \
+  "$(python3 -I -c '
+import json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+for entry in json.loads((root / "reuse.lock.json").read_text())["sources"]:
+    if entry["mode"] == "migrate" and not (root / entry.get("record", "")).is_file():
+        print(entry["paths"][0])' "${root}")" ""
 lock() { printf '{ "sources": [%s] }' "$1" > "${tmp}/lock/reuse.lock.json"; }
 pin_a="{\"repo\": \"r/p\", \"commit\": \"${A40}\", \"mode\": \"pin\", \"paths\": [\"spec/x.md\"]}"
 lock "${pin_a}, {\"repo\": \"r/p\", \"commit\": \"${B40}\", \"mode\": \"migrate\", \"paths\": [\"${DUT}\"]}"

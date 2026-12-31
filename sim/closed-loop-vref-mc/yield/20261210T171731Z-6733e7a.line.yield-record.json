@@ -32,7 +32,7 @@
   },
   "inputs": {
     "limits": {
-      "file": "sim/closed-loop-vref-mc/yield-limits.json",
+      "file": "sim/closed-loop-vref-mc/yield/0a7e9d477a57-limits.json",
       "sha256": "0a7e9d477a57a5151fd0c50125ac51ff0f6eaba5247a8ca475b30ec15723f364"
     },
     "negative_control_envelope": {

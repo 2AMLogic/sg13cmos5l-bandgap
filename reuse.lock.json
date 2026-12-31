@@ -28,7 +28,7 @@
       "repo": "2AMLogic/sg13g2-bandgap",
       "commit": "52535387e6ccf0a89f6490901a9abb2b78144176",
       "mode": "migrate",
-      "decision_record": "spec/decision-records/0007-migrate-sg13cmos5l-layout.md",
+      "record": "spec/decision-records/0007-migrate-sg13cmos5l-layout.md",
       "paths": [
         "layout/_klayout_builder_base.py",
         "layout/common_sg13cmos5l.py",
@@ -86,7 +86,7 @@
       "repo": "2AMLogic/sg13g2-bandgap",
       "commit": "b212902af51ce442d1465f962994c22f1552143f",
       "mode": "migrate",
-      "decision_record": "spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md",
+      "record": "spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md",
       "paths": [
         "layout/common_sg13cmos5l.py",
         "layout/sg13cmos5l-bandgap_amp/generate.py",
@@ -98,7 +98,7 @@
       "repo": "2AMLogic/sg13g2-bandgap",
       "commit": "d829662385ae1e66afb6c4be6e8582a2d54043cd",
       "mode": "migrate",
-      "decision_record": "spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md",
+      "record": "spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md",
       "paths": [
         "layout/serpentine.py (grid rule only)",
         "layout/sg13cmos5l-bandgap_startup/generate.py (placement constants only)",
@@ -110,7 +110,7 @@
       "repo": "2AMLogic/sg13g2-bandgap",
       "commit": "52535387e6ccf0a89f6490901a9abb2b78144176",
       "mode": "migrate",
-      "decision_record": "spec/decision-records/0020-migrate-erc-supply-spec.md",
+      "record": "spec/decision-records/0020-migrate-erc-supply-spec.md",
       "paths": [
         "layout/sg13cmos5l-bandgap_top/erc-supply-spec.json"
       ],

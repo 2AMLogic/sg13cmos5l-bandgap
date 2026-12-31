@@ -39,7 +39,7 @@
     },
     "5": [
       {
-        "file": "sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json",
+        "file": "sim/closed-loop-vref-pvt/envelopes/20261231T074225Z-71455e0.json",
         "rows": ["vref_nominal"]
       },
       {
@@ -83,7 +83,7 @@
     ],
     "8": {
       "file": "evidence/item8.json",
-      "content_hash": "sha256:47a66b7e4f94d7d5eca555a9f6172f7606b51dbcee042774df5382ada676680b"
+      "content_hash": "sha256:9527d14ed69c21931f70bbd2c8e04508558ed96342563999926b9a4e95ecb71b"
     },
     "9": {
       "file": "evidence/item9.json",

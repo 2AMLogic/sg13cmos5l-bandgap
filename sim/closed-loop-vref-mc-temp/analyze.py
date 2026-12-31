@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Trim residuals, correlations and yield from the per-die vref(T) envelopes (#318, #332).
 
-    python3 -I sim/closed-loop-vref-mc-temp/analyze.py LINE ZERO HOLDCHECK COMMITTED
+    python3 -I sim/closed-loop-vref-mc-temp/analyze.py LINE ZERO HOLDCHECK COMMITTED [--limits FILE]
 
 Expected units are the (supply, sample, temperature) identities of each committed request.
 A missing or duplicated identity, a unit that did not pass, and a sweep without the
@@ -35,6 +35,7 @@ Each supply is calibrated on its own 27 C value. Nothing here evaluates one phys
 shared across supplies, and the three supply evaluations of one seed are not independent
 dice, so no figure is pooled over supplies.
 """
+import argparse
 import hashlib
 import json
 import math
@@ -275,10 +276,17 @@ def hold_control(rows, hold_rows, request):
 
 
 def main():
-    line, zero, hold, committed = (load(p) for p in sys.argv[1:5])
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    input_names = ("line", "zero", "holdcheck", "committed_line")
+    for name in input_names:
+        parser.add_argument(name)
+    parser.add_argument("--limits", default=WINDOW_FILE, help="reporting window used by these campaigns")
+    args = parser.parse_args()
+    paths = {name: getattr(args, name) for name in input_names}
+    line, zero, hold, committed = map(load, paths.values())
     bench = load(os.path.join(HERE, "bench.json"))
     vt = bench["trim_target_v"]
-    limits = load(WINDOW_FILE)["measurements"]["vref_v"]
+    limits = load(args.limits)["measurements"]["vref_v"]
     window = (limits["min"], limits["max"])
     requests = {c["name"]: load(os.path.join(HERE, c["request"])) for c in bench["campaigns"]}
     rows, line_acct = validate(line, requests["line"], KEYS)
@@ -325,10 +333,9 @@ def main():
     json.dump({
         "label": "SIMULATED; trim figures are ideal arithmetic on simulated curves",
         "trim_target_v": vt,
-        "window_v": {"min": window[0], "max": window[1], "source": identity(WINDOW_FILE),
+        "window_v": {"min": window[0], "max": window[1], "source": identity(args.limits),
                      "role": "evidence-reporting window (decision record 0016), not a spec limit"},
-        "inputs": {n: identity(p) for n, p in
-                   zip(("line", "zero", "holdcheck", "committed_line"), sys.argv[1:5])},
+        "inputs": {name: identity(path) for name, path in paths.items()},
         "accounting": accounting,
         "zero_control": zero_control(zrows, requests["zero"]["corners"]["supply_v"]["Vvdd"], vt),
         "hold_control": hold_control(rows, hrows, requests["holdcheck"]),

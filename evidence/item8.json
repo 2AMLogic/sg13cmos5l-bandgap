@@ -17,7 +17,7 @@
         "role": "report",
         "path": "characterization/report.md",
         "passed": true,
-        "content_hash": "sha256:b74b5adca32c7a1f15ccc29f3151d28b03bb6fb84952253b3a59fcec5c807658"
+        "content_hash": "sha256:6343a43f2ded0f97df0ca850a5c45fe035903364874df21b7eef58d8e01dd444"
       },
       {
         "check": "present",
@@ -57,9 +57,9 @@
       {
         "check": "present",
         "role": "evidence",
-        "path": "sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json",
+        "path": "sim/closed-loop-vref-pvt/envelopes/20261231T074225Z-71455e0.json",
         "passed": true,
-        "content_hash": "sha256:bd6e4246447e8a5366005c99ab54611c477beb9d92ea8d547b5f1208a4e85d27"
+        "content_hash": "sha256:dce68d93a6748604207c45a5b7b0ddacff5559987751ae5473477d251f8541d5"
       },
       {
         "check": "present",
@@ -134,7 +134,7 @@
       {
         "check": "envelope",
         "role": "evidence",
-        "path": "sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json",
+        "path": "sim/closed-loop-vref-pvt/envelopes/20261231T074225Z-71455e0.json",
         "kind": "sim",
         "passed": true
       },
@@ -252,7 +252,7 @@
         "role": "spec_row",
         "row": "vref_nominal",
         "envelopes": [
-          "sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json",
+          "sim/closed-loop-vref-pvt/envelopes/20261231T074225Z-71455e0.json",
           "sim/pex-bandgap-top/envelopes/20261210T162539Z-c7eaba5.closed-loop-vref-pvt.json"
         ],
         "passed": true
@@ -336,7 +336,7 @@
       {
         "check": "command",
         "role": "freshness",
-        "target": "sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json",
+        "target": "sim/closed-loop-vref-pvt/envelopes/20261231T074225Z-71455e0.json",
         "argv": [
           "bash",
           "sim/tests/test-grid-benches.sh"
@@ -420,7 +420,7 @@
         "path": "attest/item8.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:47a66b7e4f94d7d5eca555a9f6172f7606b51dbcee042774df5382ada676680b"
+      "content_hash": "sha256:9527d14ed69c21931f70bbd2c8e04508558ed96342563999926b9a4e95ecb71b"
     }
   }
 }

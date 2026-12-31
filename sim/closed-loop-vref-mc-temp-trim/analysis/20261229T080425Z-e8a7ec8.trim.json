@@ -5652,6 +5652,10 @@
   "prior": {
    "path": "sim/closed-loop-vref-mc-temp/envelopes/20261229T005636Z-c82c94c.line.json",
    "sha256": "b35d2d3176ef1cb6596b1b77a0fca978c66419cb6e323b99db2af85bc766005d"
+  },
+  "limits": {
+   "path": "sim/closed-loop-vref-mc/yield/0a7e9d477a57-limits.json",
+   "sha256": "0a7e9d477a57a5151fd0c50125ac51ff0f6eaba5247a8ca475b30ec15723f364"
   }
  }
 }

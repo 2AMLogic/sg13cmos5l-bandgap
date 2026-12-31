@@ -175,26 +175,16 @@ import hashlib, json, os, re, shutil, subprocess, sys, tempfile
 root, libdir = sys.argv[1], sys.argv[2]
 sys.path.insert(0, libdir)
 
-
-def file_sha256(path):
-    """sha256 of a file, or None when it is not there: a fake tree has no DUT to read."""
-    if not os.path.isfile(path):
-        return None
-    with open(path, "rb") as fh:
-        return hashlib.sha256(fh.read()).hexdigest()
-
-
-from bench_checks import (BASE_BENCH_KEYS, CheckRunner, check_deck_path_agreement,
+from bench_checks import (BASE_BENCH_KEYS, LIVE_DUT, CheckRunner, check_deck_path_agreement,
                           check_deck_placeholders, check_deck_template,
                           check_envelope_coverage, check_manifest_spec_rows,
                           check_paired_record, check_request_portability,
-                          iter_process_sections, item5_on_bytes, load_bench_json,
+                          file_sha256, iter_process_sections, item5_on_bytes, load_bench_json,
                           read_runner_dut_contract, require_list, require_mapping, require_objects)
 
 BENCH = "closed-loop-vref-mc"
 BD = "sim/%s" % BENCH
 ITEM5_BENCH = "closed-loop-vref-pvt"           # the grid the zero control is compared with
-LIVE_DUT = "design/sg13cmos5l/netlist/bandgap_top.spice"
 checks = CheckRunner(root)
 check, load, exists = checks.check, checks.load, checks.exists
 

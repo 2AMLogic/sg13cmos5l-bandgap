@@ -88,7 +88,7 @@ import json, os, shutil, subprocess, sys, tempfile
 
 root, libdir = sys.argv[1], sys.argv[2]
 sys.path.insert(0, libdir)
-from bench_checks import CheckRunner
+from bench_checks import LIVE_DUT, CheckRunner
 
 checks = CheckRunner(root)
 check = checks.check
@@ -122,6 +122,8 @@ PSRR_BENCH = "sim/closed-loop-psrr/bench.json"
 PSRR_OP_BENCH = "sim/closed-loop-psrr-op/bench.json"
 PSRR_REQ = "sim/closed-loop-psrr/request-grid.json"
 CASES = [
+    (GRID, LIVE_DUT, "the schematic changed after the cited grids ran", RAW,
+     checks.text(LIVE_DUT) + "\n* changed input\n", "cited grid measured the current schematic"),
     (GRID, GRID_REQ, "netlist_source is a list", ("netlist_source",), ["netlist"],
      "netlist_source"),
     (MC, MC_REQ % "line", "netlist_source is a list", ("netlist_source",), ["netlist"],
@@ -349,9 +351,9 @@ def mutate(req, path, value):
 
 tree = tempfile.mkdtemp(prefix="malformed-request-")
 try:
-    for d in ("sim", "manifests", "spec"):
+    for d in ("sim", "manifests", "spec", os.path.dirname(LIVE_DUT)):
         shutil.copytree(os.path.join(root, d), os.path.join(tree, d), symlinks=True,
-                        ignore=shutil.ignore_patterns("__pycache__"))
+                        ignore=shutil.ignore_patterns("__pycache__", "build"))
 
     # ---- 1. control: the copy is a faithful tree --------------------------------------------
     for suite, name in ((GRID, "grid-bench"), (MC, "mc-bench")):
