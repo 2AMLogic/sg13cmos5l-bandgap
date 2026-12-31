@@ -137,15 +137,10 @@ root, tool = sys.argv[1], sys.argv[2]
 sys.path.insert(0, os.path.join(root, "sim", "tools"))
 sys.path.insert(0, os.path.join(root, "sim", "tests"))
 from pex_delta_record import reduce_delta, _measurement_defs
-from bench_checks import item5_on_bytes
+from bench_checks import CheckRunner, check_manifest_spec_rows, item5_on_bytes
 
-fails = []
-
-
-def check(name, ok, detail=""):
-    print(("PASS " if ok else "FAIL ") + name + (("" if ok else ": " + detail)))
-    if not ok:
-        fails.append(name)
+checks = CheckRunner(root)
+check, load = checks.check, checks.load
 
 
 def sha256(p):
@@ -153,13 +148,17 @@ def sha256(p):
         return hashlib.sha256(f.read()).hexdigest()
 
 
-manifest = json.load(open(os.path.join(root, "manifests/sg13cmos5l-bandgap.json")))
-lock = json.load(open(os.path.join(root, "reuse.lock.json")))
-live_dut = json.load(open(os.path.join(root, "sim/pex-bandgap-top/pex.json")))["schematic_dut"]
+manifest = load("manifests/sg13cmos5l-bandgap.json")
+lock = load("reuse.lock.json")
+pex = load("sim/pex-bandgap-top/pex.json")
+live_dut = pex["schematic_dut"]
+live_dut_hash = sha256(live_dut)
+live_layout_hash = sha256(pex["layout"])
 owner, = [s for s in lock["sources"] if live_dut in s.get("paths", []) and "block" not in s]
 records = sorted(glob.glob(os.path.join(root, "sim/pex-bandgap-top/records/*.json")))
 check("at least one committed item-7 record exists", bool(records))
-deltas = []
+deltas = {}
+live_extractions = set()
 for rec_path in records:
     rel = os.path.relpath(rec_path, root)
     rec = json.load(open(rec_path))
@@ -206,6 +205,9 @@ for rec_path in records:
                                 rec["extraction"].get("engine") is None) is True)
 
     if mode == "extract-only":
+        if (rec["status"] == "ok" and dut_sha == live_dut_hash
+                and rec["layout"]["sha256"] == live_layout_hash):
+            live_extractions.add(rec["extraction"]["netlist_sha256"])
         proc = subprocess.run(
             [sys.executable, "-I", tool,
              "--schematic", rec["schematic_dut"]["path"],
@@ -240,13 +242,14 @@ for rec_path in records:
         continue
 
     # ---- a delta record ---------------------------------------------------------------------
-    deltas.append((rel, rec))
     env_path = rec.get("envelope")
     check("%s names a committed envelope" % rel,
           bool(env_path) and os.path.exists(os.path.join(root, env_path)), str(env_path))
     if not env_path or not os.path.exists(os.path.join(root, env_path)):
         continue
-    env = json.load(open(os.path.join(root, env_path)))
+    env = load(env_path)
+    check("%s is the only delta record for %s" % (rel, env_path), env_path not in deltas)
+    deltas[env_path] = (rec, env)
     check("%s is a probe-free, testbench-mode delta" % rel,
           rec.get("probe") is False and env.get("measurement", {}).get("mode") == "testbench"
           and rec.get("t1_item") == 7)
@@ -278,7 +281,7 @@ for rec_path in records:
               if e["file"].split("/")[1] == bench]
     check("%s bench %s is cited under item 5 (the grid the delta re-runs)" % (rel, bench), len(cited5) == 1, str(cited5))
     own_bytes = item5_on_bytes(root, bench, rec.get("source_file_sha256"))
-    on_live = rec.get("source_file_sha256") == sha256(live_dut)
+    on_live = rec.get("source_file_sha256") == live_dut_hash
     if on_live:
         check("%s ran on the live netlist, so the cited envelope is one measured on its bytes" % rel,
               len(cited5) == 1 and cited5[0] in own_bytes, "%s vs %s" % (cited5, own_bytes))
@@ -357,30 +360,34 @@ for rec_path in records:
           rec["extraction"]["header_pins"] == rec["staged_dut"]["derivation"]["root_pins"]
           and rec["staged_dut"]["derivation"]["source_root_pins"] == ["vdd", "vref", "vss"])
 
-sys.exit(1 if fails else 0)
-PY
-then
-  fails=$((fails + 1))
-fi
+# Archived records reproduce against their own inputs. A live citation must also
+# match the current schematic, top stream and a successful extraction of that pair.
+check_manifest_spec_rows(checks, manifest, "7", require_citations_exist=True)
+want_rows = set(pex["spec_rows"])
+declared_rows = {r["id"] for r in manifest["spec_rows"].get("7", [])}
+check("manifest item 7 declares all configured PEX rows", declared_rows == want_rows)
+recorded_rows = {row for rec, _ in deltas.values() for row in rec["spec_rows"]}
+check("the delta records together cover the configured PEX rows", recorded_rows == want_rows)
+for entry in manifest["evidence"].get("7", []):
+    path = entry["file"]
+    check("item-7 citation %s has a delta record" % path, path in deltas)
+    if path not in deltas:
+        continue
+    rec, env = deltas[path]
+    check("item-7 citation %s uses the current schematic" % path,
+          rec.get("source_file_sha256") == live_dut_hash)
+    check("item-7 citation %s uses the current top GDS" % path,
+          rec["layout"]["sha256"] == live_layout_hash
+          and env["provenance"]["input"]["content_hash"] == "sha256:" + live_layout_hash)
+    check("item-7 citation %s uses a current extracted netlist" % path,
+          rec["extraction"]["netlist_sha256"] in live_extractions
+          and env["extraction"]["netlist_sha256"] == rec["extraction"]["netlist_sha256"])
+    check("item-7 citation %s names exactly its delta rows" % path,
+          sorted(entry.get("rows", [])) == sorted(rec["spec_rows"]))
 
-# At least one delta record per graded row set once the delta route has landed: the manifest
-# cites item 7 from these, so an empty set after decision record 0025 is a regression.
-if python3 -I - "${root}" <<'PY'
-import glob, json, os, sys
-root = sys.argv[1]
-rows = set()
-for p in glob.glob(os.path.join(root, "sim/pex-bandgap-top/records/*.json")):
-    r = json.load(open(p))
-    if r.get("mode") == "testbench" and not r.get("probe"):
-        rows.update(r.get("spec_rows") or [])
-want = set(json.load(open(os.path.join(root, "sim/pex-bandgap-top/pex.json")))["spec_rows"])
-ok = rows == want
-print(("PASS" if ok else "FAIL") + " the delta records together cover the declared spec_rows: %s" % sorted(rows))
-sys.exit(0 if ok else 1)
+sys.exit(checks.finish("All committed PEX records and live citations checked."))
 PY
 then
-  :
-else
   fails=$((fails + 1))
 fi
 

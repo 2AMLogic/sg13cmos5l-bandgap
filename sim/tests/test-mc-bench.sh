@@ -482,6 +482,7 @@ if exists(tmpl_rel):
 env_dir = os.path.join(root, BD, "envelopes")
 envelopes = sorted(os.listdir(env_dir)) if os.path.isdir(env_dir) else []
 check("at least one campaign envelope is committed", bool(envelopes))
+campaign_records = {}
 seen_campaigns = set()
 for name in envelopes:
     rel = "%s/envelopes/%s" % (BD, name)
@@ -491,6 +492,7 @@ for name in envelopes:
         continue
     check("%s has a record of the same name" % name, True)
     rec = load(rec_rel)
+    campaign_records[rel] = rec
     seen_campaigns.add(rec.get("campaign"))
     # schema_version, envelope, staged-model hash and status are bench_checks'
     # check_paired_record (issue #238); the fleet jobs, seed and N and the expectation are
@@ -549,9 +551,14 @@ y_dir = os.path.join(root, BD, "yield")
 reports = sorted(f for f in (os.listdir(y_dir) if os.path.isdir(y_dir) else [])
                  if f.endswith(".yield.json"))
 check("a klt yield report is committed", bool(reports))
+cited_reports = {entry["file"] for entry in manifest["evidence"].get("6", [])}
+checked_reports = set()
+live_sha = file_sha256(os.path.join(root, LIVE_DUT))
 for name in reports:
     rel = "%s/yield/%s" % (BD, name)
     rep = load(rel)
+    is_cited = rel in cited_reports
+    der = {}
     entry = next((m for m in rep.get("measurements") or [] if m.get("name") == MEAS), None)
     check("%s grades the bench's measurement %r" % (name, MEAS), entry is not None)
     if entry is None:
@@ -583,6 +590,28 @@ for name in reports:
             check("%s yield record's %s input matches its recorded SHA-256" % (name, role),
                   observed_sha is not None and observed_sha == recorded_sha,
                   "%s: recorded %s, observed %s" % (recorded_path, recorded_sha, observed_sha))
+        if is_cited:
+            checked_reports.add(rel)
+            inputs = yr.get("inputs") or {}
+            check("item-6 citation %s uses its recorded sample set" % rel,
+                  rep.get("samples") == samples_rel == inputs.get("sample_set", {}).get("file"))
+            check("item-6 citation %s uses the current Vref reporting window" % rel,
+                  inputs.get("limits", {}).get("file") == limits_rel and rep.get("limits") == limits_rel)
+            for role, input_key, config_key in (
+                ("nominal", "nominal_envelope", "nominal_campaign"),
+                ("negative_control", "negative_control_envelope", "negative_control_campaign"),
+            ):
+                source = der.get(role) or {}
+                path = source.get("path")
+                campaign = campaign_records.get(path, {})
+                recorded = inputs.get(input_key) or {}
+                check("item-6 citation %s binds its %s sample source" % (rel, role),
+                      path and path == recorded.get("file")
+                      and source.get("content_hash") == "sha256:" + (recorded.get("sha256") or ""))
+                check("item-6 citation %s uses a current %s campaign" % (rel, role),
+                      live_sha is not None and campaign.get("source_file_sha256") == live_sha
+                      and campaign.get("campaign") == ycfg.get(config_key)
+                      and campaign.get("status") == "ok", str(path))
     nc = entry.get("negative_control") or {}
     check("%s negative control reached a verdict" % name,
           nc.get("verdict") in ("detected", "not_detected", "not_applicable"),
@@ -596,6 +625,8 @@ for name in reports:
 
 # ---- 9. the manifest's item-6 declaration ------------------------------------------------
 check_manifest_spec_rows(checks, manifest, "6", require_citations_exist=True)
+check("all item-6 citations have a checked yield report", checked_reports == cited_reports,
+      sorted(cited_reports - checked_reports))
 
 # ---- 10. a shard the fleet refused is a paired failed record, not a dangling envelope ------
 # The header's "Refused-submit control" paragraph says what is pinned and why. The stubs

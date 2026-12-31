@@ -32,8 +32,8 @@ was derived on 2026-10-17 and predates everything below).
 | 3 | DRC clean | **met** | `layout/sg13cmos5l-bandgap_top/drc.json`, `clean`, with the deck's coverage limits disclosed in [`layout/README.md`](layout/README.md) (#28) |
 | 4 | LVS clean | **met** | `layout/lvs/top.json`, `match` on the `klayout-runset` engine; the citation carries a `partial_coverage` qualification, 42 deck device classes `declared_not_recognized` (#29, records `0027`, `0028`, `0029`) |
 | 5 | Corner verification | unmet / `check_failed` | Five `klt sim` envelopes. Seven of the eleven declared rows are graded; six pass and `psrr_dc` fails its Target at 24 of 45 points. Four rows are declared gaps (#30, records `0011`, `0019`) |
-| 6 | Monte Carlo | unmet / `partial_coverage` | `klt yield` report cited, sample size sufficient, negative control detected. The untrimmed-line figure is unratified and the trimmed line is a declared gap (#31, record `0016`) |
-| 7 | Post-layout | unmet / `check_failed` | Five `klt pex` delta envelopes. Four benches pass on the extracted leg; `psrr_dc` misses at 24 of 45, the schematic's own miss (#32, records `0025`, `0026`) |
+| 6 | Monte Carlo | unmet / `partial_coverage` | Rerun pending on the repaired schematic (#343). The untrimmed-line figure remains unratified and the trimmed line remains a gap. |
+| 7 | Post-layout | unmet / `partial_coverage` | All five PEX deltas are pending on the repaired extraction (#343). The December 10 comparisons are historical. |
 | 8 | Characterization report | **met** | `evidence/item8.json` over [`characterization/report.md`](characterization/report.md) (#33) |
 | 9 | Testbenches shipped | **met** | `evidence/item9.json` (#34) |
 | 10 | Repo hygiene | **met** | `evidence/item10.json` (#35) |
@@ -89,21 +89,13 @@ not a result for the current circuit: both legs have to be re-run (#343) before
 it serves as the baseline for the #265 stability check. Finishing the pulse grids
 stays open on #331.
 
-The README's opening status paragraph and maturity-ladder line trail the signoff
-record: they still say no schematic-vs-extracted delta is producible and place
-the block at "schematic simulated across PVT", while items 4, 7, 8 and 11 carry
-the evidence above.
+The repaired assembled block has passed layout verification. Its post-layout
+electrical re-verification remains pending under #343.
 
 ## Now
 
-Nothing is dispatchable: the tracker holds no `loom:issue` and no open pull
-request. The one open work issue is blocked (see Blocked and waiting). The
-single item below is a seed with no issue yet.
-
-1. **Bring the README status paragraph and maturity-ladder line up to the
-   signoff record.** No issue yet. Done when both agree with
-   `manifests/sg13cmos5l-bandgap.signoff.json` and `evidence/item10.json` is
-   regenerated, since the README is in the item-10 hygiene inventory.
+Finish the electrical re-verification under #343 when batch submission is
+available. PR #345 carries the layout repair and the current schematic results.
 
 ## Next
 
@@ -147,13 +139,14 @@ single item below is a seed with no issue yet.
 - **Item 5 `met`** waits on more than #265. Its four declared gaps (the
   untrimmed line, the trimmed line, Trim, and `supply`) keep it unmet after
   `psrr_dc` passes, which record `0011` §5 calls the intended outcome.
+- **#343** needs batch fleet capacity and submit access for the Monte Carlo,
+  PEX and stability reruns on the repaired design.
 - **Item 6 `met`** waits on mismatch models and a request route this PDK pin
   and `klt sim` do not provide, and on a trim network the design does not have.
-- **Item 7 `met`** waits on #265. `psrr_dc` is its only failing citation and
-  it declares no gap rows, so it grades `met` if the adopted revision passes
-  `psrr_dc` on the extracted netlist as well as the schematic and the other
-  four extracted benches still pass. A pass on the schematic alone leaves item
-  7 unmet.
+- **Item 7 `met`** requires current schematic/extracted deltas for all five
+  benches. The December 10 extraction missed the PSRR Target at 24 of 45
+  points. #343 tracks the reruns on the repaired layout, and #265 tracks the
+  source-approved PSRR revision.
 - **#74** is a standing digest issue, not work. **#5** is the tracker.
 
 ## Not planned

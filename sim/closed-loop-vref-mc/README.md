@@ -8,16 +8,15 @@ bench was asked to make, and what it may and may not be read as, are recorded in
 
 Everything here is **SIMULATED**.
 
-**The cited evidence is the re-run of 2026-12-10** (decision record
+**The December 10 rerun is historical** (decision record
 [`0027`](../../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md)):
 the four campaigns taken again on the item-1 netlist with R1, R2 and RPU's cards
 restated as the serpentines the layout draws, and `klt yield` re-read against the
 window quoted from that netlist's corner grid. The statistical sections exist only at
 typ, where the restated cards value within 0.002 % of the straight-bar ones, so it is
-the same population to every published digit but the yield; see "The 2026-12-10
-re-run" under Results. **The rest of this README is the 2026-11-15 campaign as
+the same population to every published digit but the yield; see "The historical 2026-12-10 rerun" under Results. **The rest of this README is the 2026-11-15 campaign as
 recorded** — same seed, same deck, straight-bar cards — kept because `sim/` is
-append-only; where it and that subsection differ, the subsection is the cited evidence.
+append-only; the December 10 subsection describes the latest completed campaign. Item 6 awaits the #343 rerun.
 
 **Provenance: the committed campaign matches the deck in tree, and the older one is
 kept as history.** The 2026-11-15 campaign (`repo_git_sha` `4197d88`) ran on
@@ -115,8 +114,7 @@ So the campaign this bench runs is **global statistical variation of the bipolar
 MOS devices plus local mismatch of the resistors**. It is a real, seeded, controlled
 measurement of the untrimmed line, and it is *not* the full device-mismatch Monte
 Carlo the row names. The manifest says so: `vref_untrimmed_line_3sigma` is declared
-under `spec_rows."6"` with `ratified: false`, so `klt signoff` grades item 6
-`partial_coverage`, never `met`. Nothing here is rounded up.
+under `spec_rows."6"` with `ratified: false`. The repaired schematic still needs its own campaign.
 
 ### Why the process-corner axis collapses
 
@@ -137,7 +135,7 @@ libraries that anyone can check in one `grep`.
 
 | Campaign | Request | Units | What it is |
 |---|---|---|---|
-| `line` | `request-mc-line.json` | 9 × 300 = 2700 | the population the spec row is about; cited for item 6 |
+| `line` | `request-mc-line.json` | 9 × 300 = 2700 | the population for the spec row |
 | `zero` | `request-mc-zero.json` | 9 × 20 = 180 | the **deterministic control** item 6 asks for in prose |
 | `inflated` | `request-mc-inflated.json` | 9 × 100 = 900 | the **known-bad variant** `klt yield` grades as its `negative_control` |
 | `families` | `request-mc-families.json` | 4 × 100 = 400 | which device family carries the spread |
@@ -228,7 +226,7 @@ the fleet time for a precision an unratified row cannot use.
 <!-- RESULTS:BEGIN -->
 ## Results
 
-### The 2026-12-10 re-run (cited)
+### The historical 2026-12-10 rerun
 
 **SIMULATED**, same seed `20261113`, same deck, same request bodies, on the migrated
 netlist (`source_file_sha256` `10fb1328…`): `zero` `20261210T172442Z-6733e7a` (2
@@ -266,7 +264,7 @@ Cpk, σ-to-spec) is superseded by this table; none that depends on the populatio
 All **SIMULATED**, ngspice-47, PDK `f7bca32`, `psp103` + `r3_cmc` OSDI, closed loop
 with the real amplifier, settled (`vref_settle_v` < 1 mV graded at every one of the
 4180 units across the four campaigns; 0 errored, 0 inconclusive). Seed `20261113`,
-`seed_scope: point`. Records under `records/`; the cited yield report under `yield/`.
+`seed_scope: point`. Records under `records/`; its yield report under `yield/`.
 
 ### The untrimmed line
 
@@ -426,7 +424,7 @@ and `statistics.by_point` in the record is where it is made.
 | `yield-limits.json` | the `klt yield` spec-limits file and the evidence-reporting window |
 | `envelopes/` | append-only raw `klt sim --format json` envelopes — the artifacts `klt yield` consumes |
 | `records/` | append-only records: the pin, the hashes, the seed and N, the fleet job ids, the per-point statistics and the control verdict |
-| `yield/` | the derived two-population sample set, the `klt yield` JSON report cited for item 6, and its text rendering |
+| `yield/` | the derived two-population sample set, the `klt yield` JSON report for item 6, and its text rendering |
 
 Shared with the rest of `sim/`: `env.sh` (the pin), `runner-lib.sh` (tool gates, the
 pin, DUT staging, the one way a request reaches the fleet), `tools/cm5_record.py`

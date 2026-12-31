@@ -5,8 +5,7 @@ against the T1 checklist. Its `evidence` map gains one
 citation per checklist item as artifacts land (item 1: `evidence/item1.json`,
 see below and `attest/README.md`; item 2: `evidence/item2.json`,
 written by `attest/make-item2-envelope.py`, see `layout/README.md`; item 5: a
-**list** of five `klt sim` envelopes, see below; item 7: a
-**list** of five `klt pex` delta envelopes, see below; item 8:
+**list** of five `klt sim` envelopes, see below; item 8:
 `evidence/item8.json`, produced from `attest/item8.json`, see below; item 9:
 `evidence/item9.json`, see `attest/README.md`; item 10: `evidence/item10.json`,
 produced from `attest/item10.json`; item 11: a **list** of two parts, the `klt erc`
@@ -14,8 +13,8 @@ supply report and item 4's `klt lvs` report, see below).
 
 > **All five item-5 citations use the repaired schematic (issue #343).** The
 > 45-point Vref grid supplies the reporting window for the next item-6 run.
-> The cited yield report still uses the December 10 population and window.
-> All five item-7 comparisons and the ungraded studies also predate the repair.
+> Signoff records open evidence gaps for items 6 and 7. The December 10
+> yield report, five post-layout comparisons and ungraded studies are historical.
 > DRC, LVS, ERC and extraction use the repaired layout. [Decision record 0030](../spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md)
 
 ## Item 1: met on a normalized freshness gate
@@ -49,7 +48,7 @@ members), so a schematic edit moves it directly as well as drifting that CI step
 
 ## Item 5: five envelopes and a declared row set
 
-Item 5 (full corner verification) is the one list-form citation here. Each
+Item 5 (full corner verification) cites five grid envelopes. Each
 member names the `spec/target-spec.md` row ids it covers, and the manifest
 declares the **full** row set under `spec_rows.5`:
 
@@ -83,66 +82,21 @@ manifest to a path no reviewer and no CI run has. What pins these envelopes
 instead is the record beside each one: the deck, template and request sha256s,
 plus the `models_staged` hashes the fleet worker reported back.
 
-## Item 7: five `klt pex` delta envelopes, cited and failing on the evidence
+## Item 7: five post-layout comparisons pending
 
-Item 7 (post-layout verification) accepts **only** a `klt pex` report. It is cited as a list of
-five delta envelopes, one per item-5 bench under `sim/pex-bandgap-top/envelopes/`
-(`20261210T<time>Z-c7eaba5.<bench>.json`), each naming the rows its bench's graded measurements
-tag — the same row families item 5 cites:
+Item 7 accepts `klt pex` deltas. The manifest declares all seven rows in
+`spec_rows.7`, with an evidence gap for each while #343 tracks the five reruns.
+The December 10 archive remains in
+[`sim/pex-bandgap-top/`](../sim/pex-bandgap-top/README.md). Vref, temperature
+coefficient, Iq and startup passed on that extraction. PSRR missed its Target
+at 24 of 45 points on both legs.
 
-| Delta envelope (`.closed-loop-…`) | Rows | Post-layout |
-|---|---|---|
-| `vref-pvt` | `vref_nominal` | pass, 45/45 |
-| `vref-pvt-boxtc` | `tc_endpoint`, `tc_box` | **pass**, 15/15 units (28–41 ppm/°C against < 50) |
-| `psrr` | `psrr_dc` | **fail**, 24/45 |
-| `iq` | `iq` | pass, 45/45 |
-| `startup` | `startup_self_starting`, `startup_time` | pass, 45/45 |
-
-Every one was produced by `sim/pex-delta-run.sh` at the 0.10.0 pin (`sim/pex-bandgap-top/pex.json`'s
-`klt_pin`, the build the item-7 runners keep) with `klt pex --engine
-klayout-runset --deck sg13cmos5l --flatten-schematic` on the Spot batch fleet: the PDK's own
-LVS runset recognises the `pnpMPA` the curated deck has no class for, the curated deck's
-parasitics are attached by geometric net correspondence, every measured device parameter is
-carried, and the schematic leg reproduces the item-5 envelopes bit for bit (1,485 of 1,485
-values). `klt signoff` grades each member (`failed_citations` names the `psrr` envelope
-alone) and the item **`unmet` / `check_failed`** — which is the finding, not an omission: post-layout
-`psrr_dc` still misses > 60 dB at 24 of 45, the same 24 as the schematic leg (decision record
-[`0015`](../spec/decision-records/0015-psrr-dc-attribution.md)'s finding, moved ≤ 0.13 dB).
-The temperature-coefficient rows, which the first delta run found at 117–130 ppm/°C on the
-superseded stream `sha256:7222dd7e542c…` (decision record
-[`0025`](../spec/decision-records/0025-item7-pex-delta-via-pdk-runset.md) §4), now pass at
-every unit: that miss was the folded poly resistors' serpentine convention (issue #286),
-repaired by decision record [`0026`](../spec/decision-records/0026-pdk-serpentine-fold-convention.md)
-with the stream regenerated and the deltas re-run, and the five cited here are that run taken
-again on the restated resistor cards of decision record
-[`0027`](../spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md); no
-bound is edited and no extracted card is hand-edited to make a row pass. The superseded
-stream's five deltas, and `0026`'s, stay committed, append-only, beside them. They
-were all measured on the top stream `sha256:eeebb2819201…`, preserved at
-`sim/pex-bandgap-top/superseded/` since issue #36 added three port texts to the
-committed stream (`sha256:c5e5000437a3…`) and nothing else: the extracted netlist
-is the same circuit, measured card for card (decision record
-[`0029`](../spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md) §6),
-and each record names that copy.
-
-Citing all five, the passing beside the failing, is deliberate: a single passing citation would
-render item 7 `met`, which is exactly the cherry-pick this manifest does not do. The extraction
-of record beside them (`sim/pex-run.sh`, `20261210T162502Z-c7eaba5`) is the proof the delta
-compares like with like — the same 20 device cards / 27 units as the schematic DUT, `pnpMPA` 3
-cards / 10 units included — and is not itself cited: an `--extract-only` report renders item 7
-`nothing_checked` (klayout-tools#5479). The 0012-era extractions stay committed as the history
-of that gap.
-
-No `content_hash` is pinned on the item-7 citations, for the same reason item 5's are not. A
-delta envelope's schematic-side inputs are the deck, request and PEX-staged DUT
-`sim/pex-delta-run.sh` derives under `sim/build/` (gitignored) from committed files, so a
-pinned hash would bind the manifest to a path no reviewer has. What pins them is the record
-beside each envelope (`sim/pex-bandgap-top/records/`): the source request and template sha256s,
-the derived request and deck sha256s, the staged DUT sha256s, the layout and extracted-netlist
-sha256s, and the per-leg batch job ids. `sim/tests/test-pex-device-inventory.sh` re-derives
-every record from the files it names on every CI run — the device inventory, the per-row
-reduction, and that the schematic leg equals the item-5 evidence value for value — and is
-inventoried under item 10.
+Cite each new delta for the rows its bench measures and remove the corresponding
+gap entries in the same change. The offline PEX test re-derives archived and
+current records against their own inputs. For live citations it also checks
+the schematic, top GDS and extracted-netlist hashes against the current design.
+The staged deck and PEX schematic live under `sim/build/`, so the record beside
+the envelope supplies their provenance.
 
 - The T1 checklist is not vendored here: it is the
   `docs/design-evidence-tiers.md` bundled in the pinned `klayout-tools`
@@ -180,48 +134,24 @@ controls and the coverage disclosure (`layers_in_stream_without_declaration`,
 `provenance.deck`). The provisional port-accessibility clause is not opted
 into and IR-drop/EM (`klt power`) is outside the item: neither is cited.
 
-## Item 6: one `klt yield` report, a pinned sample set, and an honest `ratified: false`
+## Item 6: Monte Carlo evidence pending
 
-Item 6 (statistical claims carry Monte Carlo evidence) cites the `klt yield` report
-of `sim/closed-loop-vref-mc` and declares the full statistical row set under
-`spec_rows.6`. Which rows are statistical, and why the others are not, is accounted
-for row by row in
-[`0016`](../spec/decision-records/0016-statistical-mc-sections-and-window.md) §4.
+The manifest declares both statistical rows in `spec_rows.6`. Issue #343
+tracks the untrimmed-line rerun. The trimmed line requires a trim network.
+Decision record [`0016`](../spec/decision-records/0016-statistical-mc-sections-and-window.md)
+accounts for the statistical rows and their limits.
 
-| Row | Declared |
-|---|---|
-| `vref_untrimmed_line_3sigma` | cited, **`ratified: false`** |
-| `vref_trimmed_line` | **gap** — needs a trim network this design does not contain |
+The [December 10 run](../sim/closed-loop-vref-mc/README.md) keeps its original
+populations and reporting window. Use the current Vref reporting window for the
+rerun. When citing the new `klt yield` report, pin its committed sample-set
+hash and remove the untrimmed-line evidence gap. Keep `ratified: false` on the
+row. The spec ratifies the method and the PDK only partly provides the device
+mismatch models it calls for.
 
-`ratified: false` is doing real work here. The campaign measured the row's quantity
-— 2700 draws, seed recorded, a deterministic zero-spread control, a known-bad control
-the statistics **detect**, a sufficient sample size — but two things about it are
-unratified: the `min`/`max` the yield is computed against is an *evidence-reporting
-window* from the December 10 Vref grid (the spec ratifies no bound for this row), and the device-mismatch mechanism the row names is only
-partly reachable at the pin. So item 6 grades **`unmet` / `partial_coverage`**, never
-`met`, and that is the intended outcome rather than a thing to fix.
-
-**This citation pins a `content_hash`, where the item-5 ones do not.** A `klt sim`
-envelope's `provenance.input` hashes a per-corner deck generated under `sim/build/`
-(gitignored), so a pin there would bind the manifest to a path no reviewer has. A
-`klt yield` report's freshness pin is instead the **sample-set document** its
-`samples` field names — and that document is committed beside the report, carrying
-both populations and the sha256 of both source envelopes, so the pin is checkable
-from a clean checkout. Its one limit, which `klt yield`'s own docs state: `klt
-signoff` does not recursively re-hash the campaigns that document's `derivation`
-block names, so editing a source envelope without re-running `sim/mc-yield.sh` would
-leave the pin satisfied. `sim/tests/test-mc-bench.sh` re-checks that both named
-envelopes are committed, and envelopes are append-only.
-
-**A grading quirk to know before reading the report.** Item 6's `detail` lists
-`vref_untrimmed_line_3sigma` under `uncovered_rows` as well as `unratified_rows`,
-although the citation resolves and passes its campaign-discipline gates. `klt
-signoff`'s item-6 row reader counts only a citation whose report `status` is `pass`,
-and a report declaring no `target_yield` is `status: "reported"` — the correct state
-for a row that ratifies no yield claim. Declaring a target the campaign is known to
-clear would make the row read as covered; that is manufacturing a claim to satisfy a
-grader, so it is not done. Filed generically as
-[`klayout-tools#5490`](https://github.com/2AMLogic/klayout-tools/issues/5490).
+The offline Monte Carlo test checks that a live yield citation uses the current
+reporting window and that its sample set binds the nominal and inflated
+campaigns measured on the current schematic. The earlier reports remain
+verifiable against their own inputs.
 
 ## Regenerating the record
 
@@ -297,6 +227,6 @@ current and names an evidence record for every row it covers; it does **not** me
 the rows pass — `psrr_dc` fails its Target in the report exactly as it does under
 item 5, and the miss is printed there. The inventory cites only envelopes this
 manifest already cites for items 5, 6 and 7, row for row (`sim/tests/test-item8-report.sh`
-fails otherwise), and declares the three rows with no evidence as `uncited_rows` rather
-than dropping them. Commands, and why the freshness commands are the offline suites:
+fails otherwise). Its `uncited_rows` entries name the issues responsible for
+the four rows without current evidence. Commands, and why the freshness commands are the offline suites:
 `attest/README.md`.

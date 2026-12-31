@@ -31,14 +31,14 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:203670007f52844b13bc937750c62a907afe8e5f36e8e02a479722fa46ca8813"
+        "content_hash": "sha256:12c7496c0c0c26ee17287988760c55b7d0e0c6bcab483f4bf2eb2262ac818e40"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "manifests/README.md",
         "passed": true,
-        "content_hash": "sha256:e8d25c2f9723535a6e07ed08e8793bd1e4f7a479d0163522bfc6757eec2f65ea"
+        "content_hash": "sha256:50a224282f5a9a4a5ff9dcbd7d4603c755c0fa5720d7a8840d23bd1a4fa087db"
       },
       {
         "check": "present",

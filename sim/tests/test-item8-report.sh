@@ -93,7 +93,7 @@ check("every uncited row is a gap the manifest declares under spec_rows.5",
 cited_files = {f for paths in citations.values() for f in paths}
 manifest_files, manifest_rows = set(), {}
 for item in GRADED_ITEMS:
-    for entry in manifest["evidence"][item]:
+    for entry in manifest["evidence"].get(item, []):
         manifest_files.add(entry["file"])
         manifest_rows.setdefault(entry["file"], set()).update(entry.get("rows", []))
 check("every envelope the inventory cites is cited by the manifest for item 5, 6 or 7",

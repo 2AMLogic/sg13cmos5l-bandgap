@@ -31,7 +31,7 @@
       "id": "vref_untrimmed_line_3sigma",
       "item": 5,
       "state": "gap",
-      "gap": "device-mismatch Monte Carlo reduction (3 sigma over N >= 300 samples per corner point) that a klt sim corner matrix cannot express; it is T1 item 6's to grade, and item 6 now cites the campaign that measured it (sim/closed-loop-vref-mc, decision record 0016). Still a gap for item 5, which is corner verification",
+      "gap": "device-mismatch Monte Carlo (3 sigma over N >= 300 samples per corner point) is outside the corner matrix and belongs to item 6",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -246,37 +246,104 @@
     {
       "id": "vref_untrimmed_line_3sigma",
       "item": 6,
-      "state": "graded",
-      "gap": null,
-      "limits": {
-        "min": 1.18945,
-        "max": 1.19998
-      },
-      "unit": "V",
+      "state": "gap",
+      "gap": "issue #343: repeat Monte Carlo on the repaired schematic and compute yield against its deterministic Vref window",
+      "limits": null,
+      "unit": null,
       "worst": null,
-      "verdict": "reported",
-      "yield": {
-        "method": "clopper-pearson",
-        "estimate": 0.21814814814814815,
-        "confidence": 0.95,
-        "confidence_interval": {
-          "low": 0.2026973758159878,
-          "high": 0.2342123343507822
-        },
-        "n": 2700
-      },
-      "sources": [
-        {
-          "file": "sim/closed-loop-vref-mc/yield/20261210T171731Z-6733e7a.line.yield.json",
-          "measurement": "vref_v"
-        }
-      ]
+      "verdict": null,
+      "yield": null,
+      "sources": []
     },
     {
       "id": "vref_trimmed_line",
       "item": 6,
       "state": "gap",
       "gap": "needs a modelled 1-point trim at 27 C, i.e. a trim network this design does not contain; spec/target-spec.md ratifies the method only and says the row is not stated as a number until measured",
+      "limits": null,
+      "unit": null,
+      "worst": null,
+      "verdict": null,
+      "yield": null,
+      "sources": []
+    },
+    {
+      "id": "vref_nominal",
+      "item": 7,
+      "state": "gap",
+      "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design",
+      "limits": null,
+      "unit": null,
+      "worst": null,
+      "verdict": null,
+      "yield": null,
+      "sources": []
+    },
+    {
+      "id": "tc_endpoint",
+      "item": 7,
+      "state": "gap",
+      "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design",
+      "limits": null,
+      "unit": null,
+      "worst": null,
+      "verdict": null,
+      "yield": null,
+      "sources": []
+    },
+    {
+      "id": "tc_box",
+      "item": 7,
+      "state": "gap",
+      "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design",
+      "limits": null,
+      "unit": null,
+      "worst": null,
+      "verdict": null,
+      "yield": null,
+      "sources": []
+    },
+    {
+      "id": "psrr_dc",
+      "item": 7,
+      "state": "gap",
+      "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design",
+      "limits": null,
+      "unit": null,
+      "worst": null,
+      "verdict": null,
+      "yield": null,
+      "sources": []
+    },
+    {
+      "id": "iq",
+      "item": 7,
+      "state": "gap",
+      "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design",
+      "limits": null,
+      "unit": null,
+      "worst": null,
+      "verdict": null,
+      "yield": null,
+      "sources": []
+    },
+    {
+      "id": "startup_self_starting",
+      "item": 7,
+      "state": "gap",
+      "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design",
+      "limits": null,
+      "unit": null,
+      "worst": null,
+      "verdict": null,
+      "yield": null,
+      "sources": []
+    },
+    {
+      "id": "startup_time",
+      "item": 7,
+      "state": "gap",
+      "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -290,8 +357,8 @@
   "build_t1_item_count": 11,
   "t1_met_count": 8,
   "unmet_reason_counts": {
-    "check_failed": 2,
-    "partial_coverage": 1
+    "check_failed": 1,
+    "partial_coverage": 2
   },
   "source_doc": "docs/design-evidence-tiers.md",
   "source_doc_content_hash": "sha256:ac9a88856243cac0ee170e57d6268f102060c1f4f3511cec71353d4ae3eb67c7",
@@ -813,7 +880,7 @@
         "declared_gaps": [
           {
             "id": "vref_untrimmed_line_3sigma",
-            "gap": "device-mismatch Monte Carlo reduction (3 sigma over N >= 300 samples per corner point) that a klt sim corner matrix cannot express; it is T1 item 6's to grade, and item 6 now cites the campaign that measured it (sim/closed-loop-vref-mc, decision record 0016). Still a gap for item 5, which is corner verification"
+            "gap": "device-mismatch Monte Carlo (3 sigma over N >= 300 samples per corner point) is outside the corner matrix and belongs to item 6"
           },
           {
             "id": "vref_trimmed_line",
@@ -853,41 +920,22 @@
       "reason": "partial_coverage",
       "graded_by_build": true,
       "citation": null,
-      "citations_graded": [
-        {
-          "citation": "sim/closed-loop-vref-mc/yield/20261210T171731Z-6733e7a.line.yield.json",
-          "rows": [
-            "vref_untrimmed_line_3sigma"
-          ],
-          "status": "met",
-          "reason": null,
-          "content_hash": "sha256:d91779b080bcac79b42094f7f64490db42a0a61011011605c5cfc03efa112037",
-          "input_verified": true,
-          "yield_campaign": {
-            "sample_size": "sufficient",
-            "undersized_measurements": [],
-            "negative_control": "detected",
-            "measurements_without_negative_control": [],
-            "undetected_negative_controls": [],
-            "not_applicable_negative_controls": []
-          }
-        }
-      ],
+      "citations_graded": [],
       "detail": {
         "failed_rows": [],
         "uncovered_rows": [],
         "declared_gaps": [
           {
+            "id": "vref_untrimmed_line_3sigma",
+            "gap": "issue #343: repeat Monte Carlo on the repaired schematic and compute yield against its deterministic Vref window"
+          },
+          {
             "id": "vref_trimmed_line",
             "gap": "needs a modelled 1-point trim at 27 C, i.e. a trim network this design does not contain; spec/target-spec.md ratifies the method only and says the row is not stated as a number until measured"
           }
         ],
-        "unratified_rows": [
-          "vref_untrimmed_line_3sigma"
-        ],
-        "row_sources": {
-          "vref_untrimmed_line_3sigma": "derived"
-        }
+        "unratified_rows": [],
+        "row_sources": {}
       }
     },
     {
@@ -901,118 +949,45 @@
         "For a `mixed-signal` block the Analog column's claim is read with the digital partition in place: the analog partition's spec suite re-run on parasitics extracted with the routed digital partition placed, while the digital logic switches. A `klt pex` of the analog cell alone does not make that claim. Until a tool can, a block manifest records the shortfall as a declared gap beside its `klt pex` citation (a `spec_rows.\"7\"` row in the gap forms item 5 uses), and `klt signoff` keeps item 7 `unmet` / `partial_coverage`, naming both the cited report and the gap. The declaration **records** the missing claim and never satisfies it (#9559; see [`docs/cli/signoff.md`](cli/signoff.md)'s \"Item 7: a declared gap records the claim it cannot make\" section)."
       ],
       "status": "unmet",
-      "reason": "check_failed",
+      "reason": "partial_coverage",
       "graded_by_build": true,
       "citation": null,
-      "citations_graded": [
-        {
-          "citation": "sim/pex-bandgap-top/envelopes/20261210T162539Z-c7eaba5.closed-loop-vref-pvt.json",
-          "rows": [
-            "vref_nominal"
-          ],
-          "status": "met",
-          "reason": null,
-          "content_hash": "sha256:eeebb281920105093b170cc4f01de58464ff6a557c3eeaf8d6b486a229c85ba9",
-          "input_verified": false
-        },
-        {
-          "citation": "sim/pex-bandgap-top/envelopes/20261210T162741Z-c7eaba5.closed-loop-vref-pvt-boxtc.json",
-          "rows": [
-            "tc_endpoint",
-            "tc_box"
-          ],
-          "status": "met",
-          "reason": null,
-          "content_hash": "sha256:eeebb281920105093b170cc4f01de58464ff6a557c3eeaf8d6b486a229c85ba9",
-          "input_verified": false
-        },
-        {
-          "citation": "sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json",
-          "rows": [
-            "psrr_dc"
-          ],
-          "status": "unmet",
-          "reason": "check_failed",
-          "content_hash": "sha256:eeebb281920105093b170cc4f01de58464ff6a557c3eeaf8d6b486a229c85ba9",
-          "input_verified": false
-        },
-        {
-          "citation": "sim/pex-bandgap-top/envelopes/20261210T164421Z-c7eaba5.closed-loop-iq.json",
-          "rows": [
-            "iq"
-          ],
-          "status": "met",
-          "reason": null,
-          "content_hash": "sha256:eeebb281920105093b170cc4f01de58464ff6a557c3eeaf8d6b486a229c85ba9",
-          "input_verified": false
-        },
-        {
-          "citation": "sim/pex-bandgap-top/envelopes/20261210T165425Z-c7eaba5.closed-loop-startup.json",
-          "rows": [
-            "startup_self_starting",
-            "startup_time"
-          ],
-          "status": "met",
-          "reason": null,
-          "content_hash": "sha256:eeebb281920105093b170cc4f01de58464ff6a557c3eeaf8d6b486a229c85ba9",
-          "input_verified": false
-        }
-      ],
+      "citations_graded": [],
       "detail": {
-        "cited_evidence": {
-          "file": "sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json",
-          "command": null,
-          "kind": "pex",
-          "check_status": "fail",
-          "content_hash": "sha256:eeebb281920105093b170cc4f01de58464ff6a557c3eeaf8d6b486a229c85ba9",
-          "input_verified": false,
-          "exit_status": 0,
-          "pex_inputs": [
-            {
-              "role": "testbenches[0].request",
-              "path": "sim/build/pex-delta/closed-loop-psrr/request.json",
-              "sha256": "sha256:6c97925e6252884e6562f0b43bd4b6a7bc611fd859114c7507c2a8ad4d163b4d",
-              "status": "unverifiable"
-            },
-            {
-              "role": "testbenches[0].netlist",
-              "path": "sim/build/pex-delta/closed-loop-psrr/deck.cir",
-              "sha256": "sha256:303eca6d75fdfa75035f4a5ab41bb7171584ca6fd44f7b074a76f21ac09de609",
-              "status": "unverifiable"
-            },
-            {
-              "role": "testbenches[0].schematic_netlist",
-              "path": "sim/build/pex-delta/closed-loop-psrr/pex/bandgap_top.spice",
-              "sha256": "sha256:521a7a96b825c0bd00564e364dedb668b9593a36bd9d542a5658ef3f521e6cd9",
-              "status": "unverifiable"
-            },
-            {
-              "role": "reference_netlist",
-              "path": "sim/build/pex-delta/closed-loop-psrr/pex/bandgap_top.spice",
-              "sha256": "sha256:521a7a96b825c0bd00564e364dedb668b9593a36bd9d542a5658ef3f521e6cd9",
-              "status": "unverifiable"
-            }
-          ],
-          "body_bias": {
-            "status": "not_assessed",
-            "unbiased_device_count": null,
-            "unbiased_nets": null
+        "failed_rows": [],
+        "uncovered_rows": [],
+        "declared_gaps": [
+          {
+            "id": "vref_nominal",
+            "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design"
           },
-          "pex_extraction": {
-            "substrate_return": {
-              "curated": "vsubs",
-              "node": "vsubs",
-              "runset": null,
-              "tie_resistance_ohm": 1000000000000.0
-            },
-            "engine": "klayout-runset",
-            "parasitics_carried": true,
-            "params_not_carried": {}
+          {
+            "id": "tc_endpoint",
+            "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design"
+          },
+          {
+            "id": "tc_box",
+            "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design"
+          },
+          {
+            "id": "psrr_dc",
+            "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design"
+          },
+          {
+            "id": "iq",
+            "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design"
+          },
+          {
+            "id": "startup_self_starting",
+            "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design"
+          },
+          {
+            "id": "startup_time",
+            "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design"
           }
-        },
-        "failed_citations": [
-          "sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json"
-        ]
+        ],
+        "unratified_rows": [],
+        "row_sources": {}
       }
     },
     {
@@ -1030,15 +1005,15 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:9527d14ed69c21931f70bbd2c8e04508558ed96342563999926b9a4e95ecb71b",
+        "content_hash": "sha256:378c9a7457689f9f7309b799f4013ad58627bec291275405d5f6aff261518bc6",
         "input_verified": true,
         "exit_status": 0,
         "attestation": {
           "tool_produced": true,
           "producer": "klt signoff --attest",
-          "check_count": 45,
-          "passed_count": 45,
-          "description": "T1 item 8 (Characterization report). characterization/report.md aggregates, per spec/target-spec.md row, the SIMULATED value, binding corner, verdict and evidence link; it adds no measurement and quotes every figure from the envelope or record it cites. The row set is the eleven Row ids the manifest declares under spec_rows.5. The Area and Signoff rows have no Row id and are deliberately not in this row set: item 2 supplies layout evidence for Area, and items 3, 4 and 11 supply assembled-block evidence for the partially evidenced Signoff row. Each cited row rests on the envelope(s) the manifest already cites for items 5, 6 and 7 -- nothing else is cited -- and the item-7 delta envelope is cited beside the item-5 one so a row's post-layout verdict is in the report next to its schematic one. Verdicts are not softened: psrr_dc misses its ratified Target at 24 of 45 points (55.235 dB worst; Fallback met at all 45) and still at 24 of 45 post-layout; tc_box and tc_endpoint meet their Target on both legs (40.63 ppm/C worst on the schematic leg; the post-layout deltas predate the #343 repair); vref_untrimmed_line_3sigma is measured, partial mechanism and not a ratified number (item 6 grades partial_coverage). Three rows are uncited and declared as gaps, each owned by the T1 tracker #5 because no dedicated work issue exists for it: vref_trimmed_line and trim need a trim network the design does not contain; supply is met by construction and asserting it from a supply value the request itself set would be circular. No row's evidence depends on MoM or MOS capacitor value or spread, so none is insufficient-evidence on that ground: the first accuracy budget uses no compensation or filter capacitor. Freshness of each cited envelope is proven by the offline suite that re-derives it from committed files, since neither klt pex nor klt yield has a --check and klt sim --check needs the per-corner decks sim/grid-run.sh generates under sim/build/ (gitignored): sim/tests/test-grid-benches.sh for the five klt sim envelopes (cited envelope status as declared, every expanded point returned, record pairing), sim/tests/test-pex-device-inventory.sh for the five klt pex deltas (every item-7 record re-derived from the files it names), sim/tests/test-mc-bench.sh for the klt yield report (check 8: the report is consistent with its bench, sample set and yield-step record). The item-5 figures the report prints are additionally re-derived per CI run by sim/tools/check-documented-figures.py, which reads klt sim envelopes only; item-6 and item-7 figures are quoted, not machine-checked. See attest/README.md."
+          "check_count": 27,
+          "passed_count": 27,
+          "description": "T1 item 8 (Characterization report). characterization/report.md reports the simulated value, binding corner, verdict and evidence for each row of spec/target-spec.md. Current electrical citations match the block manifest for items 5, 6 and 7, row for row. The previous Monte Carlo and post-layout comparisons appear as historical results while issue #343 tracks the reruns. Rows without current evidence name an issue under uncited_rows. The Area and Signoff rows are documented separately using items 2, 3, 4 and 11. The item-5 grids and printed figures are verified by the offline checks in sim/tests/."
         }
       }
     },

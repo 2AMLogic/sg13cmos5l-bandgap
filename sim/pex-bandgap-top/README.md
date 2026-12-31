@@ -9,8 +9,8 @@ binds the top GDS `e29b7cae…` and schematic `e8305abd…` to the extracted net
 `3b2a62e4…`. The inventory matches all 20 cards / 27 units. The five delta runs
 below predate the new resistor cards and layout. They need reruns on both legs.
 
-**Historical deltas (decision record 0027).** Item 7 grades **`unmet` /
-`check_failed`** on these results. Post-layout, the
+**Historical deltas (decision record 0027).** The December 10 rerun graded
+item 7 `unmet` / `check_failed` at that revision. In that run, the
 PSRR row still misses its ratified Target at 24 of 45 — the schematic's own miss, decision
 record [`0015`](../../spec/decision-records/0015-psrr-dc-attribution.md)'s. The
 temperature-coefficient rows **pass at every unit** on the measured stream (`tc_box`
@@ -33,7 +33,7 @@ and, for the superseded stream, in
 | `../pex-delta-run.sh <bench>` | One bench's delta: the committed `klt sim` request on both legs over the grid, `--backend batch --wait-for-capacity 600` |
 | `../tools/pex_derive.py` | The three run-time derivations that let one deck bind on both legs (below); nothing under `design/` or a bench directory is edited |
 | `envelopes/<UTC>-<short sha>.json` | The extraction of record's raw `klt pex --format json` envelope |
-| `envelopes/<UTC>-<short sha>.<bench>.json` | One raw delta envelope per item-5 bench. **These five are what `manifests/sg13cmos5l-bandgap.json` cites for item 7** |
+| `envelopes/<UTC>-<short sha>.<bench>.json` | One raw delta envelope per item-5 bench. The manifest cites deltas that use the current schematic and extraction |
 | `extracted/<UTC>-<short sha>.spice` | The extracted netlist every envelope's `extraction.netlist_sha256` names (one file per distinct extracted netlist) |
 | `records/<UTC>-<short sha>[.<bench>].json` | The repo's own records: hashes of everything that ran, the extraction disclosures, the device inventory, and the per-row reduction of each `delta[]` |
 | `superseded/<sha12>-bandgap_top.gds` | Each superseded top stream a committed record measured, preserved byte for byte; the record's `layout.path` names it |
@@ -290,9 +290,9 @@ point on both legs, with the schematic leg reproducing the item-5 evidence bit f
 the per-row post-layout verdicts above. **Not established**: any MoM-capacitor spread (no row
 here depends on it).
 
-`klt signoff` grades item 7 from the five delta envelopes, **`unmet` / `check_failed`**
-(`failed_citations` names the `psrr` envelope alone), which is what the committed
-`manifests/sg13cmos5l-bandgap.signoff.json` carries.
+The five historical delta envelopes previously graded item 7 `unmet` / `check_failed`
+with PSRR as the sole failing citation. The current signoff records the five
+reruns as open evidence gaps.
 
 ## The superseded runs and their preserved streams
 

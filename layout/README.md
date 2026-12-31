@@ -138,7 +138,7 @@ regenerated all four streams to clear the [maximal-runset findings](drc-maximal/
 resistor heads and masks, well ties, Q2 pitch, and the serpentine on the 5 nm grid with
 restated R1/R2/RPU cards. The top stream is `sha256:e29b7caedca8…`. DRC, LVS, ERC
 and extraction ran on this revision. The changed resistor cards and parasitics require
-new simulations under #343. The cited simulations cover the earlier circuit.
+new simulations under #343. The earlier simulations remain in the archive.
 
 ## Assembled-top area (layout-derived, not simulated)
 

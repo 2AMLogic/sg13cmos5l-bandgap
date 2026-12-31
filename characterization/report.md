@@ -9,10 +9,11 @@ the inventory `attest/item8.json` (`attest/README.md`).
 
 > **Issue #343 changed the R1/R2/RPU cards and the layout.** All five item-5
 > schematic grids now cite simulations of the repaired circuit. The Vref grid also
-> sets the reporting window for its next Monte Carlo campaign. Item 6 still cites
-> the December 10 population and its original window. All five item-7 comparisons
-> and the ungraded studies also describe the previous circuit. DRC, LVS, ERC and
-> the extraction of record use the repaired layout. [Decision record 0030](../spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md)
+> sets the 1.18940–1.19995 V reporting window for the next Monte Carlo campaign.
+> Items 6 and 7 lack current evidence. The December 10 yield report and five
+> post-layout comparisons describe the previous circuit. Both stability legs
+> and the other affected ungraded studies also await reruns under #343.
+> DRC, LVS, ERC and the extraction of record use the repaired layout. [Decision record 0030](../spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md)
 
 - **Evidence as committed on `main` at `41ed4a5` (2026-12-08), re-run at
   `c7eaba5` (2026-12-10) on the migrated netlist of decision record
@@ -26,9 +27,9 @@ the inventory `attest/item8.json` (`attest/README.md`).
   envelope or record it cites, never re-derived here.
 - **Every value is SIMULATED** (ngspice on the batch fleet, PDK
   `ihp-sg13cmos5l` at `f7bca32`, `psp103` + `r3_cmc` OSDI). None is silicon.
-- **Nothing is softened.** `psrr_dc` **misses its ratified Target** at more than
-  half the grid, and still at 24/45 post-layout; three rows
-  are declared gaps with no evidence. Each is stated where it sits, and again in
+- **Nothing is softened.** `psrr_dc` **misses its ratified Target** at 24/45 schematic points.
+  The historical post-layout run also missed at 24/45. Four rows lack current
+  characterization evidence. Each is stated where it sits, and again in
   [Declared gaps and misses](#declared-gaps-and-misses).
 
 ## How to read this report
@@ -78,8 +79,9 @@ Process labels `typ`, `bcs`, `wcs`, `sf`, `fs`. Corner ids are written
 
 ## Summary
 
-Schematic leg is the item-5 evidence; post-layout is the item-7 delta on the
-extracted `bandgap_top`. Verdicts are against the ratified Target column unless
+The schematic column gives the current item-5 results. The post-layout column
+gives the December 10 deltas on the previous extraction. The untrimmed-line
+figure is also from December 10. Verdicts use the ratified Target column unless
 marked Fallback or Stretch.
 
 <!-- figure: {"envelope":"../sim/closed-loop-vref-pvt/envelopes/20261231T074225Z-71455e0.json","kind":"cell","measurement":"vref_v","corner":"typ/3.300V/27C","anchor":"`vref_nominal`","printed":{"value":"1.19692","unit":"V"}} -->
@@ -91,10 +93,10 @@ marked Fallback or Stretch.
 <!-- figure: {"envelope":"../sim/closed-loop-startup/envelopes/20261231T074227Z-71455e0.json","kind":"count","subset":{},"status":"pass","anchor":"`startup_self_starting`","printed":{"value":"45/45"}} -->
 <!-- figure: {"envelope":"../sim/closed-loop-startup/envelopes/20261231T074227Z-71455e0.json","kind":"extremum","measurement":"t_settle_s","extremum":"max","subset":{},"anchor":"`startup_time`","printed":{"value":"0.0001"}} -->
 
-| Row | Row id | SIMULATED (schematic leg) | Binding corner | Schematic verdict | Post-layout |
+| Row | Row id | SIMULATED (schematic leg) | Binding corner | Schematic verdict | Historical post-layout |
 |---|---|---|---|---|---|
 | Output reference, nominal | `vref_nominal` | **1.19692 V** | `typ`/3.30 V/27 °C | recorded; no numeric Target | pass, 45/45 |
-| Output reference, untrimmed line (3σ) | `vref_untrimmed_line_3sigma` | mean 1.19485 V, σ 22.272 mV; mean ± 3σ = [1.12803 V, 1.26166 V] (±5.59 %) | pooled, 2700 draws | `measured, partial mechanism`; **not a ratified number** | not run post-layout |
+| Output reference, untrimmed line (3σ) | `vref_untrimmed_line_3sigma` | December 10: mean 1.19485 V, σ 22.272 mV, spread ±5.59 % at 3σ | pooled, 2700 draws | historical, partial mechanism; rerun pending | not run post-layout |
 | Output reference, trimmed line | `vref_trimmed_line` | none | — | `target-only`; declared gap | — |
 | Trim | `trim` | none | — | `target-only`; declared gap | — |
 | Temp coefficient | `tc_endpoint` | **40.307 ppm/°C** | `bcs`/3.63 V, 27 °C unit | **met** (< 50) | pass, 15/15 units |
@@ -127,7 +129,7 @@ bound exists; what is recorded is the row's own quantity, settled.
 
 **Evidence:** `sim/closed-loop-vref-pvt/envelopes/20261231T074225Z-71455e0.json`
 (`klt sim`, 45/45 pass; record `sim/closed-loop-vref-pvt/records/20261231T074225Z-71455e0.json`).
-**Post-layout (item 7, December 10 circuit):** `sim/pex-bandgap-top/envelopes/20261210T162539Z-c7eaba5.closed-loop-vref-pvt.json`,
+**Historical post-layout (December 10):** `sim/pex-bandgap-top/envelopes/20261210T162539Z-c7eaba5.closed-loop-vref-pvt.json`,
 pass 45/45; the extracted-leg `vref` is 1.19695 V at the binding point against the
 schematic leg's 1.19697 V (−0.001 %), and sits −0.004 % to +0.000 % from the
 schematic leg over the grid. `klt signoff` grades item 5 `unmet` / `check_failed`
@@ -137,7 +139,8 @@ on `psrr_dc` only; this row is covered.
 
 **Binding conditions:** mismatch Monte Carlo at each of 45 corner points. What ran
 is the ratified supply and temperature axes in full and **no process axis**, since
-statistical sections exist only at typ.
+statistical sections exist only at typ. The figures below are the December 10
+baseline. Issue #343 tracks the rerun on the repaired schematic.
 
 | Quantity | SIMULATED | Verdict |
 |---|---|---|
@@ -158,13 +161,13 @@ and 0.032 mV global HV MOS; `sim/closed-loop-vref-mc/envelopes/20261210T171259Z-
 The min/max the `klt yield` report is computed against is an evidence-reporting
 window of 1.18945–1.19998 V from the December 10 Vref grid. The report
 declares no `target_yield`, so its status is `reported` and it makes no yield
-claim. The row is declared `ratified: false` under `spec_rows."6"` and `klt signoff`
-grades item 6 **`unmet` / `partial_coverage`**, never `met`.
+claim. The row remains `ratified: false` under `spec_rows."6"`. Item 6 grades
+`unmet` / `partial_coverage` with the rerun recorded as an evidence gap.
 
-**Evidence:** `sim/closed-loop-vref-mc/yield/20261210T171731Z-6733e7a.line.yield.json`
+**Historical evidence:** `sim/closed-loop-vref-mc/yield/20261210T171731Z-6733e7a.line.yield.json`
 (`klt yield`, status `reported`; sample set `…6733e7a.line.samples.json`; campaign
 record `sim/closed-loop-vref-mc/records/20261210T171731Z-6733e7a.line.json`).
-**Post-layout:** not run; the item-7 deltas are deterministic grids.
+**Post-layout:** the deterministic deltas do not cover this row.
 
 ### Output reference, trimmed line — `vref_trimmed_line`
 
@@ -206,7 +209,7 @@ inside both figures.
 
 **Evidence:** `sim/closed-loop-vref-pvt-boxtc/envelopes/20261231T090222Z-3b286b1.json`
 (`klt sim`, 15/15 pass against the ratified Target bound).
-**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261210T162741Z-c7eaba5.closed-loop-vref-pvt-boxtc.json`
+**Historical post-layout (December 10):** `sim/pex-bandgap-top/envelopes/20261210T162741Z-c7eaba5.closed-loop-vref-pvt-boxtc.json`
 — pass 15/15 units: `tc_box` 28.07–40.67 ppm/°C and `tc_endpoint` 26.72–40.35 ppm/°C
 on the extracted leg, against the schematic leg's 27.90–40.52 / 26.51–40.18, so both
 rows are inside the ratified Target (< 50) post-layout. The earlier extracted-leg
@@ -259,7 +262,7 @@ specified or simulated, and any future one would depend on capacitor values and 
 
 **Evidence:** `sim/closed-loop-psrr/envelopes/20261231T074227Z-71455e0.json`
 (`klt sim`, status `fail`, 24 failing).
-**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json`
+**Historical post-layout (December 10):** `sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json`
 — still **failing, 24/45** points at or below 60 dB; worst 55.209 dB at
 `wcs/2.970V/125C` (the schematic leg also misses 24, worst 55.234 dB).
 
@@ -295,7 +298,7 @@ temperatures × 3 supplies; settled.
 
 **Evidence:** `sim/closed-loop-iq/envelopes/20261229T235500Z-ee36f9d.json` (`klt sim`,
 45/45 pass against the ratified Target bound).
-**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261210T164421Z-c7eaba5.closed-loop-iq.json`,
+**Historical post-layout (December 10):** `sim/pex-bandgap-top/envelopes/20261210T164421Z-c7eaba5.closed-loop-iq.json`,
 pass 45/45, 41.02 µA worst at `bcs/3.630V/125C`
 (measured on the previous extraction, before issue #343).
 
@@ -327,7 +330,7 @@ above, from the inherited source bench.
 
 **Evidence:** `sim/closed-loop-startup/envelopes/20261231T074227Z-71455e0.json`
 (`klt sim`, 45/45 pass).
-**Post-layout (item 7):** `sim/pex-bandgap-top/envelopes/20261210T165425Z-c7eaba5.closed-loop-startup.json`,
+**Historical post-layout (December 10):** `sim/pex-bandgap-top/envelopes/20261210T165425Z-c7eaba5.closed-loop-startup.json`,
 pass 45/45, `t_settle_s` 102 µs worst at `wcs/2.970V/-40C`.
 
 ### Area — no Row id
@@ -383,23 +386,22 @@ the gap is visible to the grader rather than removed from the row set.
 
 | Row | Kind | State | Owner |
 |---|---|---|---|
-| `psrr_dc` | **Target miss** | 24/45 grid points below > 60 dB, worst 55.235 dB; Fallback met at all 45; still 24/45 post-layout | #265 (design response); attribution in decision record 0015 |
-| `vref_untrimmed_line_3sigma` | unratified figure | measured by a partial mechanism; `ratified: false`; item 6 `partial_coverage` | bipolar and MOS mismatch sampling, `ROADMAP.md` *Later* |
+| `psrr_dc` | **Target miss** | 24/45 grid points below > 60 dB, worst 55.235 dB; Fallback met at all 45; historical post-layout also 24/45 | #265 (design response); attribution in decision record 0015 |
+| `vref_untrimmed_line_3sigma` | current evidence pending | December 10 measured a partial mechanism; the row remains `ratified: false` | #343 for the rerun; bipolar and MOS mismatch sampling in `ROADMAP.md` *Later* |
+| All seven post-layout rows | current evidence pending | five December 10 deltas on the previous circuit | #343 |
 | `vref_trimmed_line`, `trim` | declared gap, no bench | needs a trim network the design does not contain | #5 (tracker); `ROADMAP.md` *Later* |
 | `supply` | declared gap, no result | Target met by construction; asserting it from the request's own supply would be circular | #5 (tracker); the LV stretch is `ROADMAP.md` *Later* |
 | Area | no ratified budget | footprint derived; budget is a spec decision | #5 (tracker) |
 
-The three `uncited_rows` entries name the T1 tracker #5: no dedicated work issue
-exists for any of them as of this report, and `ROADMAP.md` files the trim network
-and the LV supply stretch as spec questions before any bench could.
+The inventory assigns the untrimmed-line rerun to #343. The trim, trimmed-line
+and supply gaps remain with tracker #5.
 
 ## Evidence index
 
-Every envelope below is cited in `manifests/sg13cmos5l-bandgap.json` for the item
-named. The eleven `klt sim`, `klt yield` and `klt pex` envelopes are exactly what
-`attest/item8.json` cites; the last four are what the id-less Area and Signoff rows
-point at. The Signoff citations establish DRC, LVS and supply ERC for the assembled
-block. The full row still lacks passing leaf LVS and leaf ERC reports.
+The five live `klt sim` envelopes are also cited by `attest/item8.json`. The
+historical yield and PEX records remain linked in the row details. The Area
+and Signoff records establish the footprint and assembled-block DRC, LVS and
+ERC. The Signoff row still lacks passing leaf LVS and leaf ERC reports.
 
 | Evidence | Produced by | Item | Rows |
 |---|---|---|---|
@@ -408,12 +410,6 @@ block. The full row still lacks passing leaf LVS and leaf ERC reports.
 | `sim/closed-loop-psrr/envelopes/20261231T074227Z-71455e0.json` | `klt sim` (status `fail`) | 5 | `psrr_dc` |
 | `sim/closed-loop-iq/envelopes/20261229T235500Z-ee36f9d.json` | `klt sim` | 5 | `iq` |
 | `sim/closed-loop-startup/envelopes/20261231T074227Z-71455e0.json` | `klt sim` | 5 | `startup_self_starting`, `startup_time` |
-| `sim/closed-loop-vref-mc/yield/20261210T171731Z-6733e7a.line.yield.json` | `klt yield` (status `reported`) | 6 | `vref_untrimmed_line_3sigma` |
-| `sim/pex-bandgap-top/envelopes/20261210T162539Z-c7eaba5.closed-loop-vref-pvt.json` | `klt pex` | 7 | `vref_nominal` |
-| `sim/pex-bandgap-top/envelopes/20261210T162741Z-c7eaba5.closed-loop-vref-pvt-boxtc.json` | `klt pex` | 7 | `tc_endpoint`, `tc_box` |
-| `sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json` | `klt pex` (status `fail`) | 7 | `psrr_dc` |
-| `sim/pex-bandgap-top/envelopes/20261210T164421Z-c7eaba5.closed-loop-iq.json` | `klt pex` | 7 | `iq` |
-| `sim/pex-bandgap-top/envelopes/20261210T165425Z-c7eaba5.closed-loop-startup.json` | `klt pex` | 7 | `startup_self_starting`, `startup_time` |
 | `evidence/item2.json` | `attest/make-item2-envelope.py` | 2 | Area |
 | `layout/sg13cmos5l-bandgap_top/drc.json` | `klt drc` | 3 | Signoff |
 | `layout/lvs/top.json` | `klt lvs` (status `match`) | 4, 11 | Signoff |
@@ -422,7 +418,7 @@ block. The full row still lacks passing leaf LVS and leaf ERC reports.
 ## Grading and regenerating
 
 `attest/item8.json` lists this report, the eleven Row ids of `spec_rows.5`, the
-envelope(s) each row rests on, the three uncited rows and, per cited envelope, the
+envelope(s) each row rests on, the four uncited rows and, per cited envelope, the
 freshness command that re-derives it offline. `klt signoff --attest 8` writes
 `evidence/item8.json`, which `manifests/sg13cmos5l-bandgap.json` cites for item 8;
 CI re-runs it with `--check`, so an edit to this report or to any cited envelope
