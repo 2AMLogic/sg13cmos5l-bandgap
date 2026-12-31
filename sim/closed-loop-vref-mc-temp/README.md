@@ -210,6 +210,22 @@ statistic appears as `null` in JSON and as a dash in the tables. The zero contro
 at least two usable dice at each supply to establish a spread. The hold control lists
 every missing same-seed pair, and a next-sample comparison requires a second usable die.
 
+## Deck fixture
+
+This bench and `../closed-loop-vref-mc-temp-trim` run
+`../closed-loop-vref-mc/vref-mc.cir.tmpl` (decision record 0017). The temperature sweep and
+the measurements are in the campaign requests.
+
+Records written before issue #342 name `sim/closed-loop-vref-mc-temp/vref-mc.cir.tmpl`, a
+copy that differed only in its comments and has been removed. Read the bytes behind a
+record's `template_sha256` from its own `repo_git_sha` and `testbench`:
+
+```bash
+git show <repo_git_sha>:<testbench>
+```
+
+Later records name the shared path and carry its hash. The rendered deck is unchanged.
+
 ## Failed records of 2026-12-25
 
 The `failed` records under `records/` are attempts that never ran (fleet capacity or a
