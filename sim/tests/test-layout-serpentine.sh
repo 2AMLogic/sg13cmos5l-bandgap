@@ -4,7 +4,7 @@
 # PDK's LVS runset measures off them reproduce each resistor's nominal l (647.0 /
 # 85.1 / 1411.3 um, the straight-bar l the schematic carried until decision record 0027)
 # under the PDK compact model, leff = (b+1)*l + (2/kappa*w + ps)*b, kappa = 1.85. Needs
-# only bash and python3: no PDK, no klt, no klayout.
+# bash, Python and KLayout (0.30.14 in CI, the same pin as item 2). No PDK or klt.
 #
 #   bash sim/tests/test-layout-serpentine.sh
 #
@@ -14,9 +14,10 @@
 #      resistor's own (w, l, legs), the model's leff on the parameters the runset
 #      will report is within +-0.1 % of the nominal; the geometry is the PCell's own
 #      construction (aligned stripes, w-thick links beyond the stripe span, one bend
-#      per link); the pitch is the pinned one; and every stripe and link vertex, at each
-#      resistor's layout placement, is on the 5 nm grid (issue #343, record 0030), with the
-#      1 nm plan it replaced as the known-bad control. The runset's two
+#      per link); the pitch is the pinned one. The regenerated leaf and top GDS
+#      files are checked for every PolyRes vertex on the 5 nm grid (issue #343,
+#      record 0030), with the old 1 nm plan and 1 nm placement shifts as
+#      known-bad controls. The runset's two
 #      geometry-reading steps are re-derived from the box list by serpentine.py's
 #      own replica of calc_res_params, validated against the pinned runset in 0026.
 #   2. Known-bad control: #173's construction -- full-height legs that already
@@ -36,12 +37,31 @@ set -u
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 fails=0
 
-if ! python3 -I - "${root}" <<'PY'
-import glob, json, os, re, sys
+python=(python3)
+if ! python3 -I -c 'import klayout.db' 2>/dev/null; then
+  python=(uv run --no-project --with klayout==0.30.14 python3)
+fi
+
+if ! "${python[@]}" -I - "${root}" <<'PY'
+import glob
+import io
+import json
+import os
+import re
+import runpy
+import shutil
+import sys
+import tempfile
 from collections import defaultdict
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+import klayout.db as kdb
 
 root = sys.argv[1]
 sys.path.insert(0, os.path.join(root, "layout"))
+import common_sg13cmos5l
 from serpentine import (NM_PER_UM, RES_SERP_KAPPA, model_leff_um, serpentine_core_geometry,
                         serpentine_plan, runset_res_params)
 
@@ -115,80 +135,104 @@ for name, w, l, legs, pitch_173 in RESISTORS:
           geom["ports"] == ((X0, Y0), (X0 + (legs - 1) * plan["pitch_um"], Y0)),
           "%r" % (geom["ports"],))
 
-# ---- manufacturing grid, at the placements the generators and the top assembly use ----------
-import ast
+# ---- manufacturing grid in the GDS the generators actually emit -------------------------
+def off_grid(*coords_um):
+    for coord_um in coords_um:
+        nm = coord_um * NM_PER_UM
+        nearest = round(nm)
+        if abs(nm - nearest) > 1e-6 or nearest % 5:
+            return True
+    return False
 
 
-def constants(cell):
-    """Literal module-level constants of one generate.py, read without importing klayout.
-
-    A name bound to an earlier constant (``STARTUP_DY = ROW_B_DY``) resolves to its value.
-    """
-    path = os.path.join(root, "layout", "sg13cmos5l-bandgap_" + cell, "generate.py")
-    found = {}
-    for node in ast.parse(open(path, encoding="utf-8").read()).body:
-        if not isinstance(node, ast.Assign):
-            continue
-        target, value = node.targets[0], node.value
-        pairs = (zip(target.elts, value.elts) if isinstance(target, ast.Tuple)
-                 and isinstance(value, ast.Tuple) else [(target, value)])
-        for t, v in pairs:
-            if isinstance(v, ast.Constant):
-                found[t.id] = v.value
-            elif isinstance(v, ast.Name) and v.id in found:
-                found[t.id] = found[v.id]
-    return found
+def polyres_vertices(layout):
+    # Read the PDK's PolyRes.drawing layer. Its boxes are exactly the stripes and
+    # links. The recursive iterator includes the real instance transform of each
+    # shape, including top placements, and dtrans keeps fractional coordinates.
+    layer = layout.find_layer(128, 0)
+    if layer is None:
+        return
+    shapes = layout.top_cell().begin_shapes_rec(layer)
+    while not shapes.at_end():
+        polygon = shapes.shape().dpolygon.transformed(shapes.dtrans())
+        for point in polygon.each_point_hull():
+            yield point.x, point.y
+        for hole in range(polygon.holes()):
+            for point in polygon.each_point_hole(hole):
+                yield point.x, point.y
+        shapes.next()
 
 
-def instance_offsets():
-    """(dx, dy) of each leaf instance, from the top generator's own CellInstArray calls."""
-    path = os.path.join(root, "layout", "sg13cmos5l-bandgap_top", "generate.py")
-    values, found = constants("top"), {}
-    for node in ast.walk(ast.parse(open(path, encoding="utf-8").read())):
-        if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "CellInstArray":
-            cell, trans = node.args
-            found[cell.id[:-len("_idx")]] = tuple(values[c.args[0].id] for c in trans.args)
-    return found
+def off_grid_vertices(vertices):
+    return [(round(x * NM_PER_UM, 6), round(y * NM_PER_UM, 6))
+            for x, y in vertices if off_grid(x, y)]
 
 
-core_c, start_c, INSTANCES = constants("core"), constants("startup"), instance_offsets()
-PLACED = {
-    "R1": (core_c["X_M3"], core_c["Y_R1"]),
-    "R2": (core_c["X_M2"], core_c["Y_R2"]),
-    "RPU": (start_c["X_RPU"], start_c["Y_RPU"]),
-}
-CELL_OF = {"R1": "core", "R2": "core", "RPU": "startup"}
+def generate(layout_dir, cell):
+    name = f"sg13cmos5l-bandgap_{cell}"
+    directory = layout_dir / name
+    with redirect_stdout(io.StringIO()):
+        runpy.run_path(str(directory / "generate.py"), run_name="__main__")
+    layout = kdb.Layout()
+    layout.read(str(directory / f"{name}.gds"))
+    return layout
 
 
-def off_grid(plan, w, legs, name, shift_x=0.0):
-    """Stripe and link vertex coordinates (integer nm) that are not multiples of 5.
+# Each unmerged stripe and link is a four-vertex box. Assert coverage so that
+# missing geometry or an empty layer cannot pass the grid test.
+vertex_counts = {name: 4 * (2 * legs - 1) for name, _, _, legs, _ in RESISTORS}
+core_vertices = vertex_counts["R1"] + vertex_counts["R2"]
+startup_vertices = vertex_counts["RPU"]
 
-    Checked in the leaf and as placed by the top; ``shift_x`` moves the top instance only.
-    """
-    bad = []
-    dx_top, dy_top = INSTANCES[CELL_OF[name]]
-    for dx, dy in ((0.0, 0.0), (dx_top + shift_x, dy_top)):
-        x0, y0 = PLACED[name][0] + dx, PLACED[name][1] + dy
-        for box in serpentine_core_geometry(x0, y0, w, legs, plan)["core"]:
-            for c in box:
-                nm = round(c * NM_PER_UM)
-                if abs(c * NM_PER_UM - nm) > 1e-6 or nm % 5:
-                    bad.append(c * NM_PER_UM)
-    return bad
+check("known-bad fractional coordinate: 2440.5 nm is off grid", off_grid(2.4405))
 
+with tempfile.TemporaryDirectory() as tmp:
+    layout_dir = Path(tmp) / "layout"
+    shutil.copytree(Path(root) / "layout", layout_dir,
+                    ignore=shutil.ignore_patterns("*.gds", "__pycache__"))
 
-for name, w, l, legs, _ in RESISTORS:
-    bad = off_grid(serpentine_plan(w, l, legs, GAP_MIN), w, legs, name)
-    check("%s: every stripe and link vertex is on the 5 nm grid, both axes" % name,
-          not bad, "%d off grid, e.g. %r nm" % (len(bad), bad[:3]))
-    check("known-bad %s: a 1 nm x-shift of its top instance is off grid" % name,
-          bool(off_grid(serpentine_plan(w, l, legs, GAP_MIN), w, legs, name, shift_x=0.001)))
-# Known-bad: the plan of record 0026 (gap and stripe in whole nm), at the same placements.
+    core = generate(layout_dir, "core")
+    generate(layout_dir, "amp")  # the assembly reads this leaf too
+    startup = generate(layout_dir, "startup")
+    top = generate(layout_dir, "top")
+    for name, layout, expected in (("core", core, core_vertices),
+                                   ("startup", startup, startup_vertices),
+                                   ("top", top, core_vertices + startup_vertices)):
+        vertices = list(polyres_vertices(layout))
+        bad = off_grid_vertices(vertices)
+        check(f"{name} GDS: all {expected} PolyRes vertices on the 5 nm grid",
+              len(vertices) == expected and not bad,
+              f"{len(vertices)} vertices; {len(bad)} off grid, e.g. {bad[:3]} nm")
+
+    # Give the top instance the same 1 nm shift as a CORE_DX regression.
+    instance = next(i for i in top.top_cell().each_inst()
+                    if i.cell.name == core.top_cell().name)
+    instance.transform(kdb.DCplxTrans(1, 0, False, 0.001, 0))
+    bad = off_grid_vertices(polyres_vertices(top))
+    check("known-bad top GDS: a 1 nm core instance shift moves R1 and R2 off grid",
+          len(bad) == core_vertices, f"{len(bad)} off grid, expected {core_vertices}")
+
+    draw_rppd = common_sg13cmos5l.draw_rppd
+
+    def draw_shifted_r1(b, name, w_um, l_um, x0, y0, *args, **kwargs):
+        # Match the leaf regression: only the y argument of the R1 draw moves.
+        y0 += 0.001 if name == "R1" else 0
+        return draw_rppd(b, name, w_um, l_um, x0, y0, *args, **kwargs)
+
+    with patch.object(common_sg13cmos5l, "draw_rppd", draw_shifted_r1):
+        shifted_core = generate(layout_dir, "core")
+    for name, layout in (("core", shifted_core), ("top", generate(layout_dir, "top"))):
+        bad = off_grid_vertices(polyres_vertices(layout))
+        check(f"known-bad {name} GDS: a 1 nm shift at the R1 draw moves it off grid",
+              len(bad) == vertex_counts["R1"],
+              f"{len(bad)} off grid, expected {vertex_counts['R1']}")
+
+# Known-bad: the plan of record 0026 (gap and stripe in whole nm), at a grid origin.
 for name, w, legs, leg, pitch in (("R1", 2.0, 16, 36.028, 2.408), ("R2", 2.0, 6, 10.048, 2.4),
                                   ("RPU", 1.0, 32, 41.657, 1.412)):
-    bad = off_grid({"leg_len_um": leg, "pitch_um": pitch, "width_um": (legs - 1) * pitch + w},
-                   w, legs, name)
-    check("known-bad %s: the 1 nm plan is off grid" % name, bool(bad))
+    plan = {"leg_len_um": leg, "pitch_um": pitch, "width_um": (legs - 1) * pitch + w}
+    boxes = serpentine_core_geometry(X0, Y0, w, legs, plan)["core"]
+    check(f"known-bad {name}: the 1 nm plan is off grid", any(off_grid(*box) for box in boxes))
 
 # ---- edge cases: parities, the straight bar, and a plan that cannot be drawn ------------
 # odd legs: end B on top; even and odd alike report l = leg + w (measured on probe drawings
