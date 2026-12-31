@@ -15,6 +15,13 @@ the inventory `attest/item8.json` (`attest/README.md`).
 > SIMULATED figure here (the rest of item 5, items 6 and 7, and the ungraded benches) was
 > measured on the previous netlist and layout. Those verdicts stand for that previous circuit
 > only until the runs listed in issue #343 are done.
+>
+> **Later grids, recorded but not yet cited (2026-12-31).** Three more item-5 grids were run on
+> the current netlist (simulated, 45-point PVT grid, batch backend): `closed-loop-vref-pvt`
+> (45/45 pass), `closed-loop-startup` (45/45 pass) and `closed-loop-psrr` (**fail**, 21/45 pass;
+> worst 55.2 dB at `wcs/2.970V/125C` against > 60 dB). Their records are
+> `20261231T07422*-71455e0.json` under each bench. The figures, citations and signoff below
+> have not been updated to them.
 
 - **Evidence as committed on `main` at `41ed4a5` (2026-12-08), re-run at
   `c7eaba5` (2026-12-10) on the migrated netlist of decision record
