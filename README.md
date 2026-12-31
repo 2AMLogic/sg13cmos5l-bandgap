@@ -26,8 +26,9 @@ four pass at every point and PSRR @ DC misses its ratified Target at 24 of 45
 points, the schematic's own miss
 ([`characterization/report.md`](characterization/report.md),
 [`manifests/sg13cmos5l-bandgap.signoff.json`](manifests/sg13cmos5l-bandgap.signoff.json)).
-They were measured on the preserved top GDS `eeebb2819201…`, which differs
-from the committed one by three port texts and extracts to the same circuit.
+All five comparisons used the preserved top GDS `eeebb2819201…`. The
+#343 repair changed the resistor cards and parasitics, so the current top
+`e29b7cae…` still needs all five comparisons.
 Nothing is measured in silicon here.** The work
 starts from the SG13CMOS5L branch already carried in
 [sg13g2-bandgap](https://github.com/2AMLogic/sg13g2-bandgap), not from a
@@ -111,7 +112,7 @@ the cited envelope of each).
 
 **Not all of these figures describe the current circuit.** The #343 layout
 repair changed the resistor cards and parasitics
-([`0030`](spec/decision-records/0030-maximal-drc-repair-port.md)). Only the Iq
+([`0030`](spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md)). Only the Iq
 row has been re-simulated on it. The temperature coefficient, PSRR and startup
 rows, and the Monte Carlo figures below, were simulated on the netlist from
 before the repair and are not results for the current circuit until #343's
@@ -233,14 +234,15 @@ full cold start (PDK pin, ngspice, OSDI build) is in
   ([`0026`](spec/decision-records/0026-pdk-serpentine-fold-convention.md),
   [#286](https://github.com/2AMLogic/sg13cmos5l-bandgap/issues/286)) — and
   `psrr_dc` still misses its Target at 24 of 45, the schematic's own miss.
-  **Which layout they measured:** all five ran on the top GDS
-  `sha256:eeebb2819201…`, not the stream committed today. That stream is
-  preserved byte for byte at
-  `sim/pex-bandgap-top/superseded/eeebb2819201-bandgap_top.gds`; the committed
-  one, `sha256:c5e5000437a3…`, differs from it by three port texts and nothing
-  else, and the two extract to the same circuit card for card, so the five
-  deltas were relocated onto the preserved copy rather than re-run
+  **Which layout they measured:** all five ran on the
+  [preserved top GDS](sim/pex-bandgap-top/superseded/eeebb2819201-bandgap_top.gds)
+  (`sha256:eeebb2819201…`). Adding three port texts produced the pre-repair
+  stream `sha256:c5e5000437a3…` with an equivalent extraction
   ([`0029`](spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md) §6).
+  The #343 repair produced `sha256:e29b7cae…`. Its
+  [extraction](sim/pex-bandgap-top/records/20261229T204315Z-81b5556.json)
+  has different resistor cards and parasitics. All five deltas need fresh
+  schematic and extracted runs.
   Each cited delta, its verdict and the GDS hash it was measured on are listed
   under item 7 (`citations_graded`) in
   [`manifests/sg13cmos5l-bandgap.signoff.json`](manifests/sg13cmos5l-bandgap.signoff.json);

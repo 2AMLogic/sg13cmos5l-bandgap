@@ -423,6 +423,18 @@ EOF
 expect "wrong-scale unit rejected" "${d}" 1 "expected -0.0687"
 
 # ---- real committed tree -----------------------------------------------------
+# The front-page figures rely on local evidence and decision records.
+python3 -I - "${root}" <<'PY' || fails=$((fails + 1))
+import re, sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+links = re.findall(r"\]\(([^)#]+)", (root / "README.md").read_text())
+for link in links:
+    if ":" not in link and not (root / link).exists():
+        sys.exit("README.md: missing local link target " + link)
+PY
+
 expect "real committed tree verifies (closed-loop-psrr annotated)" "${root}" 0 \
   "sim/closed-loop-psrr/README.md: 18/18 annotation(s) verified"
 
