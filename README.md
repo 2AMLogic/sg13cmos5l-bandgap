@@ -107,7 +107,15 @@ evidence against a row, never a new ratified number.
 
 Measured against those targets (all **simulated**, batch fleet, worst case
 over the corner grid — see `spec/target-spec.md` for the binding corner and
-the cited envelope of each):
+the cited envelope of each).
+
+**Not all of these figures describe the current circuit.** The #343 layout
+repair changed the resistor cards and parasitics
+([`0030`](spec/decision-records/0030-maximal-drc-repair-port.md)). Only the Iq
+row has been re-simulated on it. The temperature coefficient, PSRR and startup
+rows, and the Monte Carlo figures below, were simulated on the netlist from
+before the repair and are not results for the current circuit until #343's
+re-runs land:
 
 | Row | Fallback | Target | Worst measured | Target verdict |
 |---|---|---|---|---|
