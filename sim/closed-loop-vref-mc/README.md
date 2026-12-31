@@ -51,6 +51,10 @@ sim/mc-yield.sh sim/closed-loop-vref-mc/envelopes/<utc>-<sha>.line.json \
                 sim/closed-loop-vref-mc/envelopes/<utc>-<sha>.inflated.json
 ```
 
+`sim/mc-yield.sh` checks that both campaign records bind to the current
+schematic before applying its reporting window. Pass the `line` campaign first
+and the `inflated` control second.
+
 `CM5_MC_DRY_RUN=1 sim/mc-run.sh <campaign>` renders the deck, prints it, validates
 the request with `klt sim --dry-run` and exits without submitting or writing
 anything — the way to review a change before it costs fleet time.

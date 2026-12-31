@@ -737,6 +737,31 @@ case "\$1" in
 esac
 STUB
 chmod +x "${tmp}/bin/klt"
+
+mkdir -p "${tmp}/yield/design/sg13cmos5l/netlist" "${tmp}/yield/sim/closed-loop-vref-mc/records"
+printf '* repaired circuit\n' > "${tmp}/yield/design/sg13cmos5l/netlist/bandgap_top.spice"
+yield_dut_sha="$(sha256sum "${tmp}/yield/design/sg13cmos5l/netlist/bandgap_top.spice" | cut -d' ' -f1)"
+nominal_rel="sim/closed-loop-vref-mc/envelopes/a.json"
+control_rel="sim/closed-loop-vref-mc/envelopes/b.json"
+printf '{"envelope":"%s","campaign":"line","status":"ok","source_file_sha256":"%s"}\n' \
+  "${nominal_rel}" "${yield_dut_sha}" > "${tmp}/yield/sim/closed-loop-vref-mc/records/a.json"
+printf '{"status":"reported","measurements":[{"name":"vref_v","negative_control":{"verdict":"detected"}}]}\n' \
+  > "${tmp}/yield/klt-report.json"
+printf '{"envelope":"%s","campaign":"inflated","status":"ok","source_file_sha256":"%s"}\n' \
+  "${control_rel}" '10fb13281939846214a6754e51939f5fa30710187ed321b7acc2d123cc8cfe5e' \
+  > "${tmp}/yield/sim/closed-loop-vref-mc/records/b.json"
+out="$(mc_yield "${nominal_rel}" "${control_rel}")"; rc=$?
+check "mc-yield.sh: rejects a superseded control before writing the sample set" \
+  "${rc}:${out##*$'\n'}:$([[ -e "${yield_dir}/a.samples.json" ]] && echo samples || echo no-samples)" \
+  "6:mc-yield.sh: ${control_rel} did not measure the current schematic:no-samples"
+rm -f "${yield_dir}"/*
+printf '{"envelope":"%s","campaign":"inflated","status":"ok","source_file_sha256":"%s"}\n' \
+  "${control_rel}" "${yield_dut_sha}" > "${tmp}/yield/sim/closed-loop-vref-mc/records/b.json"
+out="$(mc_yield "${control_rel}" "${nominal_rel}")"; rc=$?
+check "mc-yield.sh: refuses a control passed as the nominal campaign" \
+  "${rc}:${out##*$'\n'}" "6:mc-yield.sh: ${control_rel} needs a successful line campaign record"
+rm -f "${yield_dir}"/*
+
 # Runs mc-yield.sh with $1 as klt's JSON yield report and reports
 # "<exit>:<last output line>:<record written?>".
 mc_yield_report() {

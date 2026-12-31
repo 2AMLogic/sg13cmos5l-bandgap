@@ -12,6 +12,8 @@
 # writes them, with the sha256 of the exact bytes it parsed, into the derived sample set's
 # `derivation` block, and a committed artifact must not carry this host's absolute paths
 # (klayout-tools docs/json-contract.md's committed-artifact rule).
+# The paired campaign records must identify successful line and inflated runs on the
+# current schematic, whose deterministic grid supplies the reporting window.
 #
 # Two steps, both of them klt's:
 #
@@ -43,8 +45,7 @@
 # a capability the host tool lacks. The resolved version is recorded in the run record.
 #
 # Exit: 0 both steps succeeded; 2 bad usage; 3 missing prerequisite; 4 an output exists
-# (append-only); 5 a klt step failed; 6 the yield report contradicts the campaign's own
-# premise (no negative control reached a verdict, or the measurement is missing).
+# (append-only); 5 a klt step failed; 6 an input campaign or yield report failed validation.
 set -euo pipefail
 
 SIM_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -83,12 +84,39 @@ command -v "${KLT_YIELD%% *}" >/dev/null 2>&1 \
 
 BASE="$(basename "${NOMINAL_REL}")"; BASE="${BASE%.json}"
 OUT_DIR="${BENCH_DIR}/yield"
-mkdir -p "${OUT_DIR}"
 SAMPLES="${OUT_DIR}/${BASE}.samples.json"
 REPORT="${OUT_DIR}/${BASE}.yield.json"
 TEXT="${OUT_DIR}/${BASE}.yield.txt"
+RECORD="${OUT_DIR}/${BASE}.yield-record.json"
 cm5_assert_append_only "${TAG}" "${SAMPLES}" "${REPORT}" "${TEXT}"
+cm5_assert_append_only "${TAG}" "${RECORD}"
 
+python3 -I - "${BENCH_DIR}" "${REPO_DIR}" "${NOMINAL_REL}" "${CONTROL_REL}" <<'PY' || exit 6
+import json
+import sys
+from pathlib import Path
+
+bench, repo, nominal, control = map(Path, sys.argv[1:])
+sys.path.insert(0, str(bench.parent / "tools"))
+from cm5_record import sha256
+
+try:
+    dut_hash = sha256(repo / "design/sg13cmos5l/netlist/bandgap_top.spice")
+    for envelope, campaign in ((nominal, "line"), (control, "inflated")):
+        record_file = bench / "records" / envelope.name
+        record = json.loads(record_file.read_text())
+        if (not isinstance(record, dict)
+                or record.get("envelope") != envelope.as_posix()
+                or record.get("campaign") != campaign
+                or record.get("status") != "ok"):
+            raise ValueError(f"{envelope} needs a successful {campaign} campaign record")
+        if record.get("source_file_sha256") != dut_hash:
+            raise ValueError(f"{envelope} did not measure the current schematic")
+except (OSError, ValueError) as exc:
+    sys.exit(f"mc-yield.sh: {exc}")
+PY
+
+mkdir -p "${OUT_DIR}"
 cd "${REPO_DIR}"
 echo "${TAG}: ${KLT_YIELD} --version" >&2
 YIELD_VERSION="$(${KLT_YIELD} --version 2>&1 | tail -1)"
@@ -122,8 +150,6 @@ ${KLT_YIELD} yield "${SAMPLES#"${REPO_DIR}/"}" --limits "${LIMITS_REL}" \
     --format text > "${TEXT}" 2>>"${OUT_DIR}/.yield.err" || true
 rm -f "${OUT_DIR}/.yield.err"
 
-RECORD="${OUT_DIR}/${BASE}.yield-record.json"
-cm5_assert_append_only "${TAG}" "${RECORD}"
 python3 -I - "${REPORT}" "${MEASUREMENT}" "${YIELD_RC}" "${YIELD_VERSION}" \
     "${NOMINAL_REL}" "${CONTROL_REL}" "${LIMITS_REL}" "${RECORD}" \
     "${SAMPLES#"${REPO_DIR}/"}" "${REPO_DIR}" "${SIM_DIR}/tools" <<'PY'
