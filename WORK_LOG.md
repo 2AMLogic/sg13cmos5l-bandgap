@@ -9,6 +9,11 @@ triage agent. Newest first.
 
 ## Entries
 
+### 2026-12-31
+
+- **PR #347**: sim: share the Monte Carlo deck fixture with the temperature benches
+- **Issue #342** (closed): Share the existing Monte Carlo SPICE fixture with the temperature benches
+
 ### 2026-12-29
 
 - **PR #344**: chore(loom): resync installed Loom to v0.20.203
