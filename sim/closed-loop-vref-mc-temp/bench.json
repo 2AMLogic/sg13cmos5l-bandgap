@@ -4,8 +4,8 @@
   ],
   "bench": "closed-loop-vref-mc-temp",
   "kind": "closed-loop-vref-statistical-mc-per-die-temperature",
-  "testbench": "sim/closed-loop-vref-mc-temp/vref-mc.cir.tmpl",
-  "deck_template": "vref-mc.cir.tmpl",
+  "testbench": "sim/closed-loop-vref-mc/vref-mc.cir.tmpl",
+  "deck_template": "../closed-loop-vref-mc/vref-mc.cir.tmpl",
   "spec_rows": [],
   "criteria": "Every vref measurement carries a plausible_range of [0.5 V, 2.0 V], so a converged-but-degenerate or unconverged solution is graded inconclusive or errored; analyze.py drops such a die whole and reports the excluded count. temp_points must be 166. A DC sweep is an operating-point solve, so the transient vref_settle_v criterion does not apply.",
   "osdi": [

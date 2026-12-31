@@ -46,7 +46,7 @@ steps) and supplies.
 |---|---|
 | DUT | `design/sg13cmos5l/netlist/bandgap_top.spice` (pinned source in the record) |
 | PDK revision | `f7bca32694fe3d58be0cc7d9df4b9f5db7161a14` |
-| testbench | `../closed-loop-vref-mc-temp/vref-mc.cir.tmpl` |
+| testbench | `../closed-loop-vref-mc/vref-mc.cir.tmpl` (records before issue #342 name a since-removed copy: [how to read it](../closed-loop-vref-mc-temp/README.md#deck-fixture)) |
 | units | 900 requested, completed and usable; 300 dice at each of 2.97, 3.30, 3.63 V; **0 excluded** |
 | fleet job | `klt-sim-dac58ed6ec7d` |
 | record, envelope | `records/`, `envelopes/` `20261229T080425Z-e8a7ec8.line.json` |
