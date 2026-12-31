@@ -120,37 +120,60 @@ import ast
 
 
 def constants(cell):
-    """Literal module-level constants of one generate.py, read without importing klayout."""
+    """Literal module-level constants of one generate.py, read without importing klayout.
+
+    A name bound to an earlier constant (``STARTUP_DY = ROW_B_DY``) resolves to its value.
+    """
     path = os.path.join(root, "layout", "sg13cmos5l-bandgap_" + cell, "generate.py")
     found = {}
     for node in ast.parse(open(path, encoding="utf-8").read()).body:
-        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant):
-            found[node.targets[0].id] = node.value.value
-        elif isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Tuple):
-            names = [n.id for n in node.targets[0].elts]
-            found.update({n: v.value for n, v in zip(names, node.value.elts)
-                          if isinstance(v, ast.Constant)})
+        if not isinstance(node, ast.Assign):
+            continue
+        target, value = node.targets[0], node.value
+        pairs = (zip(target.elts, value.elts) if isinstance(target, ast.Tuple)
+                 and isinstance(value, ast.Tuple) else [(target, value)])
+        for t, v in pairs:
+            if isinstance(v, ast.Constant):
+                found[t.id] = v.value
+            elif isinstance(v, ast.Name) and v.id in found:
+                found[t.id] = found[v.id]
     return found
 
 
-core_c, start_c, top_c = constants("core"), constants("startup"), constants("top")
+def instance_offsets():
+    """(dx, dy) of each leaf instance, from the top generator's own CellInstArray calls."""
+    path = os.path.join(root, "layout", "sg13cmos5l-bandgap_top", "generate.py")
+    values, found = constants("top"), {}
+    for node in ast.walk(ast.parse(open(path, encoding="utf-8").read())):
+        if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "CellInstArray":
+            cell, trans = node.args
+            found[cell.id[:-len("_idx")]] = tuple(values[c.args[0].id] for c in trans.args)
+    return found
+
+
+core_c, start_c, INSTANCES = constants("core"), constants("startup"), instance_offsets()
 PLACED = {
     "R1": (core_c["X_M3"], core_c["Y_R1"]),
     "R2": (core_c["X_M2"], core_c["Y_R2"]),
-    # startup inside the top: STARTUP_DX, and DY = ROW_B_DY.
     "RPU": (start_c["X_RPU"], start_c["Y_RPU"]),
 }
-OFFSETS = {"R1": [(0.0, 0.0)], "R2": [(0.0, 0.0)],
-           "RPU": [(0.0, 0.0), (top_c["STARTUP_DX"], top_c["ROW_B_DY"])]}
+CELL_OF = {"R1": "core", "R2": "core", "RPU": "startup"}
 
 
-def off_grid(plan, w, legs, name):
-    """Stripe and link vertex coordinates (integer nm) that are not multiples of 5."""
+def off_grid(plan, w, legs, name, shift_x=0.0):
+    """Stripe and link vertex coordinates (integer nm) that are not multiples of 5.
+
+    Checked in the leaf and as placed by the top; ``shift_x`` moves the top instance only.
+    """
     bad = []
-    for dx, dy in OFFSETS[name]:
+    dx_top, dy_top = INSTANCES[CELL_OF[name]]
+    for dx, dy in ((0.0, 0.0), (dx_top + shift_x, dy_top)):
         x0, y0 = PLACED[name][0] + dx, PLACED[name][1] + dy
         for box in serpentine_core_geometry(x0, y0, w, legs, plan)["core"]:
-            bad += [v for v in (round(c * NM_PER_UM) for c in box) if v % 5]
+            for c in box:
+                nm = round(c * NM_PER_UM)
+                if abs(c * NM_PER_UM - nm) > 1e-6 or nm % 5:
+                    bad.append(c * NM_PER_UM)
     return bad
 
 
@@ -158,6 +181,8 @@ for name, w, l, legs, _ in RESISTORS:
     bad = off_grid(serpentine_plan(w, l, legs, GAP_MIN), w, legs, name)
     check("%s: every stripe and link vertex is on the 5 nm grid, both axes" % name,
           not bad, "%d off grid, e.g. %r nm" % (len(bad), bad[:3]))
+    check("known-bad %s: a 1 nm x-shift of its top instance is off grid" % name,
+          bool(off_grid(serpentine_plan(w, l, legs, GAP_MIN), w, legs, name, shift_x=0.001)))
 # Known-bad: the plan of record 0026 (gap and stripe in whole nm), at the same placements.
 for name, w, legs, leg, pitch in (("R1", 2.0, 16, 36.028, 2.408), ("R2", 2.0, 6, 10.048, 2.4),
                                   ("RPU", 1.0, 32, 41.657, 1.412)):
