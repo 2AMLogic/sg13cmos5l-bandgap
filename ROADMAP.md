@@ -39,17 +39,18 @@ was derived on 2026-10-17 and predates everything below).
 | 10 | Repo hygiene | **met** | `evidence/item10.json` (#35) |
 | 11 | Power delivery | **met** | `layout/sg13cmos5l-bandgap_top/erc_report.json` plus item 4's LVS report (#36, records `0020`, `0029`) |
 
-The closed-loop schematic simulations use two revisions. Only Iq has been
-rerun with the repaired resistor cards of [decision record 0030](spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md).
-It meets the < 50 µA Target at all 45 points, worst 41.007 µA at
-`bcs` / 3.63 V / 125 °C.
+The closed-loop schematic simulations use two revisions. The box-TC, PSRR, Iq
+and startup grids have been rerun with the repaired resistor cards of [decision record 0030](spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md).
+TC worst is 40.626 ppm/°C box at `bcs` / 3.63 V (< 50, met).
+Iq meets the < 50 µA Target at all 45 points, worst 41.007 µA at
+`bcs` / 3.63 V / 125 °C. Startup settles in 100 µs worst case at
+`wcs` / 2.97 V / −40 °C (< 1 ms, met). `vref` measures 1.19692 V at typ / 27 °C / 3.30 V (45/45 settled; not yet
+cited, pending the Monte Carlo rerun whose window reads that grid).
+**PSRR @ DC misses** its > 60 dB Target at 24 of 45 points, worst 55.235 dB
+at `wcs` / 2.97 V / 125 °C; the Fallback (> 50 dB) is met at all 45.
 
 The other figures below come from the earlier schematic (decision record
-`0027`) and await reruns under #343. TC worst is 40.519 ppm/°C box at
-`bcs` / 3.63 V (< 50, met). Startup settles in 100 µs worst case at
-`wcs` / 2.97 V / −40 °C (< 1 ms, met). `vref` is 1.19697 V at typ / 27 °C / 3.30 V.
-**PSRR @ DC misses** its > 60 dB Target at 24 of 45 points, worst 55.234 dB
-at `wcs` / 2.97 V / 125 °C; the Fallback (> 50 dB) is met at all 45. The
+`0027`) and await reruns under #343. The
 untrimmed line is simulated at mean 1.19485 V, σ 22.272 mV (±5.59 % at 3σ,
 2700 draws), by a mechanism the PDK only partly provides, so it is evidence and
 not a ratified number. Nothing is measured in silicon.

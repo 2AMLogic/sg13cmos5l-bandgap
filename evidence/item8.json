@@ -17,7 +17,7 @@
         "role": "report",
         "path": "characterization/report.md",
         "passed": true,
-        "content_hash": "sha256:1a52defee9809aba880c5ffa04c63dbf1412a5f02dcf1644862d11f7237726dd"
+        "content_hash": "sha256:b74b5adca32c7a1f15ccc29f3151d28b03bb6fb84952253b3a59fcec5c807658"
       },
       {
         "check": "present",
@@ -29,16 +29,16 @@
       {
         "check": "present",
         "role": "evidence",
-        "path": "sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json",
+        "path": "sim/closed-loop-psrr/envelopes/20261231T074227Z-71455e0.json",
         "passed": true,
-        "content_hash": "sha256:4008c4de4cddfb71867385960b873f94c5ae185f5fd5ef426d99244cf3a21cc7"
+        "content_hash": "sha256:9bf9ba2e18d05854caa348738425f1ae965aa643313ab94f57831ed583f31b58"
       },
       {
         "check": "present",
         "role": "evidence",
-        "path": "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
+        "path": "sim/closed-loop-startup/envelopes/20261231T074227Z-71455e0.json",
         "passed": true,
-        "content_hash": "sha256:9f384b675898aa8d7b1e3296a77326d71db6f2dafa953f9ca64de592e472674b"
+        "content_hash": "sha256:a23641e9c1757bee138fccf77dc4848dac3a7f34c9198ccf27b7ff0eab82168c"
       },
       {
         "check": "present",
@@ -50,9 +50,9 @@
       {
         "check": "present",
         "role": "evidence",
-        "path": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json",
+        "path": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261231T090222Z-3b286b1.json",
         "passed": true,
-        "content_hash": "sha256:6045f70139b5281a71e5a1bb21effeba06cb76d14844b4c5bf1dd2b3627b5caf"
+        "content_hash": "sha256:e8d93521ac6257a681211373ea37ad31efb9836fa6ed2f77a732df1c7dcea080"
       },
       {
         "check": "present",
@@ -106,14 +106,14 @@
       {
         "check": "envelope",
         "role": "evidence",
-        "path": "sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json",
+        "path": "sim/closed-loop-psrr/envelopes/20261231T074227Z-71455e0.json",
         "kind": "sim",
         "passed": true
       },
       {
         "check": "envelope",
         "role": "evidence",
-        "path": "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
+        "path": "sim/closed-loop-startup/envelopes/20261231T074227Z-71455e0.json",
         "kind": "sim",
         "passed": true
       },
@@ -127,7 +127,7 @@
       {
         "check": "envelope",
         "role": "evidence",
-        "path": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json",
+        "path": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261231T090222Z-3b286b1.json",
         "kind": "sim",
         "passed": true
       },
@@ -188,7 +188,7 @@
         "role": "spec_row",
         "row": "psrr_dc",
         "envelopes": [
-          "sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json",
+          "sim/closed-loop-psrr/envelopes/20261231T074227Z-71455e0.json",
           "sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json"
         ],
         "passed": true
@@ -198,7 +198,7 @@
         "role": "spec_row",
         "row": "startup_self_starting",
         "envelopes": [
-          "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
+          "sim/closed-loop-startup/envelopes/20261231T074227Z-71455e0.json",
           "sim/pex-bandgap-top/envelopes/20261210T165425Z-c7eaba5.closed-loop-startup.json"
         ],
         "passed": true
@@ -208,7 +208,7 @@
         "role": "spec_row",
         "row": "startup_time",
         "envelopes": [
-          "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
+          "sim/closed-loop-startup/envelopes/20261231T074227Z-71455e0.json",
           "sim/pex-bandgap-top/envelopes/20261210T165425Z-c7eaba5.closed-loop-startup.json"
         ],
         "passed": true
@@ -225,7 +225,7 @@
         "role": "spec_row",
         "row": "tc_box",
         "envelopes": [
-          "sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json",
+          "sim/closed-loop-vref-pvt-boxtc/envelopes/20261231T090222Z-3b286b1.json",
           "sim/pex-bandgap-top/envelopes/20261210T162741Z-c7eaba5.closed-loop-vref-pvt-boxtc.json"
         ],
         "passed": true
@@ -235,7 +235,7 @@
         "role": "spec_row",
         "row": "tc_endpoint",
         "envelopes": [
-          "sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json",
+          "sim/closed-loop-vref-pvt-boxtc/envelopes/20261231T090222Z-3b286b1.json",
           "sim/pex-bandgap-top/envelopes/20261210T162741Z-c7eaba5.closed-loop-vref-pvt-boxtc.json"
         ],
         "passed": true
@@ -288,7 +288,7 @@
       {
         "check": "command",
         "role": "freshness",
-        "target": "sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json",
+        "target": "sim/closed-loop-psrr/envelopes/20261231T074227Z-71455e0.json",
         "argv": [
           "bash",
           "sim/tests/test-grid-benches.sh"
@@ -300,7 +300,7 @@
       {
         "check": "command",
         "role": "freshness",
-        "target": "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
+        "target": "sim/closed-loop-startup/envelopes/20261231T074227Z-71455e0.json",
         "argv": [
           "bash",
           "sim/tests/test-grid-benches.sh"
@@ -324,7 +324,7 @@
       {
         "check": "command",
         "role": "freshness",
-        "target": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json",
+        "target": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261231T090222Z-3b286b1.json",
         "argv": [
           "bash",
           "sim/tests/test-grid-benches.sh"
@@ -406,7 +406,7 @@
         "passed": true
       }
     ],
-    "description": "T1 item 8 (Characterization report). characterization/report.md aggregates, per spec/target-spec.md row, the SIMULATED value, binding corner, verdict and evidence link; it adds no measurement and quotes every figure from the envelope or record it cites. The row set is the eleven Row ids the manifest declares under spec_rows.5. The Area and Signoff rows have no Row id and are deliberately not in this row set: item 2 supplies layout evidence for Area, and items 3, 4 and 11 supply assembled-block evidence for the partially evidenced Signoff row. Each cited row rests on the envelope(s) the manifest already cites for items 5, 6 and 7 -- nothing else is cited -- and the item-7 delta envelope is cited beside the item-5 one so a row's post-layout verdict is in the report next to its schematic one. Verdicts are not softened: psrr_dc misses its ratified Target at 24 of 45 points (55.249 dB worst; Fallback met at all 45) and still at 24 of 45 post-layout; tc_box and tc_endpoint meet their Target on both legs (15 of 15 units post-layout, 40.67 ppm/C worst); vref_untrimmed_line_3sigma is measured, partial mechanism and not a ratified number (item 6 grades partial_coverage). Three rows are uncited and declared as gaps, each owned by the T1 tracker #5 because no dedicated work issue exists for it: vref_trimmed_line and trim need a trim network the design does not contain; supply is met by construction and asserting it from a supply value the request itself set would be circular. No row's evidence depends on MoM or MOS capacitor value or spread, so none is insufficient-evidence on that ground: the first accuracy budget uses no compensation or filter capacitor. Freshness of each cited envelope is proven by the offline suite that re-derives it from committed files, since neither klt pex nor klt yield has a --check and klt sim --check needs the per-corner decks sim/grid-run.sh generates under sim/build/ (gitignored): sim/tests/test-grid-benches.sh for the five klt sim envelopes (cited envelope status as declared, every expanded point returned, record pairing), sim/tests/test-pex-device-inventory.sh for the five klt pex deltas (every item-7 record re-derived from the files it names), sim/tests/test-mc-bench.sh for the klt yield report (check 8: the report is consistent with its bench, sample set and yield-step record). The item-5 figures the report prints are additionally re-derived per CI run by sim/tools/check-documented-figures.py, which reads klt sim envelopes only; item-6 and item-7 figures are quoted, not machine-checked. See attest/README.md."
+    "description": "T1 item 8 (Characterization report). characterization/report.md aggregates, per spec/target-spec.md row, the SIMULATED value, binding corner, verdict and evidence link; it adds no measurement and quotes every figure from the envelope or record it cites. The row set is the eleven Row ids the manifest declares under spec_rows.5. The Area and Signoff rows have no Row id and are deliberately not in this row set: item 2 supplies layout evidence for Area, and items 3, 4 and 11 supply assembled-block evidence for the partially evidenced Signoff row. Each cited row rests on the envelope(s) the manifest already cites for items 5, 6 and 7 -- nothing else is cited -- and the item-7 delta envelope is cited beside the item-5 one so a row's post-layout verdict is in the report next to its schematic one. Verdicts are not softened: psrr_dc misses its ratified Target at 24 of 45 points (55.235 dB worst; Fallback met at all 45) and still at 24 of 45 post-layout; tc_box and tc_endpoint meet their Target on both legs (40.63 ppm/C worst on the schematic leg; the post-layout deltas predate the #343 repair); vref_untrimmed_line_3sigma is measured, partial mechanism and not a ratified number (item 6 grades partial_coverage). Three rows are uncited and declared as gaps, each owned by the T1 tracker #5 because no dedicated work issue exists for it: vref_trimmed_line and trim need a trim network the design does not contain; supply is met by construction and asserting it from a supply value the request itself set would be circular. No row's evidence depends on MoM or MOS capacitor value or spread, so none is insufficient-evidence on that ground: the first accuracy budget uses no compensation or filter capacitor. Freshness of each cited envelope is proven by the offline suite that re-derives it from committed files, since neither klt pex nor klt yield has a --check and klt sim --check needs the per-corner decks sim/grid-run.sh generates under sim/build/ (gitignored): sim/tests/test-grid-benches.sh for the five klt sim envelopes (cited envelope status as declared, every expanded point returned, record pairing), sim/tests/test-pex-device-inventory.sh for the five klt pex deltas (every item-7 record re-derived from the files it names), sim/tests/test-mc-bench.sh for the klt yield report (check 8: the report is consistent with its bench, sample set and yield-step record). The item-5 figures the report prints are additionally re-derived per CI run by sim/tools/check-documented-figures.py, which reads klt sim envelopes only; item-6 and item-7 figures are quoted, not machine-checked. See attest/README.md."
   },
   "provenance": {
     "klt_version": "0.10.9",
@@ -420,7 +420,7 @@
         "path": "attest/item8.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:1d413f268e4208c770b1b8ccbf5cd8516c6f7717e58d20d14ed0a593daa7e7eb"
+      "content_hash": "sha256:47a66b7e4f94d7d5eca555a9f6172f7606b51dbcee042774df5382ada676680b"
     }
   }
 }

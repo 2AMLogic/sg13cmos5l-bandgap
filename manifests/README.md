@@ -15,9 +15,10 @@ supply report and item 4's `klt lvs` report, see below).
 > **Simulation evidence predates the current layout (issue #343).** The layout and the
 > R1/R2/RPU cards changed under decision record
 > [`0030`](../spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md).
-> DRC, LVS, ERC and the extraction of record were re-run. **Only the schematic `closed-loop-iq`
-> grid was re-run** (45/45 pass on the current netlist, cited for item 5). Every other
-> SIMULATED figure here (the rest of item 5, items 6 and 7, and the ungraded benches) was
+> DRC, LVS, ERC and the extraction of record were re-run. **The schematic `closed-loop-vref-pvt-boxtc`, `-psrr`, `-iq` and `-startup`
+> grids were re-run** on the current netlist and are cited for item 5 (PSRR still misses its Target).
+> The `vref-pvt` grid was re-run but is not cited until the item-6
+> Monte Carlo, whose window reads it, is re-run too. Every other SIMULATED figure here (items 6 and 7, and the ungraded benches) was
 > measured on the previous netlist and layout. Those verdicts stand for that previous circuit
 > only until the runs listed in issue #343 are done.
 

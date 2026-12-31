@@ -43,11 +43,11 @@
         "rows": ["vref_nominal"]
       },
       {
-        "file": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json",
+        "file": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261231T090222Z-3b286b1.json",
         "rows": ["tc_endpoint", "tc_box"]
       },
       {
-        "file": "sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json",
+        "file": "sim/closed-loop-psrr/envelopes/20261231T074227Z-71455e0.json",
         "rows": ["psrr_dc"]
       },
       {
@@ -55,7 +55,7 @@
         "rows": ["iq"]
       },
       {
-        "file": "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
+        "file": "sim/closed-loop-startup/envelopes/20261231T074227Z-71455e0.json",
         "rows": ["startup_self_starting", "startup_time"]
       }
     ],
@@ -83,7 +83,7 @@
     ],
     "8": {
       "file": "evidence/item8.json",
-      "content_hash": "sha256:1d413f268e4208c770b1b8ccbf5cd8516c6f7717e58d20d14ed0a593daa7e7eb"
+      "content_hash": "sha256:47a66b7e4f94d7d5eca555a9f6172f7606b51dbcee042774df5382ada676680b"
     },
     "9": {
       "file": "evidence/item9.json",

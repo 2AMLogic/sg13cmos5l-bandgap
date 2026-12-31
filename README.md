@@ -112,17 +112,17 @@ the cited envelope of each).
 
 **Not all of these figures describe the current circuit.** The #343 layout
 repair changed the resistor cards and parasitics
-([`0030`](spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md)). Only the Iq
-row has been re-simulated on it. The temperature coefficient, PSRR and startup
-rows, and the Monte Carlo figures below, were simulated on the netlist from
+([`0030`](spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md)). Every row of
+the next table has been re-simulated on it (the schematic grids). The Monte
+Carlo figures below, and every post-layout figure, were simulated on the netlist from
 before the repair and are not results for the current circuit until #343's
 re-runs land:
 
 | Row | Fallback | Target | Worst measured | Target verdict |
 |---|---|---|---|---|
-| Temp coefficient, box | < 100 ppm/°C | < 50 ppm/°C | 40.519 ppm/°C | met |
-| Temp coefficient, endpoint | < 100 ppm/°C | < 50 ppm/°C | 40.185 ppm/°C | met |
-| PSRR @ DC | > 50 dB | > 60 dB | 55.234 dB | **not met** (fallback met) |
+| Temp coefficient, box | < 100 ppm/°C | < 50 ppm/°C | 40.626 ppm/°C | met |
+| Temp coefficient, endpoint | < 100 ppm/°C | < 50 ppm/°C | 40.307 ppm/°C | met |
+| PSRR @ DC | > 50 dB | > 60 dB | 55.235 dB | **not met** (fallback met) |
 | Iq | < 100 µA | < 50 µA | 41.007 µA | met |
 | Startup | self-starting | self-starting, < 1 ms | 100 µs, 45/45 self-starting | met |
 
