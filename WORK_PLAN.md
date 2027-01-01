@@ -4,7 +4,7 @@ Roadmap generated from GitHub label state by the Guide triage agent. Only the
 region between the markers is machine-generated.
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-31T07:44:58Z (snapshot; compare against live labels)_
+_Generated: 2027-01-01T08:38:59Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -24,6 +24,7 @@ _None._
 - **#265**: Adopt the source-approved PSRR revision and regenerate SG13CMOS5L layout and item-5 evidence *(held)*
 - **#331**: Run the 45-corner loop-stability grids that #319 set up but never ran *(held)*
 - **#343**: Clear the PDK maximal-deck DRC findings from the bandgap layout *(held)*
+- **#350**: Cut a tagged release with layout renders and signoff files (Bronze requirement) *(held)*
 
 ## Ready
 
@@ -47,7 +48,7 @@ _None._
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#345**: layout: clear the maximal-DRC findings (simulation re-runs pending) (#343)
+_None._
 
 ## Approved (Awaiting Merge)
 
@@ -64,7 +65,7 @@ Issues carrying `loom:curated`.
 
 ## Proposed (Architect / Hermit)
 
-_None._
+- **#349**: Remove source scraping from the offline grid record fixtures *(hermit)*
 
 ## Epics
 
@@ -76,13 +77,13 @@ _None._
 |------|-------|
 | Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 3 |
+| Important | 4 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
 | In Progress (`loom:building`) | 0 |
 | Held, no other bucket | 1 |
-| PRs awaiting review | 1 |
+| PRs awaiting review | 0 |
 | Approved PRs awaiting merge | 0 |
 | Curated | 2 |
-| Architect / Hermit proposals | 0 |
+| Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
