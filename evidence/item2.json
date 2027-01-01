@@ -12,11 +12,11 @@
         "path": "layout/sg13cmos5l-bandgap_top/sg13cmos5l-bandgap_top.gds",
         "scope": "repo"
       },
-      "content_hash": "sha256:c5e5000437a39be11c0af04e286b5dbcd05394273aabee028edd5fbd863a2134"
+      "content_hash": "sha256:e29b7caedca865cff27956ecd44968e24de54fea72500fc7fbb0e3b55da07a37"
     },
     "regeneration": {
       "generator": "uv run --with klayout python3 layout/sg13cmos5l-bandgap_<cell>/generate.py for core, amp, startup, then top (layout/README.md 'Regenerate')",
-      "regenerated_hash": "sha256:c5e5000437a39be11c0af04e286b5dbcd05394273aabee028edd5fbd863a2134"
+      "regenerated_hash": "sha256:e29b7caedca865cff27956ecd44968e24de54fea72500fc7fbb0e3b55da07a37"
     }
   }
 }

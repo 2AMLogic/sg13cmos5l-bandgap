@@ -394,7 +394,7 @@
     }
   },
   "warnings": [
-    "the runset extracted 0 pins on layout top 'sg13cmos5l_bandgap_core' while the reference top declares 6; it takes net names only from its own text layers (17 text layers: 8/25 Metal1.text, 10/25 Metal2.text, 20/25 backmetal1_text, 27/25 IND.text, 30/25 Metal3.text, 31/25 nwell_text, 40/25 Substrate.text, 50/25 Metal4.text, 63/0 TEXT.drawing, 67/25 metal5_text, +7 more); the layout carries 45 label(s) on 8/2 Metal1.pin ('e2', 'e3', 'fb', 'sns1', 'sns2', 'vdd', 'vref', 'vss'), which the runset does not read (for layer 8 it reads 8/25 Metal1.text) -- those labels were not read, so no layout net was named and no pin was promoted. Each reference port is then a port.name_mismatch error when the rest of the compare is clean, or a pin.unmatched warning when it is not; this names the cause of those rows and leaves the verdict to the runset (issue #9438, docs/cli/lvs.md 'Zero layout pins under a runset')"
+    "the runset extracted 0 pins on layout top 'sg13cmos5l_bandgap_core' while the reference top declares 6; it takes net names only from its own text layers (17 text layers: 8/25 Metal1.text, 10/25 Metal2.text, 20/25 backmetal1_text, 27/25 IND.text, 30/25 Metal3.text, 31/25 nwell_text, 40/25 Substrate.text, 50/25 Metal4.text, 63/0 TEXT.drawing, 67/25 metal5_text, +7 more); the layout carries 47 label(s) on 8/2 Metal1.pin ('e2', 'e3', 'fb', 'sns1', 'sns2', 'vdd', 'vref', 'vss'), which the runset does not read (for layer 8 it reads 8/25 Metal1.text) -- those labels were not read, so no layout net was named and no pin was promoted. Each reference port is then a port.name_mismatch error when the rest of the compare is clean, or a pin.unmatched warning when it is not; this names the cause of those rows and leaves the verdict to the runset (issue #9438, docs/cli/lvs.md 'Zero layout pins under a runset')"
   ],
   "device_classes": [
     "cap_cmim",
@@ -450,13 +450,13 @@
     "engine_version": "0.30.12",
     "klayout_binary": "klayout",
     "netgen_binary": null,
-    "layout_sha256": "fd430fcad6a9cea39599e7c75988c8f5dda2513a4543421bc3b3b67bf464e6f0",
-    "reference_sha256": "e6883e923d645c8947bf3ceae49126874d029fe54c6dc2e78dfda2a186446e31",
+    "layout_sha256": "dae20a42cd06c2c0ee0bd7d3be0853984ae96f29c6769710b18e18103baa9c6b",
+    "reference_sha256": "7ff4c6c208df98f8f37c9955f34760fa560617d92991643962b2fb98c8691a5f",
     "reference_netlist_closure": [
       {
         "path": "design/sg13cmos5l/netlist/bandgap_core.spice",
         "scope": "repo",
-        "sha256": "e6883e923d645c8947bf3ceae49126874d029fe54c6dc2e78dfda2a186446e31"
+        "sha256": "7ff4c6c208df98f8f37c9955f34760fa560617d92991643962b2fb98c8691a5f"
       }
     ],
     "extracted_netlist": null
@@ -473,7 +473,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:fd430fcad6a9cea39599e7c75988c8f5dda2513a4543421bc3b3b67bf464e6f0",
+      "content_hash": "sha256:dae20a42cd06c2c0ee0bd7d3be0853984ae96f29c6769710b18e18103baa9c6b",
       "role": "layout"
     },
     "klayout_module_version": "0.30.14",
@@ -492,7 +492,7 @@
         },
         {
           "severity": "error",
-          "message": "Net $5 is not matching any net from reference netlist"
+          "message": "Net $6 is not matching any net from reference netlist"
         },
         {
           "severity": "error",
@@ -641,10 +641,10 @@
     {
       "category": "net.unmatched",
       "severity": "error",
-      "description": "nets '$5' / 'E2' were paired but their connectivity differs",
+      "description": "nets '$6' / 'E2' were paired but their connectivity differs",
       "side": "both",
       "net": {
-        "layout": "$5",
+        "layout": "$6",
         "reference": "E2"
       },
       "device": null,
@@ -798,12 +798,12 @@
       "pin": false
     },
     {
-      "layout": "\\$4",
+      "layout": "\\$5",
       "reference": "SNS1",
       "pin": false
     },
     {
-      "layout": "\\$15",
+      "layout": "\\$7",
       "reference": "SNS2",
       "pin": false
     },
@@ -813,7 +813,7 @@
       "pin": false
     },
     {
-      "layout": "\\$16",
+      "layout": "\\$4",
       "reference": "VREF",
       "pin": false
     }

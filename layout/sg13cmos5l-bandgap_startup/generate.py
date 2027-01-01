@@ -132,7 +132,7 @@ Y_MOS = 0.0
 #: sqrt(1411.3 / 1.4) = 31.7. 32 rounds that to an **even** count, which is
 #: what keeps both terminals on the block's bottom row (odd counts leave end
 #: B on top -- see ``_draw_poly_res``) and therefore keeps this cell's
-#: `vdd`/`det` escape topology unchanged in kind. Measured: 44.772 x 43.657
+#: `vdd`/`det` escape topology unchanged in kind. Since decision record 0030: 48.74 x 43.535
 #: um, aspect 1.03. Same count as the SG13G2 port's own ``RPU``; since
 #: issue #286 the geometry is the PDK's own serpentine convention
 #: (``layout/serpentine.py``), not that port's length-conserving fold, which
@@ -154,13 +154,13 @@ MKFB_W, MKFB_L = 2.0, 0.5
 # poly (which ends at 44.872) with ~2.8 um to spare -- checked, because a
 # tighter placement would merge the two conductors outright.
 X_RPU = 0.0
-X_MSENSE = 55.0
-X_MKFB = 80.0
+X_MSENSE = 59.0
+X_MKFB = 84.0
 #: ``sns1`` gate tab, ~1.8 um left of ``MSENSE``'s own gate endcap.
-X_SNS1_TAB = 48.0
+X_SNS1_TAB = 52.0
 #: ``det`` gate tab, ~2.3 um right of ``MKFB``'s own gate endcap -- clear of
 #: ``MKFB``'s ``fb`` drain pad (which ends at x=81) by >2 um.
-X_DET_TAB = 83.5
+X_DET_TAB = 87.5
 
 # -- boundary ports for bandgap_top assembly (issue #76) -- see this
 # module's own docstring "Boundary ports for bandgap_top assembly".
@@ -179,7 +179,7 @@ Y_SNS1_PORT = -1.2
 #: not.
 Y_FB_JOG = 6.0
 Y_FB_UNDERPASS = (2.0, 4.0)
-X_FB_PORT = 84.4
+X_FB_PORT = 88.4
 
 
 def build() -> Builder:

@@ -143,8 +143,8 @@ The report aggregates evidence that already exists: every envelope it cites is o
 manifest cites for item 5, 6 or 7, and `sim/tests/test-item8-report.sh` (inventoried under
 item 10) fails if that stops holding row for row, if a row leaves the inventory, or if the
 report stops naming a row or an envelope. The inventory's `description` is the scope
-disclosure `klt` carries into the envelope and the tier record: which rows are misses
-(`psrr_dc`, on both legs), which are gaps, and why.
+disclosure `klt` carries into the envelope and the tier record: which rows miss
+their Target, such as schematic `psrr_dc`, and which lack current evidence.
 
 ### Freshness commands
 
@@ -152,11 +152,10 @@ disclosure `klt` carries into the envelope and the tier record: which rows are m
 `--check`: `klt pex` and `klt yield` have none, and `klt sim --check` re-verifies the deck
 closure under `sim/build/`, which is gitignored, so it exits 3 from any clean checkout
 (`manifests/README.md`). What re-proves each envelope from committed files is the offline
-suite that already guards it: `test-grid-benches.sh` for the five `klt sim` envelopes,
-`test-pex-device-inventory.sh` for the five `klt pex` deltas and `test-mc-bench.sh` for the
-`klt yield` report. Each is a committed script needing only bash and python3, so CI re-runs
-them here as well as under item 10. The `--attest` itself re-hashes the report and every
-cited envelope, which is the half no suite covers.
+suite that guards it. The five `klt sim` citations use `test-grid-benches.sh`.
+When the fresh PEX and yield reports are cited, use `test-pex-device-inventory.sh`
+and `test-mc-bench.sh` respectively. CI already runs all three under item 10.
+The attestation re-hashes the report and every cited envelope.
 
 ### Regenerating
 

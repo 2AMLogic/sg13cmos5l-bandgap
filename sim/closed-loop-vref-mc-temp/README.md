@@ -113,9 +113,8 @@ Corrected divided by untrimmed (below 1 is narrower):
 
 ## Yield against the evidence window
 
-The window is [1.18945, 1.19998] V from `../closed-loop-vref-mc/yield-limits.json`: the
-smallest and largest `vref` of the deterministic 45-point PVT grid (decision record 0016
-§3). It is **not a spec limit**. A die counts as inside only if its signed minimum and
+The December 29 analysis used the [1.18945–1.19998 V window](../closed-loop-vref-mc/yield/0a7e9d477a57-limits.json)
+from the December 10 deterministic 45-point Vref grid (decision record 0016 §3). It is **not a spec limit**. A die counts as inside only if its signed minimum and
 maximum over all 166 points lie within both ends. Membership is exact on those points: the
 PTAT extrema are measured in the deck (`ptat_min_v`, `ptat_max_v`), and the others follow
 from `vref_min_v`, `vref_max_v` and `vref_27_v`. No unit was excluded, so the conservative
@@ -197,9 +196,13 @@ source sim/env.sh
 export CM5_MC_BENCH=closed-loop-vref-mc-temp
 sim/mc-run.sh zero
 sim/mc-run.sh line
-python3 -I sim/closed-loop-vref-mc-temp/analyze.py <line> <zero> <holdcheck> \
-    sim/closed-loop-vref-mc/envelopes/20261210T171731Z-6733e7a.line.json
+sim/mc-run.sh holdcheck
+# Set these paths to the four envelopes for the same circuit revision.
+python3 -I sim/closed-loop-vref-mc-temp/analyze.py "$line" "$zero" "$holdcheck" "$mc_line"
 ```
+
+To replay the December 29 analysis, use the December 10 line envelope and pass
+`--limits sim/closed-loop-vref-mc/yield/0a7e9d477a57-limits.json`.
 
 The committed output is `analysis/20261229T005636Z-c82c94c.trim.json`, with the path and
 sha256 of each input. `report.py` prints the tables above from it, and

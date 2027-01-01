@@ -446,13 +446,13 @@
     "engine_version": "0.30.12",
     "klayout_binary": "klayout",
     "netgen_binary": null,
-    "layout_sha256": "c5e5000437a39be11c0af04e286b5dbcd05394273aabee028edd5fbd863a2134",
-    "reference_sha256": "fd6cba37a927bd53e0f8e4619c9811229db05c7986999123678a81c3d4864603",
+    "layout_sha256": "e29b7caedca865cff27956ecd44968e24de54fea72500fc7fbb0e3b55da07a37",
+    "reference_sha256": "d4a7840b30da90bf715385b1d8dea0832bbe94071ee20675b9c3eedcb803a302",
     "reference_netlist_closure": [
       {
         "path": null,
         "scope": "external",
-        "sha256": "fd6cba37a927bd53e0f8e4619c9811229db05c7986999123678a81c3d4864603"
+        "sha256": "d4a7840b30da90bf715385b1d8dea0832bbe94071ee20675b9c3eedcb803a302"
       }
     ],
     "extracted_netlist": null
@@ -469,7 +469,7 @@
       "released": null
     },
     "input": {
-      "content_hash": "sha256:c5e5000437a39be11c0af04e286b5dbcd05394273aabee028edd5fbd863a2134",
+      "content_hash": "sha256:e29b7caedca865cff27956ecd44968e24de54fea72500fc7fbb0e3b55da07a37",
       "role": "layout"
     },
     "klayout_module_version": "0.30.14",
@@ -528,17 +528,17 @@
       "pin": false
     },
     {
-      "layout": "\\$27",
+      "layout": "\\$24",
       "reference": "X2_D1",
       "pin": false
     },
     {
-      "layout": "\\$24",
+      "layout": "\\$25",
       "reference": "X2_D2",
       "pin": false
     },
     {
-      "layout": "\\$25",
+      "layout": "\\$26",
       "reference": "X2_PN",
       "pin": false
     },
@@ -548,7 +548,7 @@
       "pin": false
     },
     {
-      "layout": "\\$26",
+      "layout": "\\$27",
       "reference": "X3_DET",
       "pin": false
     }

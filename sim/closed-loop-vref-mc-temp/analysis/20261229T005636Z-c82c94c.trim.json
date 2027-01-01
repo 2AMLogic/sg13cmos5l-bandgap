@@ -5,7 +5,7 @@
     "min": 1.18945,
     "max": 1.19998,
     "source": {
-      "path": "sim/closed-loop-vref-mc/yield-limits.json",
+      "path": "sim/closed-loop-vref-mc/yield/0a7e9d477a57-limits.json",
       "sha256": "0a7e9d477a57a5151fd0c50125ac51ff0f6eaba5247a8ca475b30ec15723f364"
     },
     "role": "evidence-reporting window (decision record 0016), not a spec limit"

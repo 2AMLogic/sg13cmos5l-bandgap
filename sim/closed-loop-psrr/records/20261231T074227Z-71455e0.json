@@ -1,0 +1,607 @@
+{
+  "bench": "closed-loop-psrr",
+  "criteria": "Graded at every one of the 45 points: psrr_db > 60 dB, the ratified TARGET bound of the 'PSRR @ DC' row (decision record 0011 \u00a72 grades each row at its ratified Target wherever the row states a numeric one). The row's Fallback is > 50 dB and its Stretch > 70 dB; both are reported in README.md against the measured worst case, not graded here. This bound is MISSED: 24 of the 45 points are below 60 dB, so psrr_dc is a failing row in the envelope and in `klt signoff`'s failed_rows, which is the honest outcome and not a reason to move the bound. psrr_db also carries a plausible_range of [0 dB, 140 dB], which fails a numerically-zero secant masquerading as infinite rejection.",
+  "deck_sha256": "eb715a9bbbc6989f0bb06c4d5a80d42eedb7444a5b2409a8201c0c153013760c",
+  "envelope": "sim/closed-loop-psrr/envelopes/20261231T074227Z-71455e0.json",
+  "failure_reason": "klt sim exited 3: esolves on the runner: it is not staged or checked on this host; to stage this host's PDK copy, set models.pdk and write the entry as {\"pdk_relative\": \"<path inside the PDK variant>\"}\nklt: batch job klt-sim-7888013e113710bc550a18b02ccf submitting to s3://<bucket>/jobs/klt-sim-7888013e113710bc550a18b02ccf\nklt sim: batch job klt-sim-7888013e113710bc550a18b02ccf: submitted\nklt sim: batch job klt-sim-7888013e113710bc550a18b02ccf launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-7888013e113710bc550a18b02ccf`\nklt sim: batch job klt-sim-7888013e113710bc550a18b02ccf: failed",
+  "grid": {
+    "envelope_status": "fail",
+    "failing_points": [
+      {
+        "corner_id": "typ/2.970V/-40C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 56.93382736902
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "typ/2.970V/27C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 56.24132194615
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "typ/2.970V/125C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 55.74173762447
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "typ/3.300V/-40C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 58.91657522086
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "typ/3.300V/27C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 59.44321550375
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "bcs/2.970V/-40C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 57.26359751457
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "bcs/2.970V/27C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 56.62610524944
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "bcs/2.970V/125C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 56.25120088437
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "bcs/3.300V/-40C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 59.34379455516
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "wcs/2.970V/-40C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 56.57911889578
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "wcs/2.970V/27C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 55.84603092765
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "wcs/2.970V/125C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 55.23522554656
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "wcs/3.300V/-40C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 58.47496547168
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "wcs/3.300V/27C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 58.80757978269
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "sf/2.970V/-40C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 57.19887694085
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "sf/2.970V/27C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 56.53487028911
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "sf/2.970V/125C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 56.11661392123
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "sf/3.300V/-40C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 59.23843946112
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "sf/3.300V/27C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 59.8752353798
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "fs/2.970V/-40C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 56.66307623044
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "fs/2.970V/27C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 55.94692093619
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "fs/2.970V/125C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 55.37219454137
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "fs/3.300V/-40C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 58.58987563129
+          }
+        ],
+        "status": "fail"
+      },
+      {
+        "corner_id": "fs/3.300V/27C",
+        "diagnostics": [
+          "dc_homotopy_recovery"
+        ],
+        "measurements": [
+          {
+            "name": "psrr_db",
+            "status": "fail",
+            "value": 59.01669519144
+          }
+        ],
+        "status": "fail"
+      }
+    ],
+    "failing_points_truncated": false,
+    "measurements_declared": 7,
+    "measurements_with_limits": 1,
+    "points_errored": 0,
+    "points_failed": 24,
+    "points_inconclusive": 0,
+    "points_passed": 21,
+    "points_total": 45,
+    "rows": [
+      {
+        "limits": null,
+        "max": {
+          "corner_id": "bcs/3.630V/-40C",
+          "value": 1.199906742486
+        },
+        "min": {
+          "corner_id": "wcs/2.970V/125C",
+          "value": 1.189307057624
+        },
+        "name": "lo.vref",
+        "status": "pass",
+        "unit": "V",
+        "worst_case": {
+          "corner_id": "typ/2.970V/-40C",
+          "margin": null,
+          "value": 1.197077255898
+        }
+      },
+      {
+        "limits": null,
+        "max": {
+          "corner_id": "typ/3.630V/-40C",
+          "value": 3.58
+        },
+        "min": {
+          "corner_id": "typ/2.970V/-40C",
+          "value": 2.92
+        },
+        "name": "lo.vdd",
+        "status": "pass",
+        "unit": "V",
+        "worst_case": {
+          "corner_id": "typ/2.970V/-40C",
+          "margin": null,
+          "value": 2.92
+        }
+      },
+      {
+        "limits": null,
+        "max": {
+          "corner_id": "bcs/3.630V/-40C",
+          "value": 1.199983384217
+        },
+        "min": {
+          "corner_id": "wcs/2.970V/125C",
+          "value": 1.189480134371
+        },
+        "name": "hi.vref",
+        "status": "pass",
+        "unit": "V",
+        "worst_case": {
+          "corner_id": "typ/2.970V/-40C",
+          "margin": null,
+          "value": 1.197219589891
+        }
+      },
+      {
+        "limits": null,
+        "max": {
+          "corner_id": "typ/3.630V/-40C",
+          "value": 3.68
+        },
+        "min": {
+          "corner_id": "typ/2.970V/-40C",
+          "value": 3.02
+        },
+        "name": "hi.vdd",
+        "status": "pass",
+        "unit": "V",
+        "worst_case": {
+          "corner_id": "typ/2.970V/-40C",
+          "margin": null,
+          "value": 3.02
+        }
+      },
+      {
+        "limits": null,
+        "max": {
+          "corner_id": "typ/2.970V/-40C",
+          "value": 0.1
+        },
+        "min": {
+          "corner_id": "typ/2.970V/-40C",
+          "value": 0.1
+        },
+        "name": "dvdd_v",
+        "status": "pass",
+        "unit": "V",
+        "worst_case": {
+          "corner_id": "typ/2.970V/-40C",
+          "margin": null,
+          "value": 0.1
+        }
+      },
+      {
+        "limits": null,
+        "max": {
+          "corner_id": "wcs/2.970V/125C",
+          "value": 0.0001730767464778
+        },
+        "min": {
+          "corner_id": "bcs/3.630V/125C",
+          "value": -6.84054959361e-05
+        },
+        "name": "dvref_v",
+        "status": "pass",
+        "unit": "V",
+        "worst_case": {
+          "corner_id": "typ/2.970V/-40C",
+          "margin": null,
+          "value": 0.0001423339924891
+        }
+      },
+      {
+        "limits": {
+          "min": 60
+        },
+        "max": {
+          "corner_id": "bcs/3.630V/27C",
+          "value": 68.31976902031
+        },
+        "min": {
+          "corner_id": "wcs/2.970V/125C",
+          "value": 55.23522554656
+        },
+        "name": "psrr_db",
+        "status": "fail",
+        "unit": "dB",
+        "worst_case": {
+          "corner_id": "wcs/2.970V/125C",
+          "margin": -4.764774453439998,
+          "value": 55.23522554656
+        }
+      }
+    ]
+  },
+  "kind": "closed-loop-psrr-grid",
+  "label": "SIMULATED",
+  "models_staged": {
+    "count": 15,
+    "files": [
+      {
+        "kind": "library",
+        "name": "cornerPNP.lib",
+        "sha256": "65986abd36f61498fd859b66ab1e199e897fd58174c5b6ff789498350d8a0a64"
+      },
+      {
+        "kind": "library",
+        "name": "cornerMOShv.lib",
+        "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+      },
+      {
+        "kind": "library",
+        "name": "cornerRES.lib",
+        "sha256": "bd2fdd7cf19ec817c23c1539c7ab013612e959b8b0698e0a482a7af5ca91d0f9"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13cmos5l_pnpMPA_mod.lib",
+        "sha256": "0283ad85c094dd1e1be635c5b405c4d4c96ac053423781f25e702bdfbcadaeaa"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13cmos5l_pnpMPA_stat.lib",
+        "sha256": "f8ec3f58c793d065028823248f2fee95cec2d69aceca1fb7dae0203bdc0680ad"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_moshv_mod.lib",
+        "sha256": "bf75d51ba73ab6c40bdb76306c9df74f80229db42ee63e3f4cc30a1911645af2"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_svaricaphv_mod.lib",
+        "sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_moshv_mismatch.lib",
+        "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_moshv_mod_mismatch.lib",
+        "sha256": "97eba3d2d47596488e0e128f950dc30742d1da80cdeec1f7385a9e13cb460936"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+        "sha256": "064e1c751508149f2674914c1791c418195c55fff7d82236d20c2c79f49030fe"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_moshv_stat.lib",
+        "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+      },
+      {
+        "kind": "dependency",
+        "name": "resistors_mod.lib",
+        "sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43"
+      },
+      {
+        "kind": "dependency",
+        "name": "resistors_mod_mismatch.lib",
+        "sha256": "ce5ea8559df174fbdad8192e45e5d65772ae3af90af61ba295419b2cb5154b29"
+      },
+      {
+        "kind": "dependency",
+        "name": "resistors_stat.lib",
+        "sha256": "9e34411ed09a569323adec8181e4bdd6832af279c9e05b181f00cb2e5d696db6"
+      },
+      {
+        "kind": "dependency",
+        "name": "sg13g2_moshv_parm.lib",
+        "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+      }
+    ],
+    "hashes_match": true,
+    "runner_reported_count": 15
+  },
+  "osdi_preload": [
+    "psp103",
+    "r3_cmc"
+  ],
+  "pdk": {
+    "name": "ihp-sg13cmos5l",
+    "pin_file": "sim/pdk.json"
+  },
+  "pdk_revision": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+  "repo_git_sha": "71455e0",
+  "request_sha256": "b0a9f7e25f228f9693f1b43b0da166e9acefec2292554ba9306fbce324a7f53f",
+  "schema_version": 1,
+  "simulator": {
+    "backend": "batch",
+    "klt": "klt 0.10.18.dev9+ge1a081aa4ef3",
+    "ngspice": "ngspice-47"
+  },
+  "source_commit": "81b5556f4c6d85afc62bcbc28d8af7aa7038590e",
+  "source_file_sha256": "e8305abd54e246a32514a9e411073a645d90eb97dabcab641a88b2018dbacf2f",
+  "source_path": "design/sg13cmos5l/netlist/bandgap_top.spice",
+  "source_repo": "2AMLogic/sg13cmos5l-bandgap",
+  "spec_rows": [
+    "psrr_dc"
+  ],
+  "staged_dut_sha256": "03097796aed3fed622d17173cc43a076084bffbafb7a60c4076f2912890df78c",
+  "staged_dut_subckt": "sg13cmos5l_bandgap_top",
+  "status": "failed",
+  "template_sha256": "818f7ce772bb25af3cdca1f23990e72e9b06c7b38d367a818e62f89e151e0982",
+  "testbench": "sim/closed-loop-psrr/deck.cir.tmpl",
+  "timestamp_utc": "20261231T074227Z"
+}

@@ -10,11 +10,13 @@ leaf reports are `mismatch` on their hierarchy boundary, committed and not
 cited. Nothing was edited to make the top match: the request surface, the
 stated tie and three port texts are the only things between the committed
 netlists and the runset ([decision record 0029](../../spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)).
-The reports are against the committed stream of `c5e50004…` (top), the one
-items 2, 3 and 11 cite, run 2026-12-21 at `klayout-tools==0.10.9` on the
-migrated netlist and the reference decision record
-[`0028`](../../spec/decision-records/0028-lvs-reference-substrate-tie.md)
-stages.
+The reports are against the committed stream of `e29b7cae…` (top), the one
+items 2, 3 and 11 cite, run for issue #343 at `klayout-tools==0.10.9` on the netlists of
+[decision record 0030](../../spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md)
+and the reference decision record
+[`0028`](../../spec/decision-records/0028-lvs-reference-substrate-tie.md) stages. The leaf
+reports' counts and finding categories are unchanged by #343. The frozen diagnostics below
+were run on earlier streams and netlists, preserved under `sim/pex-bandgap-top/superseded/`.
 
 Four causes stood between the layout and a `match`, and each is closed by
 the thing that owned it:

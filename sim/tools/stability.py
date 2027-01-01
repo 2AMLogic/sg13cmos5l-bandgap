@@ -2,6 +2,7 @@
 """Netlist derivation, verdicts and record for sim/closed-loop-stability (issue #319).
 Stdlib only; called by that bench's run.sh with `python3 -I`, not an operator entry point.
 
+    stability.py check-extraction <repo> <bench.json>
     stability.py open-loop --kind schematic|extracted --in <netlist> --out <file>
     stability.py collection <attempt directory>
     stability.py supersedes <new envelope> <kept envelope>
@@ -20,7 +21,23 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cm5_record import sha256, staged_models_match, write_record
+
 TOP = "sg13cmos5l_bandgap_top"
+
+
+def check_extraction(root, bench):
+    """Bind the selected extraction to the current top, even if both old files agree."""
+    config = json.loads((root / "sim/pex-bandgap-top/pex.json").read_text())
+    envelope = json.loads((root / bench["extracted_envelope"]).read_text())
+    layout = config["layout"]
+    if (envelope["layout"]["path"] != layout or
+            envelope["provenance"]["input"]["content_hash"] != "sha256:" + sha256(root / layout)):
+        raise ValueError("extraction does not match the current top GDS")
+    netlist = bench["extracted_netlist"]
+    if sha256(root / netlist) != envelope["extraction"]["netlist_sha256"].removeprefix("sha256:"):
+        raise ValueError("extracted netlist does not match the PEX envelope")
 
 
 def open_schematic(text):
@@ -257,9 +274,6 @@ def collection(attempt):
 
 
 def record(args):
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from cm5_record import sha256, staged_models_match, write_record
-
     bench = json.load(open(args.bench_json))
     envs = {k: json.load(open(p)) for k, p in
             (("ac", args.ac), ("tran", args.tran), ("tran_half", args.tran_half)) if p}
@@ -300,6 +314,9 @@ def record(args):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="closed-loop stability bench (issue #319)")
     sub = ap.add_subparsers(dest="cmd", required=True)
+    extraction = sub.add_parser("check-extraction")
+    extraction.add_argument("root", type=Path)
+    extraction.add_argument("bench_json", type=Path)
     o = sub.add_parser("open-loop")
     o.add_argument("--kind", choices=("schematic", "extracted"), required=True)
     o.add_argument("--in", dest="infile", required=True)
@@ -315,6 +332,12 @@ def main(argv=None):
     r.add_argument("--tran-half")
     r.add_argument("--dut", choices=("schematic", "extracted", "control"), required=True)
     args = ap.parse_args(argv)
+    if args.cmd == "check-extraction":
+        try:
+            check_extraction(args.root, json.loads(args.bench_json.read_text()))
+        except (OSError, KeyError, ValueError) as exc:
+            sys.exit("closed-loop-stability: %s" % exc)
+        return 0
     if args.cmd == "collection":
         print(collection(args.attempt))
         return 0

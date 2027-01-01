@@ -79,7 +79,7 @@ byte-for-byte (checked with `cmp`, klayout 0.30.12). Run `git diff` after.
 ## Evidence
 
 T1 item 2 cites `evidence/item2.json`, bound to the top GDS
-(`sha256:c5e5000437a3…`) with a regeneration claim. klayout-tools 0.8.0 has no
+(`sha256:e29b7caedca8…`) with a regeneration claim. klayout-tools 0.8.0 has no
 verb that emits an item-2 envelope (`klt signoff --attest` covers items 1, 9
 and 10), so `attest/make-item2-envelope.py` writes it. The script reruns the
 four generators itself in a temp copy of `layout/` and hashes that fresh top
@@ -133,26 +133,27 @@ change at `klayout-tools==0.10.9`, and `eeebb281…` is preserved at
 `sim/pex-bandgap-top/superseded/eeebb2819201-bandgap_top.gds` for the LVS
 diagnostics and the item-7 evidence, which extract to the same circuit.
 
+Issue #343 ([decision record 0030](../spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md))
+regenerated all four streams to clear the [maximal-runset findings](drc-maximal/README.md):
+resistor heads and masks, well ties, Q2 pitch, and the serpentine on the 5 nm grid with
+restated R1/R2/RPU cards. The top stream is `sha256:e29b7caedca8…`. DRC, LVS, ERC
+and extraction ran on this revision. The changed resistor cards and parasitics require
+new simulations under #343. The earlier simulations remain in the archive.
+
 ## Assembled-top area (layout-derived, not simulated)
 
 From `klt stats` on `sg13cmos5l-bandgap_top.gds`, top cell
 `sg13cmos5l_bandgap_top` (`area.json`):
 
-- Bounding box: 248.0 × 134.467 µm = **33 347.8 µm²** (the cell footprint; the
-  Area row of `spec/target-spec.md` is "whole `bandgap_top` cell"). 248.0 ×
-  135.514 µm = 33 607.5 µm² through #177; #286's redraw of the folded resistors
-  brought `startup`'s top down 1.05 µm (RPU's core is 43.657 µm tall against
-  43.704).
-- Drawn area, all layers, overlaps unioned: 21 059.64 µm²
-  (raw sum 21 159.00 µm²; 21 153.10 / 21 252.47 µm² on the #177 stream — the
-  PDK-convention serpentine draws the same model value in 0.7 % less conductor
-  area — and 21 177.44 / 21 279.96 on the pre-0022 stream: the ten removed `nSD`
-  rings outweigh the widened base walls).
+- Bounding box: 248.0 × 134.345 µm = **33 317.56 µm²** for the whole
+  `bandgap_top` cell, as specified by the Area row of `spec/target-spec.md`.
+- Drawn area, all layers, overlaps unioned: **25 054.20 µm²**
+  (raw sum 25 153.80 µm²).
 
-This gives the number only; no budget is set, and the Area row stays
-`target-only`. #36's three port texts move none of it: `klt stats` 0.10.9
-reproduces every figure on the committed stream and now records its
-provenance beside them. The top stream is LVS-clean ([`lvs/`](lvs/README.md));
+Before #343 the box measured 248.0 × 134.467 µm (33 347.8 µm²) and the
+merged area was 21 059.64 µm² (raw 21 159.00 µm²). Decision record 0026
+compares that stream with the earlier layouts. The Area row stays
+`target-only` pending a budget. The top stream is LVS-clean ([`lvs/`](lvs/README.md));
 the three leaves are not claimed to be.
 
 ## Extraction (T1 item 7)
@@ -161,14 +162,12 @@ The `top` stream extracts, under the same pinned deck, into a
 parasitic-annotated netlist with a clean `parasitic_integrity` result (13 nets,
 0 findings) and fully biased device bodies — committed with its `klt pex`
 envelope under [`sim/pex-bandgap-top/`](../sim/pex-bandgap-top/README.md).
-The extraction of record and the five deltas are measured on the pre-#36
-stream `eeebb281…`, preserved at `sim/pex-bandgap-top/superseded/`: the three
-port texts #36 added leave the extracted netlist the same circuit, measured
-card for card ([0029](../spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)
-§6), and the records name the preserved copy.
-[0022](../spec/decision-records/0022-pnpmpa-base-tie-contacts.md)'s
-regeneration forced a fresh extract-only run on the repaired stream (the
-record pins the layout hash); the delta/measurement half stays #32's.
+The #343 [extraction of record](../sim/pex-bandgap-top/records/20261229T204315Z-81b5556.json)
+binds the new top GDS to the extracted netlist `sha256:3b2a62e4…`. The five
+historical deltas used the pre-#36 stream `eeebb281…`, preserved at
+`sim/pex-bandgap-top/superseded/`. The three port texts added in #36 left
+that circuit equivalent ([0029](../spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md)
+§6). The #343 changes require fresh deltas.
 
 What it does **not** yield is a post-layout figure for any spec row. The curated
 `sg13cmos5l` extraction deck declares no bipolar device class, so the core's
@@ -193,7 +192,7 @@ every base terminal on one shared `vss` net
 
 `klt erc` (`klayout-tools==0.10.9`, klayout 0.30.14) with
 [`sg13cmos5l-bandgap_top/erc-supply-spec.json`](sg13cmos5l-bandgap_top/erc-supply-spec.json)
-and `--deck sg13cmos5l`, on the committed `top` stream `sha256:c5e5000437a3…`:
+and `--deck sg13cmos5l`, on the committed `top` stream `sha256:e29b7caedca8…`:
 `erc_status: "clean"`, zero findings, `vdd` and `vss` each one island of one.
 The report is committed beside the spec as `erc_report.json`
 (`sg13cmos5l-bandgap_top/erc_report.json`) and cited under item 11 beside
@@ -241,11 +240,13 @@ offline.
   nothing.
 
 **Negative controls** (0029 §5; scratch copies under `/tmp`, `klt erc` 0.10.9
-with `--deck sg13cmos5l`, nothing written to the checkout):
+with `--deck sg13cmos5l`, nothing written to the checkout). These are historical:
+they ran before #343, and "committed" in the table means the earlier stream
+`c5e50004…`, not the current `e29b7cae…`:
 
 | Stream | overlap join | `through: "Cont"` |
 |---|---|---|
-| committed `c5e50004…` | clean | **clean** |
+| `c5e50004…` | clean | **clean** |
 | superseded `4e4e4f85fa08…` (0022's contact-less stream) | clean | **10 × `erc.missing_tie` on `pnp_base_well_tap_vss`** |
 | committed, 240 base-ring contacts deleted | clean | **10 × `pnp_base_well_tap_vss`** |
 | committed, 480 collector-ring contacts deleted | clean | **1 × `substrate_tap_vss`** |

@@ -1,8 +1,12 @@
 # closed-loop-stability — loop stability of the committed bandgap (issue #319)
 
-**Status: both loop-gain grids have run over all 45 points (SIMULATED, 2026-12-29, issue
-#331).** The committed design's loop is stable at every point on the schematic and on the
-extracted netlist by the AC rule, with phase margin and gain margin measured at every point.
+**Issue #343 changed both netlists.** The extracted runner now checks the selected
+[PEX envelope](../pex-bandgap-top/envelopes/20261229T204315Z-81b5556.json) against
+the current top GDS and the extracted netlist before submitting. Both grids need reruns.
+
+**Historical results (SIMULATED, 2026-12-29, issue #331).** Both loop-gain grids ran
+over all 45 points on the previous schematic and extraction. Both were stable at
+every point by the AC rule, with phase margin and gain margin measured at every point.
 The pulse collections returned 30 of 45 schematic points and 15 of 45 extracted points.
 The spec has no stability row, so nothing is graded.
 

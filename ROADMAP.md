@@ -32,20 +32,23 @@ was derived on 2026-10-17 and predates everything below).
 | 3 | DRC clean | **met** | `layout/sg13cmos5l-bandgap_top/drc.json`, `clean`, with the deck's coverage limits disclosed in [`layout/README.md`](layout/README.md) (#28) |
 | 4 | LVS clean | **met** | `layout/lvs/top.json`, `match` on the `klayout-runset` engine; the citation carries a `partial_coverage` qualification, 42 deck device classes `declared_not_recognized` (#29, records `0027`, `0028`, `0029`) |
 | 5 | Corner verification | unmet / `check_failed` | Five `klt sim` envelopes. Seven of the eleven declared rows are graded; six pass and `psrr_dc` fails its Target at 24 of 45 points. Four rows are declared gaps (#30, records `0011`, `0019`) |
-| 6 | Monte Carlo | unmet / `partial_coverage` | `klt yield` report cited, sample size sufficient, negative control detected. The untrimmed-line figure is unratified and the trimmed line is a declared gap (#31, record `0016`) |
-| 7 | Post-layout | unmet / `check_failed` | Five `klt pex` delta envelopes. Four benches pass on the extracted leg; `psrr_dc` misses at 24 of 45, the schematic's own miss (#32, records `0025`, `0026`) |
+| 6 | Monte Carlo | unmet / `partial_coverage` | Rerun pending on the repaired schematic (#343). The untrimmed-line figure remains unratified and the trimmed line remains a gap. |
+| 7 | Post-layout | unmet / `partial_coverage` | All five PEX deltas are pending on the repaired extraction (#343). The December 10 comparisons are historical. |
 | 8 | Characterization report | **met** | `evidence/item8.json` over [`characterization/report.md`](characterization/report.md) (#33) |
 | 9 | Testbenches shipped | **met** | `evidence/item9.json` (#34) |
 | 10 | Repo hygiene | **met** | `evidence/item10.json` (#35) |
 | 11 | Power delivery | **met** | `layout/sg13cmos5l-bandgap_top/erc_report.json` plus item 4's LVS report (#36, records `0020`, `0029`) |
 
-Simulated results at the ratified Target column (all closed loop, schematic
-netlist, on the restated resistor cards of decision record `0027`): TC worst
-40.519 ppm/°C box at `bcs` / 3.63 V (< 50, met); Iq worst 41.012 µA at `bcs` /
-3.63 V / 125 °C (< 50, met); startup settles in 100 µs worst case at `wcs` /
-2.97 V / −40 °C (< 1 ms, met); `vref` 1.19697 V at typ / 27 °C / 3.30 V.
-**PSRR @ DC misses** its > 60 dB Target at 24 of 45 points, worst 55.234 dB
-at `wcs` / 2.97 V / 125 °C; the Fallback (> 50 dB) is met at all 45. The
+All five item-5 schematic grids use the repaired resistor cards of [decision record 0030](spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md).
+TC worst is 40.626 ppm/°C box at `bcs` / 3.63 V (< 50, met).
+Iq meets the < 50 µA Target at all 45 points, worst 41.007 µA at
+`bcs` / 3.63 V / 125 °C. Startup settles in 100 µs worst case at
+`wcs` / 2.97 V / −40 °C (< 1 ms, met). `vref` measures 1.19692 V at typ / 27 °C / 3.30 V (45/45 settled). Its 1.18940–1.19995 V range sets the reporting window for the next Monte Carlo run.
+**PSRR @ DC misses** its > 60 dB Target at 24 of 45 points, worst 55.235 dB
+at `wcs` / 2.97 V / 125 °C; the Fallback (> 50 dB) is met at all 45.
+
+The other figures below come from the earlier schematic (decision record
+`0027`) and await reruns under #343. The
 untrimmed line is simulated at mean 1.19485 V, σ 22.272 mV (±5.59 % at 3σ,
 2700 draws), by a mechanism the PDK only partly provides, so it is evidence and
 not a ratified number. Nothing is measured in silicon.
@@ -72,8 +75,9 @@ startable in this repository today:
   It is owned by the tracker #5 and has no work issue
   (`characterization/report.md`).
 
-The committed design's own loop is stable at all 45 points on the schematic and
-on the extraction by the loop-gain rule (SIMULATED, 2026-12-29,
+Before the #343 layout repair changed the resistor cards and parasitics, the
+design's loop was stable at all 45 points on the schematic and on the extraction
+by the loop-gain rule (SIMULATED, 2026-12-29,
 [`sim/closed-loop-stability/`](sim/closed-loop-stability/README.md), #331):
 phase margin at least 31.60° schematic and 32.98° extracted, gain margin at
 least 7.93 dB and 6.88 dB, both worst at `wcs` / 3.63 V / −40 °C. The supply-pulse
@@ -81,24 +85,17 @@ collections returned 30 of 45 schematic points and 15 of 45 extracted points.
 All 45 agree with the stable loop-gain verdict. The other pulse points and both
 half-step grids had no result at collection. The loop-gain result does not
 depend on them. The spec has no stability row, so nothing is graded, and this is
-the baseline the #265 stability check re-runs against; finishing the pulse
-grids stays open on #331.
+not a result for the current circuit: both legs have to be re-run (#343) before
+it serves as the baseline for the #265 stability check. Finishing the pulse grids
+stays open on #331.
 
-The README's opening status paragraph and maturity-ladder line trail the signoff
-record: they still say no schematic-vs-extracted delta is producible and place
-the block at "schematic simulated across PVT", while items 4, 7, 8 and 11 carry
-the evidence above.
+The repaired assembled block has passed layout verification. Its post-layout
+electrical re-verification remains pending under #343.
 
 ## Now
 
-Nothing is dispatchable: the tracker holds no `loom:issue` and no open pull
-request. The one open work issue is blocked (see Blocked and waiting). The
-single item below is a seed with no issue yet.
-
-1. **Bring the README status paragraph and maturity-ladder line up to the
-   signoff record.** No issue yet. Done when both agree with
-   `manifests/sg13cmos5l-bandgap.signoff.json` and `evidence/item10.json` is
-   regenerated, since the README is in the item-10 hygiene inventory.
+Finish the electrical re-verification under #343 when batch submission is
+available. PR #345 carries the layout repair and the current schematic results.
 
 ## Next
 
@@ -126,8 +123,8 @@ single item below is a seed with no issue yet.
   what trim element gives a PTAT-shaped step, at what range and resolution? The
   numeric trimmed-line limit and the trim design are still to be ratified.
 - **Area budget.** The spec sets it "after the first assembled floorplan"; that
-  floorplan exists (`layout/area.json`, 248.0 × 134.467 µm bounding box,
-  33 347.8 µm²). No budget is ratified. A spec decision, not agent work.
+  floorplan exists (`layout/area.json`, 248.0 × 134.345 µm bounding box,
+  33 317.56 µm²). No budget is ratified. A spec decision, not agent work.
 - **1.2 V LV-device supply stretch.** Needs an LV-flavour re-derivation of the
   core and amplifier (`spec/target-spec.md`).
 
@@ -142,13 +139,14 @@ single item below is a seed with no issue yet.
 - **Item 5 `met`** waits on more than #265. Its four declared gaps (the
   untrimmed line, the trimmed line, Trim, and `supply`) keep it unmet after
   `psrr_dc` passes, which record `0011` §5 calls the intended outcome.
+- **#343** needs batch fleet capacity and submit access for the Monte Carlo,
+  PEX and stability reruns on the repaired design.
 - **Item 6 `met`** waits on mismatch models and a request route this PDK pin
   and `klt sim` do not provide, and on a trim network the design does not have.
-- **Item 7 `met`** waits on #265. `psrr_dc` is its only failing citation and
-  it declares no gap rows, so it grades `met` if the adopted revision passes
-  `psrr_dc` on the extracted netlist as well as the schematic and the other
-  four extracted benches still pass. A pass on the schematic alone leaves item
-  7 unmet.
+- **Item 7 `met`** requires current schematic/extracted deltas for all five
+  benches. The December 10 extraction missed the PSRR Target at 24 of 45
+  points. #343 tracks the reruns on the repaired layout, and #265 tracks the
+  source-approved PSRR revision.
 - **#74** is a standing digest issue, not work. **#5** is the tracker.
 
 ## Not planned
@@ -183,7 +181,7 @@ single item below is a seed with no issue yet.
 2. Where is the trim network designed: at the source in `sg13g2-bandgap` and
    adopted here like #265, or in this repository with a decision record?
 3. What area budget is ratified, now that the assembled floorplan measures
-   33 347.8 µm²?
+   33 317.56 µm²?
 4. Does the 1.2 V LV-device stretch belong to this repository or to
    `sg13g2-bandgap`, and is it wanted at all before the Target column closes?
 5. While #265 waits on the source, should this repository file work on the

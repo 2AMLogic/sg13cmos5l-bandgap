@@ -4,14 +4,16 @@ What T1 item 7 asks for, in the Analog column, is the spec suite **re-run agains
 netlist extracted from the layout**, and a `klt pex` JSON report — the per-corner, per-spec-row
 schematic-vs-extracted delta — is the only evidence `klt signoff` accepts for it.
 
-**This directory now carries that delta.** The committed `bandgap_top` GDS extracts, with
-parasitics, to the same 20 device cards / 27 units the schematic DUT instantiates (`pnpMPA`
-3 cards / 10 units included), and each of the five item-5 benches has been re-run on both
-legs over its whole PVT grid on the Spot batch fleet. Item 7 grades **`unmet` /
-`check_failed`** on the result, and that is the finding, not an omission: post-layout, the
+**Current extraction (issue #343).** The [extraction of record](records/20261229T204315Z-81b5556.json)
+binds the top GDS `e29b7cae…` and schematic `e8305abd…` to the extracted netlist
+`3b2a62e4…`. The inventory matches all 20 cards / 27 units. The five delta runs
+below predate the new resistor cards and layout. They need reruns on both legs.
+
+**Historical deltas (decision record 0027).** The December 10 rerun graded
+item 7 `unmet` / `check_failed` at that revision. In that run, the
 PSRR row still misses its ratified Target at 24 of 45 — the schematic's own miss, decision
 record [`0015`](../../spec/decision-records/0015-psrr-dc-attribution.md)'s. The
-temperature-coefficient rows **pass at every unit** on the committed stream (`tc_box`
+temperature-coefficient rows **pass at every unit** on the measured stream (`tc_box`
 28.07 … 40.67 ppm/°C against < 50): the first delta run, on the superseded stream, found
 them at 117–130 ppm/°C and attributed it to the folded poly resistors' serpentine
 convention, which decision record
@@ -31,11 +33,11 @@ and, for the superseded stream, in
 | `../pex-delta-run.sh <bench>` | One bench's delta: the committed `klt sim` request on both legs over the grid, `--backend batch --wait-for-capacity 600` |
 | `../tools/pex_derive.py` | The three run-time derivations that let one deck bind on both legs (below); nothing under `design/` or a bench directory is edited |
 | `envelopes/<UTC>-<short sha>.json` | The extraction of record's raw `klt pex --format json` envelope |
-| `envelopes/<UTC>-<short sha>.<bench>.json` | One raw delta envelope per item-5 bench. **These five are what `manifests/sg13cmos5l-bandgap.json` cites for item 7** |
-| `extracted/<UTC>-<short sha>.spice` | The extracted netlist every envelope's `extraction.netlist_sha256` names (one file: all six extractions are byte-identical) |
+| `envelopes/<UTC>-<short sha>.<bench>.json` | One raw delta envelope per item-5 bench. The manifest cites deltas that use the current schematic and extraction |
+| `extracted/<UTC>-<short sha>.spice` | The extracted netlist every envelope's `extraction.netlist_sha256` names (one file per distinct extracted netlist) |
 | `records/<UTC>-<short sha>[.<bench>].json` | The repo's own records: hashes of everything that ran, the extraction disclosures, the device inventory, and the per-row reduction of each `delta[]` |
 | `superseded/<sha12>-bandgap_top.gds` | Each superseded top stream a committed record measured, preserved byte for byte; the record's `layout.path` names it |
-| `superseded/<sha12>-bandgap_top.spice` | Each superseded schematic DUT a committed record measured (the straight-bar netlist before 0027), preserved byte for byte; the record's `schematic_dut.path` or `source_path` names it |
+| `superseded/<sha12>-bandgap_top.spice` | Each superseded schematic DUT a committed record measured (the straight-bar netlist before 0027; the off-grid serpentine netlist before 0030), preserved byte for byte; the record's `schematic_dut.path` or `source_path` names it |
 
 Run them:
 
@@ -100,8 +102,8 @@ Extraction of record and deltas on the stream **`sha256:eeebb2819201…`** (the
 [`0026`](../../spec/decision-records/0026-pdk-serpentine-fold-convention.md)), commit
 `c7eaba5`, 2026-12-10. That was the committed stream until issue #36 gave the top three
 `Metal1.text` port texts and nothing else; it is preserved at
-`superseded/eeebb2819201-bandgap_top.gds`, the committed stream is `sha256:c5e5000437a3…`,
-and the extraction re-taken on the committed stream is the same circuit (47 cards, 13 nets,
+`superseded/eeebb2819201-bandgap_top.gds`, the #36 stream was `sha256:c5e5000437a3…`,
+and the extraction re-taken on that stream is the same circuit (47 cards, 13 nets,
 identical up to three `* pin` comment lines and the anonymous-net numbering — decision
 record [`0029`](../../spec/decision-records/0029-top-port-texts-and-contact-qualified-erc-ties.md) §6),
 so nothing here was re-run and every record names the preserved copy with a `relocated_by`
@@ -217,7 +219,7 @@ PTAT term that tracks temperature is smaller, which is the TC rows' 39.19 → 40
 
 ### Finding 1 — the folded poly resistors, as the PDK model values them
 
-**Resolved on the committed stream by decision record
+**Resolved on the measured stream by decision record
 [`0026`](../../spec/decision-records/0026-pdk-serpentine-fold-convention.md) (issue #286):
 the resistors are now drawn in the PDK's own serpentine convention and extract to cards the
 model values at the schematic's `l` within 0.002 %, and the TC rows pass post-layout
@@ -282,15 +284,15 @@ not the resistor convention: on the superseded stream it was the same 23-of-45 s
 - **Relative deltas on residuals** (`vref_settle_v` "+27 000 %", `vref_start_v`,
   `iq_settle_a`) are artefacts of dividing by ~0; the records carry both absolute values.
 
-**Established**: that the committed stream extracts with parasitics to the design's own 20
+**Established on the 0027 circuit**: that the measured stream extracts with parasitics to the design's own 20
 cards / 27 units; that the item-5 suite has been re-run against that netlist over every grid
 point on both legs, with the schematic leg reproducing the item-5 evidence bit for bit; and
 the per-row post-layout verdicts above. **Not established**: any MoM-capacitor spread (no row
 here depends on it).
 
-`klt signoff` grades item 7 from the five delta envelopes, **`unmet` / `check_failed`**
-(`failed_citations` names the `psrr` envelope alone), which is what the committed
-`manifests/sg13cmos5l-bandgap.signoff.json` carries.
+The five historical delta envelopes previously graded item 7 `unmet` / `check_failed`
+with PSRR as the sole failing citation. The current signoff records the five
+reruns as open evidence gaps.
 
 ## The superseded runs and their preserved streams
 

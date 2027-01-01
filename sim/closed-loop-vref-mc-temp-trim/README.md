@@ -170,12 +170,17 @@ Correction each die needs at 27 °C:
 ```bash
 source sim/env.sh
 CM5_MC_BENCH=closed-loop-vref-mc-temp-trim sim/mc-run.sh line
-B=sim/closed-loop-vref-mc-temp-trim; N=<stamp>-<sha>
+B=sim/closed-loop-vref-mc-temp-trim
+# N is the new run name (UTC stamp and SHA). Set prior_line to the
+# closed-loop-vref-mc-temp line envelope on the same circuit revision.
 python3 -I $B/collect.py $B/envelopes/$N.line.json $B/curves/$N.curves.json.gz   # same host, scratch still present
 python3 -I $B/analyze.py $B/curves/$N.curves.json.gz $B/envelopes/$N.line.json \
-    sim/closed-loop-vref-mc-temp/envelopes/20261229T005636Z-c82c94c.line.json > $B/analysis/$N.trim.json
+    "$prior_line" > $B/analysis/$N.trim.json
 python3 -I $B/analyze.py --tables $B/analysis/$N.trim.json
 ```
+
+To replay the December 29 analysis, pass the prior line envelope and limits file
+listed in its `inputs`, using `--limits` for the latter.
 
 `bash sim/tests/test-mc-temp-trim.sh` recomputes the committed analysis from the committed
 curves offline and checks the tables above against it. The envelope's `artifacts.*` paths

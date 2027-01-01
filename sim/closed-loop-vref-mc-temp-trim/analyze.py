@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Finite-step, finite-range PTAT trim applied to the recorded per-die vref(T) curves (#340).
 
-    python3 -I sim/closed-loop-vref-mc-temp-trim/analyze.py CURVES ENVELOPE PRIOR
+    python3 -I sim/closed-loop-vref-mc-temp-trim/analyze.py CURVES ENVELOPE PRIOR [--limits FILE]
     python3 -I sim/closed-loop-vref-mc-temp-trim/analyze.py --tables ANALYSIS
 
 CURVES is curves/<name>.curves.json.gz (collect.py), ENVELOPE the `klt sim` envelope of the same
@@ -25,6 +25,7 @@ in binary, Vt - v(T0) can fall just short of an exact half step and round the wr
 A die is kept when min v' and max v' lie in the closed evidence window of
 ../closed-loop-vref-mc/yield-limits.json. That window is not a spec limit.
 """
+import argparse
 import gzip
 import hashlib
 import importlib.util
@@ -163,12 +164,12 @@ def against_prior(dice, rows, prior, request, vt, window):
                            for s in acct}}
 
 
-def analyze(curves, envelope, prior):
+def analyze(curves, envelope, prior, limits_file=parent.WINDOW_FILE):
     bench = parent.load(os.path.join(HERE, "bench.json"))
     request = parent.load(os.path.join(HERE, "request-mc-line.json"))
     prior_request = parent.load(os.path.join(PARENT, "request-mc-line.json"))
     vt = bench["trim_target_v"]
-    limits = parent.load(parent.WINDOW_FILE)["measurements"]["vref_v"]
+    limits = parent.load(limits_file)["measurements"]["vref_v"]
     window = (limits["min"], limits["max"])
     dice, rows, acct = usable_dice(curves, envelope, request)
     volts = lambda x: None if x is None else x / 1000
@@ -258,14 +259,19 @@ def identity(path):
 
 
 def main():
-    if sys.argv[1] == "--tables":
+    if sys.argv[1:2] == ["--tables"]:
         print("\n\n".join("\n".join(t) for t in tables(parent.load(sys.argv[2])).values()))
         return
-    paths = sys.argv[1:4]
-    with gzip.open(paths[0], "rt") as f:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("curves")
+    parser.add_argument("envelope")
+    parser.add_argument("prior")
+    parser.add_argument("--limits", default=parent.WINDOW_FILE, help="reporting window used by these campaigns")
+    args = parser.parse_args()
+    with gzip.open(args.curves, "rt") as f:
         curves = json.load(f)
-    doc = analyze(curves, parent.load(paths[1]), parent.load(paths[2]))
-    doc["inputs"] = dict(zip(("curves", "envelope", "prior"), map(identity, paths)))
+    doc = analyze(curves, parent.load(args.envelope), parent.load(args.prior), args.limits)
+    doc["inputs"] = {name: identity(path) for name, path in vars(args).items()}
     print(json.dumps(doc, indent=1))
 
 

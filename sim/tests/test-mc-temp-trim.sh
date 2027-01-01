@@ -117,7 +117,8 @@ for path in reports:
             check("%s input %s is the committed file" % (name, key),
                   hashlib.sha256(f.read()).hexdigest() == inp["sha256"], inp["path"])
     proc = subprocess.run([sys.executable, "-I", os.path.join(root, BD, "analyze.py")]
-                          + [doc["inputs"][k]["path"] for k in ("curves", "envelope", "prior")],
+                          + [doc["inputs"][k]["path"] for k in ("curves", "envelope", "prior")]
+                          + ["--limits", doc["inputs"]["limits"]["path"]],
                           capture_output=True, text=True, cwd=root)
 
     def differs(a, b):
@@ -152,9 +153,10 @@ for path in reports:
         curves = json.load(f)
     envelope = load(doc["inputs"]["envelope"]["path"])
     prior = load(doc["inputs"]["prior"]["path"])
+    limits_file = os.path.join(root, doc["inputs"]["limits"]["path"])
     without_one = {**curves, "units": [u for u in curves["units"]
                                       if (u["supply"], u["sample"]) != (2.97, 0)]}
-    sparse = trim.analyze(without_one, envelope, prior)
+    sparse = trim.analyze(without_one, envelope, prior, limits_file)
     check("a missing waveform excludes one unit from the #332 comparison",
           sparse["accounting"]["2.97"]["usable"] == 299
           and sparse["accounting"]["2.97"]["excluded"] == [
@@ -163,7 +165,7 @@ for path in reports:
           sparse["against_332"])
 
     without_supply = {**curves, "units": [u for u in curves["units"] if u["supply"] != 2.97]}
-    sparse = trim.analyze(without_supply, envelope, prior)
+    sparse = trim.analyze(without_supply, envelope, prior, limits_file)
     accounting = sparse["accounting"]["2.97"]
     empty = sparse["by_supply"]["2.97"]
     check("an empty supply keeps its accounting and has unavailable extrema",

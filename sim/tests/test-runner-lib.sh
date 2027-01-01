@@ -77,14 +77,42 @@ mkdir -p "${tmp}/lock"
 pinned() { # pinned <lock-dir>: SRC_REPO and SRC_COMMIT cm5_pinned_source sets for that tree
   bash -c "source '${root}/sim/runner-lib.sh'; cm5_pinned_source t '$1'; echo \" \$SRC_REPO \$SRC_COMMIT\"" 2>&1
 }
+local_commit=81b5556f4c6d85afc62bcbc28d8af7aa7038590e
 check "pinned_source: the real lock names the entry that owns the DUT netlist" "$(pinned "${root}")" \
-  " 2AMLogic/sg13g2-bandgap 0917a242564312ac8eaaed695c4e0466031914fb"
-check "  ... exactly one entry of the real lock lists the DUT by name, and it is a migrate entry with a record" \
+  " 2AMLogic/sg13cmos5l-bandgap ${local_commit}"
+# The local composite has no single upstream blob. Verify the pin against the
+# committed bytes when history is present and against the lock in shallow clones.
+check "pinned_source: the locked digest matches the working DUT" \
+  "$(sha256sum "${root}/${DUT}" | cut -d' ' -f1)" \
+  "$(python3 -I -c 'import json, sys
+owner, = [s for s in json.load(open(sys.argv[1]))["sources"] if sys.argv[2] in s.get("paths", [])]
+print(owner["source_file_sha256"])' "${root}/reuse.lock.json" "${DUT}")"
+if [[ "$(git -C "${root}" rev-parse --is-shallow-repository)" == false ]]; then
+  check "pinned_source: the selected commit reproduces the complete DUT" \
+    "$(git -C "${root}" show "${local_commit}:${DUT}" | sha256sum | cut -d' ' -f1)" \
+    "$(sha256sum "${root}/${DUT}" | cut -d' ' -f1)"
+fi
+mkdir -p "${tmp}/lock/$(dirname "${DUT}")"
+cp "${root}/reuse.lock.json" "${tmp}/lock/"
+cp "${root}/${DUT}" "${tmp}/lock/${DUT}"
+echo '* changed' >> "${tmp}/lock/${DUT}"
+out="$(pinned "${tmp}/lock")"; rc=$?
+check "pinned_source: rejects a modified DUT before submission" "${rc}:${out%%$'\n'*}" \
+  "6:${DUT} does not match the pinned source_file_sha256"
+check "exactly one migration owns the DUT" \
   "$(python3 -I -c '
 import json, sys
-owners = [s for s in json.load(open(sys.argv[1]))["sources"] if sys.argv[2] in s.get("paths", [])]
-print(len(owners), [s["mode"] for s in owners], [sorted(k for k in s if k in ("record", "decision_record")) for s in owners])' \
-    "${root}/reuse.lock.json" "${DUT}")" "1 ['migrate'] [['record']]"
+sources = json.load(open(sys.argv[1]))["sources"]
+print([s["mode"] for s in sources if sys.argv[2] in s.get("paths", [])])' \
+    "${root}/reuse.lock.json" "${DUT}")" "['migrate']"
+check "every migration names its decision document in the record field" \
+  "$(python3 -I -c '
+import json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+for entry in json.loads((root / "reuse.lock.json").read_text())["sources"]:
+    if entry["mode"] == "migrate" and not (root / entry.get("record", "")).is_file():
+        print(entry["paths"][0])' "${root}")" ""
 lock() { printf '{ "sources": [%s] }' "$1" > "${tmp}/lock/reuse.lock.json"; }
 pin_a="{\"repo\": \"r/p\", \"commit\": \"${A40}\", \"mode\": \"pin\", \"paths\": [\"spec/x.md\"]}"
 lock "${pin_a}, {\"repo\": \"r/p\", \"commit\": \"${B40}\", \"mode\": \"migrate\", \"paths\": [\"${DUT}\"]}"
@@ -709,6 +737,31 @@ case "\$1" in
 esac
 STUB
 chmod +x "${tmp}/bin/klt"
+
+mkdir -p "${tmp}/yield/design/sg13cmos5l/netlist" "${tmp}/yield/sim/closed-loop-vref-mc/records"
+printf '* repaired circuit\n' > "${tmp}/yield/design/sg13cmos5l/netlist/bandgap_top.spice"
+yield_dut_sha="$(sha256sum "${tmp}/yield/design/sg13cmos5l/netlist/bandgap_top.spice" | cut -d' ' -f1)"
+nominal_rel="sim/closed-loop-vref-mc/envelopes/a.json"
+control_rel="sim/closed-loop-vref-mc/envelopes/b.json"
+printf '{"envelope":"%s","campaign":"line","status":"ok","source_file_sha256":"%s"}\n' \
+  "${nominal_rel}" "${yield_dut_sha}" > "${tmp}/yield/sim/closed-loop-vref-mc/records/a.json"
+printf '{"status":"reported","measurements":[{"name":"vref_v","negative_control":{"verdict":"detected"}}]}\n' \
+  > "${tmp}/yield/klt-report.json"
+printf '{"envelope":"%s","campaign":"inflated","status":"ok","source_file_sha256":"%s"}\n' \
+  "${control_rel}" '10fb13281939846214a6754e51939f5fa30710187ed321b7acc2d123cc8cfe5e' \
+  > "${tmp}/yield/sim/closed-loop-vref-mc/records/b.json"
+out="$(mc_yield "${nominal_rel}" "${control_rel}")"; rc=$?
+check "mc-yield.sh: rejects a superseded control before writing the sample set" \
+  "${rc}:${out##*$'\n'}:$([[ -e "${yield_dir}/a.samples.json" ]] && echo samples || echo no-samples)" \
+  "6:mc-yield.sh: ${control_rel} did not measure the current schematic:no-samples"
+rm -f "${yield_dir}"/*
+printf '{"envelope":"%s","campaign":"inflated","status":"ok","source_file_sha256":"%s"}\n' \
+  "${control_rel}" "${yield_dut_sha}" > "${tmp}/yield/sim/closed-loop-vref-mc/records/b.json"
+out="$(mc_yield "${control_rel}" "${nominal_rel}")"; rc=$?
+check "mc-yield.sh: refuses a control passed as the nominal campaign" \
+  "${rc}:${out##*$'\n'}" "6:mc-yield.sh: ${control_rel} needs a successful line campaign record"
+rm -f "${yield_dir}"/*
+
 # Runs mc-yield.sh with $1 as klt's JSON yield report and reports
 # "<exit>:<last output line>:<record written?>".
 mc_yield_report() {

@@ -14,15 +14,15 @@
       "unit": "V",
       "worst": {
         "corner_id": "wcs/3.630V/-40C",
-        "margin": 0.00099998404008,
-        "value": 1.595992e-08,
-        "relative_margin": 0.9999840400800001
+        "margin": 0.00099998404591,
+        "value": 1.595409e-08,
+        "relative_margin": 0.9999840459099999
       },
       "verdict": "pass",
       "yield": null,
       "sources": [
         {
-          "file": "sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json",
+          "file": "sim/closed-loop-vref-pvt/envelopes/20261231T074225Z-71455e0.json",
           "measurement": "vref_settle_v"
         }
       ]
@@ -31,7 +31,7 @@
       "id": "vref_untrimmed_line_3sigma",
       "item": 5,
       "state": "gap",
-      "gap": "device-mismatch Monte Carlo reduction (3 sigma over N >= 300 samples per corner point) that a klt sim corner matrix cannot express; it is T1 item 6's to grade, and item 6 now cites the campaign that measured it (sim/closed-loop-vref-mc, decision record 0016). Still a gap for item 5, which is corner verification",
+      "gap": "device-mismatch Monte Carlo (3 sigma over N >= 300 samples per corner point) is outside the corner matrix and belongs to item 6",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -74,15 +74,15 @@
       "unit": "ppm/C",
       "worst": {
         "corner_id": "bcs/3.630V/27C",
-        "margin": 9.815478609860001,
-        "value": 40.18452139014,
-        "relative_margin": 0.19630957219720002
+        "margin": 9.69334191718,
+        "value": 40.30665808282,
+        "relative_margin": 0.1938668383436
       },
       "verdict": "pass",
       "yield": null,
       "sources": [
         {
-          "file": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json",
+          "file": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261231T090222Z-3b286b1.json",
           "measurement": "tc_endpoint_ppm_per_c"
         }
       ]
@@ -98,15 +98,15 @@
       "unit": "ppm/C",
       "worst": {
         "corner_id": "bcs/3.630V/27C",
-        "margin": 9.481772522379998,
-        "value": 40.51822747762,
-        "relative_margin": 0.18963545044759997
+        "margin": 9.374652224290003,
+        "value": 40.62534777571,
+        "relative_margin": 0.18749304448580006
       },
       "verdict": "pass",
       "yield": null,
       "sources": [
         {
-          "file": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json",
+          "file": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261231T090222Z-3b286b1.json",
           "measurement": "tc_box_ppm_per_c"
         }
       ]
@@ -122,15 +122,15 @@
       "unit": "dB",
       "worst": {
         "corner_id": "wcs/2.970V/125C",
-        "margin": -4.765919939249997,
-        "value": 55.23408006075,
-        "relative_margin": -0.07943199898749995
+        "margin": -4.764774453439998,
+        "value": 55.23522554656,
+        "relative_margin": -0.0794129075573333
       },
       "verdict": "fail",
       "yield": null,
       "sources": [
         {
-          "file": "sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json",
+          "file": "sim/closed-loop-psrr/envelopes/20261231T074227Z-71455e0.json",
           "measurement": "psrr_db"
         }
       ]
@@ -158,15 +158,15 @@
       "unit": "A",
       "worst": {
         "corner_id": "bcs/3.630V/125C",
-        "margin": 8.988203509710002e-06,
-        "value": 4.101179649029e-05,
-        "relative_margin": 0.17976407019420004
+        "margin": 8.993607732730005e-06,
+        "value": 4.100639226727e-05,
+        "relative_margin": 0.1798721546546001
       },
       "verdict": "pass",
       "yield": null,
       "sources": [
         {
-          "file": "sim/closed-loop-iq/envelopes/20261210T162150Z-c7eaba5.json",
+          "file": "sim/closed-loop-iq/envelopes/20261229T235500Z-ee36f9d.json",
           "measurement": "iq_a"
         }
       ]
@@ -182,36 +182,36 @@
       "unit": null,
       "worst": {
         "corner_id": "wcs/3.630V/125C",
-        "margin": 0.19110301535921,
-        "value": 0.00889698464079,
-        "relative_margin": 0.95551507679605
+        "margin": 0.19110269742579,
+        "value": 0.00889730257421,
+        "relative_margin": 0.95551348712895
       },
       "verdict": "pass",
       "yield": null,
       "sources": [
         {
-          "file": "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
+          "file": "sim/closed-loop-startup/envelopes/20261231T074227Z-71455e0.json",
           "measurement": "dvsns_v"
         },
         {
-          "file": "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
+          "file": "sim/closed-loop-startup/envelopes/20261231T074227Z-71455e0.json",
           "measurement": "det_release_ratio"
         },
         {
-          "file": "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
+          "file": "sim/closed-loop-startup/envelopes/20261231T074227Z-71455e0.json",
           "measurement": "fb_headroom_v"
         }
       ],
       "limit_disagreement": [
         {
-          "file": "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
+          "file": "sim/closed-loop-startup/envelopes/20261231T074227Z-71455e0.json",
           "measurement": "dvsns_v",
           "limits": {
             "max": 0.02
           }
         },
         {
-          "file": "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
+          "file": "sim/closed-loop-startup/envelopes/20261231T074227Z-71455e0.json",
           "measurement": "fb_headroom_v",
           "limits": {
             "min": 0.05
@@ -238,7 +238,7 @@
       "yield": null,
       "sources": [
         {
-          "file": "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
+          "file": "sim/closed-loop-startup/envelopes/20261231T074227Z-71455e0.json",
           "measurement": "t_settle_s"
         }
       ]
@@ -246,37 +246,104 @@
     {
       "id": "vref_untrimmed_line_3sigma",
       "item": 6,
-      "state": "graded",
-      "gap": null,
-      "limits": {
-        "min": 1.18945,
-        "max": 1.19998
-      },
-      "unit": "V",
+      "state": "gap",
+      "gap": "issue #343: repeat Monte Carlo on the repaired schematic and compute yield against its deterministic Vref window",
+      "limits": null,
+      "unit": null,
       "worst": null,
-      "verdict": "reported",
-      "yield": {
-        "method": "clopper-pearson",
-        "estimate": 0.21814814814814815,
-        "confidence": 0.95,
-        "confidence_interval": {
-          "low": 0.2026973758159878,
-          "high": 0.2342123343507822
-        },
-        "n": 2700
-      },
-      "sources": [
-        {
-          "file": "sim/closed-loop-vref-mc/yield/20261210T171731Z-6733e7a.line.yield.json",
-          "measurement": "vref_v"
-        }
-      ]
+      "verdict": null,
+      "yield": null,
+      "sources": []
     },
     {
       "id": "vref_trimmed_line",
       "item": 6,
       "state": "gap",
       "gap": "needs a modelled 1-point trim at 27 C, i.e. a trim network this design does not contain; spec/target-spec.md ratifies the method only and says the row is not stated as a number until measured",
+      "limits": null,
+      "unit": null,
+      "worst": null,
+      "verdict": null,
+      "yield": null,
+      "sources": []
+    },
+    {
+      "id": "vref_nominal",
+      "item": 7,
+      "state": "gap",
+      "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design",
+      "limits": null,
+      "unit": null,
+      "worst": null,
+      "verdict": null,
+      "yield": null,
+      "sources": []
+    },
+    {
+      "id": "tc_endpoint",
+      "item": 7,
+      "state": "gap",
+      "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design",
+      "limits": null,
+      "unit": null,
+      "worst": null,
+      "verdict": null,
+      "yield": null,
+      "sources": []
+    },
+    {
+      "id": "tc_box",
+      "item": 7,
+      "state": "gap",
+      "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design",
+      "limits": null,
+      "unit": null,
+      "worst": null,
+      "verdict": null,
+      "yield": null,
+      "sources": []
+    },
+    {
+      "id": "psrr_dc",
+      "item": 7,
+      "state": "gap",
+      "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design",
+      "limits": null,
+      "unit": null,
+      "worst": null,
+      "verdict": null,
+      "yield": null,
+      "sources": []
+    },
+    {
+      "id": "iq",
+      "item": 7,
+      "state": "gap",
+      "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design",
+      "limits": null,
+      "unit": null,
+      "worst": null,
+      "verdict": null,
+      "yield": null,
+      "sources": []
+    },
+    {
+      "id": "startup_self_starting",
+      "item": 7,
+      "state": "gap",
+      "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design",
+      "limits": null,
+      "unit": null,
+      "worst": null,
+      "verdict": null,
+      "yield": null,
+      "sources": []
+    },
+    {
+      "id": "startup_time",
+      "item": 7,
+      "state": "gap",
+      "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design",
       "limits": null,
       "unit": null,
       "worst": null,
@@ -290,8 +357,8 @@
   "build_t1_item_count": 11,
   "t1_met_count": 8,
   "unmet_reason_counts": {
-    "check_failed": 2,
-    "partial_coverage": 1
+    "check_failed": 1,
+    "partial_coverage": 2
   },
   "source_doc": "docs/design-evidence-tiers.md",
   "source_doc_content_hash": "sha256:ac9a88856243cac0ee170e57d6268f102060c1f4f3511cec71353d4ae3eb67c7",
@@ -320,13 +387,13 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:2e39db9a51805740924a23bf14366f1e321a7f2598c1b14b7fa8a0d76b636e7f",
+        "content_hash": "sha256:2961efe22ad202eb39ddcc1423c986cd12b20e617ff2969335217d2ac22cbe13",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
           "t1_item": 1,
           "path": null,
-          "content_hash": "sha256:2e39db9a51805740924a23bf14366f1e321a7f2598c1b14b7fa8a0d76b636e7f",
+          "content_hash": "sha256:2961efe22ad202eb39ddcc1423c986cd12b20e617ff2969335217d2ac22cbe13",
           "input_verified": true,
           "members": [
             {
@@ -366,7 +433,7 @@
                 "path": "design/sg13cmos5l/bandgap_core.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:e84a7dce9b3f65c7ce53b97afef58838db3a05e4f999568b17bc9fa0995bf292",
+              "content_hash": "sha256:ebdbf49df763baca43cffd787987e15b292d4e48beef381de480ba04df88e3aa",
               "status": "verified"
             },
             {
@@ -382,7 +449,7 @@
                 "path": "design/sg13cmos5l/bandgap_startup.sch",
                 "scope": "repo"
               },
-              "content_hash": "sha256:0ccfd404424f9b21f2232e7b0b9e56cac43a2e3fe8b7fa10fb115629bceb80f2",
+              "content_hash": "sha256:e7558f110ffb13ea41d240353ee4c28a33c10b83cae98ffda6e6674fa2a9d2c3",
               "status": "verified"
             },
             {
@@ -414,7 +481,7 @@
                 "path": "design/sg13cmos5l/netlist/bandgap_core.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:e6883e923d645c8947bf3ceae49126874d029fe54c6dc2e78dfda2a186446e31",
+              "content_hash": "sha256:7ff4c6c208df98f8f37c9955f34760fa560617d92991643962b2fb98c8691a5f",
               "status": "verified"
             },
             {
@@ -422,7 +489,7 @@
                 "path": "design/sg13cmos5l/netlist/bandgap_startup.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:98720e19ac5c6dc7e5214e99efbee85d985f6c931b07724b7f87bedd42555d73",
+              "content_hash": "sha256:554f37f8b3417369d6dca629a5f4a906c0105323bf043b7c11e8e0fb6fddaf7f",
               "status": "verified"
             },
             {
@@ -430,7 +497,7 @@
                 "path": "design/sg13cmos5l/netlist/bandgap_top.spice",
                 "scope": "repo"
               },
-              "content_hash": "sha256:10fb13281939846214a6754e51939f5fa30710187ed321b7acc2d123cc8cfe5e",
+              "content_hash": "sha256:e8305abd54e246a32514a9e411073a645d90eb97dabcab641a88b2018dbacf2f",
               "status": "verified"
             },
             {
@@ -477,7 +544,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:c5e5000437a39be11c0af04e286b5dbcd05394273aabee028edd5fbd863a2134",
+        "content_hash": "sha256:e29b7caedca865cff27956ecd44968e24de54fea72500fc7fbb0e3b55da07a37",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -486,13 +553,13 @@
             "path": "layout/sg13cmos5l-bandgap_top/sg13cmos5l-bandgap_top.gds",
             "scope": "repo"
           },
-          "content_hash": "sha256:c5e5000437a39be11c0af04e286b5dbcd05394273aabee028edd5fbd863a2134",
+          "content_hash": "sha256:e29b7caedca865cff27956ecd44968e24de54fea72500fc7fbb0e3b55da07a37",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): committed bandgap_top GDS, generated by layout/*/generate.py migrated from sg13g2-bandgap@52535387 (decision record 0007)",
           "source": "layout/README.md",
           "regeneration": {
             "generator": "uv run --with klayout python3 layout/sg13cmos5l-bandgap_<cell>/generate.py for core, amp, startup, then top (layout/README.md 'Regenerate')",
-            "regenerated_hash": "sha256:c5e5000437a39be11c0af04e286b5dbcd05394273aabee028edd5fbd863a2134",
+            "regenerated_hash": "sha256:e29b7caedca865cff27956ecd44968e24de54fea72500fc7fbb0e3b55da07a37",
             "executed_by_klt": false
           }
         }
@@ -513,7 +580,7 @@
         "command": null,
         "kind": "drc",
         "check_status": "clean",
-        "content_hash": "sha256:c5e5000437a39be11c0af04e286b5dbcd05394273aabee028edd5fbd863a2134",
+        "content_hash": "sha256:e29b7caedca865cff27956ecd44968e24de54fea72500fc7fbb0e3b55da07a37",
         "input_verified": true,
         "exit_status": 0,
         "coverage": {
@@ -590,7 +657,7 @@
         "command": null,
         "kind": "lvs",
         "check_status": "match",
-        "content_hash": "sha256:c5e5000437a39be11c0af04e286b5dbcd05394273aabee028edd5fbd863a2134",
+        "content_hash": "sha256:e29b7caedca865cff27956ecd44968e24de54fea72500fc7fbb0e3b55da07a37",
         "input_verified": true,
         "exit_status": 0,
         "engine": "klayout-runset",
@@ -613,7 +680,7 @@
         "reference_drift": {
           "state": "unverifiable",
           "reference": "sim/build/lvs/bandgap_top.reference.spice",
-          "cited_reference_sha256": "fd6cba37a927bd53e0f8e4619c9811229db05c7986999123678a81c3d4864603",
+          "cited_reference_sha256": "d4a7840b30da90bf715385b1d8dea0832bbe94071ee20675b9c3eedcb803a302",
           "current_reference_sha256": null
         },
         "coverage_qualification": {
@@ -723,55 +790,55 @@
       "citation": null,
       "citations_graded": [
         {
-          "citation": "sim/closed-loop-vref-pvt/envelopes/20261210T161702Z-c7eaba5.json",
+          "citation": "sim/closed-loop-vref-pvt/envelopes/20261231T074225Z-71455e0.json",
           "rows": [
             "vref_nominal"
           ],
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:c8c5ac80882e2b496f911f4c9772113e54dc5849b1e5ecc766e72e7279ceacb1",
+          "content_hash": "sha256:f1c2c3d0870b7084971c26b5acfaf6df13199d4cb6fa84553da74e09ef001700",
           "input_verified": null
         },
         {
-          "citation": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261210T161932Z-c7eaba5.json",
+          "citation": "sim/closed-loop-vref-pvt-boxtc/envelopes/20261231T090222Z-3b286b1.json",
           "rows": [
             "tc_endpoint",
             "tc_box"
           ],
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:7cde273da9f6e67413fee5e7f972294aca2d01839e4aeadacd56456b45908aab",
+          "content_hash": "sha256:34b7b8a0dddc531f41841bb5405699dd7b33d9d5aa5228f776df1388052712f6",
           "input_verified": null
         },
         {
-          "citation": "sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json",
+          "citation": "sim/closed-loop-psrr/envelopes/20261231T074227Z-71455e0.json",
           "rows": [
             "psrr_dc"
           ],
           "status": "unmet",
           "reason": "check_failed",
-          "content_hash": "sha256:ac4e75e955e7b417081f8d89ca881b0c237bbc7c273b11b9d4c132f0f3db135e",
+          "content_hash": "sha256:eb715a9bbbc6989f0bb06c4d5a80d42eedb7444a5b2409a8201c0c153013760c",
           "input_verified": null
         },
         {
-          "citation": "sim/closed-loop-iq/envelopes/20261210T162150Z-c7eaba5.json",
+          "citation": "sim/closed-loop-iq/envelopes/20261229T235500Z-ee36f9d.json",
           "rows": [
             "iq"
           ],
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:f4fdc17a4a39d12b64aa8c7d93b24ceab86e00cc8812e19fa035001e26bf1fe5",
+          "content_hash": "sha256:b72e37330585c5ceafabea495980470f48b476f539b06e632e0866aba63989ec",
           "input_verified": null
         },
         {
-          "citation": "sim/closed-loop-startup/envelopes/20261210T162244Z-c7eaba5.json",
+          "citation": "sim/closed-loop-startup/envelopes/20261231T074227Z-71455e0.json",
           "rows": [
             "startup_self_starting",
             "startup_time"
           ],
           "status": "met",
           "reason": null,
-          "content_hash": "sha256:1596d79218863bc3edad407f065860dc42ab06706a677874fbf34bf8d75e8b5c",
+          "content_hash": "sha256:78e3b00100078583931e6ea3a4ae603a2b4436826187443bfb6bb9c02268bac8",
           "input_verified": null
         }
       ],
@@ -784,11 +851,11 @@
           }
         ],
         "cited_evidence": {
-          "file": "sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json",
+          "file": "sim/closed-loop-psrr/envelopes/20261231T074227Z-71455e0.json",
           "command": null,
           "kind": "sim",
           "check_status": "fail",
-          "content_hash": "sha256:ac4e75e955e7b417081f8d89ca881b0c237bbc7c273b11b9d4c132f0f3db135e",
+          "content_hash": "sha256:eb715a9bbbc6989f0bb06c4d5a80d42eedb7444a5b2409a8201c0c153013760c",
           "input_verified": null,
           "exit_status": 0,
           "sim_closure": {
@@ -804,7 +871,7 @@
           }
         },
         "failed_citations": [
-          "sim/closed-loop-psrr/envelopes/20261210T162056Z-c7eaba5.json"
+          "sim/closed-loop-psrr/envelopes/20261231T074227Z-71455e0.json"
         ],
         "failed_rows": [
           "psrr_dc"
@@ -813,7 +880,7 @@
         "declared_gaps": [
           {
             "id": "vref_untrimmed_line_3sigma",
-            "gap": "device-mismatch Monte Carlo reduction (3 sigma over N >= 300 samples per corner point) that a klt sim corner matrix cannot express; it is T1 item 6's to grade, and item 6 now cites the campaign that measured it (sim/closed-loop-vref-mc, decision record 0016). Still a gap for item 5, which is corner verification"
+            "gap": "device-mismatch Monte Carlo (3 sigma over N >= 300 samples per corner point) is outside the corner matrix and belongs to item 6"
           },
           {
             "id": "vref_trimmed_line",
@@ -853,41 +920,22 @@
       "reason": "partial_coverage",
       "graded_by_build": true,
       "citation": null,
-      "citations_graded": [
-        {
-          "citation": "sim/closed-loop-vref-mc/yield/20261210T171731Z-6733e7a.line.yield.json",
-          "rows": [
-            "vref_untrimmed_line_3sigma"
-          ],
-          "status": "met",
-          "reason": null,
-          "content_hash": "sha256:d91779b080bcac79b42094f7f64490db42a0a61011011605c5cfc03efa112037",
-          "input_verified": true,
-          "yield_campaign": {
-            "sample_size": "sufficient",
-            "undersized_measurements": [],
-            "negative_control": "detected",
-            "measurements_without_negative_control": [],
-            "undetected_negative_controls": [],
-            "not_applicable_negative_controls": []
-          }
-        }
-      ],
+      "citations_graded": [],
       "detail": {
         "failed_rows": [],
         "uncovered_rows": [],
         "declared_gaps": [
           {
+            "id": "vref_untrimmed_line_3sigma",
+            "gap": "issue #343: repeat Monte Carlo on the repaired schematic and compute yield against its deterministic Vref window"
+          },
+          {
             "id": "vref_trimmed_line",
             "gap": "needs a modelled 1-point trim at 27 C, i.e. a trim network this design does not contain; spec/target-spec.md ratifies the method only and says the row is not stated as a number until measured"
           }
         ],
-        "unratified_rows": [
-          "vref_untrimmed_line_3sigma"
-        ],
-        "row_sources": {
-          "vref_untrimmed_line_3sigma": "derived"
-        }
+        "unratified_rows": [],
+        "row_sources": {}
       }
     },
     {
@@ -901,118 +949,45 @@
         "For a `mixed-signal` block the Analog column's claim is read with the digital partition in place: the analog partition's spec suite re-run on parasitics extracted with the routed digital partition placed, while the digital logic switches. A `klt pex` of the analog cell alone does not make that claim. Until a tool can, a block manifest records the shortfall as a declared gap beside its `klt pex` citation (a `spec_rows.\"7\"` row in the gap forms item 5 uses), and `klt signoff` keeps item 7 `unmet` / `partial_coverage`, naming both the cited report and the gap. The declaration **records** the missing claim and never satisfies it (#9559; see [`docs/cli/signoff.md`](cli/signoff.md)'s \"Item 7: a declared gap records the claim it cannot make\" section)."
       ],
       "status": "unmet",
-      "reason": "check_failed",
+      "reason": "partial_coverage",
       "graded_by_build": true,
       "citation": null,
-      "citations_graded": [
-        {
-          "citation": "sim/pex-bandgap-top/envelopes/20261210T162539Z-c7eaba5.closed-loop-vref-pvt.json",
-          "rows": [
-            "vref_nominal"
-          ],
-          "status": "met",
-          "reason": null,
-          "content_hash": "sha256:eeebb281920105093b170cc4f01de58464ff6a557c3eeaf8d6b486a229c85ba9",
-          "input_verified": false
-        },
-        {
-          "citation": "sim/pex-bandgap-top/envelopes/20261210T162741Z-c7eaba5.closed-loop-vref-pvt-boxtc.json",
-          "rows": [
-            "tc_endpoint",
-            "tc_box"
-          ],
-          "status": "met",
-          "reason": null,
-          "content_hash": "sha256:eeebb281920105093b170cc4f01de58464ff6a557c3eeaf8d6b486a229c85ba9",
-          "input_verified": false
-        },
-        {
-          "citation": "sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json",
-          "rows": [
-            "psrr_dc"
-          ],
-          "status": "unmet",
-          "reason": "check_failed",
-          "content_hash": "sha256:eeebb281920105093b170cc4f01de58464ff6a557c3eeaf8d6b486a229c85ba9",
-          "input_verified": false
-        },
-        {
-          "citation": "sim/pex-bandgap-top/envelopes/20261210T164421Z-c7eaba5.closed-loop-iq.json",
-          "rows": [
-            "iq"
-          ],
-          "status": "met",
-          "reason": null,
-          "content_hash": "sha256:eeebb281920105093b170cc4f01de58464ff6a557c3eeaf8d6b486a229c85ba9",
-          "input_verified": false
-        },
-        {
-          "citation": "sim/pex-bandgap-top/envelopes/20261210T165425Z-c7eaba5.closed-loop-startup.json",
-          "rows": [
-            "startup_self_starting",
-            "startup_time"
-          ],
-          "status": "met",
-          "reason": null,
-          "content_hash": "sha256:eeebb281920105093b170cc4f01de58464ff6a557c3eeaf8d6b486a229c85ba9",
-          "input_verified": false
-        }
-      ],
+      "citations_graded": [],
       "detail": {
-        "cited_evidence": {
-          "file": "sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json",
-          "command": null,
-          "kind": "pex",
-          "check_status": "fail",
-          "content_hash": "sha256:eeebb281920105093b170cc4f01de58464ff6a557c3eeaf8d6b486a229c85ba9",
-          "input_verified": false,
-          "exit_status": 0,
-          "pex_inputs": [
-            {
-              "role": "testbenches[0].request",
-              "path": "sim/build/pex-delta/closed-loop-psrr/request.json",
-              "sha256": "sha256:6c97925e6252884e6562f0b43bd4b6a7bc611fd859114c7507c2a8ad4d163b4d",
-              "status": "unverifiable"
-            },
-            {
-              "role": "testbenches[0].netlist",
-              "path": "sim/build/pex-delta/closed-loop-psrr/deck.cir",
-              "sha256": "sha256:303eca6d75fdfa75035f4a5ab41bb7171584ca6fd44f7b074a76f21ac09de609",
-              "status": "unverifiable"
-            },
-            {
-              "role": "testbenches[0].schematic_netlist",
-              "path": "sim/build/pex-delta/closed-loop-psrr/pex/bandgap_top.spice",
-              "sha256": "sha256:521a7a96b825c0bd00564e364dedb668b9593a36bd9d542a5658ef3f521e6cd9",
-              "status": "unverifiable"
-            },
-            {
-              "role": "reference_netlist",
-              "path": "sim/build/pex-delta/closed-loop-psrr/pex/bandgap_top.spice",
-              "sha256": "sha256:521a7a96b825c0bd00564e364dedb668b9593a36bd9d542a5658ef3f521e6cd9",
-              "status": "unverifiable"
-            }
-          ],
-          "body_bias": {
-            "status": "not_assessed",
-            "unbiased_device_count": null,
-            "unbiased_nets": null
+        "failed_rows": [],
+        "uncovered_rows": [],
+        "declared_gaps": [
+          {
+            "id": "vref_nominal",
+            "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design"
           },
-          "pex_extraction": {
-            "substrate_return": {
-              "curated": "vsubs",
-              "node": "vsubs",
-              "runset": null,
-              "tie_resistance_ohm": 1000000000000.0
-            },
-            "engine": "klayout-runset",
-            "parasitics_carried": true,
-            "params_not_carried": {}
+          {
+            "id": "tc_endpoint",
+            "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design"
+          },
+          {
+            "id": "tc_box",
+            "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design"
+          },
+          {
+            "id": "psrr_dc",
+            "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design"
+          },
+          {
+            "id": "iq",
+            "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design"
+          },
+          {
+            "id": "startup_self_starting",
+            "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design"
+          },
+          {
+            "id": "startup_time",
+            "gap": "issue #343: repeat the schematic and extracted comparison on the repaired design"
           }
-        },
-        "failed_citations": [
-          "sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json"
-        ]
+        ],
+        "unratified_rows": [],
+        "row_sources": {}
       }
     },
     {
@@ -1030,15 +1005,15 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:f10f826833b055f05db8ca51e2585538d4f22f2ac929a3be1d79b9789973d1a7",
+        "content_hash": "sha256:378c9a7457689f9f7309b799f4013ad58627bec291275405d5f6aff261518bc6",
         "input_verified": true,
         "exit_status": 0,
         "attestation": {
           "tool_produced": true,
           "producer": "klt signoff --attest",
-          "check_count": 45,
-          "passed_count": 45,
-          "description": "T1 item 8 (Characterization report). characterization/report.md aggregates, per spec/target-spec.md row, the SIMULATED value, binding corner, verdict and evidence link; it adds no measurement and quotes every figure from the envelope or record it cites. The row set is the eleven Row ids the manifest declares under spec_rows.5. The Area and Signoff rows have no Row id and are deliberately not in this row set: item 2 supplies layout evidence for Area, and items 3, 4 and 11 supply assembled-block evidence for the partially evidenced Signoff row. Each cited row rests on the envelope(s) the manifest already cites for items 5, 6 and 7 -- nothing else is cited -- and the item-7 delta envelope is cited beside the item-5 one so a row's post-layout verdict is in the report next to its schematic one. Verdicts are not softened: psrr_dc misses its ratified Target at 24 of 45 points (55.249 dB worst; Fallback met at all 45) and still at 24 of 45 post-layout; tc_box and tc_endpoint meet their Target on both legs (15 of 15 units post-layout, 40.67 ppm/C worst); vref_untrimmed_line_3sigma is measured, partial mechanism and not a ratified number (item 6 grades partial_coverage). Three rows are uncited and declared as gaps, each owned by the T1 tracker #5 because no dedicated work issue exists for it: vref_trimmed_line and trim need a trim network the design does not contain; supply is met by construction and asserting it from a supply value the request itself set would be circular. No row's evidence depends on MoM or MOS capacitor value or spread, so none is insufficient-evidence on that ground: the first accuracy budget uses no compensation or filter capacitor. Freshness of each cited envelope is proven by the offline suite that re-derives it from committed files, since neither klt pex nor klt yield has a --check and klt sim --check needs the per-corner decks sim/grid-run.sh generates under sim/build/ (gitignored): sim/tests/test-grid-benches.sh for the five klt sim envelopes (cited envelope status as declared, every expanded point returned, record pairing), sim/tests/test-pex-device-inventory.sh for the five klt pex deltas (every item-7 record re-derived from the files it names), sim/tests/test-mc-bench.sh for the klt yield report (check 8: the report is consistent with its bench, sample set and yield-step record). The item-5 figures the report prints are additionally re-derived per CI run by sim/tools/check-documented-figures.py, which reads klt sim envelopes only; item-6 and item-7 figures are quoted, not machine-checked. See attest/README.md."
+          "check_count": 27,
+          "passed_count": 27,
+          "description": "T1 item 8 (Characterization report). characterization/report.md reports the simulated value, binding corner, verdict and evidence for each row of spec/target-spec.md. Current electrical citations match the block manifest for items 5, 6 and 7, row for row. The previous Monte Carlo and post-layout comparisons appear as historical results while issue #343 tracks the reruns. Rows without current evidence name an issue under uncited_rows. The Area and Signoff rows are documented separately using items 2, 3, 4 and 11. The item-5 grids and printed figures are verified by the offline checks in sim/tests/."
         }
       }
     },
@@ -1135,7 +1110,7 @@
         "command": null,
         "kind": "erc",
         "check_status": "not_checked",
-        "content_hash": "sha256:c5e5000437a39be11c0af04e286b5dbcd05394273aabee028edd5fbd863a2134",
+        "content_hash": "sha256:e29b7caedca865cff27956ecd44968e24de54fea72500fc7fbb0e3b55da07a37",
         "input_verified": true,
         "exit_status": 0,
         "deck_drift": {
@@ -1150,7 +1125,7 @@
             "command": null,
             "kind": "erc",
             "check_status": "not_checked",
-            "content_hash": "sha256:c5e5000437a39be11c0af04e286b5dbcd05394273aabee028edd5fbd863a2134",
+            "content_hash": "sha256:e29b7caedca865cff27956ecd44968e24de54fea72500fc7fbb0e3b55da07a37",
             "input_verified": true,
             "exit_status": 0,
             "deck_drift": {
@@ -1165,7 +1140,7 @@
             "command": null,
             "kind": "lvs",
             "check_status": "match",
-            "content_hash": "sha256:c5e5000437a39be11c0af04e286b5dbcd05394273aabee028edd5fbd863a2134",
+            "content_hash": "sha256:e29b7caedca865cff27956ecd44968e24de54fea72500fc7fbb0e3b55da07a37",
             "input_verified": true,
             "exit_status": 0,
             "engine": "klayout-runset",
@@ -1188,7 +1163,7 @@
             "reference_drift": {
               "state": "unverifiable",
               "reference": "sim/build/lvs/bandgap_top.reference.spice",
-              "cited_reference_sha256": "fd6cba37a927bd53e0f8e4619c9811229db05c7986999123678a81c3d4864603",
+              "cited_reference_sha256": "d4a7840b30da90bf715385b1d8dea0832bbe94071ee20675b9c3eedcb803a302",
               "current_reference_sha256": null
             },
             "coverage_qualification": {

@@ -123,7 +123,8 @@ for path in reports:
             check("%s input %s is the committed file" % (name, key),
                   hashlib.sha256(f.read()).hexdigest() == inp["sha256"], inp["path"])
     proc = run_analyze([doc["inputs"][k]["path"]
-                        for k in ("line", "zero", "holdcheck", "committed_line")])
+                        for k in ("line", "zero", "holdcheck", "committed_line")]
+                       + ["--limits", doc["window_v"]["source"]["path"]])
     diff = differences(json.loads(proc.stdout), doc) if proc.returncode == 0 else ["$"]
     check("%s is reproduced from the envelopes" % name, not diff,
           proc.stderr[-300:] + str(diff[:5]))
@@ -250,7 +251,7 @@ if proc.returncode == 0:
           hold["held"] and hold["comparisons"] == 90
           and hold["median_abs_difference_next_sample_v"] > hold["tolerance_v"], str(hold))
     check("  ... with an exactly zero control", out["zero_control"]["exact_zero"])
-    # Vt = 1.19696 and the window is [1.18945, 1.19998]: the offset curve spans
+    # Vt = 1.19696 and the reporting window spans the nominal voltage: the offset curve spans
     # Vt-0.001 .. Vt+0.002 for every die; the four untrimmed dice at 1.19 dip to 1.189.
     y = out["by_supply"]["3.30"]["yield"]
     check("  ... and the window test on signed extrema",

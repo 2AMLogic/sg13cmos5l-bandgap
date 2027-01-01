@@ -9,9 +9,22 @@ is the one copy. Assertion names are the grid suite's, which the negative
 controls in its header quote byte for byte; a suite that checks a single bench
 passes no path and its assertions name only the thing checked.
 """
+import hashlib
 import json
 import os
 import re
+
+
+LIVE_DUT = "design/sg13cmos5l/netlist/bandgap_top.spice"
+
+
+def file_sha256(path):
+    """Return the file digest, or None when the input cannot be read."""
+    try:
+        with open(path, "rb") as f:
+            return hashlib.sha256(f.read()).hexdigest()
+    except OSError:
+        return None
 
 
 class CheckRunner:

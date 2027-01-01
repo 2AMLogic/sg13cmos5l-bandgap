@@ -9,7 +9,7 @@
     "pdk": null,
     "deck": null,
     "input": {
-      "content_hash": "sha256:c5e5000437a39be11c0af04e286b5dbcd05394273aabee028edd5fbd863a2134",
+      "content_hash": "sha256:e29b7caedca865cff27956ecd44968e24de54fea72500fc7fbb0e3b55da07a37",
       "role": "layout"
     }
   },
@@ -20,19 +20,19 @@
     "left": -18.5,
     "bottom": -3.21,
     "right": 229.5,
-    "top": 131.257,
+    "top": 131.135,
     "width": 248.0,
-    "height": 134.467
+    "height": 134.345
   },
   "total": {
-    "area_um2": 21159.001800000002,
-    "density": 0.6344943788822632,
-    "merged_area_um2": 21059.6358,
-    "merged_density": 0.6315146934959699,
-    "polygon_count": 2996,
-    "vertex_count": 11984,
-    "flattened_polygon_count": 2996,
-    "flattened_vertex_count": 11984
+    "area_um2": 25153.8047,
+    "density": 0.7549713934633868,
+    "merged_area_um2": 25054.2047,
+    "merged_density": 0.7519819788724024,
+    "polygon_count": 2649,
+    "vertex_count": 10596,
+    "flattened_polygon_count": 2649,
+    "flattened_vertex_count": 10596
   },
   "layers": null,
   "density_windows": null

@@ -44,15 +44,14 @@ report reproduce the schematic's straight-bar nominal under the model::
     legs * (l_stripe + w) + (legs - 1) * (2/kappa * w + ps)  ==  l_nominal
 
 within +-0.1 %, which is the acceptance criterion of #286. ``l_stripe`` is
-rounded to whole nanometres (the layout's database unit); the residual is
-under ``legs * 0.5 nm`` and is returned as ``leff_rel_err`` for a test to
+rounded to the 5 nm manufacturing grid (:data:`GRID_NM`); the residual is at
+most ``legs * GRID_NM / 2`` and is returned as ``leff_rel_err`` for a test to
 assert rather than trust.
 
-The x-footprint is deliberately the #173 fold's: the gap keeps ``fold_plan``'s
-rule (the smallest gap at or above the floor that divides the nominal length
-into whole-nanometre legs -- repeated below so this module stays importable
-without ``klayout``), so pitch, width and both terminals' x are unchanged and
-only the legs' y-geometry moves.
+The gap rule is ``sg13g2-bandgap``'s (d829662, decision record 0030): the
+smallest multiple of the grid at or above the floor that divides the nominal
+length into whole-nanometre legs. Where that differs from the #173 gap, R1 and
+RPU are wider than the #173 footprint.
 """
 
 from __future__ import annotations
@@ -65,20 +64,27 @@ RES_SERP_KAPPA = 1.85
 
 NM_PER_UM = 1000
 
+#: Manufacturing grid (issue #343, decision record 0030). The gap is a multiple
+#: of it and the stripe length is rounded to it, so with an on-grid ``w`` and
+#: origin every stripe and link vertex lands on the grid.
+GRID_NM = 5
+
 
 def _gap_nm(l_nm: int, legs: int, gap_min_nm: int) -> int:
-    """The smallest gap ``g >= gap_min_nm`` (nanometres) for which
-    ``(l - (legs - 1) * g)`` divides by ``legs`` -- ``fold_plan``'s own gap
-    search, so the two constructions keep one x-footprint."""
+    """The smallest multiple of :data:`GRID_NM` at or above ``gap_min_nm`` for
+    which ``(l - (legs - 1) * g)`` divides by ``legs`` -- the rule of
+    ``sg13g2-bandgap``'s ``layout/serpentine.py`` (d829662), so both ports draw
+    the same pitch."""
     if legs == 1:
         return gap_min_nm
-    for g in range(gap_min_nm, gap_min_nm + legs):
+    start = -(-gap_min_nm // GRID_NM) * GRID_NM
+    for g in range(start, start + legs * GRID_NM, GRID_NM):
         remainder = l_nm - (legs - 1) * g
         if remainder > 0 and remainder % legs == 0:
             return g
     raise ValueError(
-        f"no gap >= {gap_min_nm / NM_PER_UM}um divides l={l_nm / NM_PER_UM}um "
-        f"into {legs} whole-nm legs"
+        f"no multiple-of-{GRID_NM}nm gap >= {gap_min_nm / NM_PER_UM}um divides "
+        f"l={l_nm / NM_PER_UM}um into {legs} whole-nm legs"
     )
 
 
@@ -109,9 +115,8 @@ def serpentine_plan(w_um: float, l_um: float, legs: int, gap_min_um: float) -> d
         leg_nm = l_nm
     else:
         # (legs) * (leg + w) + bends * (2/kappa * w + gap) = l, solved for leg.
-        leg_nm = round(
-            (l_nm - bends * (2.0 / RES_SERP_KAPPA * w_nm + gap_nm)) / legs - w_nm
-        )
+        exact_nm = (l_nm - bends * (2.0 / RES_SERP_KAPPA * w_nm + gap_nm)) / legs - w_nm
+        leg_nm = round(exact_nm / GRID_NM) * GRID_NM
     if leg_nm <= 0:
         raise ValueError(f"{legs} legs of l={l_um}um gives a {leg_nm / NM_PER_UM}um stripe")
 

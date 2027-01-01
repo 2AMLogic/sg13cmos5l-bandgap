@@ -1,5 +1,5 @@
 {
-  "_comment": "Pinned reuse of the SG13CMOS5L branch of 2AMLogic/sg13g2-bandgap (decision record 0002). Paths in a `pin` entry are read at the pinned commit; `migrate` entries (decision records 0006, 0007, 0020 and 0027) are byte-identical copies in this tree. Bump only with a decision record naming the old and new commit.",
+  "_comment": "Pinned reuse of the SG13CMOS5L branch of 2AMLogic/sg13g2-bandgap (decision record 0002). Paths in a `pin` entry are read at the pinned commit; `migrate` entries name the source and decision record for each migration. Record 0030 pins the assembled top to its local commit and documents the upstream lineage. Bump only with a decision record naming the old and new commit.",
   "schema_version": 1,
   "sources": [
     {
@@ -28,7 +28,7 @@
       "repo": "2AMLogic/sg13g2-bandgap",
       "commit": "52535387e6ccf0a89f6490901a9abb2b78144176",
       "mode": "migrate",
-      "decision_record": "spec/decision-records/0007-migrate-sg13cmos5l-layout.md",
+      "record": "spec/decision-records/0007-migrate-sg13cmos5l-layout.md",
       "paths": [
         "layout/_klayout_builder_base.py",
         "layout/common_sg13cmos5l.py",
@@ -59,24 +59,58 @@
       "note": "Copied unedited; blob SHA-1 equals the source tree entry at this commit (see the record). Edits here diverge from the source and need their own record. The five paths this entry first migrated that carry the R1/R2/RPU cards moved to 0917a242 under decision record 0027."
     },
     {
-      "repo": "2AMLogic/sg13g2-bandgap",
-      "commit": "0917a242564312ac8eaaed695c4e0466031914fb",
+      "repo": "2AMLogic/sg13cmos5l-bandgap",
+      "commit": "81b5556f4c6d85afc62bcbc28d8af7aa7038590e",
       "mode": "migrate",
-      "record": "spec/decision-records/0027-migrate-restated-serpentine-resistor-cards.md",
+      "record": "spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md",
+      "paths": [
+        "design/sg13cmos5l/netlist/bandgap_top.spice"
+      ],
+      "source_file_sha256": "e8305abd54e246a32514a9e411073a645d90eb97dabcab641a88b2018dbacf2f",
+      "note": "Local top assembled from sg13g2-bandgap@0917a242564312ac8eaaed695c4e0466031914fb (record 0027) with XR2, XR1 and XRPU from sg13g2-bandgap@d829662385ae1e66afb6c4be6e8582a2d54043cd. The local commit pins the complete uncompensated DUT."
+    },
+    {
+      "repo": "2AMLogic/sg13g2-bandgap",
+      "commit": "d829662385ae1e66afb6c4be6e8582a2d54043cd",
+      "mode": "migrate",
+      "record": "spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md",
       "paths": [
         "design/sg13cmos5l/bandgap_core.sch",
         "design/sg13cmos5l/bandgap_startup.sch",
         "design/sg13cmos5l/netlist/bandgap_core.spice",
-        "design/sg13cmos5l/netlist/bandgap_startup.spice",
-        "design/sg13cmos5l/netlist/bandgap_top.spice"
+        "design/sg13cmos5l/netlist/bandgap_startup.spice"
       ],
-      "note": "Re-migrated byte for byte from 52535387 for the three restated serpentine cards and the comments quoting them (sg13g2-bandgap#914, its PR #915). Every other path of the 0006 entry is the same blob at both commits and stays there."
+      "note": "Byte for byte. Restates R1/R2/RPU on the 5 nm grid (sg13g2-bandgap#1020, its PR #1022)."
+    },
+    {
+      "repo": "2AMLogic/sg13g2-bandgap",
+      "commit": "b212902af51ce442d1465f962994c22f1552143f",
+      "mode": "migrate",
+      "record": "spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md",
+      "paths": [
+        "layout/common_sg13cmos5l.py",
+        "layout/sg13cmos5l-bandgap_amp/generate.py",
+        "layout/sg13cmos5l-bandgap_core/generate.py"
+      ],
+      "note": "Maximal-DRC repairs (sg13g2-bandgap#1013, its PR #1014), applied as a patch with local adaptations; not byte-identical. See the record."
+    },
+    {
+      "repo": "2AMLogic/sg13g2-bandgap",
+      "commit": "d829662385ae1e66afb6c4be6e8582a2d54043cd",
+      "mode": "migrate",
+      "record": "spec/decision-records/0030-adopt-maximal-drc-repairs-and-grid-cards.md",
+      "paths": [
+        "layout/serpentine.py (grid rule only)",
+        "layout/sg13cmos5l-bandgap_startup/generate.py (placement constants only)",
+        "layout/sg13cmos5l-bandgap_top/generate.py (startup corridor column only)"
+      ],
+      "note": "Selected values and the 5 nm gap/stripe rule; this repo keeps its own files. See the record."
     },
     {
       "repo": "2AMLogic/sg13g2-bandgap",
       "commit": "52535387e6ccf0a89f6490901a9abb2b78144176",
       "mode": "migrate",
-      "decision_record": "spec/decision-records/0020-migrate-erc-supply-spec.md",
+      "record": "spec/decision-records/0020-migrate-erc-supply-spec.md",
       "paths": [
         "layout/sg13cmos5l-bandgap_top/erc-supply-spec.json"
       ],

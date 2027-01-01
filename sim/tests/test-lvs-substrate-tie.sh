@@ -50,6 +50,8 @@ path = lambda rel: os.path.join(root, rel)
 load = lambda rel: json.load(open(path(rel)))
 NL = "design/sg13cmos5l/netlist/bandgap_top.spice"
 STAGED = "sim/build/lvs/bandgap_top.reference.spice"
+# The item-1 netlist the diagnostics measured, preserved since decision record 0030 restated it.
+MEASURED_NL = "sim/pex-bandgap-top/superseded/10fb13281939-bandgap_top.spice"
 TOOL = path("layout/lvs/tools/lvs_derive.py")
 CITED, UNTIED, TIED = "layout/lvs/top.json", "layout/lvs/diagnostics/top-9437.json", "layout/lvs/diagnostics/top-9437-tied.json"
 GDS = "layout/sg13cmos5l-bandgap_top/sg13cmos5l-bandgap_top.gds"
@@ -137,18 +139,20 @@ emit("commented", problems)
 # ---- 2. what the committed reports bind their reference to -----------------------------------------
 cited, untied, tied = load(CITED), load(UNTIED), load(TIED)
 
-def binding_problems(reports, ref_sha, nl_sha):
+def binding_problems(reports, ref_sha, old_ref_sha, old_nl_sha):
     """Which of `reports` (name, report) does not record the reference it should."""
     p = []
     for name, report, want_path, want_sha in (("cited", reports[0], STAGED, ref_sha),
-                                              ("tied", reports[1], STAGED, ref_sha),
-                                              ("untied", reports[2], NL, nl_sha)):
+                                              ("tied", reports[1], STAGED, old_ref_sha),
+                                              ("untied", reports[2], NL, old_nl_sha)):
         if (report["reference"], report["environment"]["reference_sha256"]) != (want_path, want_sha):
             p.append("%s records %r %s" % (name, report["reference"], report["environment"]["reference_sha256"][:12]))
     return p
 
-if rc == 0 and summary is not None:
-    emit("binding", binding_problems((cited, tied, untied), summary["reference_sha256"], summary["source_sha256"]))
+rc_old, old, _ = derive(path(MEASURED_NL), os.path.join(tmp, "measured.spice"))
+if rc == 0 and summary is not None and rc_old == 0 and old is not None:
+    emit("binding", binding_problems((cited, tied, untied), summary["reference_sha256"],
+                                     old["reference_sha256"], old["source_sha256"]))
 else:
     emit("binding", ["no derivation to bind to"])
 
@@ -323,7 +327,8 @@ if not any("findings" in m for m in tied_problems(waived)):
     problems.append("a report without the three port findings is not reported")
 repointed = copy.deepcopy(cited)
 repointed["reference"], repointed["environment"]["reference_sha256"] = NL, summary["source_sha256"]
-missed = binding_problems((repointed, tied, untied), summary["reference_sha256"], summary["source_sha256"])
+missed = binding_problems((repointed, tied, untied), summary["reference_sha256"],
+                          old["reference_sha256"], old["source_sha256"])
 if not any(m.startswith("cited records") for m in missed):
     problems.append("a cited report on the bare item-1 netlist reads as staged: %r" % missed)
 withdrawn = copy.deepcopy(cited)

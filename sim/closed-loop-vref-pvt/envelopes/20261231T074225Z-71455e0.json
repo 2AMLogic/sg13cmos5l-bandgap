@@ -1,0 +1,5720 @@
+{
+  "corner_count": 45,
+  "corners": [
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/typ_2p970V_n40C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/typ_2p970V_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "typ/2.970V/-40C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19715
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19715
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.13593
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.872653
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.872493
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19715
+        },
+        {
+          "margin": 0.000999991876223,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 8.123777e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "typ",
+      "runtime_s": 0.382,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 2.97
+      },
+      "temperature_c": -40
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/typ_2p970V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/typ_2p970V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "typ/2.970V/27C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19649
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19649
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.16721
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.780421
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.780145
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.196492
+        },
+        {
+          "margin": 0.000999993870805,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 6.129195e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "typ",
+      "runtime_s": 0.332,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 2.97
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/typ_2p970V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/typ_2p970V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "typ/2.970V/125C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19049
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19049
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.2301
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.640763
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.6403
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.190489
+        },
+        {
+          "margin": 0.000999995301462,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 4.698538e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "typ",
+      "runtime_s": 0.33,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 2.97
+      },
+      "temperature_c": 125
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/typ_3p300V_n40C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/typ_3p300V_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "typ/3.300V/-40C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19757
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19757
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.46613
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.872676
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.872561
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.197571
+        },
+        {
+          "margin": 0.000999990203026,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 9.796974e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "typ",
+      "runtime_s": 0.327,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.3
+      },
+      "temperature_c": -40
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/typ_3p300V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/typ_3p300V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "typ/3.300V/27C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19692
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19692
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.49743
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.780443
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.78021
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.196924
+        },
+        {
+          "margin": 0.000999992619296,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 7.380704e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "typ",
+      "runtime_s": 0.334,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.3
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/typ_3p300V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/typ_3p300V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "typ/3.300V/125C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19089
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19089
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.56037
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.640779
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.640349
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.190886
+        },
+        {
+          "margin": 0.000999993731011,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 6.268989e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "typ",
+      "runtime_s": 0.377,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.3
+      },
+      "temperature_c": 125
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/typ_3p630V_n40C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/typ_3p630V_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "typ/3.630V/-40C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19789
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19789
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.79633
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.872694
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.872617
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.197894
+        },
+        {
+          "margin": 0.00099998936975,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.063025e-08
+        }
+      ],
+      "monte_carlo": null,
+      "process": "typ",
+      "runtime_s": 0.329,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.63
+      },
+      "temperature_c": -40
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/typ_3p630V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/typ_3p630V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "typ/3.630V/27C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19718
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19718
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.82767
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.780457
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.780253
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.197182
+        },
+        {
+          "margin": 0.000999991866662,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 8.133338e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "typ",
+      "runtime_s": 0.335,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.63
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/typ_3p630V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/typ_3p630V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "typ/3.630V/125C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19093
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19093
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.8907
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.640781
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.640355
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19093
+        },
+        {
+          "margin": 0.000999992301278,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 7.698722e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "typ",
+      "runtime_s": 0.234,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.63
+      },
+      "temperature_c": 125
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/bcs_2p970V_n40C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/bcs_2p970V_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "bcs/2.970V/-40C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19924
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19924
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.18216
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.875227
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.875054
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.199237
+        },
+        {
+          "margin": 0.000999994857633,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 5.142367e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "bcs",
+      "runtime_s": 0.222,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 2.97
+      },
+      "temperature_c": -40
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/bcs_2p970V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/bcs_2p970V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "bcs/2.970V/27C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19821
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19821
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.21054
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.782854
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.782559
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.198215
+        },
+        {
+          "margin": 0.000999996292205,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 3.707795e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "bcs",
+      "runtime_s": 0.227,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 2.97
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/bcs_2p970V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/bcs_2p970V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "bcs/2.970V/125C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19161
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19161
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.26873
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.642803
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.64231
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.191614
+        },
+        {
+          "margin": 0.000999996557678,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 3.442322e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "bcs",
+      "runtime_s": 0.231,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 2.97
+      },
+      "temperature_c": 125
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/bcs_3p300V_n40C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/bcs_3p300V_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "bcs/3.300V/-40C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19964
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19964
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.51235
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.875249
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.875119
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.199641
+        },
+        {
+          "margin": 0.000999994440321,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 5.559679e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "bcs",
+      "runtime_s": 0.225,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.3
+      },
+      "temperature_c": -40
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/bcs_3p300V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/bcs_3p300V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "bcs/3.300V/27C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19862
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19862
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.54077
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.782874
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.782619
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.198623
+        },
+        {
+          "margin": 0.000999995645153,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 4.354847e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "bcs",
+      "runtime_s": 0.218,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.3
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/bcs_3p300V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/bcs_3p300V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "bcs/3.300V/125C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19197
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19197
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.59901
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.642817
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.642352
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.191974
+        },
+        {
+          "margin": 0.000999995973257,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 4.026743e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "bcs",
+      "runtime_s": 0.226,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.3
+      },
+      "temperature_c": 125
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/bcs_3p630V_n40C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/bcs_3p630V_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "bcs/3.630V/-40C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19995
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19995
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.84256
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.875266
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.875171
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.199946
+        },
+        {
+          "margin": 0.000999992606563,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 7.393437e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "bcs",
+      "runtime_s": 0.227,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.63
+      },
+      "temperature_c": -40
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/bcs_3p630V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/bcs_3p630V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "bcs/3.630V/27C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19885
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19885
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.87102
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.782887
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.782657
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.198854
+        },
+        {
+          "margin": 0.000999994225856,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 5.774144e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "bcs",
+      "runtime_s": 0.228,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.63
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/bcs_3p630V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/bcs_3p630V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "bcs/3.630V/125C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19197
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19197
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.92935
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.642816
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.64235
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.191975
+        },
+        {
+          "margin": 0.000999995605231,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 4.394769e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "bcs",
+      "runtime_s": 0.223,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.63
+      },
+      "temperature_c": 125
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/wcs_2p970V_n40C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/wcs_2p970V_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "wcs/2.970V/-40C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19464
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19464
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.08869
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.869598
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.869449
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.194643
+        },
+        {
+          "margin": 0.000999991389199,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 8.610801e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "wcs",
+      "runtime_s": 0.231,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 2.97
+      },
+      "temperature_c": -40
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/wcs_2p970V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/wcs_2p970V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "wcs/2.970V/27C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19447
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19447
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.12259
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.777582
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.777321
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.194469
+        },
+        {
+          "margin": 0.000999993144428,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 6.855572e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "wcs",
+      "runtime_s": 0.224,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 2.97
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/wcs_2p970V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/wcs_2p970V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "wcs/2.970V/125C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.1894
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.1894
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.18978
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.638592
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.638155
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.189396
+        },
+        {
+          "margin": 0.000999995852185,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 4.147815e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "wcs",
+      "runtime_s": 0.219,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 2.97
+      },
+      "temperature_c": 125
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/wcs_3p300V_n40C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/wcs_3p300V_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "wcs/3.300V/-40C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19508
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19508
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.41888
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.869622
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.869521
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.195085
+        },
+        {
+          "margin": 0.00099998746745,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.253255e-08
+        }
+      ],
+      "monte_carlo": null,
+      "process": "wcs",
+      "runtime_s": 0.221,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.3
+      },
+      "temperature_c": -40
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/wcs_3p300V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/wcs_3p300V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "wcs/3.300V/27C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19493
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19493
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.45281
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.777605
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.777391
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.194927
+        },
+        {
+          "margin": 0.000999990258473,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 9.741527e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "wcs",
+      "runtime_s": 0.225,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.3
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/wcs_3p300V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/wcs_3p300V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "wcs/3.300V/125C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.18983
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.18983
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.52004
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.638611
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.63821
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.189831
+        },
+        {
+          "margin": 0.000999993378827,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 6.621173e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "wcs",
+      "runtime_s": 0.225,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.3
+      },
+      "temperature_c": 125
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/wcs_3p630V_n40C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/wcs_3p630V_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "wcs/3.630V/-40C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19543
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19543
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.74908
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.869642
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.869579
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.195425
+        },
+        {
+          "margin": 0.00099998404591,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.595409e-08
+        }
+      ],
+      "monte_carlo": null,
+      "process": "wcs",
+      "runtime_s": 0.225,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.63
+      },
+      "temperature_c": -40
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/wcs_3p630V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/wcs_3p630V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "wcs/3.630V/27C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19521
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19521
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.78304
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.777621
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.777438
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19521
+        },
+        {
+          "margin": 0.00099998756332,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.243668e-08
+        }
+      ],
+      "monte_carlo": null,
+      "process": "wcs",
+      "runtime_s": 0.228,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.63
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/wcs_3p630V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/wcs_3p630V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "wcs/3.630V/125C",
+      "diagnostics": [],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.18992
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.18992
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.85036
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.638616
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.638225
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.189918
+        },
+        {
+          "margin": 0.0009999998027498001,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.972502e-10
+        }
+      ],
+      "monte_carlo": null,
+      "process": "wcs",
+      "runtime_s": 0.221,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.63
+      },
+      "temperature_c": 125
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/sf_2p970V_n40C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/sf_2p970V_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "sf/2.970V/-40C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.1972
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.1972
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.16394
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.872657
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.872504
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.197198
+        },
+        {
+          "margin": 0.000999991703026,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 8.296974e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "sf",
+      "runtime_s": 0.226,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 2.97
+      },
+      "temperature_c": -40
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/sf_2p970V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/sf_2p970V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "sf/2.970V/27C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19655
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19655
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.1951
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.780426
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.780159
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.196554
+        },
+        {
+          "margin": 0.000999993733187,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 6.266813e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "sf",
+      "runtime_s": 0.222,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 2.97
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/sf_2p970V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/sf_2p970V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "sf/2.970V/125C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19056
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19056
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.25779
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.640767
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.640315
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.190556
+        },
+        {
+          "margin": 0.000999995153683,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 4.846317e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "sf",
+      "runtime_s": 0.231,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 2.97
+      },
+      "temperature_c": 125
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/sf_3p300V_n40C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/sf_3p300V_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "sf/3.300V/-40C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19761
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19761
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.49414
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.872678
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.872569
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.197606
+        },
+        {
+          "margin": 0.000999990066886,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 9.933114e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "sf",
+      "runtime_s": 0.229,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.3
+      },
+      "temperature_c": -40
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/sf_3p300V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/sf_3p300V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "sf/3.300V/27C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19697
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19697
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.52532
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.780446
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.78022
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.196969
+        },
+        {
+          "margin": 0.000999992507258,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 7.492742e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "sf",
+      "runtime_s": 0.223,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.3
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/sf_3p300V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/sf_3p300V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "sf/3.300V/125C",
+      "diagnostics": [],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19093
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19093
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.58806
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.640782
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.640359
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.190929
+        },
+        {
+          "margin": 0.00099999998849276,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.150724e-11
+        }
+      ],
+      "monte_carlo": null,
+      "process": "sf",
+      "runtime_s": 0.222,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.3
+      },
+      "temperature_c": 125
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/sf_3p630V_n40C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/sf_3p630V_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "sf/3.630V/-40C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19792
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19792
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.82435
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.872696
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.872622
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.197916
+        },
+        {
+          "margin": 0.0009999892749,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.07251e-08
+        }
+      ],
+      "monte_carlo": null,
+      "process": "sf",
+      "runtime_s": 0.228,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.63
+      },
+      "temperature_c": -40
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/sf_3p630V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/sf_3p630V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "sf/3.630V/27C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19721
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19721
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.85557
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.780459
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.78026
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19721
+        },
+        {
+          "margin": 0.000999991815022,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 8.184978e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "sf",
+      "runtime_s": 0.227,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.63
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/sf_3p630V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/sf_3p630V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "sf/3.630V/125C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19095
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19095
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.9184
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.640783
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.640361
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19095
+        },
+        {
+          "margin": 0.000999992203444,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 7.796556e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "sf",
+      "runtime_s": 0.22,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.63
+      },
+      "temperature_c": 125
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/fs_2p970V_n40C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/fs_2p970V_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "fs/2.970V/-40C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.1971
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.1971
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.10794
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.872649
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.872482
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.197098
+        },
+        {
+          "margin": 0.000999992079587,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 7.920413e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "fs",
+      "runtime_s": 0.226,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 2.97
+      },
+      "temperature_c": -40
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/fs_2p970V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/fs_2p970V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "fs/2.970V/27C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19643
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19643
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.13933
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.780416
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.780131
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.196425
+        },
+        {
+          "margin": 0.000999994020079,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 5.979921e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "fs",
+      "runtime_s": 0.221,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 2.97
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/fs_2p970V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/fs_2p970V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "fs/2.970V/125C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19042
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19042
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.20241
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.640757
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.640284
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.190416
+        },
+        {
+          "margin": 0.000999995453086,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 4.546914e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "fs",
+      "runtime_s": 0.28,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 2.97
+      },
+      "temperature_c": 125
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/fs_3p300V_n40C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/fs_3p300V_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "fs/3.300V/-40C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19753
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19753
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.43813
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.872673
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.872553
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.197534
+        },
+        {
+          "margin": 0.000999990373123,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 9.626877e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "fs",
+      "runtime_s": 0.269,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.3
+      },
+      "temperature_c": -40
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/fs_3p300V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/fs_3p300V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "fs/3.300V/27C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19688
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19688
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.46954
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.780439
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.780199
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.196875
+        },
+        {
+          "margin": 0.000999992721701,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 7.278299e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "fs",
+      "runtime_s": 0.223,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.3
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/fs_3p300V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/fs_3p300V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "fs/3.300V/125C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19084
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19084
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.53267
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.640775
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.640337
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.190838
+        },
+        {
+          "margin": 0.00099999388344,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 6.11656e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "fs",
+      "runtime_s": 0.223,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.3
+      },
+      "temperature_c": 125
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/fs_3p630V_n40C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/fs_3p630V_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "fs/3.630V/-40C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19787
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19787
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.76833
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.872692
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.872611
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19787
+        },
+        {
+          "margin": 0.00099998945668,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.054332e-08
+        }
+      ],
+      "monte_carlo": null,
+      "process": "fs",
+      "runtime_s": 0.224,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.63
+      },
+      "temperature_c": -40
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/fs_3p630V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/fs_3p630V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "fs/3.630V/27C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19715
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19715
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.79978
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.780454
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.780245
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19715
+        },
+        {
+          "margin": 0.000999991932121,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 8.067879e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "fs",
+      "runtime_s": 0.225,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.63
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/fs_3p630V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13cmos5l-bandgap/.loom/worktrees/pr-345/sim/build/closed-loop-vref-pvt/out/fs_3p630V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "fs/3.630V/125C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "measurements": [
+        {
+          "margin": null,
+          "name": "vref_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19091
+        },
+        {
+          "margin": null,
+          "name": "vref_prev_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19091
+        },
+        {
+          "margin": null,
+          "name": "fb_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 2.863
+        },
+        {
+          "margin": null,
+          "name": "sns1_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.640779
+        },
+        {
+          "margin": null,
+          "name": "sns2_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.640348
+        },
+        {
+          "margin": null,
+          "name": "vref_final_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.190907
+        },
+        {
+          "margin": 0.000999992428583,
+          "name": "vref_settle_v",
+          "status": "pass",
+          "unit": "V",
+          "value": 7.571417e-09
+        }
+      ],
+      "monte_carlo": null,
+      "process": "fs",
+      "runtime_s": 0.231,
+      "status": "pass",
+      "supply_v": {
+        "Vvdd": 3.63
+      },
+      "temperature_c": 125
+    }
+  ],
+  "coverage": {
+    "checked": [
+      "limit:[0,\"typ/2.970V/-40C\",\"vref_settle_v\",\"max\"]",
+      "limit:[1,\"typ/2.970V/27C\",\"vref_settle_v\",\"max\"]",
+      "limit:[10,\"bcs/2.970V/27C\",\"vref_settle_v\",\"max\"]",
+      "limit:[11,\"bcs/2.970V/125C\",\"vref_settle_v\",\"max\"]",
+      "limit:[12,\"bcs/3.300V/-40C\",\"vref_settle_v\",\"max\"]",
+      "limit:[13,\"bcs/3.300V/27C\",\"vref_settle_v\",\"max\"]",
+      "limit:[14,\"bcs/3.300V/125C\",\"vref_settle_v\",\"max\"]",
+      "limit:[15,\"bcs/3.630V/-40C\",\"vref_settle_v\",\"max\"]",
+      "limit:[16,\"bcs/3.630V/27C\",\"vref_settle_v\",\"max\"]",
+      "limit:[17,\"bcs/3.630V/125C\",\"vref_settle_v\",\"max\"]",
+      "limit:[18,\"wcs/2.970V/-40C\",\"vref_settle_v\",\"max\"]",
+      "limit:[19,\"wcs/2.970V/27C\",\"vref_settle_v\",\"max\"]",
+      "limit:[2,\"typ/2.970V/125C\",\"vref_settle_v\",\"max\"]",
+      "limit:[20,\"wcs/2.970V/125C\",\"vref_settle_v\",\"max\"]",
+      "limit:[21,\"wcs/3.300V/-40C\",\"vref_settle_v\",\"max\"]",
+      "limit:[22,\"wcs/3.300V/27C\",\"vref_settle_v\",\"max\"]",
+      "limit:[23,\"wcs/3.300V/125C\",\"vref_settle_v\",\"max\"]",
+      "limit:[24,\"wcs/3.630V/-40C\",\"vref_settle_v\",\"max\"]",
+      "limit:[25,\"wcs/3.630V/27C\",\"vref_settle_v\",\"max\"]",
+      "limit:[26,\"wcs/3.630V/125C\",\"vref_settle_v\",\"max\"]",
+      "limit:[27,\"sf/2.970V/-40C\",\"vref_settle_v\",\"max\"]",
+      "limit:[28,\"sf/2.970V/27C\",\"vref_settle_v\",\"max\"]",
+      "limit:[29,\"sf/2.970V/125C\",\"vref_settle_v\",\"max\"]",
+      "limit:[3,\"typ/3.300V/-40C\",\"vref_settle_v\",\"max\"]",
+      "limit:[30,\"sf/3.300V/-40C\",\"vref_settle_v\",\"max\"]",
+      "limit:[31,\"sf/3.300V/27C\",\"vref_settle_v\",\"max\"]",
+      "limit:[32,\"sf/3.300V/125C\",\"vref_settle_v\",\"max\"]",
+      "limit:[33,\"sf/3.630V/-40C\",\"vref_settle_v\",\"max\"]",
+      "limit:[34,\"sf/3.630V/27C\",\"vref_settle_v\",\"max\"]",
+      "limit:[35,\"sf/3.630V/125C\",\"vref_settle_v\",\"max\"]",
+      "limit:[36,\"fs/2.970V/-40C\",\"vref_settle_v\",\"max\"]",
+      "limit:[37,\"fs/2.970V/27C\",\"vref_settle_v\",\"max\"]",
+      "limit:[38,\"fs/2.970V/125C\",\"vref_settle_v\",\"max\"]",
+      "limit:[39,\"fs/3.300V/-40C\",\"vref_settle_v\",\"max\"]",
+      "limit:[4,\"typ/3.300V/27C\",\"vref_settle_v\",\"max\"]",
+      "limit:[40,\"fs/3.300V/27C\",\"vref_settle_v\",\"max\"]",
+      "limit:[41,\"fs/3.300V/125C\",\"vref_settle_v\",\"max\"]",
+      "limit:[42,\"fs/3.630V/-40C\",\"vref_settle_v\",\"max\"]",
+      "limit:[43,\"fs/3.630V/27C\",\"vref_settle_v\",\"max\"]",
+      "limit:[44,\"fs/3.630V/125C\",\"vref_settle_v\",\"max\"]",
+      "limit:[5,\"typ/3.300V/125C\",\"vref_settle_v\",\"max\"]",
+      "limit:[6,\"typ/3.630V/-40C\",\"vref_settle_v\",\"max\"]",
+      "limit:[7,\"typ/3.630V/27C\",\"vref_settle_v\",\"max\"]",
+      "limit:[8,\"typ/3.630V/125C\",\"vref_settle_v\",\"max\"]",
+      "limit:[9,\"bcs/2.970V/-40C\",\"vref_settle_v\",\"max\"]",
+      "measurement:[0,\"typ/2.970V/-40C\",\"fb_v\"]/observation",
+      "measurement:[0,\"typ/2.970V/-40C\",\"sns1_v\"]/observation",
+      "measurement:[0,\"typ/2.970V/-40C\",\"sns2_v\"]/observation",
+      "measurement:[0,\"typ/2.970V/-40C\",\"vref_final_v\"]/observation",
+      "measurement:[0,\"typ/2.970V/-40C\",\"vref_prev_v\"]/observation",
+      "measurement:[0,\"typ/2.970V/-40C\",\"vref_v\"]/observation",
+      "measurement:[1,\"typ/2.970V/27C\",\"fb_v\"]/observation",
+      "measurement:[1,\"typ/2.970V/27C\",\"sns1_v\"]/observation",
+      "measurement:[1,\"typ/2.970V/27C\",\"sns2_v\"]/observation",
+      "measurement:[1,\"typ/2.970V/27C\",\"vref_final_v\"]/observation",
+      "measurement:[1,\"typ/2.970V/27C\",\"vref_prev_v\"]/observation",
+      "measurement:[1,\"typ/2.970V/27C\",\"vref_v\"]/observation",
+      "measurement:[10,\"bcs/2.970V/27C\",\"fb_v\"]/observation",
+      "measurement:[10,\"bcs/2.970V/27C\",\"sns1_v\"]/observation",
+      "measurement:[10,\"bcs/2.970V/27C\",\"sns2_v\"]/observation",
+      "measurement:[10,\"bcs/2.970V/27C\",\"vref_final_v\"]/observation",
+      "measurement:[10,\"bcs/2.970V/27C\",\"vref_prev_v\"]/observation",
+      "measurement:[10,\"bcs/2.970V/27C\",\"vref_v\"]/observation",
+      "measurement:[11,\"bcs/2.970V/125C\",\"fb_v\"]/observation",
+      "measurement:[11,\"bcs/2.970V/125C\",\"sns1_v\"]/observation",
+      "measurement:[11,\"bcs/2.970V/125C\",\"sns2_v\"]/observation",
+      "measurement:[11,\"bcs/2.970V/125C\",\"vref_final_v\"]/observation",
+      "measurement:[11,\"bcs/2.970V/125C\",\"vref_prev_v\"]/observation",
+      "measurement:[11,\"bcs/2.970V/125C\",\"vref_v\"]/observation",
+      "measurement:[12,\"bcs/3.300V/-40C\",\"fb_v\"]/observation",
+      "measurement:[12,\"bcs/3.300V/-40C\",\"sns1_v\"]/observation",
+      "measurement:[12,\"bcs/3.300V/-40C\",\"sns2_v\"]/observation",
+      "measurement:[12,\"bcs/3.300V/-40C\",\"vref_final_v\"]/observation",
+      "measurement:[12,\"bcs/3.300V/-40C\",\"vref_prev_v\"]/observation",
+      "measurement:[12,\"bcs/3.300V/-40C\",\"vref_v\"]/observation",
+      "measurement:[13,\"bcs/3.300V/27C\",\"fb_v\"]/observation",
+      "measurement:[13,\"bcs/3.300V/27C\",\"sns1_v\"]/observation",
+      "measurement:[13,\"bcs/3.300V/27C\",\"sns2_v\"]/observation",
+      "measurement:[13,\"bcs/3.300V/27C\",\"vref_final_v\"]/observation",
+      "measurement:[13,\"bcs/3.300V/27C\",\"vref_prev_v\"]/observation",
+      "measurement:[13,\"bcs/3.300V/27C\",\"vref_v\"]/observation",
+      "measurement:[14,\"bcs/3.300V/125C\",\"fb_v\"]/observation",
+      "measurement:[14,\"bcs/3.300V/125C\",\"sns1_v\"]/observation",
+      "measurement:[14,\"bcs/3.300V/125C\",\"sns2_v\"]/observation",
+      "measurement:[14,\"bcs/3.300V/125C\",\"vref_final_v\"]/observation",
+      "measurement:[14,\"bcs/3.300V/125C\",\"vref_prev_v\"]/observation",
+      "measurement:[14,\"bcs/3.300V/125C\",\"vref_v\"]/observation",
+      "measurement:[15,\"bcs/3.630V/-40C\",\"fb_v\"]/observation",
+      "measurement:[15,\"bcs/3.630V/-40C\",\"sns1_v\"]/observation",
+      "measurement:[15,\"bcs/3.630V/-40C\",\"sns2_v\"]/observation",
+      "measurement:[15,\"bcs/3.630V/-40C\",\"vref_final_v\"]/observation",
+      "measurement:[15,\"bcs/3.630V/-40C\",\"vref_prev_v\"]/observation",
+      "measurement:[15,\"bcs/3.630V/-40C\",\"vref_v\"]/observation",
+      "measurement:[16,\"bcs/3.630V/27C\",\"fb_v\"]/observation",
+      "measurement:[16,\"bcs/3.630V/27C\",\"sns1_v\"]/observation",
+      "measurement:[16,\"bcs/3.630V/27C\",\"sns2_v\"]/observation",
+      "measurement:[16,\"bcs/3.630V/27C\",\"vref_final_v\"]/observation",
+      "measurement:[16,\"bcs/3.630V/27C\",\"vref_prev_v\"]/observation",
+      "measurement:[16,\"bcs/3.630V/27C\",\"vref_v\"]/observation",
+      "measurement:[17,\"bcs/3.630V/125C\",\"fb_v\"]/observation",
+      "measurement:[17,\"bcs/3.630V/125C\",\"sns1_v\"]/observation",
+      "measurement:[17,\"bcs/3.630V/125C\",\"sns2_v\"]/observation",
+      "measurement:[17,\"bcs/3.630V/125C\",\"vref_final_v\"]/observation",
+      "measurement:[17,\"bcs/3.630V/125C\",\"vref_prev_v\"]/observation",
+      "measurement:[17,\"bcs/3.630V/125C\",\"vref_v\"]/observation",
+      "measurement:[18,\"wcs/2.970V/-40C\",\"fb_v\"]/observation",
+      "measurement:[18,\"wcs/2.970V/-40C\",\"sns1_v\"]/observation",
+      "measurement:[18,\"wcs/2.970V/-40C\",\"sns2_v\"]/observation",
+      "measurement:[18,\"wcs/2.970V/-40C\",\"vref_final_v\"]/observation",
+      "measurement:[18,\"wcs/2.970V/-40C\",\"vref_prev_v\"]/observation",
+      "measurement:[18,\"wcs/2.970V/-40C\",\"vref_v\"]/observation",
+      "measurement:[19,\"wcs/2.970V/27C\",\"fb_v\"]/observation",
+      "measurement:[19,\"wcs/2.970V/27C\",\"sns1_v\"]/observation",
+      "measurement:[19,\"wcs/2.970V/27C\",\"sns2_v\"]/observation",
+      "measurement:[19,\"wcs/2.970V/27C\",\"vref_final_v\"]/observation",
+      "measurement:[19,\"wcs/2.970V/27C\",\"vref_prev_v\"]/observation",
+      "measurement:[19,\"wcs/2.970V/27C\",\"vref_v\"]/observation",
+      "measurement:[2,\"typ/2.970V/125C\",\"fb_v\"]/observation",
+      "measurement:[2,\"typ/2.970V/125C\",\"sns1_v\"]/observation",
+      "measurement:[2,\"typ/2.970V/125C\",\"sns2_v\"]/observation",
+      "measurement:[2,\"typ/2.970V/125C\",\"vref_final_v\"]/observation",
+      "measurement:[2,\"typ/2.970V/125C\",\"vref_prev_v\"]/observation",
+      "measurement:[2,\"typ/2.970V/125C\",\"vref_v\"]/observation",
+      "measurement:[20,\"wcs/2.970V/125C\",\"fb_v\"]/observation",
+      "measurement:[20,\"wcs/2.970V/125C\",\"sns1_v\"]/observation",
+      "measurement:[20,\"wcs/2.970V/125C\",\"sns2_v\"]/observation",
+      "measurement:[20,\"wcs/2.970V/125C\",\"vref_final_v\"]/observation",
+      "measurement:[20,\"wcs/2.970V/125C\",\"vref_prev_v\"]/observation",
+      "measurement:[20,\"wcs/2.970V/125C\",\"vref_v\"]/observation",
+      "measurement:[21,\"wcs/3.300V/-40C\",\"fb_v\"]/observation",
+      "measurement:[21,\"wcs/3.300V/-40C\",\"sns1_v\"]/observation",
+      "measurement:[21,\"wcs/3.300V/-40C\",\"sns2_v\"]/observation",
+      "measurement:[21,\"wcs/3.300V/-40C\",\"vref_final_v\"]/observation",
+      "measurement:[21,\"wcs/3.300V/-40C\",\"vref_prev_v\"]/observation",
+      "measurement:[21,\"wcs/3.300V/-40C\",\"vref_v\"]/observation",
+      "measurement:[22,\"wcs/3.300V/27C\",\"fb_v\"]/observation",
+      "measurement:[22,\"wcs/3.300V/27C\",\"sns1_v\"]/observation",
+      "measurement:[22,\"wcs/3.300V/27C\",\"sns2_v\"]/observation",
+      "measurement:[22,\"wcs/3.300V/27C\",\"vref_final_v\"]/observation",
+      "measurement:[22,\"wcs/3.300V/27C\",\"vref_prev_v\"]/observation",
+      "measurement:[22,\"wcs/3.300V/27C\",\"vref_v\"]/observation",
+      "measurement:[23,\"wcs/3.300V/125C\",\"fb_v\"]/observation",
+      "measurement:[23,\"wcs/3.300V/125C\",\"sns1_v\"]/observation",
+      "measurement:[23,\"wcs/3.300V/125C\",\"sns2_v\"]/observation",
+      "measurement:[23,\"wcs/3.300V/125C\",\"vref_final_v\"]/observation",
+      "measurement:[23,\"wcs/3.300V/125C\",\"vref_prev_v\"]/observation",
+      "measurement:[23,\"wcs/3.300V/125C\",\"vref_v\"]/observation",
+      "measurement:[24,\"wcs/3.630V/-40C\",\"fb_v\"]/observation",
+      "measurement:[24,\"wcs/3.630V/-40C\",\"sns1_v\"]/observation",
+      "measurement:[24,\"wcs/3.630V/-40C\",\"sns2_v\"]/observation",
+      "measurement:[24,\"wcs/3.630V/-40C\",\"vref_final_v\"]/observation",
+      "measurement:[24,\"wcs/3.630V/-40C\",\"vref_prev_v\"]/observation",
+      "measurement:[24,\"wcs/3.630V/-40C\",\"vref_v\"]/observation",
+      "measurement:[25,\"wcs/3.630V/27C\",\"fb_v\"]/observation",
+      "measurement:[25,\"wcs/3.630V/27C\",\"sns1_v\"]/observation",
+      "measurement:[25,\"wcs/3.630V/27C\",\"sns2_v\"]/observation",
+      "measurement:[25,\"wcs/3.630V/27C\",\"vref_final_v\"]/observation",
+      "measurement:[25,\"wcs/3.630V/27C\",\"vref_prev_v\"]/observation",
+      "measurement:[25,\"wcs/3.630V/27C\",\"vref_v\"]/observation",
+      "measurement:[26,\"wcs/3.630V/125C\",\"fb_v\"]/observation",
+      "measurement:[26,\"wcs/3.630V/125C\",\"sns1_v\"]/observation",
+      "measurement:[26,\"wcs/3.630V/125C\",\"sns2_v\"]/observation",
+      "measurement:[26,\"wcs/3.630V/125C\",\"vref_final_v\"]/observation",
+      "measurement:[26,\"wcs/3.630V/125C\",\"vref_prev_v\"]/observation",
+      "measurement:[26,\"wcs/3.630V/125C\",\"vref_v\"]/observation",
+      "measurement:[27,\"sf/2.970V/-40C\",\"fb_v\"]/observation",
+      "measurement:[27,\"sf/2.970V/-40C\",\"sns1_v\"]/observation",
+      "measurement:[27,\"sf/2.970V/-40C\",\"sns2_v\"]/observation",
+      "measurement:[27,\"sf/2.970V/-40C\",\"vref_final_v\"]/observation",
+      "measurement:[27,\"sf/2.970V/-40C\",\"vref_prev_v\"]/observation",
+      "measurement:[27,\"sf/2.970V/-40C\",\"vref_v\"]/observation",
+      "measurement:[28,\"sf/2.970V/27C\",\"fb_v\"]/observation",
+      "measurement:[28,\"sf/2.970V/27C\",\"sns1_v\"]/observation",
+      "measurement:[28,\"sf/2.970V/27C\",\"sns2_v\"]/observation",
+      "measurement:[28,\"sf/2.970V/27C\",\"vref_final_v\"]/observation",
+      "measurement:[28,\"sf/2.970V/27C\",\"vref_prev_v\"]/observation",
+      "measurement:[28,\"sf/2.970V/27C\",\"vref_v\"]/observation",
+      "measurement:[29,\"sf/2.970V/125C\",\"fb_v\"]/observation",
+      "measurement:[29,\"sf/2.970V/125C\",\"sns1_v\"]/observation",
+      "measurement:[29,\"sf/2.970V/125C\",\"sns2_v\"]/observation",
+      "measurement:[29,\"sf/2.970V/125C\",\"vref_final_v\"]/observation",
+      "measurement:[29,\"sf/2.970V/125C\",\"vref_prev_v\"]/observation",
+      "measurement:[29,\"sf/2.970V/125C\",\"vref_v\"]/observation",
+      "measurement:[3,\"typ/3.300V/-40C\",\"fb_v\"]/observation",
+      "measurement:[3,\"typ/3.300V/-40C\",\"sns1_v\"]/observation",
+      "measurement:[3,\"typ/3.300V/-40C\",\"sns2_v\"]/observation",
+      "measurement:[3,\"typ/3.300V/-40C\",\"vref_final_v\"]/observation",
+      "measurement:[3,\"typ/3.300V/-40C\",\"vref_prev_v\"]/observation",
+      "measurement:[3,\"typ/3.300V/-40C\",\"vref_v\"]/observation",
+      "measurement:[30,\"sf/3.300V/-40C\",\"fb_v\"]/observation",
+      "measurement:[30,\"sf/3.300V/-40C\",\"sns1_v\"]/observation",
+      "measurement:[30,\"sf/3.300V/-40C\",\"sns2_v\"]/observation",
+      "measurement:[30,\"sf/3.300V/-40C\",\"vref_final_v\"]/observation",
+      "measurement:[30,\"sf/3.300V/-40C\",\"vref_prev_v\"]/observation",
+      "measurement:[30,\"sf/3.300V/-40C\",\"vref_v\"]/observation",
+      "measurement:[31,\"sf/3.300V/27C\",\"fb_v\"]/observation",
+      "measurement:[31,\"sf/3.300V/27C\",\"sns1_v\"]/observation",
+      "measurement:[31,\"sf/3.300V/27C\",\"sns2_v\"]/observation",
+      "measurement:[31,\"sf/3.300V/27C\",\"vref_final_v\"]/observation",
+      "measurement:[31,\"sf/3.300V/27C\",\"vref_prev_v\"]/observation",
+      "measurement:[31,\"sf/3.300V/27C\",\"vref_v\"]/observation",
+      "measurement:[32,\"sf/3.300V/125C\",\"fb_v\"]/observation",
+      "measurement:[32,\"sf/3.300V/125C\",\"sns1_v\"]/observation",
+      "measurement:[32,\"sf/3.300V/125C\",\"sns2_v\"]/observation",
+      "measurement:[32,\"sf/3.300V/125C\",\"vref_final_v\"]/observation",
+      "measurement:[32,\"sf/3.300V/125C\",\"vref_prev_v\"]/observation",
+      "measurement:[32,\"sf/3.300V/125C\",\"vref_v\"]/observation",
+      "measurement:[33,\"sf/3.630V/-40C\",\"fb_v\"]/observation",
+      "measurement:[33,\"sf/3.630V/-40C\",\"sns1_v\"]/observation",
+      "measurement:[33,\"sf/3.630V/-40C\",\"sns2_v\"]/observation",
+      "measurement:[33,\"sf/3.630V/-40C\",\"vref_final_v\"]/observation",
+      "measurement:[33,\"sf/3.630V/-40C\",\"vref_prev_v\"]/observation",
+      "measurement:[33,\"sf/3.630V/-40C\",\"vref_v\"]/observation",
+      "measurement:[34,\"sf/3.630V/27C\",\"fb_v\"]/observation",
+      "measurement:[34,\"sf/3.630V/27C\",\"sns1_v\"]/observation",
+      "measurement:[34,\"sf/3.630V/27C\",\"sns2_v\"]/observation",
+      "measurement:[34,\"sf/3.630V/27C\",\"vref_final_v\"]/observation",
+      "measurement:[34,\"sf/3.630V/27C\",\"vref_prev_v\"]/observation",
+      "measurement:[34,\"sf/3.630V/27C\",\"vref_v\"]/observation",
+      "measurement:[35,\"sf/3.630V/125C\",\"fb_v\"]/observation",
+      "measurement:[35,\"sf/3.630V/125C\",\"sns1_v\"]/observation",
+      "measurement:[35,\"sf/3.630V/125C\",\"sns2_v\"]/observation",
+      "measurement:[35,\"sf/3.630V/125C\",\"vref_final_v\"]/observation",
+      "measurement:[35,\"sf/3.630V/125C\",\"vref_prev_v\"]/observation",
+      "measurement:[35,\"sf/3.630V/125C\",\"vref_v\"]/observation",
+      "measurement:[36,\"fs/2.970V/-40C\",\"fb_v\"]/observation",
+      "measurement:[36,\"fs/2.970V/-40C\",\"sns1_v\"]/observation",
+      "measurement:[36,\"fs/2.970V/-40C\",\"sns2_v\"]/observation",
+      "measurement:[36,\"fs/2.970V/-40C\",\"vref_final_v\"]/observation",
+      "measurement:[36,\"fs/2.970V/-40C\",\"vref_prev_v\"]/observation",
+      "measurement:[36,\"fs/2.970V/-40C\",\"vref_v\"]/observation",
+      "measurement:[37,\"fs/2.970V/27C\",\"fb_v\"]/observation",
+      "measurement:[37,\"fs/2.970V/27C\",\"sns1_v\"]/observation",
+      "measurement:[37,\"fs/2.970V/27C\",\"sns2_v\"]/observation",
+      "measurement:[37,\"fs/2.970V/27C\",\"vref_final_v\"]/observation",
+      "measurement:[37,\"fs/2.970V/27C\",\"vref_prev_v\"]/observation",
+      "measurement:[37,\"fs/2.970V/27C\",\"vref_v\"]/observation",
+      "measurement:[38,\"fs/2.970V/125C\",\"fb_v\"]/observation",
+      "measurement:[38,\"fs/2.970V/125C\",\"sns1_v\"]/observation",
+      "measurement:[38,\"fs/2.970V/125C\",\"sns2_v\"]/observation",
+      "measurement:[38,\"fs/2.970V/125C\",\"vref_final_v\"]/observation",
+      "measurement:[38,\"fs/2.970V/125C\",\"vref_prev_v\"]/observation",
+      "measurement:[38,\"fs/2.970V/125C\",\"vref_v\"]/observation",
+      "measurement:[39,\"fs/3.300V/-40C\",\"fb_v\"]/observation",
+      "measurement:[39,\"fs/3.300V/-40C\",\"sns1_v\"]/observation",
+      "measurement:[39,\"fs/3.300V/-40C\",\"sns2_v\"]/observation",
+      "measurement:[39,\"fs/3.300V/-40C\",\"vref_final_v\"]/observation",
+      "measurement:[39,\"fs/3.300V/-40C\",\"vref_prev_v\"]/observation",
+      "measurement:[39,\"fs/3.300V/-40C\",\"vref_v\"]/observation",
+      "measurement:[4,\"typ/3.300V/27C\",\"fb_v\"]/observation",
+      "measurement:[4,\"typ/3.300V/27C\",\"sns1_v\"]/observation",
+      "measurement:[4,\"typ/3.300V/27C\",\"sns2_v\"]/observation",
+      "measurement:[4,\"typ/3.300V/27C\",\"vref_final_v\"]/observation",
+      "measurement:[4,\"typ/3.300V/27C\",\"vref_prev_v\"]/observation",
+      "measurement:[4,\"typ/3.300V/27C\",\"vref_v\"]/observation",
+      "measurement:[40,\"fs/3.300V/27C\",\"fb_v\"]/observation",
+      "measurement:[40,\"fs/3.300V/27C\",\"sns1_v\"]/observation",
+      "measurement:[40,\"fs/3.300V/27C\",\"sns2_v\"]/observation",
+      "measurement:[40,\"fs/3.300V/27C\",\"vref_final_v\"]/observation",
+      "measurement:[40,\"fs/3.300V/27C\",\"vref_prev_v\"]/observation",
+      "measurement:[40,\"fs/3.300V/27C\",\"vref_v\"]/observation",
+      "measurement:[41,\"fs/3.300V/125C\",\"fb_v\"]/observation",
+      "measurement:[41,\"fs/3.300V/125C\",\"sns1_v\"]/observation",
+      "measurement:[41,\"fs/3.300V/125C\",\"sns2_v\"]/observation",
+      "measurement:[41,\"fs/3.300V/125C\",\"vref_final_v\"]/observation",
+      "measurement:[41,\"fs/3.300V/125C\",\"vref_prev_v\"]/observation",
+      "measurement:[41,\"fs/3.300V/125C\",\"vref_v\"]/observation",
+      "measurement:[42,\"fs/3.630V/-40C\",\"fb_v\"]/observation",
+      "measurement:[42,\"fs/3.630V/-40C\",\"sns1_v\"]/observation",
+      "measurement:[42,\"fs/3.630V/-40C\",\"sns2_v\"]/observation",
+      "measurement:[42,\"fs/3.630V/-40C\",\"vref_final_v\"]/observation",
+      "measurement:[42,\"fs/3.630V/-40C\",\"vref_prev_v\"]/observation",
+      "measurement:[42,\"fs/3.630V/-40C\",\"vref_v\"]/observation",
+      "measurement:[43,\"fs/3.630V/27C\",\"fb_v\"]/observation",
+      "measurement:[43,\"fs/3.630V/27C\",\"sns1_v\"]/observation",
+      "measurement:[43,\"fs/3.630V/27C\",\"sns2_v\"]/observation",
+      "measurement:[43,\"fs/3.630V/27C\",\"vref_final_v\"]/observation",
+      "measurement:[43,\"fs/3.630V/27C\",\"vref_prev_v\"]/observation",
+      "measurement:[43,\"fs/3.630V/27C\",\"vref_v\"]/observation",
+      "measurement:[44,\"fs/3.630V/125C\",\"fb_v\"]/observation",
+      "measurement:[44,\"fs/3.630V/125C\",\"sns1_v\"]/observation",
+      "measurement:[44,\"fs/3.630V/125C\",\"sns2_v\"]/observation",
+      "measurement:[44,\"fs/3.630V/125C\",\"vref_final_v\"]/observation",
+      "measurement:[44,\"fs/3.630V/125C\",\"vref_prev_v\"]/observation",
+      "measurement:[44,\"fs/3.630V/125C\",\"vref_v\"]/observation",
+      "measurement:[5,\"typ/3.300V/125C\",\"fb_v\"]/observation",
+      "measurement:[5,\"typ/3.300V/125C\",\"sns1_v\"]/observation",
+      "measurement:[5,\"typ/3.300V/125C\",\"sns2_v\"]/observation",
+      "measurement:[5,\"typ/3.300V/125C\",\"vref_final_v\"]/observation",
+      "measurement:[5,\"typ/3.300V/125C\",\"vref_prev_v\"]/observation",
+      "measurement:[5,\"typ/3.300V/125C\",\"vref_v\"]/observation",
+      "measurement:[6,\"typ/3.630V/-40C\",\"fb_v\"]/observation",
+      "measurement:[6,\"typ/3.630V/-40C\",\"sns1_v\"]/observation",
+      "measurement:[6,\"typ/3.630V/-40C\",\"sns2_v\"]/observation",
+      "measurement:[6,\"typ/3.630V/-40C\",\"vref_final_v\"]/observation",
+      "measurement:[6,\"typ/3.630V/-40C\",\"vref_prev_v\"]/observation",
+      "measurement:[6,\"typ/3.630V/-40C\",\"vref_v\"]/observation",
+      "measurement:[7,\"typ/3.630V/27C\",\"fb_v\"]/observation",
+      "measurement:[7,\"typ/3.630V/27C\",\"sns1_v\"]/observation",
+      "measurement:[7,\"typ/3.630V/27C\",\"sns2_v\"]/observation",
+      "measurement:[7,\"typ/3.630V/27C\",\"vref_final_v\"]/observation",
+      "measurement:[7,\"typ/3.630V/27C\",\"vref_prev_v\"]/observation",
+      "measurement:[7,\"typ/3.630V/27C\",\"vref_v\"]/observation",
+      "measurement:[8,\"typ/3.630V/125C\",\"fb_v\"]/observation",
+      "measurement:[8,\"typ/3.630V/125C\",\"sns1_v\"]/observation",
+      "measurement:[8,\"typ/3.630V/125C\",\"sns2_v\"]/observation",
+      "measurement:[8,\"typ/3.630V/125C\",\"vref_final_v\"]/observation",
+      "measurement:[8,\"typ/3.630V/125C\",\"vref_prev_v\"]/observation",
+      "measurement:[8,\"typ/3.630V/125C\",\"vref_v\"]/observation",
+      "measurement:[9,\"bcs/2.970V/-40C\",\"fb_v\"]/observation",
+      "measurement:[9,\"bcs/2.970V/-40C\",\"sns1_v\"]/observation",
+      "measurement:[9,\"bcs/2.970V/-40C\",\"sns2_v\"]/observation",
+      "measurement:[9,\"bcs/2.970V/-40C\",\"vref_final_v\"]/observation",
+      "measurement:[9,\"bcs/2.970V/-40C\",\"vref_prev_v\"]/observation",
+      "measurement:[9,\"bcs/2.970V/-40C\",\"vref_v\"]/observation"
+    ],
+    "corners_simulated": 45,
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"typ/2.970V/-40C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/2.970V/-40C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/2.970V/-40C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/2.970V/-40C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/2.970V/-40C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"typ/2.970V/-40C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/27C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/27C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/27C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/27C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/27C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"typ/2.970V/27C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"bcs/2.970V/27C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"bcs/2.970V/27C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"bcs/2.970V/27C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"bcs/2.970V/27C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"bcs/2.970V/27C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[10,\"bcs/2.970V/27C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"bcs/2.970V/125C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"bcs/2.970V/125C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"bcs/2.970V/125C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"bcs/2.970V/125C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"bcs/2.970V/125C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[11,\"bcs/2.970V/125C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"bcs/3.300V/-40C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"bcs/3.300V/-40C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"bcs/3.300V/-40C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"bcs/3.300V/-40C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"bcs/3.300V/-40C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[12,\"bcs/3.300V/-40C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"bcs/3.300V/27C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"bcs/3.300V/27C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"bcs/3.300V/27C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"bcs/3.300V/27C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"bcs/3.300V/27C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[13,\"bcs/3.300V/27C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"bcs/3.300V/125C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"bcs/3.300V/125C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"bcs/3.300V/125C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"bcs/3.300V/125C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"bcs/3.300V/125C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[14,\"bcs/3.300V/125C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[15,\"bcs/3.630V/-40C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[15,\"bcs/3.630V/-40C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[15,\"bcs/3.630V/-40C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[15,\"bcs/3.630V/-40C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[15,\"bcs/3.630V/-40C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[15,\"bcs/3.630V/-40C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[16,\"bcs/3.630V/27C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[16,\"bcs/3.630V/27C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[16,\"bcs/3.630V/27C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[16,\"bcs/3.630V/27C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[16,\"bcs/3.630V/27C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[16,\"bcs/3.630V/27C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[17,\"bcs/3.630V/125C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[17,\"bcs/3.630V/125C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[17,\"bcs/3.630V/125C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[17,\"bcs/3.630V/125C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[17,\"bcs/3.630V/125C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[17,\"bcs/3.630V/125C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[18,\"wcs/2.970V/-40C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[18,\"wcs/2.970V/-40C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[18,\"wcs/2.970V/-40C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[18,\"wcs/2.970V/-40C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[18,\"wcs/2.970V/-40C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[18,\"wcs/2.970V/-40C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[19,\"wcs/2.970V/27C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[19,\"wcs/2.970V/27C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[19,\"wcs/2.970V/27C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[19,\"wcs/2.970V/27C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[19,\"wcs/2.970V/27C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[19,\"wcs/2.970V/27C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/2.970V/125C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/2.970V/125C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/2.970V/125C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/2.970V/125C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/2.970V/125C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"typ/2.970V/125C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[20,\"wcs/2.970V/125C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[20,\"wcs/2.970V/125C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[20,\"wcs/2.970V/125C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[20,\"wcs/2.970V/125C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[20,\"wcs/2.970V/125C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[20,\"wcs/2.970V/125C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[21,\"wcs/3.300V/-40C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[21,\"wcs/3.300V/-40C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[21,\"wcs/3.300V/-40C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[21,\"wcs/3.300V/-40C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[21,\"wcs/3.300V/-40C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[21,\"wcs/3.300V/-40C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[22,\"wcs/3.300V/27C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[22,\"wcs/3.300V/27C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[22,\"wcs/3.300V/27C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[22,\"wcs/3.300V/27C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[22,\"wcs/3.300V/27C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[22,\"wcs/3.300V/27C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[23,\"wcs/3.300V/125C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[23,\"wcs/3.300V/125C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[23,\"wcs/3.300V/125C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[23,\"wcs/3.300V/125C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[23,\"wcs/3.300V/125C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[23,\"wcs/3.300V/125C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[24,\"wcs/3.630V/-40C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[24,\"wcs/3.630V/-40C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[24,\"wcs/3.630V/-40C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[24,\"wcs/3.630V/-40C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[24,\"wcs/3.630V/-40C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[24,\"wcs/3.630V/-40C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[25,\"wcs/3.630V/27C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[25,\"wcs/3.630V/27C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[25,\"wcs/3.630V/27C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[25,\"wcs/3.630V/27C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[25,\"wcs/3.630V/27C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[25,\"wcs/3.630V/27C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[26,\"wcs/3.630V/125C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[26,\"wcs/3.630V/125C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[26,\"wcs/3.630V/125C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[26,\"wcs/3.630V/125C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[26,\"wcs/3.630V/125C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[26,\"wcs/3.630V/125C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[27,\"sf/2.970V/-40C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[27,\"sf/2.970V/-40C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[27,\"sf/2.970V/-40C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[27,\"sf/2.970V/-40C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[27,\"sf/2.970V/-40C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[27,\"sf/2.970V/-40C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[28,\"sf/2.970V/27C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[28,\"sf/2.970V/27C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[28,\"sf/2.970V/27C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[28,\"sf/2.970V/27C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[28,\"sf/2.970V/27C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[28,\"sf/2.970V/27C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[29,\"sf/2.970V/125C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[29,\"sf/2.970V/125C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[29,\"sf/2.970V/125C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[29,\"sf/2.970V/125C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[29,\"sf/2.970V/125C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[29,\"sf/2.970V/125C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/-40C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/-40C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/-40C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/-40C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/-40C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"typ/3.300V/-40C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[30,\"sf/3.300V/-40C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[30,\"sf/3.300V/-40C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[30,\"sf/3.300V/-40C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[30,\"sf/3.300V/-40C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[30,\"sf/3.300V/-40C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[30,\"sf/3.300V/-40C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[31,\"sf/3.300V/27C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[31,\"sf/3.300V/27C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[31,\"sf/3.300V/27C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[31,\"sf/3.300V/27C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[31,\"sf/3.300V/27C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[31,\"sf/3.300V/27C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[32,\"sf/3.300V/125C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[32,\"sf/3.300V/125C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[32,\"sf/3.300V/125C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[32,\"sf/3.300V/125C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[32,\"sf/3.300V/125C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[32,\"sf/3.300V/125C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[33,\"sf/3.630V/-40C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[33,\"sf/3.630V/-40C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[33,\"sf/3.630V/-40C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[33,\"sf/3.630V/-40C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[33,\"sf/3.630V/-40C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[33,\"sf/3.630V/-40C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[34,\"sf/3.630V/27C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[34,\"sf/3.630V/27C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[34,\"sf/3.630V/27C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[34,\"sf/3.630V/27C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[34,\"sf/3.630V/27C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[34,\"sf/3.630V/27C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[35,\"sf/3.630V/125C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[35,\"sf/3.630V/125C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[35,\"sf/3.630V/125C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[35,\"sf/3.630V/125C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[35,\"sf/3.630V/125C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[35,\"sf/3.630V/125C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[36,\"fs/2.970V/-40C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[36,\"fs/2.970V/-40C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[36,\"fs/2.970V/-40C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[36,\"fs/2.970V/-40C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[36,\"fs/2.970V/-40C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[36,\"fs/2.970V/-40C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[37,\"fs/2.970V/27C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[37,\"fs/2.970V/27C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[37,\"fs/2.970V/27C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[37,\"fs/2.970V/27C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[37,\"fs/2.970V/27C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[37,\"fs/2.970V/27C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[38,\"fs/2.970V/125C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[38,\"fs/2.970V/125C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[38,\"fs/2.970V/125C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[38,\"fs/2.970V/125C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[38,\"fs/2.970V/125C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[38,\"fs/2.970V/125C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[39,\"fs/3.300V/-40C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[39,\"fs/3.300V/-40C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[39,\"fs/3.300V/-40C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[39,\"fs/3.300V/-40C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[39,\"fs/3.300V/-40C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[39,\"fs/3.300V/-40C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.300V/27C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.300V/27C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.300V/27C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.300V/27C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.300V/27C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[4,\"typ/3.300V/27C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[40,\"fs/3.300V/27C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[40,\"fs/3.300V/27C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[40,\"fs/3.300V/27C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[40,\"fs/3.300V/27C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[40,\"fs/3.300V/27C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[40,\"fs/3.300V/27C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[41,\"fs/3.300V/125C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[41,\"fs/3.300V/125C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[41,\"fs/3.300V/125C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[41,\"fs/3.300V/125C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[41,\"fs/3.300V/125C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[41,\"fs/3.300V/125C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[42,\"fs/3.630V/-40C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[42,\"fs/3.630V/-40C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[42,\"fs/3.630V/-40C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[42,\"fs/3.630V/-40C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[42,\"fs/3.630V/-40C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[42,\"fs/3.630V/-40C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[43,\"fs/3.630V/27C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[43,\"fs/3.630V/27C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[43,\"fs/3.630V/27C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[43,\"fs/3.630V/27C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[43,\"fs/3.630V/27C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[43,\"fs/3.630V/27C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[44,\"fs/3.630V/125C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[44,\"fs/3.630V/125C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[44,\"fs/3.630V/125C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[44,\"fs/3.630V/125C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[44,\"fs/3.630V/125C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[44,\"fs/3.630V/125C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.300V/125C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.300V/125C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.300V/125C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.300V/125C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.300V/125C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[5,\"typ/3.300V/125C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"typ/3.630V/-40C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"typ/3.630V/-40C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"typ/3.630V/-40C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"typ/3.630V/-40C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"typ/3.630V/-40C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[6,\"typ/3.630V/-40C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"typ/3.630V/27C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"typ/3.630V/27C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"typ/3.630V/27C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"typ/3.630V/27C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"typ/3.630V/27C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[7,\"typ/3.630V/27C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"typ/3.630V/125C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"typ/3.630V/125C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"typ/3.630V/125C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"typ/3.630V/125C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"typ/3.630V/125C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[8,\"typ/3.630V/125C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"bcs/2.970V/-40C\",\"fb_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"bcs/2.970V/-40C\",\"sns1_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"bcs/2.970V/-40C\",\"sns2_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"bcs/2.970V/-40C\",\"vref_final_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"bcs/2.970V/-40C\",\"vref_prev_v\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[9,\"bcs/2.970V/-40C\",\"vref_v\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "known": true,
+    "measurements_declared": 7,
+    "measurements_with_limits": 1,
+    "nothing_checked": false,
+    "nothing_checked_reasons": [],
+    "schema_version": 1,
+    "skipped": [],
+    "unknown": [],
+    "unrecognized_limit_keys": []
+  },
+  "diagnostic_counts": {
+    "by_code": {
+      "dc_homotopy_recovery": 43
+    },
+    "by_severity": {
+      "info": 43
+    },
+    "corners_with_diagnostics": 43
+  },
+  "environment": {
+    "backend": {
+      "requested": "batch",
+      "resolved": "batch",
+      "source": "flag"
+    },
+    "client_engine_build": {
+      "binary_kind": "launcher",
+      "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+      "launcher_target": null,
+      "launcher_target_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+      "probe": "ok",
+      "reason": null,
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******"
+    },
+    "corner_section_libs": [
+      {
+        "name": "cornerPNP.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "c47c8ae5550bab99885ec179c6e583bfcbd1853be788a2fc7cbc822a3e02e9d4"
+      },
+      {
+        "name": "cornerMOShv.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a"
+      },
+      {
+        "name": "cornerRES.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "c6d749e72cfa2e06e4a14fac3f5662541bf6197b89265ecbedd632fd3503c425"
+      }
+    ],
+    "engine": "ngspice",
+    "engine_build": {
+      "binary_kind": "binary",
+      "binary_sha256": "e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314",
+      "launcher_target": null,
+      "launcher_target_sha256": null,
+      "probe": "ok",
+      "reason": null,
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******"
+    },
+    "engine_host": "worker",
+    "engine_version": "47",
+    "model_library_closure": null,
+    "models_lib": {
+      "path": null,
+      "scope": "absent"
+    },
+    "models_lib_sha256": null,
+    "models_lib_sha256_scope": "client",
+    "netlist_closure": [
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "f1c2c3d0870b7084971c26b5acfaf6df13199d4cb6fa84553da74e09ef001700"
+      },
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "03097796aed3fed622d17173cc43a076084bffbafb7a60c4076f2912890df78c"
+      }
+    ],
+    "netlist_closure_scope": "staged",
+    "netlist_identity": "sha256:2d18096854a7838fdda6c72f92a7716394e6825e82c4a8e9e9e576f87af6c9d6",
+    "netlist_sha256": "f1c2c3d0870b7084971c26b5acfaf6df13199d4cb6fa84553da74e09ef001700",
+    "netlist_sha256_scope": "staged",
+    "netlist_source": "schematic",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "ngspice_init": {
+      "lines": null,
+      "observed": {
+        "lines": [
+          "set num_threads=1"
+        ],
+        "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+        "source": "thread_pin"
+      },
+      "sha256": null,
+      "source": "runner"
+    },
+    "osdi_preload_runner_resolved": [
+      {
+        "build": {
+          "reason": "not_reported",
+          "status": "unavailable"
+        },
+        "entry": "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/psp103.osdi",
+        "index": 0,
+        "reason": "env_var",
+        "sha256": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a"
+      },
+      {
+        "build": {
+          "reason": "not_reported",
+          "status": "unavailable"
+        },
+        "entry": "$PDK_ROOT/ihp-sg13cmos5l/libs.tech/ngspice/osdi/r3_cmc.osdi",
+        "index": 1,
+        "reason": "env_var",
+        "sha256": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3"
+      }
+    ],
+    "remote": {
+      "capacity": "spot",
+      "capacity_wait": {
+        "attempts": 0,
+        "requested_s": 600.0,
+        "source": "flag",
+        "waited_s": 0.0
+      },
+      "client_collected_at": "2026-12-31T07:55:51.063641Z",
+      "client_klt_version": "0.10.18.dev9+ge1a081aa4ef3",
+      "client_launched_at": "2026-12-31T07:55:26.052228Z",
+      "client_status_terminal_at": "2026-12-31T07:55:34.664232Z",
+      "client_submitted_at": "2026-12-31T07:42:31.422899Z",
+      "concurrency": "1",
+      "corner_ids": [
+        "typ/2.970V/-40C",
+        "typ/2.970V/27C",
+        "typ/2.970V/125C",
+        "typ/3.300V/-40C",
+        "typ/3.300V/27C",
+        "typ/3.300V/125C",
+        "typ/3.630V/-40C",
+        "typ/3.630V/27C",
+        "typ/3.630V/125C",
+        "bcs/2.970V/-40C",
+        "bcs/2.970V/27C",
+        "bcs/2.970V/125C",
+        "bcs/3.300V/-40C",
+        "bcs/3.300V/27C",
+        "bcs/3.300V/125C",
+        "bcs/3.630V/-40C",
+        "bcs/3.630V/27C",
+        "bcs/3.630V/125C",
+        "wcs/2.970V/-40C",
+        "wcs/2.970V/27C",
+        "wcs/2.970V/125C",
+        "wcs/3.300V/-40C",
+        "wcs/3.300V/27C",
+        "wcs/3.300V/125C",
+        "wcs/3.630V/-40C",
+        "wcs/3.630V/27C",
+        "wcs/3.630V/125C",
+        "sf/2.970V/-40C",
+        "sf/2.970V/27C",
+        "sf/2.970V/125C",
+        "sf/3.300V/-40C",
+        "sf/3.300V/27C",
+        "sf/3.300V/125C",
+        "sf/3.630V/-40C",
+        "sf/3.630V/27C",
+        "sf/3.630V/125C",
+        "fs/2.970V/-40C",
+        "fs/2.970V/27C",
+        "fs/2.970V/125C",
+        "fs/3.300V/-40C",
+        "fs/3.300V/27C",
+        "fs/3.300V/125C",
+        "fs/3.630V/-40C",
+        "fs/3.630V/27C",
+        "fs/3.630V/125C"
+      ],
+      "corner_section_libs_comparison": {
+        "reason": "models_staged",
+        "status": "not_comparable"
+      },
+      "elapsed_seconds": 13,
+      "exit_code": "0",
+      "image_profile": "sim",
+      "instance_type": "m6i.4xlarge",
+      "job_ceiling": {
+        "basis": "conservative_serial_bound",
+        "check": "enforce",
+        "exceeds_ceiling": false,
+        "image_profile": "sim",
+        "job_bound_s": 2820.0,
+        "job_unit_count": 45,
+        "max_job_seconds": 3600.0,
+        "max_job_seconds_source": "fleet_config",
+        "max_units_per_job": 58,
+        "overhead_s": 120.0,
+        "per_unit_timeout_s": 60,
+        "recommended_hosts": 1,
+        "unit_count": 45
+      },
+      "job_id": "klt-sim-21d912d344f067d04029a5afcedf",
+      "lifecycle": "spot",
+      "models_lib_comparison": {
+        "reason": "no_models_lib",
+        "status": "not_comparable"
+      },
+      "netlist_closure_verified_by": "worker",
+      "physical_cores": "8",
+      "provider": "aws-batch-fleet",
+      "region": "us-east-1",
+      "requested_max_workers": null,
+      "runner_compatibility": "match",
+      "runner_corner_section_libs": [
+        {
+          "name": "cornerPNP.lib",
+          "sha256": "65986abd36f61498fd859b66ab1e199e897fd58174c5b6ff789498350d8a0a64"
+        },
+        {
+          "name": "cornerMOShv.lib",
+          "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+        },
+        {
+          "name": "cornerRES.lib",
+          "sha256": "bd2fdd7cf19ec817c23c1539c7ab013612e959b8b0698e0a482a7af5ca91d0f9"
+        }
+      ],
+      "runner_klt_version": "0.10.0",
+      "runner_model_inputs": [
+        {
+          "name": "cornerPNP.lib",
+          "sha256": "65986abd36f61498fd859b66ab1e199e897fd58174c5b6ff789498350d8a0a64"
+        },
+        {
+          "name": "cornerMOShv.lib",
+          "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+        },
+        {
+          "name": "cornerRES.lib",
+          "sha256": "bd2fdd7cf19ec817c23c1539c7ab013612e959b8b0698e0a482a7af5ca91d0f9"
+        },
+        {
+          "name": "sg13cmos5l_pnpMPA_mod.lib",
+          "sha256": "0283ad85c094dd1e1be635c5b405c4d4c96ac053423781f25e702bdfbcadaeaa"
+        },
+        {
+          "name": "sg13cmos5l_pnpMPA_stat.lib",
+          "sha256": "f8ec3f58c793d065028823248f2fee95cec2d69aceca1fb7dae0203bdc0680ad"
+        },
+        {
+          "name": "sg13g2_moshv_mod.lib",
+          "sha256": "bf75d51ba73ab6c40bdb76306c9df74f80229db42ee63e3f4cc30a1911645af2"
+        },
+        {
+          "name": "sg13g2_svaricaphv_mod.lib",
+          "sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb"
+        },
+        {
+          "name": "sg13g2_moshv_mismatch.lib",
+          "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+        },
+        {
+          "name": "sg13g2_moshv_mod_mismatch.lib",
+          "sha256": "97eba3d2d47596488e0e128f950dc30742d1da80cdeec1f7385a9e13cb460936"
+        },
+        {
+          "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+          "sha256": "064e1c751508149f2674914c1791c418195c55fff7d82236d20c2c79f49030fe"
+        },
+        {
+          "name": "sg13g2_moshv_stat.lib",
+          "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+        },
+        {
+          "name": "resistors_mod.lib",
+          "sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43"
+        },
+        {
+          "name": "resistors_mod_mismatch.lib",
+          "sha256": "ce5ea8559df174fbdad8192e45e5d65772ae3af90af61ba295419b2cb5154b29"
+        },
+        {
+          "name": "resistors_stat.lib",
+          "sha256": "9e34411ed09a569323adec8181e4bdd6832af279c9e05b181f00cb2e5d696db6"
+        },
+        {
+          "name": "sg13g2_moshv_parm.lib",
+          "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+        }
+      ],
+      "runner_model_library_closure": null,
+      "runner_models_lib_sha256": null,
+      "runner_netlist_closure": [
+        {
+          "sha256": "e70f6f5c276053c66cba68840605f93d94defaecc60956a79384412de89d776b"
+        },
+        {
+          "sha256": "03097796aed3fed622d17173cc43a076084bffbafb7a60c4076f2912890df78c"
+        }
+      ],
+      "runner_osdi_preload": [
+        {
+          "build": {
+            "reason": "not_reported",
+            "status": "unavailable"
+          },
+          "name": "psp103.osdi",
+          "sha256": "dba873bcef3f1978b30d66a4dcb661f79c6f6386c29da8841712d84399e13f1a"
+        },
+        {
+          "build": {
+            "reason": "not_reported",
+            "status": "unavailable"
+          },
+          "name": "r3_cmc.osdi",
+          "sha256": "746f86fd1b89c309cbec7b23e661a66ee80b2d897ea229bc8e3fcc3757a673c3"
+        }
+      ],
+      "runner_request_features": {
+        "missing": [],
+        "required": [
+          "measurements[].expr",
+          "corners.process[].sections[]",
+          "options.osdi_preload",
+          "options.stage_model_inputs"
+        ],
+        "status": "supported"
+      },
+      "spot": true,
+      "state": "done",
+      "worker_environment": {
+        "capture": "ok",
+        "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+        "diagnostics": [
+          "pdk stamp unreadable: FileNotFoundError"
+        ],
+        "engine_build_comparison": {
+          "digest": "mismatch",
+          "status": "mismatch",
+          "warning": "the worker's ngspice --version banner differs from the local binary's; build options (e.g. FFT linkage) may differ, so results derived from them can differ from a local run"
+        },
+        "image_manifest": null,
+        "model_inputs": [
+          {
+            "name": "cornerPNP.lib",
+            "sha256": "65986abd36f61498fd859b66ab1e199e897fd58174c5b6ff789498350d8a0a64"
+          },
+          {
+            "name": "cornerMOShv.lib",
+            "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62"
+          },
+          {
+            "name": "cornerRES.lib",
+            "sha256": "bd2fdd7cf19ec817c23c1539c7ab013612e959b8b0698e0a482a7af5ca91d0f9"
+          },
+          {
+            "name": "sg13cmos5l_pnpMPA_mod.lib",
+            "sha256": "0283ad85c094dd1e1be635c5b405c4d4c96ac053423781f25e702bdfbcadaeaa"
+          },
+          {
+            "name": "sg13cmos5l_pnpMPA_stat.lib",
+            "sha256": "f8ec3f58c793d065028823248f2fee95cec2d69aceca1fb7dae0203bdc0680ad"
+          },
+          {
+            "name": "sg13g2_moshv_mod.lib",
+            "sha256": "bf75d51ba73ab6c40bdb76306c9df74f80229db42ee63e3f4cc30a1911645af2"
+          },
+          {
+            "name": "sg13g2_svaricaphv_mod.lib",
+            "sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb"
+          },
+          {
+            "name": "sg13g2_moshv_mismatch.lib",
+            "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+          },
+          {
+            "name": "sg13g2_moshv_mod_mismatch.lib",
+            "sha256": "97eba3d2d47596488e0e128f950dc30742d1da80cdeec1f7385a9e13cb460936"
+          },
+          {
+            "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+            "sha256": "064e1c751508149f2674914c1791c418195c55fff7d82236d20c2c79f49030fe"
+          },
+          {
+            "name": "sg13g2_moshv_stat.lib",
+            "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+          },
+          {
+            "name": "resistors_mod.lib",
+            "sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43"
+          },
+          {
+            "name": "resistors_mod_mismatch.lib",
+            "sha256": "ce5ea8559df174fbdad8192e45e5d65772ae3af90af61ba295419b2cb5154b29"
+          },
+          {
+            "name": "resistors_stat.lib",
+            "sha256": "9e34411ed09a569323adec8181e4bdd6832af279c9e05b181f00cb2e5d696db6"
+          },
+          {
+            "name": "sg13g2_moshv_parm.lib",
+            "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+          }
+        ],
+        "model_inputs_closure": {
+          "count": 15,
+          "sha256": "61f9f60245b6eeda7afd5532f84a9e1be2d24b2a7564087016c8c40fe78d0fb7"
+        },
+        "ngspice_init": {
+          "lines": [
+            "set num_threads=1"
+          ],
+          "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+          "source": "thread_pin"
+        },
+        "omp_num_threads": null,
+        "pdk": {
+          "install": {
+            "sha256": "2be84a2b05f0cdea1a2e517268118604f5c231a84fbd8190b805e76201a9ebd7",
+            "synced": null,
+            "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+            "via": null
+          },
+          "models_staged": true,
+          "root": "/opt/pdk",
+          "stamp_scheme": "store-version-sha256",
+          "stamp_scope": "image",
+          "stamp_sha256": "035cfffffd8cebde300248a30740ecbd3882b1717a2dbab0a223cb33c7ddd1a7",
+          "stamp_text": "store:f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+          "store_layout": "flat",
+          "variant": "ihp-sg13cmos5l"
+        },
+        "pdk_stamp_comparison": {
+          "basis": "staged_model_inputs",
+          "client_stamp": {
+            "stamp_scheme": "store-version-sha256",
+            "stamp_sha256": "035cfffffd8cebde300248a30740ecbd3882b1717a2dbab0a223cb33c7ddd1a7",
+            "variant": "ihp-sg13cmos5l"
+          },
+          "status": "match"
+        },
+        "simulator": {
+          "binary_kind": "binary",
+          "binary_sha256": "e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314",
+          "binary_source": "PATH",
+          "requested_binary": "ngspice",
+          "selected_path": "/usr/local/bin/ngspice",
+          "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******\n",
+          "version_probe": "ok"
+        },
+        "threads_per_worker": 1
+      },
+      "worker_max_workers": 8
+    },
+    "request_identity": "sha256:dcc257d1a0e8e223a9012aa870b0a1eb6f60831b0bf35b62287f5bd0efd02559",
+    "staged_model_inputs": [
+      {
+        "field": "corners.process[0].sections[0].lib",
+        "kind": "library",
+        "name": "cornerPNP.lib",
+        "rewritten": true,
+        "sha256": "65986abd36f61498fd859b66ab1e199e897fd58174c5b6ff789498350d8a0a64",
+        "source_sha256": "c47c8ae5550bab99885ec179c6e583bfcbd1853be788a2fc7cbc822a3e02e9d4",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "library",
+        "name": "cornerMOShv.lib",
+        "rewritten": true,
+        "sha256": "40c4140415a2a2e92d2f42fd64e026d1c04d800708b7a5b663ef083206ddfd62",
+        "source_sha256": "5a1f862dc304fdfe2fb9758b15d54809a688d83c3ce981dad2e8473b3e93481a",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "field": "corners.process[0].sections[2].lib",
+        "kind": "library",
+        "name": "cornerRES.lib",
+        "rewritten": true,
+        "sha256": "bd2fdd7cf19ec817c23c1539c7ab013612e959b8b0698e0a482a7af5ca91d0f9",
+        "source_sha256": "c6d749e72cfa2e06e4a14fac3f5662541bf6197b89265ecbedd632fd3503c425",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "field": "corners.process[0].sections[0].lib",
+        "kind": "dependency",
+        "name": "sg13cmos5l_pnpMPA_mod.lib",
+        "rewritten": false,
+        "sha256": "0283ad85c094dd1e1be635c5b405c4d4c96ac053423781f25e702bdfbcadaeaa",
+        "source_sha256": "0283ad85c094dd1e1be635c5b405c4d4c96ac053423781f25e702bdfbcadaeaa"
+      },
+      {
+        "field": "corners.process[0].sections[0].lib",
+        "kind": "dependency",
+        "name": "sg13cmos5l_pnpMPA_stat.lib",
+        "rewritten": false,
+        "sha256": "f8ec3f58c793d065028823248f2fee95cec2d69aceca1fb7dae0203bdc0680ad",
+        "source_sha256": "f8ec3f58c793d065028823248f2fee95cec2d69aceca1fb7dae0203bdc0680ad"
+      },
+      {
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "name": "sg13g2_moshv_mod.lib",
+        "rewritten": true,
+        "sha256": "bf75d51ba73ab6c40bdb76306c9df74f80229db42ee63e3f4cc30a1911645af2",
+        "source_sha256": "58ce3084c253f2d3753c3b95386e8f4b81dcadfed4f4503dce56862a556c3328",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "name": "sg13g2_svaricaphv_mod.lib",
+        "rewritten": false,
+        "sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb",
+        "source_sha256": "b6ae39c7334c75c222ecdee9d6b04c9be48657e91351429aebac47d1192a9abb"
+      },
+      {
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "name": "sg13g2_moshv_mismatch.lib",
+        "rewritten": false,
+        "sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09",
+        "source_sha256": "2e9612bdb8252c281f422511039dc9b3ea983892aec89f8ef3361592e68fed09"
+      },
+      {
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "name": "sg13g2_moshv_mod_mismatch.lib",
+        "rewritten": true,
+        "sha256": "97eba3d2d47596488e0e128f950dc30742d1da80cdeec1f7385a9e13cb460936",
+        "source_sha256": "75c30f6975aad4cfe95af7c80fcea142ab0df6c9d7667c09120c7d0c9b814801",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "name": "sg13g2_svaricaphv_mod_mismatch.lib",
+        "rewritten": false,
+        "sha256": "064e1c751508149f2674914c1791c418195c55fff7d82236d20c2c79f49030fe",
+        "source_sha256": "064e1c751508149f2674914c1791c418195c55fff7d82236d20c2c79f49030fe"
+      },
+      {
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "name": "sg13g2_moshv_stat.lib",
+        "rewritten": false,
+        "sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903",
+        "source_sha256": "cd30f22637e41fdbbaba506ebe0f17746b8438027e4651a7a87b241a39d68903"
+      },
+      {
+        "field": "corners.process[0].sections[2].lib",
+        "kind": "dependency",
+        "name": "resistors_mod.lib",
+        "rewritten": false,
+        "sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43",
+        "source_sha256": "7c77da0c0419c8a332550da3f934f530262bd452734090db827b68ff88d09c43"
+      },
+      {
+        "field": "corners.process[0].sections[2].lib",
+        "kind": "dependency",
+        "name": "resistors_mod_mismatch.lib",
+        "rewritten": false,
+        "sha256": "ce5ea8559df174fbdad8192e45e5d65772ae3af90af61ba295419b2cb5154b29",
+        "source_sha256": "ce5ea8559df174fbdad8192e45e5d65772ae3af90af61ba295419b2cb5154b29"
+      },
+      {
+        "field": "corners.process[0].sections[2].lib",
+        "kind": "dependency",
+        "name": "resistors_stat.lib",
+        "rewritten": false,
+        "sha256": "9e34411ed09a569323adec8181e4bdd6832af279c9e05b181f00cb2e5d696db6",
+        "source_sha256": "9e34411ed09a569323adec8181e4bdd6832af279c9e05b181f00cb2e5d696db6"
+      },
+      {
+        "field": "corners.process[0].sections[1].lib",
+        "kind": "dependency",
+        "name": "sg13g2_moshv_parm.lib",
+        "rewritten": false,
+        "sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35",
+        "source_sha256": "eea5bbed39184cb1e2654ae29425a9ed6ee2f2341d6cb76c472591c75237bd35"
+      }
+    ]
+  },
+  "errored": 0,
+  "failed": 0,
+  "inconclusive": 0,
+  "measurements": [
+    {
+      "limits": null,
+      "max": {
+        "corner_id": "bcs/3.630V/-40C",
+        "value": 1.19995
+      },
+      "min": {
+        "corner_id": "wcs/2.970V/125C",
+        "value": 1.1894
+      },
+      "name": "vref_v",
+      "plausible_range": {
+        "max": 2.0,
+        "min": 0.5
+      },
+      "status": "pass",
+      "unit": "V",
+      "worst_case": {
+        "corner_id": "typ/2.970V/-40C",
+        "margin": null,
+        "value": 1.19715
+      }
+    },
+    {
+      "limits": null,
+      "max": {
+        "corner_id": "bcs/3.630V/-40C",
+        "value": 1.19995
+      },
+      "min": {
+        "corner_id": "wcs/2.970V/125C",
+        "value": 1.1894
+      },
+      "name": "vref_prev_v",
+      "status": "pass",
+      "unit": "V",
+      "worst_case": {
+        "corner_id": "typ/2.970V/-40C",
+        "margin": null,
+        "value": 1.19715
+      }
+    },
+    {
+      "limits": null,
+      "max": {
+        "corner_id": "bcs/3.630V/125C",
+        "value": 2.92935
+      },
+      "min": {
+        "corner_id": "wcs/2.970V/-40C",
+        "value": 2.08869
+      },
+      "name": "fb_v",
+      "status": "pass",
+      "unit": "V",
+      "worst_case": {
+        "corner_id": "typ/2.970V/-40C",
+        "margin": null,
+        "value": 2.13593
+      }
+    },
+    {
+      "limits": null,
+      "max": {
+        "corner_id": "bcs/3.630V/-40C",
+        "value": 0.875266
+      },
+      "min": {
+        "corner_id": "wcs/2.970V/125C",
+        "value": 0.638592
+      },
+      "name": "sns1_v",
+      "status": "pass",
+      "unit": "V",
+      "worst_case": {
+        "corner_id": "typ/2.970V/-40C",
+        "margin": null,
+        "value": 0.872653
+      }
+    },
+    {
+      "limits": null,
+      "max": {
+        "corner_id": "bcs/3.630V/-40C",
+        "value": 0.875171
+      },
+      "min": {
+        "corner_id": "wcs/2.970V/125C",
+        "value": 0.638155
+      },
+      "name": "sns2_v",
+      "status": "pass",
+      "unit": "V",
+      "worst_case": {
+        "corner_id": "typ/2.970V/-40C",
+        "margin": null,
+        "value": 0.872493
+      }
+    },
+    {
+      "limits": null,
+      "max": {
+        "corner_id": "bcs/3.630V/-40C",
+        "value": 1.199946
+      },
+      "min": {
+        "corner_id": "wcs/2.970V/125C",
+        "value": 1.189396
+      },
+      "name": "vref_final_v",
+      "status": "pass",
+      "unit": "V",
+      "worst_case": {
+        "corner_id": "typ/2.970V/-40C",
+        "margin": null,
+        "value": 1.19715
+      }
+    },
+    {
+      "limits": {
+        "max": 0.001
+      },
+      "max": {
+        "corner_id": "wcs/3.630V/-40C",
+        "value": 1.595409e-08
+      },
+      "min": {
+        "corner_id": "sf/3.300V/125C",
+        "value": 1.150724e-11
+      },
+      "name": "vref_settle_v",
+      "spec_row": "vref_nominal",
+      "status": "pass",
+      "unit": "V",
+      "worst_case": {
+        "corner_id": "wcs/3.630V/-40C",
+        "margin": 0.00099998404591,
+        "value": 1.595409e-08
+      }
+    }
+  ],
+  "metrics": {
+    "sim__corner__count": 45,
+    "sim__corner__errored_count": 0,
+    "sim__corner__failed_count": 0,
+    "sim__corner__inconclusive_count": 0,
+    "sim__corner__passed_count": 45
+  },
+  "netlist": {
+    "path": null,
+    "scope": "external"
+  },
+  "passed": 45,
+  "provenance": {
+    "deck": null,
+    "input": {
+      "content_hash": "sha256:f1c2c3d0870b7084971c26b5acfaf6df13199d4cb6fa84553da74e09ef001700",
+      "role": "netlist"
+    },
+    "klayout_version": "0.30.14",
+    "klt_git_commit": "e1a081aa4ef3a0383a9db3b83a4c570a15e6a571",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@e1a081aa4ef3a0383a9db3b83a4c570a15e6a571",
+    "klt_version": "0.10.18.dev9+ge1a081aa4ef3",
+    "pdk": {
+      "install": {
+        "sha256": "3195ba7f3a74e91fc4eced64102c9d61b00d8eadcf5e795d36d926d40ab4ad31",
+        "synced": "2026-12-26T06:20:21Z",
+        "version": "f7bca32694fe3d58be0cc7d9df4b9f5db7161a14",
+        "via": "artifact-broker"
+      },
+      "name": "ihp-sg13cmos5l",
+      "source": "PDK_ROOT environment variable",
+      "store_layout": "flat",
+      "version": "store:f7bca32694fe3d58be0cc7d9df4b9f5db7161a14"
+    }
+  },
+  "schema_version": 4,
+  "status": "pass"
+}
