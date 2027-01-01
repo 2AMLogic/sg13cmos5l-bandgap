@@ -31,8 +31,13 @@ check("schematic: core and startup stay on fb",
       "Xx1 vdd vss fb sns1 sns2 vref bandgap_core" in opened
       and "Xx3 vdd vss sns1 fb bandgap_startup" in opened)
 
-s.check_extraction(root, bench)
-check("extracted: netlist and envelope bind to the current top GDS", True)
+try:
+    s.check_extraction(root, bench)
+    bound = True
+except ValueError as exc:
+    print("     %s" % exc)
+    bound = False
+check("extracted: netlist and envelope bind to the current top GDS", bound)
 old = dict(bench,
            extracted_envelope="sim/pex-bandgap-top/envelopes/20261210T162931Z-c7eaba5.closed-loop-psrr.json",
            extracted_netlist="sim/pex-bandgap-top/extracted/20261210T162502Z-c7eaba5.spice")
