@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Stub-tool test for sim/runner-lib.sh, sim/tools/cm5_record.py, sim/tools/pex_record.py,
-# sim/tools/pex_derive.py and sim/tools/pex_delta_record.py.
+# Stub-tool test for sim/runner-lib.sh, sim/tools/cm5_record.py, sim/tools/grid_record.py,
+# sim/tools/pex_record.py, sim/tools/pex_derive.py and sim/tools/pex_delta_record.py.
 # Needs only bash and python3: no PDK, no ngspice, no klt. Run: bash sim/tests/test-runner-lib.sh
 set -u
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -310,21 +310,18 @@ mkdir -p "${tmp}/grid/out"
 stub klt "klt-stub"
 : > "${tmp}/grid/input"; : > "${tmp}/grid/klt.err"
 printf '{"kind": "k", "testbench": "t", "spec_rows": [], "criteria": "c", "osdi": []}\n' > "${tmp}/grid/bench.json"
-builder_start="$(awk '/<<.PY.$/ {s=NR} /from cm5_record import grid_summary/ {print s; exit}' "${root}/sim/grid-run.sh")"
-builder="$(awk -v s="${builder_start}" 'NR>s && /^PY$/ {exit} NR>s' "${root}/sim/grid-run.sh")"
-check "grid-run.sh record builder is located in the runner by its cm5_record import" \
-  "${builder_start:+found}:${builder:+body}" "found:body"
 for shape in null absent empty; do
   case "${shape}" in
     null) printf '{"status": "pass", "corner_count": 1, "passed": 1, "environment": null}\n' > "${tmp}/grid/env.json" ;;
     absent) printf '{"status": "pass", "corner_count": 1, "passed": 1}\n' > "${tmp}/grid/env.json" ;;
     empty) printf '{"status": "pass", "corner_count": 1, "passed": 1, "environment": {}}\n' > "${tmp}/grid/env.json" ;;
   esac
-  out="$(PATH="${tmp}/bin:${PATH}" python3 -I - "${tmp}/grid/env.json" "${tmp}/grid/out/${shape}-envelope.json" \
+  out="$(PATH="${tmp}/bin:${PATH}" python3 -I "${root}/sim/tools/grid_record.py" \
+    "${tmp}/grid/env.json" "${tmp}/grid/out/${shape}-envelope.json" \
     "${tmp}/grid/out/${shape}-record.json" "${shape}-envelope.json" "${tmp}/grid/bench.json" \
     "${tmp}/grid/input" "${tmp}/grid/input" "${tmp}/grid/input" "${tmp}/grid/input" design/x.spice \
     ngspice-46 rev sha stamp "${root}/sim/pdk.json" repo commit 0 batch "${tmp}/grid/klt.err" \
-    closed-loop-x "${root}/sim/tools" d s "${root}" <<< "${builder}" 2>&1)"; rc=$?
+    closed-loop-x d s "${root}" 2>&1)"; rc=$?
   check "grid-run.sh record builder: an envelope whose environment is ${shape} writes the record (exit 0)" \
     "${rc}:${out}" "0:closed-loop-x: wrote ${tmp}/grid/out/${shape}-record.json
 closed-loop-x: wrote ${tmp}/grid/out/${shape}-envelope.json
