@@ -16,8 +16,7 @@ mirrors the extracted-side measurement against the bench's ratified limits.
         --derivation <pex_derive.py stage-dut summary.json> --staged-dut <cm5_stage_dut output> \
         --source-dut <attested source as fetched> --pex-dut <PEX-staged DUT> \
         --layout <gds> --layout-rel <path> --dut-rel <path> --bench-json <bench.json> \
-        --extracted-netlist <committed path or ''> --netlist-name <name> \
-        --envelope-name <name> \
+        --extracted-netlist <committed path or ''> --envelope-name <name> \
         --klt-rc <rc> --backend <backend> --ngspice <ver> --pdk-rev <rev> \
         --git-sha <sha> --stamp <utc> \
         --src-repo <r> --src-commit <c> --klt-err <file> [--probe]
@@ -151,7 +150,6 @@ def main(argv=None):
     a("--dut-rel", required=True)
     a("--bench-json", required=True)
     a("--extracted-netlist", default="")
-    a("--netlist-name", default="")
     a("--envelope-name", required=True)
     a("--klt-rc", required=True)
     a("--backend", required=True)

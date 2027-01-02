@@ -212,7 +212,7 @@ python3 -I "${SIM_DIR}/tools/pex_delta_record.py" \
   --derivation "${WORK}/stage-dut.json" --staged-dut "${CM5_DUT}" --source-dut "${CM5_DUT_FETCHED}" \
   --pex-dut "${PEX_DUT}" --layout "${REPO_DIR}/${PEX_LAYOUT}" --layout-rel "${PEX_LAYOUT}" \
   --dut-rel "${PEX_DUT_REL}" --bench-json "${BENCH_DIR}/bench.json" \
-  --extracted-netlist "${EXTRACTED_REL}" --netlist-name "${NETLIST_NAME:-}" --envelope-name "${ENVELOPE_NAME}" \
+  --extracted-netlist "${EXTRACTED_REL}" --envelope-name "${ENVELOPE_NAME}" \
   --klt-rc "${KLT_RC}" --backend "${BACKEND}" --ngspice "${NGSPICE_VERSION}" --pdk-rev "${CM5_PDK_REVISION}" \
   --git-sha "${SHA}" --stamp "${STAMP}" --src-repo "${SRC_REPO}" --src-commit "${SRC_COMMIT}" \
   --klt-err "${WORK}/klt.err" ${PROBE:+--probe}

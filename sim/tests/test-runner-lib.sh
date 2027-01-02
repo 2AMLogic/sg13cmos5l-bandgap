@@ -609,17 +609,21 @@ json.dump({"root_pins": ["det", "fb", "sns1", "sns2", "vdd", "vref", "vss"], "pr
           open(out + "/stage-dut.json", "w"))
 json.dump({"node_map": {"fb": "v(fb)"}}, open(out + "/request-derivation.json", "w"))
 PY
+# delta_write <envelope> <artifact prefix> <klt rc> [<extracted netlist>] [<envelope name>]
+delta_write() {
+  python3 -I "${root}/sim/tools/pex_delta_record.py" --envelope "${tmp}/delta/$1" \
+    --envelope-out "${tmp}/delta/$2-envelope.json" --record "${tmp}/delta/$2-record.json" \
+    --pex-config "${root}/sim/pex-bandgap-top/pex.json" --bench closed-loop-x \
+    --request "${tmp}/delta/request.json" --source-request "${tmp}/delta/request.json" --source-request-rel sim/x/request.json \
+    --request-derivation "${tmp}/delta/request-derivation.json" --deck "${tmp}/delta/deck" --template "${tmp}/delta/template" \
+    --template-rel sim/x/deck.cir.tmpl --derivation "${tmp}/delta/stage-dut.json" --staged-dut "${tmp}/delta/staged" \
+    --source-dut "${tmp}/delta/source" --pex-dut "${tmp}/delta/pexdut" --layout "${tmp}/delta/layout" --layout-rel layout/x.gds \
+    --dut-rel design/x.spice --bench-json "${tmp}/delta/bench.json" --extracted-netlist "${4:-}" \
+    --envelope-name "${5:-$2.json}" --klt-rc "$3" --backend batch --ngspice ngspice-47 --pdk-rev rev \
+    --git-sha sha --stamp stamp --src-repo repo --src-commit commit --klt-err "${tmp}/delta/klt.err"
+}
 delta_rc=0
-python3 -I "${root}/sim/tools/pex_delta_record.py" --envelope "${tmp}/delta/env.json" \
-  --envelope-out "${tmp}/delta/out-envelope.json" --record "${tmp}/delta/out-record.json" \
-  --pex-config "${root}/sim/pex-bandgap-top/pex.json" --bench closed-loop-x \
-  --request "${tmp}/delta/request.json" --source-request "${tmp}/delta/request.json" --source-request-rel sim/x/request.json \
-  --request-derivation "${tmp}/delta/request-derivation.json" --deck "${tmp}/delta/deck" --template "${tmp}/delta/template" \
-  --template-rel sim/x/deck.cir.tmpl --derivation "${tmp}/delta/stage-dut.json" --staged-dut "${tmp}/delta/staged" \
-  --source-dut "${tmp}/delta/source" --pex-dut "${tmp}/delta/pexdut" --layout "${tmp}/delta/layout" --layout-rel layout/x.gds \
-  --dut-rel design/x.spice --bench-json "${tmp}/delta/bench.json" --extracted-netlist sim/pex-bandgap-top/extracted/a.spice \
-  --netlist-name a.spice --envelope-name a.closed-loop-x.json --klt-rc 3 --backend batch --ngspice ngspice-47 --pdk-rev rev \
-  --git-sha sha --stamp stamp --src-repo repo --src-commit commit --klt-err "${tmp}/delta/klt.err" \
+delta_write env.json out 3 sim/pex-bandgap-top/extracted/a.spice a.closed-loop-x.json \
   > "${tmp}/delta/stdout" 2> "${tmp}/delta/stderr" || delta_rc=$?
 check "pex_delta_record: a failing delta is written and reported, exit 5" "${delta_rc}:$(tail -1 "${tmp}/delta/stderr")" \
   "5:closed-loop-x: NOT PASSED: delta status 'fail': 7/9 delta rows passed (1 failed, 1 errored)"
@@ -653,17 +657,16 @@ json.dump(e, open(sys.argv[1].replace("env.json", "env-pass.json"), "w"))
 e["model_mismatch"] = {"kind": "model_set"}
 json.dump(e, open(sys.argv[1].replace("env.json", "env-mm.json"), "w"))
 PY
-delta_write() { python3 -I "${root}/sim/tools/pex_delta_record.py" --envelope "${tmp}/delta/$1" --envelope-out "${tmp}/delta/$2-envelope.json" --record "${tmp}/delta/$2-record.json" --pex-config "${root}/sim/pex-bandgap-top/pex.json" --bench closed-loop-x --request "${tmp}/delta/request.json" --source-request "${tmp}/delta/request.json" --source-request-rel sim/x/request.json --request-derivation "${tmp}/delta/request-derivation.json" --deck "${tmp}/delta/deck" --template "${tmp}/delta/template" --template-rel sim/x/deck.cir.tmpl --derivation "${tmp}/delta/stage-dut.json" --staged-dut "${tmp}/delta/staged" --source-dut "${tmp}/delta/source" --pex-dut "${tmp}/delta/pexdut" --layout "${tmp}/delta/layout" --layout-rel layout/x.gds --dut-rel design/x.spice --bench-json "${tmp}/delta/bench.json" --extracted-netlist "" --netlist-name "" --envelope-name "$2.json" --klt-rc "$3" --backend batch --ngspice ngspice-47 --pdk-rev rev --git-sha sha --stamp stamp --src-repo repo --src-commit commit --klt-err "${tmp}/delta/klt.err" 2>&1; }
-out="$(delta_write env-pass.json pass 0)"; rc=$?
+out="$(delta_write env-pass.json pass 0 2>&1)"; rc=$?
 check "pex_delta_record: a passing delta is exit 0 with status ok" "${rc}:$(grep -c 'wrote' <<< "${out}"):$(python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r["status"], r["delta"]["status"], [s["status"] for s in r["delta"]["spec_rows"]])' "${tmp}/delta/pass-record.json")" "0:2:ok pass ['pass', 'pass']"
-out="$(delta_write env-mm.json mm 0)"; rc=$?
+out="$(delta_write env-mm.json mm 0 2>&1)"; rc=$?
 check "pex_delta_record: a non-null model_mismatch is NOT PASSED even with status pass (exit 5)" "${rc}:$(grep -o 'NOT PASSED.*' <<< "${out}")" \
   "5:NOT PASSED: model_mismatch is not null: the two legs do not instantiate the same devices"
 printf 'not json\n' > "${tmp}/delta/env-bad.json"
-out="$(delta_write env-bad.json bad 1)"; rc=$?
+out="$(delta_write env-bad.json bad 1 2>&1)"; rc=$?
 check "pex_delta_record: a failed klt pex writes the record alone (exit 5)" "${rc}:$(grep -o 'NOT PASSED.*' <<< "${out}"):$([[ -e "${tmp}/delta/bad-record.json" ]] && echo record || echo no-record):$([[ -e "${tmp}/delta/bad-envelope.json" ]] && echo env || echo no-env)" \
   "5:NOT PASSED: klt pex exited 1: :record:no-env"
-out="$(delta_write env-pass.json dup 0)"; rc=$?
+out="$(delta_write env-pass.json dup 0 2>&1)"; rc=$?
 before="$(sha256sum "${tmp}/delta/dup-record.json" | cut -d' ' -f1)"
 out="$(delta_write env-pass.json dup 0 2>/dev/null)"; rc=$?
 check "pex_delta_record: a second run under the same name is refused and leaves the first record (append-only)" \
