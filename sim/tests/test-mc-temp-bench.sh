@@ -13,10 +13,11 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 python3 -I - "${root}" "${root}/sim/tests" <<'PY'
-import glob, hashlib, json, math, os, subprocess, sys, tempfile
+import glob, json, math, os, subprocess, sys, tempfile
 root = sys.argv[1]
 sys.path.insert(0, sys.argv[2])
-from bench_checks import (BASE_BENCH_KEYS, CheckRunner, check_deck_path_agreement,
+from bench_checks import (BASE_BENCH_KEYS, CheckRunner, check_analysis_inputs,
+                          check_analysis_reproduction, check_deck_path_agreement,
                           check_deck_template, check_envelope_coverage, check_paired_record,
                           check_request_portability, load_bench_json,
                           read_runner_dut_contract)
@@ -97,17 +98,6 @@ def run_analyze(paths):
                           capture_output=True, text=True, cwd=root)
 
 
-def differences(a, b, at="$"):
-    """Paths where two documents differ, floats to 1e-9 relative (1e-12 absolute)."""
-    if isinstance(a, dict) and isinstance(b, dict) and a.keys() == b.keys():
-        return [d for k in a for d in differences(a[k], b[k], "%s.%s" % (at, k))]
-    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
-        return [d for i, (x, y) in enumerate(zip(a, b)) for d in differences(x, y, "%s[%d]" % (at, i))]
-    if isinstance(a, float) and isinstance(b, float):
-        return [] if math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12) else [at]
-    return [] if a == b else [at]
-
-
 sys.path.insert(0, os.path.join(root, BD))
 sys.dont_write_bytecode = True
 from report import tables
@@ -118,15 +108,10 @@ for path in reports:
     with open(path) as f:
         doc = json.load(f)
     name = os.path.basename(path)
-    for key, inp in doc["inputs"].items():
-        with open(os.path.join(root, inp["path"]), "rb") as f:
-            check("%s input %s is the committed file" % (name, key),
-                  hashlib.sha256(f.read()).hexdigest() == inp["sha256"], inp["path"])
+    check_analysis_inputs(checks, name, doc["inputs"])
     proc = run_analyze([doc["inputs"][k]["path"]
                         for k in ("line", "zero", "holdcheck", "committed_line")])
-    diff = differences(json.loads(proc.stdout), doc) if proc.returncode == 0 else ["$"]
-    check("%s is reproduced from the envelopes" % name, not diff,
-          proc.stderr[-300:] + str(diff[:5]))
+    check_analysis_reproduction(checks, "%s is reproduced from the envelopes" % name, proc, doc)
     for campaign, per_supply in (("line", 300), ("zero", 20)):
         rec = load("%s/records/%s" % (BD, os.path.basename(doc["inputs"][campaign]["path"])))
         check("%s %s record is ok" % (name, campaign), rec.get("status") == "ok")

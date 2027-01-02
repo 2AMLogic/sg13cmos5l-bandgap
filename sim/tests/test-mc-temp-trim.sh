@@ -9,11 +9,13 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 python3 -I - "${root}" "${root}/sim/tests" <<'PY'
-import glob, gzip, hashlib, importlib.util, json, math, os, subprocess, sys
+import glob, gzip, importlib.util, json, math, os, subprocess, sys
 root = sys.argv[1]
 sys.path.insert(0, sys.argv[2])
 sys.dont_write_bytecode = True
-from bench_checks import CheckRunner, check_deck_path_agreement, check_request_portability
+from bench_checks import (CheckRunner, analysis_differences, check_analysis_inputs,
+                          check_analysis_reproduction, check_deck_path_agreement,
+                          check_request_portability)
 
 BD = "sim/closed-loop-vref-mc-temp-trim"
 checks = CheckRunner(root)
@@ -112,25 +114,11 @@ for path in reports:
     with open(path) as f:
         doc = json.load(f)
     name = os.path.basename(path)
-    for key, inp in doc["inputs"].items():
-        with open(os.path.join(root, inp["path"]), "rb") as f:
-            check("%s input %s is the committed file" % (name, key),
-                  hashlib.sha256(f.read()).hexdigest() == inp["sha256"], inp["path"])
+    check_analysis_inputs(checks, name, doc["inputs"])
     proc = subprocess.run([sys.executable, "-I", os.path.join(root, BD, "analyze.py")]
                           + [doc["inputs"][k]["path"] for k in ("curves", "envelope", "prior")],
                           capture_output=True, text=True, cwd=root)
-
-    def differs(a, b):
-        if isinstance(a, dict) and isinstance(b, dict) and a.keys() == b.keys():
-            return any(differs(a[k], b[k]) for k in a)
-        if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
-            return any(map(differs, a, b))
-        if isinstance(a, float) and isinstance(b, float):
-            return not math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12)
-        return a != b
-
-    check("%s is reproduced from the curves" % name,
-          proc.returncode == 0 and not differs(json.loads(proc.stdout), doc), proc.stderr[-300:])
+    check_analysis_reproduction(checks, "%s is reproduced from the curves" % name, proc, doc)
     check("%s uses 300 dice at each of three supplies" % name,
           sorted(doc["accounting"]) == ["2.97", "3.30", "3.63"]
           and all(a["usable"] == 300 and not a["excluded"] for a in doc["accounting"].values()))
@@ -174,7 +162,8 @@ for path in reports:
                   for c in empty["cases"]))
     check("the other supplies retain their results and #332 comparisons",
           sparse["against_332"]["units_compared"] == 600
-          and all(not differs(sparse["by_supply"][s], doc["by_supply"][s]) for s in ("3.30", "3.63")))
+          and all(not analysis_differences(sparse["by_supply"][s], doc["by_supply"][s])
+                  for s in ("3.30", "3.63")))
     tables = trim.tables(sparse)
     check("all tables render empty-supply values as unavailable",
           "| 2.97 | continuous | ±175 | — | 0 | 0 | 0 | 0 / 0 | — | — | — |" in tables["step"]
