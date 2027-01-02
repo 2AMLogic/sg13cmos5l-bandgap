@@ -9,7 +9,9 @@ is the one copy. Assertion names are the grid suite's, which the negative
 controls in its header quote byte for byte; a suite that checks a single bench
 passes no path and its assertions name only the thing checked.
 """
+import hashlib
 import json
+import math
 import os
 import re
 
@@ -433,6 +435,36 @@ def check_paired_record(checks, label, env_rel, rec, want_status="ok", status_no
                  staged.get("hashes_match") is True, json.dumps(staged.get("hashes_match")))
     checks.check("%s record status is %s%s" % (label, want_status, status_note),
                  rec.get("status") == want_status, str(rec.get("status")))
+
+
+def check_analysis_inputs(checks, name, inputs):
+    """Check each input named in a saved analysis against its recorded SHA-256."""
+    for key, inp in inputs.items():
+        with open(os.path.join(checks.root, inp["path"]), "rb") as f:
+            checks.check("%s input %s is the committed file" % (name, key),
+                         hashlib.sha256(f.read()).hexdigest() == inp["sha256"], inp["path"])
+
+
+def analysis_differences(a, b, at="$"):
+    """Return differing paths in two analysis documents, tolerating roundoff only for float pairs.
+
+    A change in keys or list length names the container. Other values use Python equality,
+    unlike the type-strict campaign request comparison in test-mc-bench.sh.
+    """
+    if isinstance(a, dict) and isinstance(b, dict) and a.keys() == b.keys():
+        return [d for k in a for d in analysis_differences(a[k], b[k], "%s.%s" % (at, k))]
+    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        return [d for i, (x, y) in enumerate(zip(a, b))
+                for d in analysis_differences(x, y, "%s[%d]" % (at, i))]
+    if isinstance(a, float) and isinstance(b, float):
+        return [] if math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12) else [at]
+    return [] if a == b else [at]
+
+
+def check_analysis_reproduction(checks, label, proc, doc):
+    """Compare a successful analyzer run with the saved report and show up to five differences."""
+    diff = analysis_differences(json.loads(proc.stdout), doc) if proc.returncode == 0 else ["$"]
+    checks.check(label, not diff, proc.stderr[-300:] + str(diff[:5]))
 
 
 def item5_on_bytes(root, bench, source_sha256):
